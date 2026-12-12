@@ -16,7 +16,7 @@ returns **zero violations always**, whatever the two sides contain. The rule is
 green because it inspects nothing, not because the relations are preserved.
 
 `direction: 'both'` — which is also the **default** when `direction` is omitted
-(`packages/core/src/correspondence.ts:197`) — checks only the left→right half.
+(`packages/core/src/correspondence.ts` line 197 at 8595143) — checks only the left→right half.
 
 This is the exact failure class `scripts/check-nonvacuity.mjs` exists to catch,
 living in the kernel, in a shipped public API.
@@ -54,21 +54,27 @@ record first.
 
 ## Root cause
 
+At the native cutover the judging is in eess-kernel-native
+(`crates/eess-kernel-native/src/host_rule.rs`): the correspondence loop (about line 714) runs
+`relations` only when the direction is not right-to-left, and `Join::related` checks left to right
+only, as stock 8595143's `relations()` did; `packages/core/src/correspondence.ts` keeps only the
+builder. The right-to-left half, with right-side attribution, goes there.
+
 `packages/core/src/correspondence.ts` has two check implementations that both
 take a `Direction`, and only one of them honours it.
 
 `completeness()` is correct — it guards each half separately:
 
-- `packages/core/src/correspondence.ts:152` — `if (direction !== 'right-to-left')`, the left→right block
-- `packages/core/src/correspondence.ts:175` — `if (direction !== 'left-to-right')`, the right→left block
+- `packages/core/src/correspondence.ts` line 152 at 8595143 — `if (direction !== 'right-to-left')`, the left→right block
+- `packages/core/src/correspondence.ts:139` — `if (direction !== 'left-to-right')`, the right→left block
 
 `relations()` has only the first:
 
-- `packages/core/src/correspondence.ts:197` — `const direction = spec.direction ?? 'both'`
-- `packages/core/src/correspondence.ts:208` — `if (direction !== 'right-to-left')`, the left→right block
+- `packages/core/src/correspondence.ts` line 197 at 8595143 — `const direction = spec.direction ?? 'both'`
+- `packages/core/src/correspondence.ts` line 208 at 8595143 — `if (direction !== 'right-to-left')`, the left→right block
 
 …and then returns. There is no right→left block, so the `direction` field on
-`RelationSpec` (`packages/core/src/correspondence.ts:28`) is accepted, typed,
+`RelationSpec` (`packages/core/src/correspondence.ts:25`) is accepted, typed,
 and partially ignored.
 
 The asymmetry within one file is what makes this a bug rather than a design
@@ -84,7 +90,7 @@ declared relations appear among its counterparts' relations.
 Two things to settle while in there, both currently one-sided:
 
 - **Violation attribution.** `relations()` emits only `o.left.identify(l)`
-  (`packages/core/src/correspondence.ts:214`) — one file, one line. A right→left
+  (`packages/core/src/correspondence.ts` line 214 at 8595143) — one file, one line. A right→left
   violation must identify the **right** side, and the two-sided message
   (both labels, both lines) is what [proposal 001](../proposals/001-md-corpus-rule-coverage.md)'s `agree()` needs.
 - **Non-vacuity.** Whatever lands must be represented in

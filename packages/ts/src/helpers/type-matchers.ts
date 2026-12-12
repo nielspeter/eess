@@ -1,3 +1,5 @@
+import { recordedTypeMatcher } from '../core/recorded.js'
+import { nativePassed } from '@nielspeter/eess/internal'
 import type { TypeMatcher } from '../core/type-matcher.js'
 
 export type { TypeMatcher }
@@ -10,7 +12,7 @@ export type { TypeMatcher }
  * isString()  // matches `string`, not `'a' | 'b'`
  */
 export function isString(): TypeMatcher {
-  return (type) => type.getNonNullableType().isString()
+  return recordedTypeMatcher('isString', '@nielspeter/eess-ts', [])
 }
 
 /**
@@ -18,14 +20,14 @@ export function isString(): TypeMatcher {
  * Does NOT match number literal types like `42` or unions of number literals.
  */
 export function isNumber(): TypeMatcher {
-  return (type) => type.getNonNullableType().isNumber()
+  return recordedTypeMatcher('isNumber', '@nielspeter/eess-ts', [])
 }
 
 /**
  * Matches bare `boolean` type.
  */
 export function isBoolean(): TypeMatcher {
-  return (type) => type.getNonNullableType().isBoolean()
+  return recordedTypeMatcher('isBoolean', '@nielspeter/eess-ts', [])
 }
 
 /**
@@ -38,13 +40,7 @@ export function isBoolean(): TypeMatcher {
  * isUnionOfLiterals()  // matches `'asc' | 'desc'`, not `string`
  */
 export function isUnionOfLiterals(): TypeMatcher {
-  return (type) => {
-    const t = type.getNonNullableType()
-    if (!t.isUnion()) return false
-    const members = t.getUnionTypes()
-    if (members.length < 2) return false
-    return members.every((m) => m.isStringLiteral() || m.isNumberLiteral())
-  }
+  return recordedTypeMatcher('isUnionOfLiterals', '@nielspeter/eess-ts', [])
 }
 
 /**
@@ -55,13 +51,8 @@ export function isUnionOfLiterals(): TypeMatcher {
  * isStringLiteral()            // matches any string literal
  * isStringLiteral('created_at') // matches only 'created_at'
  */
-export function isStringLiteral(value?: string): TypeMatcher {
-  return (type) => {
-    const t = type.getNonNullableType()
-    if (!t.isStringLiteral()) return false
-    if (value === undefined) return true
-    return t.getLiteralValue() === value
-  }
+export function isStringLiteral(_value?: string): TypeMatcher {
+  return recordedTypeMatcher('isStringLiteral', '@nielspeter/eess-ts', nativePassed([_value]))
 }
 
 /**
@@ -71,13 +62,8 @@ export function isStringLiteral(value?: string): TypeMatcher {
  * arrayOf(isString())  // matches `string[]`
  * arrayOf(isUnionOfLiterals())  // matches `('a' | 'b')[]`
  */
-export function arrayOf(elementMatcher: TypeMatcher): TypeMatcher {
-  return (type) => {
-    const t = type.getNonNullableType()
-    if (!t.isArray()) return false
-    const elementType = t.getArrayElementTypeOrThrow()
-    return elementMatcher(elementType)
-  }
+export function arrayOf(_elementMatcher: TypeMatcher): TypeMatcher {
+  return recordedTypeMatcher('arrayOf', '@nielspeter/eess-ts', nativePassed([_elementMatcher]))
 }
 
 /**
@@ -91,11 +77,8 @@ export function arrayOf(elementMatcher: TypeMatcher): TypeMatcher {
  * matching(/^Record</)  // matches Record<string, unknown>, etc.
  * matching(/Promise/)   // matches Promise<T> types
  */
-export function matching(regex: RegExp): TypeMatcher {
-  return (type) => {
-    const t = type.getNonNullableType()
-    return regex.test(t.getText())
-  }
+export function matching(_regex: RegExp): TypeMatcher {
+  return recordedTypeMatcher('matching', '@nielspeter/eess-ts', nativePassed([_regex]))
 }
 
 /**
@@ -105,9 +88,6 @@ export function matching(regex: RegExp): TypeMatcher {
  * @example
  * exactly('SortColumn')  // matches the SortColumn type alias
  */
-export function exactly(typeText: string): TypeMatcher {
-  return (type) => {
-    const t = type.getNonNullableType()
-    return t.getText() === typeText
-  }
+export function exactly(_typeText: string): TypeMatcher {
+  return recordedTypeMatcher('exactly', '@nielspeter/eess-ts', nativePassed([_typeText]))
 }

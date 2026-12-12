@@ -146,8 +146,11 @@ describe('honestyAtClose reads a heading-form state (bug 0476)', () => {
   })
 
   it('a heading under another label is reported only when its whole value is a state word', () => {
-    // 0003's only label is `## Background: Open questions`: not a state, so not reported.
-    expect(pairs('ledger-heading-body')).toEqual([])
+    // 0003's only label is `## Background: Open questions`: not a state, so not reported. 0002 holds
+    // no state in its header and `- **State:** Done` below it, which is reported where it is (bug 0120).
+    expect(pairs('ledger-heading-body')).toEqual([
+      ['ledger/state-outside-header', '0002-option-state.md'],
+    ])
   })
 
   it('a field-shaped heading after a section heading is body, not header', () => {

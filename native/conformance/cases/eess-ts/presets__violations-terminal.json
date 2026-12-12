@@ -1,0 +1,497 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/presets/violations-terminal.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "4ea5c4809469",
+   "tests": [
+    ".violations() terminal > returns empty array when no violations (RuleBuilder)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/nonexistent/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      ".violations() terminal > returns empty array when no violations (RuleBuilder)"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".violations() terminal > returns empty array when no violations (RuleBuilder)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5a962a7b75c0",
+   "tests": [
+    ".violations() terminal > returns violations array without throwing (RuleBuilder)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/services/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/routes/**\" should not import from \"**/services/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "type-only-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/type-only-route.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "type-only-route.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts\" which matches forbidden [**/services/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/routes/**\" should not import from \"**/services/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "user-route.ts imports \"<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts\" which matches forbidden [**/services/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/type-only-route.ts::import::<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::getUser",
+    "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts::import::<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::getUser"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      ".violations() terminal > returns violations array without throwing (RuleBuilder)"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".violations() terminal > returns violations array without throwing (RuleBuilder)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "dd09fe606c5c",
+   "tests": [
+    ".violations() terminal > returns violations array without throwing (TerminalBuilder)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "repositories": "**/repositories/**",
+        "services": "**/services/**",
+        "routes": "**/routes/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       "repositories",
+       "services",
+       "routes"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [repositories, services, routes] should respect layer order [repositories -> services -> routes]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "user-service.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"services\" imports higher layer \"repositories\" (allowed: routes)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [repositories, services, routes] should respect layer order [repositories -> services -> routes]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "type-only-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/type-only-route.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "Layer \"routes\" imports higher layer \"services\" (allowed: none)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [repositories, services, routes] should respect layer order [repositories -> services -> routes]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"routes\" imports higher layer \"services\" (allowed: none)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "services->repositories::<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::import::../repositories/user-repo.js::findUser",
+    "routes->services::<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/type-only-route.ts::import::../services/user-service.js::getUser",
+    "routes->services::<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts::import::../services/user-service.js::getUser"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      ".violations() terminal > returns violations array without throwing (TerminalBuilder)"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".violations() terminal > returns violations array without throwing (TerminalBuilder)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6de3d9d74722",
+   "tests": [
+    ".violations() terminal > returns empty array for correct architecture (TerminalBuilder)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "services": "**/services/**",
+        "repositories": "**/repositories/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       "routes",
+       "services",
+       "repositories"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      ".violations() terminal > returns empty array for correct architecture (TerminalBuilder)"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".violations() terminal > returns empty array for correct architecture (TerminalBuilder)": 1
+     }
+    }
+   ]
+  }
+ ]
+}

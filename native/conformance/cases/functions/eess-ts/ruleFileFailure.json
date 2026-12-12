@@ -1,0 +1,244 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "ruleFileFailure",
+ "modules": [
+  "cli/rule-file-findings"
+ ],
+ "cases": [
+  {
+   "key": "23a8505705e3",
+   "function": "ruleFileFailure",
+   "module": "cli/rule-file-findings",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "ruleFileFailure > does not run the error text into the sentence after it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "a.ts",
+    {
+     "$error": "Error",
+     "message": "got 1 side."
+    },
+    2
+   ],
+   "output": {
+    "rule": "eess-ts: rule file",
+    "element": "a.ts",
+    "file": "a.ts",
+    "line": 1,
+    "message": "This rule file could not be evaluated, so its rules enforced nothing in this run: got 1 side. The other rule files in this run were still checked.",
+    "suggestion": "Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.",
+    "bypassFilters": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "32765b2350ee",
+   "function": "ruleFileFailure",
+   "module": "cli/rule-file-findings",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "ruleFileFailure > keeps the path as given, so it stays copyable"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "nested/dir/x.rules.ts",
+    {
+     "$error": "Error",
+     "message": "e"
+    },
+    1
+   ],
+   "output": {
+    "rule": "eess-ts: rule file",
+    "element": "x.rules.ts",
+    "file": "nested/dir/x.rules.ts",
+    "line": 1,
+    "message": "This rule file could not be evaluated, so its rules enforced nothing in this run: e.",
+    "suggestion": "Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.",
+    "bypassFilters": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3c36a0fbebf2",
+   "function": "ruleFileFailure",
+   "module": "cli/rule-file-findings",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "ruleFileFailure > names the path ONCE, so a file outside the cwd stays readable"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/somewhere/else/deep/arch.rules.ts",
+    {
+     "$error": "Error",
+     "message": "boom"
+    },
+    1
+   ],
+   "output": {
+    "rule": "eess-ts: rule file",
+    "element": "arch.rules.ts",
+    "file": "/somewhere/else/deep/arch.rules.ts",
+    "line": 1,
+    "message": "This rule file could not be evaluated, so its rules enforced nothing in this run: boom.",
+    "suggestion": "Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.",
+    "bypassFilters": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "529067c4b43e",
+   "function": "ruleFileFailure",
+   "module": "cli/rule-file-findings",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "ruleFileFailure > renders a non-Error throw without saying [object Object]"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "r.ts",
+    "a bare string",
+    1
+   ],
+   "output": {
+    "rule": "eess-ts: rule file",
+    "element": "r.ts",
+    "file": "r.ts",
+    "line": 1,
+    "message": "This rule file could not be evaluated, so its rules enforced nothing in this run: a bare string.",
+    "suggestion": "Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.",
+    "bypassFilters": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6002d6dd42de",
+   "function": "ruleFileFailure",
+   "module": "cli/rule-file-findings",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "ruleFileFailure > mentions the other files only when there ARE other files"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "only.rules.ts",
+    {
+     "$error": "Error",
+     "message": "boom"
+    },
+    1
+   ],
+   "output": {
+    "rule": "eess-ts: rule file",
+    "element": "only.rules.ts",
+    "file": "only.rules.ts",
+    "line": 1,
+    "message": "This rule file could not be evaluated, so its rules enforced nothing in this run: boom.",
+    "suggestion": "Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.",
+    "bypassFilters": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "916f9777cec4",
+   "function": "ruleFileFailure",
+   "module": "cli/rule-file-findings",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "ruleFileFailure > does not run the error text into the sentence after it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "a.ts",
+    {
+     "$error": "Error",
+     "message": "reading 'config'"
+    },
+    2
+   ],
+   "output": {
+    "rule": "eess-ts: rule file",
+    "element": "a.ts",
+    "file": "a.ts",
+    "line": 1,
+    "message": "This rule file could not be evaluated, so its rules enforced nothing in this run: reading 'config'. The other rule files in this run were still checked.",
+    "suggestion": "Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.",
+    "bypassFilters": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "986abd69886d",
+   "function": "ruleFileFailure",
+   "module": "cli/rule-file-findings",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "ruleFileFailure > renders a non-Error throw without saying [object Object]"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "r.ts",
+    {
+     "code": 1
+    },
+    1
+   ],
+   "output": {
+    "rule": "eess-ts: rule file",
+    "element": "r.ts",
+    "file": "r.ts",
+    "line": 1,
+    "message": "This rule file could not be evaluated, so its rules enforced nothing in this run: [object Object].",
+    "suggestion": "Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.",
+    "bypassFilters": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

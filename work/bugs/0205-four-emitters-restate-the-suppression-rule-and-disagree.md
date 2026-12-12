@@ -67,6 +67,13 @@ open.
 
 ## Fix
 
+At the native cutover the suppression decision is still restated per site, now in the engines:
+`checkAll` in eess-kernel-native (`crates/eess-kernel-native/src/cli.rs`, about lines 341-348),
+`executeCheck`/`executeWarn` in eess-ts-native (`src/eval.rs`, about lines 2794 and 2814),
+`deliver()` in `src/presets.rs` (about line 1464), and the kernel preset path `src/report.rs`
+`finish_preset_with` (0163). The TS sites only report whether a caller aggregates; the single owner
+or census goes in the engines.
+
 Not decided. The shape first proposed here — a helper taking a `ridesTheThrow`
 predicate — **does not close the drift, and review was right about why.**
 

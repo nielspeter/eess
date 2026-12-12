@@ -1,27 +1,61 @@
-import {
-  parseExclusionComments as parseShared,
-  isExcludedByComment as isExcludedShared,
-} from '@nielspeter/eess'
+import { isExcludedByComment as isExcludedShared } from '@nielspeter/eess'
+import { nativeCalled, nativeRecorded, nativePassed } from '@nielspeter/eess/internal'
 import type { ExclusionComment, ExclusionWarning, ParseResult } from '@nielspeter/eess'
-import { maskTsLiterals } from './ts-comment-mask.js'
+import { nativeTsCall } from '../native-call.js'
 
-/**
- * Exclusion comments for `eess-ts` — the kernel's parser, with this dialect's
- * lexer.
- *
- * **This file used to be a second parser** (426 lines), and it drifted: bug
- * 0158's fix landed on the kernel copy and never reached here, so a bare
- * `eess-exclude-start` was silent in `eess-ts` and blamed the `-end` line when it
- * did speak. That is bug 0227, and it is why ADR-012 exists.
- *
- * What was ever this package's own is the masker — knowing which spans of a
- * `.ts` file are string literals needs a TypeScript parser, and the kernel
- * cannot have one. That is now the only thing passed across.
- */
 export type { ExclusionComment, ExclusionWarning, ParseResult }
 
+/**
+ * The `eess-exclude` directives of a TypeScript source file, read behind the TypeScript scanner's
+ * mask so a directive in a string or a template is not read (ADR-012): the engine's reading
+ * (`eess_ts_native::called`, finding 5209), the kernel's parser behind this dialect's mask.
+ */
 export function parseExclusionComments(sourceText: string, filePath: string): ParseResult {
-  return parseShared(sourceText, filePath, { mask: maskTsLiterals })
+  return nativeCalled(
+    'parseExclusionComments',
+    '@nielspeter/eess-ts',
+    nativePassed([sourceText, filePath]),
+    () => {
+      const v: unknown = nativeTsCall('parseExclusionComments', [sourceText, filePath])
+      const list = (k: string): unknown[] => {
+        const f: unknown = typeof v === 'object' && v !== null ? Reflect.get(v, k) : undefined
+        return Array.isArray(f) ? f : []
+      }
+      return {
+        exclusions: list('exclusions').map(comment),
+        warnings: list('warnings').map(warning),
+      }
+    },
+  )
 }
 
-export const isExcludedByComment = isExcludedShared
+function field(o: unknown, k: string): unknown {
+  return typeof o === 'object' && o !== null ? Reflect.get(o, k) : undefined
+}
+
+function comment(c: unknown): ExclusionComment {
+  const endLine = field(c, 'endLine')
+  return {
+    ruleId: String(field(c, 'ruleId')),
+    reason: String(field(c, 'reason')),
+    file: String(field(c, 'file')),
+    line: Number(field(c, 'line')),
+    isBlock: field(c, 'isBlock') === true,
+    ...(typeof endLine === 'number' ? { endLine } : {}),
+  }
+}
+
+function warning(w: unknown): ExclusionWarning {
+  return {
+    message: String(field(w, 'message')),
+    file: String(field(w, 'file')),
+    line: Number(field(w, 'line')),
+    kind: field(w, 'kind') === 'undocumented' ? 'undocumented' : 'malformed',
+  }
+}
+
+export const isExcludedByComment = nativeRecorded(
+  'isExcludedByComment',
+  '@nielspeter/eess-ts',
+  isExcludedShared,
+)

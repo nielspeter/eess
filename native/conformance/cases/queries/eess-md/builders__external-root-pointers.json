@@ -1,0 +1,132 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/external-root-pointers.test.ts",
+ "corpora": {
+  "4ba8dc479fe9564e": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/external-root/repo",
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/external-root/repo",
+   "documents": [
+    {
+     "relPath": "docs/traceability.md",
+     "frozen": false,
+     "sha1": "452debd4f32cf319c4c571b9c615f350fb282e6d"
+    }
+   ],
+   "fileIndexSize": 1
+  }
+ },
+ "cases": [
+  {
+   "key": "c103a3bf8e28",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/external-root-pointers.test.ts",
+     "test": "pointers().resolve({ externalRoots }) — plan 0069 Phase 5 > is non-vacuous — the three legacy pointers are real elements"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4ba8dc479fe9564e"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "pointer"
+     },
+     "sources": {
+      "identify": "(p) => ({ name: p.raw })"
+     }
+    }
+   ],
+   "builder": "PointerRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "path": "legacy-src/Thing.groovy",
+      "startLine": 3,
+      "endLine": 3,
+      "raw": "legacy-src/Thing.groovy:3",
+      "line": 3,
+      "pathStart": 32,
+      "pathEnd": 55,
+      "doc": {
+       "$document": "docs/traceability.md",
+       "file": "<EESS>/packages/md/tests/fixtures/external-root/repo/docs/traceability.md",
+       "frozen": false
+      }
+     },
+     {
+      "path": "legacy-src/Thing.groovy",
+      "startLine": 99,
+      "endLine": 99,
+      "raw": "legacy-src/Thing.groovy:99",
+      "line": 4,
+      "pathStart": 97,
+      "pathEnd": 120,
+      "doc": {
+       "$document": "docs/traceability.md",
+       "file": "<EESS>/packages/md/tests/fixtures/external-root/repo/docs/traceability.md",
+       "frozen": false
+      }
+     },
+     {
+      "path": "legacy-src/Gone.groovy",
+      "startLine": 1,
+      "endLine": 1,
+      "raw": "legacy-src/Gone.groovy:1",
+      "line": 5,
+      "pathStart": 136,
+      "pathEnd": 158,
+      "doc": {
+       "$document": "docs/traceability.md",
+       "file": "<EESS>/packages/md/tests/fixtures/external-root/repo/docs/traceability.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "pointer",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "4ba8dc479fe9564e"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

@@ -41,6 +41,9 @@ call, since those records genuinely have no eess equivalent — but pinned them 
 
 ## Fix
 
+At the native cutover 26 lines in 19 files of packages/\*/src still carry ts-archunit `blob/main`
+URLs (67 lines at 8595143; the rest went with the deleted TypeScript engine).
+
 Not built, and cheap: rewrite `/blob/main/` to `/blob/<tag-or-sha>/`. Same URL
 shape, same reader experience, immutable target, rot channel closed. No network
 gate required, which is the point — a link that cannot rot needs no checker.

@@ -1,0 +1,807 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/smells/changed-files.test.ts",
+ "projects": {
+  "fef29fcda9ef6aa9": {
+   "tsconfigPath": "/tmp/eess-0239-wU4Xse/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0239-wU4Xse/a.ts": "\nexport function alpha(items: string[]): number {\n  let alphaTotal = 0\n  for (const each of items) {\n    alphaTotal = alphaTotal + each.length\n  }\n  return alphaTotal\n}",
+    "/tmp/eess-0239-wU4Xse/b.ts": "\nexport function bravo(items: string[]): number {\n  let bravoTotal = 0\n  for (const each of items) {\n    bravoTotal = bravoTotal + each.length\n  }\n  return bravoTotal\n}"
+   },
+   "extra": {
+    "/tmp/eess-0239-wU4Xse/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "55ed16c2792778f5": {
+   "tsconfigPath": "/tmp/eess-0239-w8b65l/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0239-w8b65l/a.ts": "\nexport function alpha(items: string[]): number {\n  let alphaTotal = 0\n  for (const each of items) {\n    alphaTotal = alphaTotal + each.length\n  }\n  return alphaTotal\n}",
+    "/tmp/eess-0239-w8b65l/b.ts": "\nexport function bravo(items: string[]): number {\n  let bravoTotal = 0\n  for (const each of items) {\n    bravoTotal = bravoTotal + each.length\n  }\n  return bravoTotal\n}"
+   },
+   "extra": {
+    "/tmp/eess-0239-w8b65l/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "6d86142da47b0303": {
+   "tsconfigPath": "/tmp/eess-0239-cynCEh/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0239-cynCEh/a.ts": "\nexport function alpha(items: string[]): number {\n  let alphaTotal = 0\n  for (const each of items) {\n    alphaTotal = alphaTotal + each.length\n  }\n  return alphaTotal\n}",
+    "/tmp/eess-0239-cynCEh/b.ts": "\nexport function bravo(items: string[]): number {\n  let bravoTotal = 0\n  for (const each of items) {\n    bravoTotal = bravoTotal + each.length\n  }\n  return bravoTotal\n}",
+    "/tmp/eess-0239-cynCEh/c.ts": "\nexport function charlie(items: string[]): number {\n  let charlieTotal = 0\n  for (const each of items) {\n    charlieTotal = charlieTotal + each.length\n  }\n  return charlieTotal\n}"
+   },
+   "extra": {
+    "/tmp/eess-0239-cynCEh/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "d9a7b0fc0bcef7be": {
+   "tsconfigPath": "/tmp/eess-0239-gGsTk6/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0239-gGsTk6/a.ts": "\nexport function alpha(items: string[]): number {\n  let alphaTotal = 0\n  for (const each of items) {\n    alphaTotal = alphaTotal + each.length\n  }\n  return alphaTotal\n}",
+    "/tmp/eess-0239-gGsTk6/b.ts": "\nexport function bravo(items: string[]): number {\n  let bravoTotal = 0\n  for (const each of items) {\n    bravoTotal = bravoTotal + each.length\n  }\n  return bravoTotal\n}"
+   },
+   "extra": {
+    "/tmp/eess-0239-gGsTk6/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "07c6d362b5d26249": {
+   "tsconfigPath": "/tmp/eess-0239-RrLTqJ/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0239-RrLTqJ/a.ts": "\nexport function alpha(items: string[]): number {\n  let alphaTotal = 0\n  for (const each of items) {\n    alphaTotal = alphaTotal + each.length\n  }\n  return alphaTotal\n}",
+    "/tmp/eess-0239-RrLTqJ/b.ts": "\nexport function bravo(items: string[]): number {\n  let bravoTotal = 0\n  for (const each of items) {\n    bravoTotal = bravoTotal + each.length\n  }\n  return bravoTotal\n}",
+    "/tmp/eess-0239-RrLTqJ/c.ts": "\nexport function charlie(items: string[]): number {\n  let charlieTotal = 0\n  for (const each of items) {\n    charlieTotal = charlieTotal + each.length\n  }\n  return charlieTotal\n}"
+   },
+   "extra": {
+    "/tmp/eess-0239-RrLTqJ/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "76f84b8fafbac564": {
+   "tsconfigPath": "/tmp/eess-0239-PxT8TP/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0239-PxT8TP/a.ts": "\nexport function alpha(items: string[]): number {\n  let alphaTotal = 0\n  for (const each of items) {\n    alphaTotal = alphaTotal + each.length\n  }\n  return alphaTotal\n}",
+    "/tmp/eess-0239-PxT8TP/b.ts": "\nexport function bravo(items: string[]): number {\n  let bravoTotal = 0\n  for (const each of items) {\n    bravoTotal = bravoTotal + each.length\n  }\n  return bravoTotal\n}"
+   },
+   "extra": {
+    "/tmp/eess-0239-PxT8TP/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "5ea10e487b9e",
+   "tests": [
+    "a duplicate survives --changed when any of its files changed > reports when only the SECOND file changed — the paste that was invisible"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/pair",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0239-wU4Xse/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/pair"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "fef29fcda9ef6aa9",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/pair",
+     "severity": "error",
+     "element": "alpha",
+     "file": "/tmp/eess-0239-wU4Xse/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "alpha (/tmp/eess-0239-wU4Xse/a.ts:2) is 100% similar to bravo (/tmp/eess-0239-wU4Xse/b.ts:2) — 1 varying axis: alphaTotal -> bravoTotal",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0239-wU4Xse/b.ts"
+     ]
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0239-wU4Xse/a.ts#alpha::/tmp/eess-0239-wU4Xse/b.ts#bravo"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a duplicate survives --changed when any of its files changed > reports when only the SECOND file changed — the paste that was invisible"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a duplicate survives --changed when any of its files changed > reports when only the SECOND file changed — the paste that was invisible": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "26e977d568b0",
+   "tests": [
+    "a duplicate survives --changed when any of its files changed > reports when only the anchor file changed, as it always did"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/pair",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0239-w8b65l/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/pair"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "55ed16c2792778f5",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/pair",
+     "severity": "error",
+     "element": "alpha",
+     "file": "/tmp/eess-0239-w8b65l/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "alpha (/tmp/eess-0239-w8b65l/a.ts:2) is 100% similar to bravo (/tmp/eess-0239-w8b65l/b.ts:2) — 1 varying axis: alphaTotal -> bravoTotal",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0239-w8b65l/b.ts"
+     ]
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0239-w8b65l/a.ts#alpha::/tmp/eess-0239-w8b65l/b.ts#bravo"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a duplicate survives --changed when any of its files changed > reports when only the anchor file changed, as it always did"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a duplicate survives --changed when any of its files changed > reports when only the anchor file changed, as it always did": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7cc7dce8f119",
+   "tests": [
+    "a duplicate survives --changed when any of its files changed > a cluster of three names all three files, so no member is invisible"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/family",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0239-cynCEh/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/family"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6d86142da47b0303",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/family",
+     "severity": "error",
+     "element": "alpha",
+     "file": "/tmp/eess-0239-cynCEh/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "alpha (/tmp/eess-0239-cynCEh/a.ts:2) is up to 100% similar to 2 other bodies: bravo (/tmp/eess-0239-cynCEh/b.ts:2), charlie (/tmp/eess-0239-cynCEh/c.ts:2) — 1 varying axis: alphaTotal -> bravoTotal",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0239-cynCEh/b.ts",
+      "/tmp/eess-0239-cynCEh/c.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-cluster::/tmp/eess-0239-cynCEh/a.ts#alpha::/tmp/eess-0239-cynCEh/b.ts#bravo::/tmp/eess-0239-cynCEh/c.ts#charlie"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a duplicate survives --changed when any of its files changed > a cluster of three names all three files, so no member is invisible"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a duplicate survives --changed when any of its files changed > a cluster of three names all three files, so no member is invisible": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e1386175d6a0",
+   "tests": [
+    "a duplicate survives --changed when any of its files changed > CONTROL — an unrelated changed file does not keep it, so the filter still filters"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/pair",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0239-gGsTk6/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/pair"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d9a7b0fc0bcef7be",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/pair",
+     "severity": "error",
+     "element": "alpha",
+     "file": "/tmp/eess-0239-gGsTk6/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "alpha (/tmp/eess-0239-gGsTk6/a.ts:2) is 100% similar to bravo (/tmp/eess-0239-gGsTk6/b.ts:2) — 1 varying axis: alphaTotal -> bravoTotal",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0239-gGsTk6/b.ts"
+     ]
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0239-gGsTk6/a.ts#alpha::/tmp/eess-0239-gGsTk6/b.ts#bravo"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a duplicate survives --changed when any of its files changed > CONTROL — an unrelated changed file does not keep it, so the filter still filters"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a duplicate survives --changed when any of its files changed > CONTROL — an unrelated changed file does not keep it, so the filter still filters": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "71681f1e7f27",
+   "tests": [
+    "a duplicate survives --changed when any of its files changed > reports once, not once per file, when every file changed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/family",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0239-RrLTqJ/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/family"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "07c6d362b5d26249",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/family",
+     "severity": "error",
+     "element": "alpha",
+     "file": "/tmp/eess-0239-RrLTqJ/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "alpha (/tmp/eess-0239-RrLTqJ/a.ts:2) is up to 100% similar to 2 other bodies: bravo (/tmp/eess-0239-RrLTqJ/b.ts:2), charlie (/tmp/eess-0239-RrLTqJ/c.ts:2) — 1 varying axis: alphaTotal -> bravoTotal",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0239-RrLTqJ/b.ts",
+      "/tmp/eess-0239-RrLTqJ/c.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-cluster::/tmp/eess-0239-RrLTqJ/a.ts#alpha::/tmp/eess-0239-RrLTqJ/b.ts#bravo::/tmp/eess-0239-RrLTqJ/c.ts#charlie"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a duplicate survives --changed when any of its files changed > reports once, not once per file, when every file changed"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a duplicate survives --changed when any of its files changed > reports once, not once per file, when every file changed": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "994d177509c3",
+   "tests": [
+    "a duplicate survives --changed when any of its files changed > reaches a consumer through --format json, or the advice to read it is impossible"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/pair",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0239-PxT8TP/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/pair"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "76f84b8fafbac564",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/pair",
+     "severity": "error",
+     "element": "alpha",
+     "file": "/tmp/eess-0239-PxT8TP/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "alpha (/tmp/eess-0239-PxT8TP/a.ts:2) is 100% similar to bravo (/tmp/eess-0239-PxT8TP/b.ts:2) — 1 varying axis: alphaTotal -> bravoTotal",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0239-PxT8TP/b.ts"
+     ]
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0239-PxT8TP/a.ts#alpha::/tmp/eess-0239-PxT8TP/b.ts#bravo"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a duplicate survives --changed when any of its files changed > reaches a consumer through --format json, or the advice to read it is impossible"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a duplicate survives --changed when any of its files changed > reaches a consumer through --format json, or the advice to read it is impossible": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "a duplicate survives --changed when any of its files changed > reports when only the SECOND file changed — the paste that was invisible": [
+   "method DiffFilter.filterToChanged"
+  ],
+  "a duplicate survives --changed when any of its files changed > reports when only the anchor file changed, as it always did": [
+   "method DiffFilter.filterToChanged"
+  ],
+  "a duplicate survives --changed when any of its files changed > a cluster of three names all three files, so no member is invisible": [
+   "method DiffFilter.filterToChanged"
+  ],
+  "a duplicate survives --changed when any of its files changed > CONTROL — an unrelated changed file does not keep it, so the filter still filters": [
+   "method DiffFilter.filterToChanged"
+  ],
+  "a duplicate survives --changed when any of its files changed > reports once, not once per file, when every file changed": [
+   "method DiffFilter.filterToChanged"
+  ],
+  "a duplicate survives --changed when any of its files changed > reaches a consumer through --format json, or the advice to read it is impossible": [
+   "fn core:format-json.js#formatViolationsJson"
+  ]
+ }
+}

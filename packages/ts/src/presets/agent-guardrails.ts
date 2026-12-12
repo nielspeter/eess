@@ -7,12 +7,10 @@ import { modules } from '../builders/module-rule-builder.js'
 import type { ModuleRuleBuilder } from '../builders/module-rule-builder.js'
 import { resideInFile } from '../predicates/identity.js'
 import { not, or } from '../core/combinators.js'
-import { isProjectRelative } from '../core/project-relative.js'
-import { isDeadSite } from '../core/glob-evaluator.js'
+import { nativeTsCall } from '../native-call.js'
 import { pathUniverse } from '../core/path-universe.js'
 import type { ArchViolation } from '@nielspeter/eess'
-import { collectResult } from '@nielspeter/eess'
-import { UNSUPPRESSABLE } from '@nielspeter/eess/internal'
+import { nativeCalled, isRecord, nativePassed } from '@nielspeter/eess/internal'
 import { call } from '../helpers/matchers.js'
 import { moduleNoGenericErrors } from '../rules/errors.js'
 import { moduleNotContain } from '../conditions/body-analysis-module.js'
@@ -28,6 +26,7 @@ import {
   presetDeclarationSpelling,
   declaredEmptyFindings,
   assertEnabled,
+  configurationFinding,
   deliver,
 } from './shared.js'
 import type { RuleSeverity } from './shared.js'
@@ -205,205 +204,216 @@ export function agentGuardrails(
   p: ArchProject,
   options: AgentGuardrailsOptions,
 ): RuleBuilderLike[] | CollectResult {
-  // Plan 0100's `attempted`: the ids the caller's OPTIONS ask for, before any
-  // override is consulted — every rule this preset can build sits behind an
-  // optional flag, so this can legitimately be `[]` (nothing was ever enabled).
-  // NOT what override validation uses below — see `knownOverrideIds`'s own doc.
-  const attempted = collectRuleIds(options)
-  const knownIds = knownOverrideIds(options)
-  validateOverrides(options.overrides, knownIds)
-  const overrideProblems = overrideFindings(options.overrides, knownIds)
+  return nativeCalled(
+    'agentGuardrails',
+    '@nielspeter/eess-ts/presets',
+    nativePassed([p, options]),
+    () => {
+      // Plan 0100's `attempted`: the ids the caller's OPTIONS ask for, before any
+      // override is consulted — every rule this preset can build sits behind an
+      // optional flag, so this can legitimately be `[]` (nothing was ever enabled).
+      // NOT what override validation uses below — see `knownOverrideIds`'s own doc.
+      const attempted = collectRuleIds(options)
+      const knownIds = knownOverrideIds(options)
+      validateOverrides(options.overrides, knownIds)
+      const overrideProblems = overrideFindings(options.overrides, knownIds)
 
-  const builders: RuleBuilderLike[] = []
-  // Recorded HERE, at the one place a rule is actually built — the same argument
-  // `collectRule` makes for its `constructed` parameter ("the known-id list
-  // cannot answer this"). Deriving it instead from `collectRuleIds()` filtered by
-  // severity restates the construction conditionals a second time; the two agree
-  // today only because they are kept in step by hand, and the first rule added to
-  // one and not the other makes a declaration bind to a rule that was never built.
-  const constructed: string[] = []
-  const push = (
-    builder: FunctionRuleBuilder | DuplicateBodiesBuilder | ModuleRuleBuilder,
-    meta: RuleMetadata & { id: string },
-    def: 'error' | 'warn',
-  ): void => {
-    const sev = lookup(options.overrides, meta.id) ?? def
-    // Plan 0089's carrier, applied here as well as in `collectRule` — this
-    // preset builds through its own helper, and a carrier that reached only the
-    // shared path would cover the families someone remembered.
-    if (sev !== 'off') {
-      constructed.push(meta.id)
-      builders.push(
-        declareEmptyIfListed(
-          builder
-            .rule({ ...meta, declarationSpelling: presetDeclarationSpelling(meta.id) })
-            .asSeverity(sev),
-          meta.id,
-          options,
-        ),
+      const builders: RuleBuilderLike[] = []
+      // Recorded HERE, at the one place a rule is actually built — the same argument
+      // `collectRule` makes for its `constructed` parameter ("the known-id list
+      // cannot answer this"). Deriving it instead from `collectRuleIds()` filtered by
+      // severity restates the construction conditionals a second time; the two agree
+      // today only because they are kept in step by hand, and the first rule added to
+      // one and not the other makes a declaration bind to a rule that was never built.
+      const constructed: string[] = []
+      const push = (
+        builder: FunctionRuleBuilder | DuplicateBodiesBuilder | ModuleRuleBuilder,
+        meta: RuleMetadata & { id: string },
+        def: 'error' | 'warn',
+      ): void => {
+        const sev = lookup(options.overrides, meta.id) ?? def
+        // Plan 0089's carrier, applied here as well as in `collectRule` — this
+        // preset builds through its own helper, and a carrier that reached only the
+        // shared path would cover the families someone remembered.
+        if (sev !== 'off') {
+          constructed.push(meta.id)
+          builders.push(
+            declareEmptyIfListed(
+              builder
+                .rule({ ...meta, declarationSpelling: presetDeclarationSpelling(meta.id) })
+                .asSeverity(sev),
+              meta.id,
+              options,
+            ),
+          )
+        }
+      }
+
+      for (const api of options.noInlineLogic ?? []) {
+        // `modules()`, not `functions()` — bug 0337, applying bug 0333's ruling to this
+        // preset: each rule reads the broadest subject its condition has a variant for,
+        // and exactly one, because the subject kinds nest. `moduleNotContain` reads the
+        // whole file, so a bare top-level call, one in a class's static block and one in
+        // a field initializer are reported — measured silent before this, under a rule
+        // the adopter had named `eval`.
+        push(
+          modules(p)
+            .that()
+            .resideInFile(options.src)
+            .should()
+            .satisfy(moduleNotContain(call(api))),
+          {
+            id: `preset/agent/no-inline-logic/${api}`,
+            // NOT "inline in a function" — this rule reads the whole file since bug
+            // 0337, so a top-level call would have rendered with a rationale naming a
+            // construct the code does not contain. `because` is surfaced on every
+            // violation and is the agent-actionable half, so a wrong one sends the
+            // author to the wrong place. It is not hashed (`hashViolation` composes
+            // `rule::subjectOf`), so correcting it moves no adopter's baseline entry.
+            because: `an inline ${api} call is logic that belongs behind a named helper`,
+            suggestion: `extract the ${api} call into a named helper function`,
+            imperative: `Do NOT call ${api} inline — extract it behind a named helper`,
+          },
+          'error',
+        )
+      }
+
+      if (options.noGenericErrors) {
+        // `modules()` too, and the reason is this rule's OWN wording: its imperative is
+        // "Do NOT throw new Error()", not "…in a function", so a throw at module scope
+        // or in a static block was a false green against the rule as written (bug 0337).
+        // That test — does the rule's own imperative claim more than its subject reads —
+        // is what puts this rule in scope and leaves `no-stubs` out of it.
+        push(
+          modules(p).that().resideInFile(options.src).should().satisfy(moduleNoGenericErrors()),
+          {
+            id: 'preset/agent/no-generic-errors',
+            because: 'a generic Error loses the type/context callers need to handle it',
+            suggestion: 'throw a domain-specific error (NotFoundError, ValidationError, …)',
+            imperative: 'Do NOT throw new Error() — throw a domain-specific error class',
+          },
+          'error',
+        )
+      }
+
+      // `functions()`, deliberately, and bug 0337 measured the case for leaving it:
+      // a `// TODO` at the end of a file or above a class IS unreported. That is not a
+      // false green, because this rule's imperative says "in a function body" — the
+      // wording and the reading agree. Widening it would be new coverage under an
+      // existing id, which is a different change with its own adopter cost.
+      if (options.noStubs) {
+        push(
+          functions(p, COLLECT_ALL)
+            .that()
+            .resideInFile(options.src)
+            .should()
+            .satisfy(noStubComments()),
+          {
+            id: 'preset/agent/no-stubs',
+            because: 'stub comments (TODO/FIXME/"not implemented") ship unfinished work',
+            suggestion: 'implement the body or remove the stub before committing',
+            imperative:
+              'Do NOT leave stub comments (TODO/FIXME/"not implemented") in a function body',
+          },
+          'error',
+        )
+      }
+
+      // `functions()`, per bug 0333's ruling: an empty body is a fact about a function
+      // and has no meaning at module scope.
+      if (options.noEmptyBodies) {
+        push(
+          functions(p, COLLECT_ALL)
+            .that()
+            .resideInFile(options.src)
+            .should()
+            .satisfy(noEmptyBodies()),
+          {
+            id: 'preset/agent/no-empty-bodies',
+            because: 'an empty function body is almost always an unfinished stub',
+            suggestion: 'implement the body — every function must have at least one statement',
+            imperative: 'Do NOT leave a function body empty',
+          },
+          'error',
+        )
+      }
+
+      if (options.noCopyPaste) {
+        push(
+          smells.duplicateBodies(p).withMinSimilarity(0.9),
+          {
+            id: 'preset/agent/no-copy-paste',
+            because: 'near-identical bodies are copy-paste instead of reuse',
+            suggestion: 'extract the shared logic into one function',
+            imperative: 'Do NOT duplicate a function body — extract the shared logic',
+          },
+          'warn',
+        )
+      }
+
+      if (options.noVerdictOutsideRules) {
+        // The exemption EXTENDS the default; an adopter naming `scripts/**` must not
+        // lose `*.rules.ts` by doing so.
+        const ruleFiles = [...DEFAULT_RULE_FILES, ...(options.ruleFiles ?? [])]
+        push(
+          modules(p)
+            .that()
+            .resideInFile(options.src)
+            .and()
+            // `not(or(...))` rather than a `notResideInFile` the builder does not
+            // have. Both combinators compose the globs their inputs declare, so the
+            // exclusion is a declared site rather than an opaque one — it just is
+            // not a site the dead-glob pipeline will ever call a fault, which is
+            // what `ruleFilesFindings` below exists for.
+            .satisfy(not(or(...ruleFiles.map((glob) => resideInFile(glob)))))
+            .should()
+            .onlyHaveTypeImportsFrom(...EESS_PACKAGES)
+            .andShould()
+            .notContain(call(EMITTERS)),
+          {
+            id: 'preset/agent/no-verdict-outside-rules',
+            because:
+              'outside a rule file nothing counts what was examined, so a pass there is a claim with ' +
+              'no evidence — a loop that skips every item looks identical to one that checked them all',
+            // The remedy must NOT lead with "move it into a *.rules.ts file": the
+            // same hand-written loop moved there is inside the exemption and green,
+            // so an agent following that Fix line would un-detect the problem rather
+            // than remediate it (ADR-009 rule 2).
+            suggestion:
+              'express the check as a Condition and reach the verdict through a builder (.check(), or ' +
+              'a preset), so the evidence floor sees it; moving the same loop into a *.rules.ts file ' +
+              'hides it, it does not fix it. If this module is a gate script that finishes through an ' +
+              'emitter, name it in ruleFiles',
+            imperative:
+              'Do NOT import eess as a value (only `import type`), or call ' +
+              'finishPreset/reportViolations, outside a rule file, a test, or a file listed in ' +
+              'ruleFiles — and inside one, reach the verdict through a builder, never a hand-written ' +
+              'loop: a green built by hand certifies nothing',
+          },
+          'error',
+        )
+      }
+
+      // Unknown override keys FIRST: they say the configuration is wrong, which
+      // the reader needs before any finding produced under it (bug 0038).
+      // `constructed` is recorded at the `push` site above, not re-derived here.
+      const otherFindings = [
+        ...overrideProblems,
+        ...declaredEmptyFindings(options.expectEmpty, constructed),
+        ...ruleFilesFindings(p, options),
+      ]
+      return deliver(
+        [
+          ...otherFindings,
+          // Plan 0100, LAST of the config-findings: only when nothing else above
+          // already explains the empty result (an unknown override key, an unbound
+          // `expectEmpty`) does "no rule was ever enabled" get to be the diagnosis.
+          ...assertEnabled(attempted, otherFindings, 'preset/agent/constructs-nothing'),
+          ...builders,
+        ],
+        options,
       )
-    }
-  }
-
-  for (const api of options.noInlineLogic ?? []) {
-    // `modules()`, not `functions()` — bug 0337, applying bug 0333's ruling to this
-    // preset: each rule reads the broadest subject its condition has a variant for,
-    // and exactly one, because the subject kinds nest. `moduleNotContain` reads the
-    // whole file, so a bare top-level call, one in a class's static block and one in
-    // a field initializer are reported — measured silent before this, under a rule
-    // the adopter had named `eval`.
-    push(
-      modules(p)
-        .that()
-        .resideInFile(options.src)
-        .should()
-        .satisfy(moduleNotContain(call(api))),
-      {
-        id: `preset/agent/no-inline-logic/${api}`,
-        // NOT "inline in a function" — this rule reads the whole file since bug
-        // 0337, so a top-level call would have rendered with a rationale naming a
-        // construct the code does not contain. `because` is surfaced on every
-        // violation and is the agent-actionable half, so a wrong one sends the
-        // author to the wrong place. It is not hashed (`hashViolation` composes
-        // `rule::subjectOf`), so correcting it moves no adopter's baseline entry.
-        because: `an inline ${api} call is logic that belongs behind a named helper`,
-        suggestion: `extract the ${api} call into a named helper function`,
-        imperative: `Do NOT call ${api} inline — extract it behind a named helper`,
-      },
-      'error',
-    )
-  }
-
-  if (options.noGenericErrors) {
-    // `modules()` too, and the reason is this rule's OWN wording: its imperative is
-    // "Do NOT throw new Error()", not "…in a function", so a throw at module scope
-    // or in a static block was a false green against the rule as written (bug 0337).
-    // That test — does the rule's own imperative claim more than its subject reads —
-    // is what puts this rule in scope and leaves `no-stubs` out of it.
-    push(
-      modules(p).that().resideInFile(options.src).should().satisfy(moduleNoGenericErrors()),
-      {
-        id: 'preset/agent/no-generic-errors',
-        because: 'a generic Error loses the type/context callers need to handle it',
-        suggestion: 'throw a domain-specific error (NotFoundError, ValidationError, …)',
-        imperative: 'Do NOT throw new Error() — throw a domain-specific error class',
-      },
-      'error',
-    )
-  }
-
-  // `functions()`, deliberately, and bug 0337 measured the case for leaving it:
-  // a `// TODO` at the end of a file or above a class IS unreported. That is not a
-  // false green, because this rule's imperative says "in a function body" — the
-  // wording and the reading agree. Widening it would be new coverage under an
-  // existing id, which is a different change with its own adopter cost.
-  if (options.noStubs) {
-    push(
-      functions(p, COLLECT_ALL).that().resideInFile(options.src).should().satisfy(noStubComments()),
-      {
-        id: 'preset/agent/no-stubs',
-        because: 'stub comments (TODO/FIXME/"not implemented") ship unfinished work',
-        suggestion: 'implement the body or remove the stub before committing',
-        imperative: 'Do NOT leave stub comments (TODO/FIXME/"not implemented") in a function body',
-      },
-      'error',
-    )
-  }
-
-  // `functions()`, per bug 0333's ruling: an empty body is a fact about a function
-  // and has no meaning at module scope.
-  if (options.noEmptyBodies) {
-    push(
-      functions(p, COLLECT_ALL).that().resideInFile(options.src).should().satisfy(noEmptyBodies()),
-      {
-        id: 'preset/agent/no-empty-bodies',
-        because: 'an empty function body is almost always an unfinished stub',
-        suggestion: 'implement the body — every function must have at least one statement',
-        imperative: 'Do NOT leave a function body empty',
-      },
-      'error',
-    )
-  }
-
-  if (options.noCopyPaste) {
-    push(
-      smells.duplicateBodies(p).withMinSimilarity(0.9),
-      {
-        id: 'preset/agent/no-copy-paste',
-        because: 'near-identical bodies are copy-paste instead of reuse',
-        suggestion: 'extract the shared logic into one function',
-        imperative: 'Do NOT duplicate a function body — extract the shared logic',
-      },
-      'warn',
-    )
-  }
-
-  if (options.noVerdictOutsideRules) {
-    // The exemption EXTENDS the default; an adopter naming `scripts/**` must not
-    // lose `*.rules.ts` by doing so.
-    const ruleFiles = [...DEFAULT_RULE_FILES, ...(options.ruleFiles ?? [])]
-    push(
-      modules(p)
-        .that()
-        .resideInFile(options.src)
-        .and()
-        // `not(or(...))` rather than a `notResideInFile` the builder does not
-        // have. Both combinators compose the globs their inputs declare, so the
-        // exclusion is a declared site rather than an opaque one — it just is
-        // not a site the dead-glob pipeline will ever call a fault, which is
-        // what `ruleFilesFindings` below exists for.
-        .satisfy(not(or(...ruleFiles.map((glob) => resideInFile(glob)))))
-        .should()
-        .onlyHaveTypeImportsFrom(...EESS_PACKAGES)
-        .andShould()
-        .notContain(call(EMITTERS)),
-      {
-        id: 'preset/agent/no-verdict-outside-rules',
-        because:
-          'outside a rule file nothing counts what was examined, so a pass there is a claim with ' +
-          'no evidence — a loop that skips every item looks identical to one that checked them all',
-        // The remedy must NOT lead with "move it into a *.rules.ts file": the
-        // same hand-written loop moved there is inside the exemption and green,
-        // so an agent following that Fix line would un-detect the problem rather
-        // than remediate it (ADR-009 rule 2).
-        suggestion:
-          'express the check as a Condition and reach the verdict through a builder (.check(), or ' +
-          'a preset), so the evidence floor sees it; moving the same loop into a *.rules.ts file ' +
-          'hides it, it does not fix it. If this module is a gate script that finishes through an ' +
-          'emitter, name it in ruleFiles',
-        imperative:
-          'Do NOT import eess as a value (only `import type`), or call ' +
-          'finishPreset/reportViolations, outside a rule file, a test, or a file listed in ' +
-          'ruleFiles — and inside one, reach the verdict through a builder, never a hand-written ' +
-          'loop: a green built by hand certifies nothing',
-      },
-      'error',
-    )
-  }
-
-  // Unknown override keys FIRST: they say the configuration is wrong, which
-  // the reader needs before any finding produced under it (bug 0038).
-  // `constructed` is recorded at the `push` site above, not re-derived here.
-  const otherFindings = [
-    ...overrideProblems,
-    ...declaredEmptyFindings(options.expectEmpty, constructed),
-    ...ruleFilesFindings(p, options),
-  ]
-  return deliver(
-    [
-      ...otherFindings,
-      // Plan 0100, LAST of the config-findings: only when nothing else above
-      // already explains the empty result (an unknown override key, an unbound
-      // `expectEmpty`) does "no rule was ever enabled" get to be the diagnosis.
-      ...assertEnabled(attempted, otherFindings, {
-        id: 'preset/agent/constructs-nothing',
-        presetName: 'agentGuardrails',
-        optionsHint:
-          'noInlineLogic, noGenericErrors, noStubs, noEmptyBodies, noCopyPaste, noVerdictOutsideRules',
-      }),
-      ...builders,
-    ],
-    options,
+    },
   )
 }
 
@@ -512,65 +522,29 @@ function ruleFilesFindings(p: ArchProject, options: AgentGuardrailsOptions): Rul
   const declared = options.ruleFiles ?? []
   if (declared.length === 0) return []
 
-  const universe = pathUniverse(p)
-  // Asked at POSITIVE polarity and `position: 'discovery'`, deliberately. In the
-  // rule this same glob sits negated inside an exclusion, where `isDeadSite`
-  // answers `false` by design (twice over). Here the question is the honest one:
-  // "does this glob, by itself, match anything?"
-  //
-  // **`base` is DERIVED, not hard-coded, and that is the whole correctness of
-  // this check.** An architect review measured what a hard-coded
-  // `base: 'absolute'` did: `ruleFiles: ['gates/**']` genuinely exempted
-  // `gates/check-corpus.ts` — `resideInFile` falls back to matching the path
-  // relative to the tsconfig root for an unanchored glob (plan 0067 C) — while
-  // this producer reported "matches no file in this project, so it exempts
-  // nothing" about the same string. Both in one run. That is two derivations
-  // disagreeing about one glob, which is the failure this project spends most
-  // of its guards on, and the remedy it printed told the adopter to WIDEN a
-  // correctly-scoped exemption to silence a finding that was wrong.
-  //
-  // So the derivation is `resideInFile`'s own, taken from the same helper: the
-  // exemption is applied through `resideInFile(glob)` a few lines above, and this
-  // declares the base that predicate declares. Bug 0339 widened what
-  // `resideInFile` MATCHES against (a `'**\/'`-led glob reads the root-relative
-  // view too) without widening what it DECLARES, because the anchor check is a
-  // no-op for an anchored glob and widening it would make the `unanchored` fault
-  // unreachable. The two derivations must not drift, which is what the paragraph
-  // above is about.
-  const dead = declared.filter((glob) =>
-    isDeadSite(
-      {
-        glob,
-        kind: 'file-path',
-        base: isProjectRelative(glob) ? 'normalized' : 'absolute',
-        position: 'discovery',
-        origin: `ruleFiles entry "${glob}"`,
-      },
-      universe,
-    ),
-  )
-  if (dead.length === 0) return []
+  // Which entries match no file, and each one's finding, are the engine's (finding 5320): each glob
+  // asked at POSITIVE polarity and `position: 'discovery'`, deliberately. In the rule this same glob
+  // sits negated inside an exclusion, where `isDeadSite` answers `false` by design (twice over).
+  // Here the question is the honest one: "does this glob, by itself, match anything?" Its `base` is
+  // DERIVED, as `resideInFile` declares it (`isProjectRelative(glob)`: `normalized`, else
+  // `absolute`), not hard-coded: an architect review measured a hard-coded `base: 'absolute'`
+  // reporting "matches no file" about `ruleFiles: ['gates/**']` while `resideInFile` exempted
+  // `gates/check-corpus.ts` with the same string, in one run.
+  const found = nativeTsCall('ruleFilesFindings', [declared, pathUniverse(p)])
+  const violations: ArchViolation[] = Array.isArray(found) ? found.filter(isViolation) : []
+  if (violations.length === 0) return []
+  // Its text is the expansion's, as every configuration finding of a preset (finding 6013).
+  return configurationFinding(violations.map((v) => v.ruleId ?? v.rule))
+}
 
-  const violations: ArchViolation[] = dead.map((glob) => ({
-    rule: `preset ruleFiles '${glob}'`,
-    ruleId: 'preset/agent/rule-files-matches-nothing',
-    element: glob,
-    file: '',
-    line: 0,
-    message: `ruleFiles entry '${glob}' matches no file in this project, so it exempts nothing.`,
-    because:
-      'an exemption that exempts nothing is not a weaker exemption, it is a typo — and the rule ' +
-      'it was meant to quiet will red the very files the entry names, sending the reader back to ' +
-      'a list that already says what they meant',
-    suggestion:
-      `Correct the glob or remove it. An unanchored glob like 'scripts/**' is matched ` +
-      `against the path relative to your tsconfig root, so it is already correct for a ` +
-      `top-level directory; '**/scripts/**' matches one at any depth. Check the spelling ` +
-      `and the depth before widening. ` +
-      UNSUPPRESSABLE,
-    bypassFilters: true,
-  }))
-  // `examined: 0` and honest: a CONFIGURATION finding, not a rule that examined
-  // units. The receipt carries a violation, so ADR-014 §4 passes it through.
-  return [{ violations: () => collectResult(violations, { examined: 0 }) }]
+/** A finding as the engine answers it: the shape of `ArchViolation`, checked where it is read. */
+function isViolation(v: unknown): v is ArchViolation {
+  return (
+    isRecord(v) &&
+    typeof v['rule'] === 'string' &&
+    typeof v['element'] === 'string' &&
+    typeof v['file'] === 'string' &&
+    typeof v['line'] === 'number' &&
+    typeof v['message'] === 'string'
+  )
 }

@@ -44,6 +44,11 @@ one with a measured consequence.
 
 ## Root cause
 
+At the native cutover the test globs are one constant in eess-ts-native
+(`crates/eess-ts-native/src/smells.rs`, about line 35, `TESTS`, used about lines 152 and 899), still
+`*.test.ts`, `*.spec.ts`, `__tests__`; `packages/ts/src/smells/sibling-files.ts` is removed and
+`duplicate-bodies.ts` is a call into the engine, so the fix is that one constant.
+
 The glob list was written for a `.ts`-only corpus and never widened. The
 detector itself does read `.tsx` — `project()` loads whatever the tsconfig
 includes — so the collector and the ignore-filter disagree about what a source

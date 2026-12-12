@@ -1,0 +1,816 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "getElementName",
+ "projects": {
+  "3d249e446fadae3c": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "class MyClass {}"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "f3c676f1b24540f3": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "class Foo { bar = 1 as number; }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "bf98129dccb4eaf9": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "function doStuff() {}"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "8d7eaed8aeb8164a": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "class Svc { set value(v: unknown) { const x = v as string; } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "2f4386560fe96ac6": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "class Svc { run() { const cb = () => { const x = 1 as number; }; } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "9901f3ed44aac51f": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "class A {}\nclass B {}\nclass C {}"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "a63ee662f3879697": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+  },
+  "9707335573e8df71": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "const myVar = 42"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "100f2772fd5f59a2": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "class Svc { get value() { return 1 as number; } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "e5fbab47762dc69c": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "1 + 2"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "dc86909463b42180": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "class Foo {}"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "b2a3f0e20ff8da3e": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "const handler = () => { const x = 1 as number; }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "ff660bddc901d86c": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "class Config { constructor() { const x = 1 as number; } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "693ed8dee75d7854": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "function handler() { const x = 1 as number; }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "31e81d1785e26b68": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "const handler = function() { const x = 1 as number; }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "955f8122e56cb737": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "export default class { doWork() { const x = 1 as number; } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "fe2de0787bd49490": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "class MyService { doWork() { const x = 1 as number; } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "09948539b297",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName returns class name"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/t.ts",
+     "start": 0,
+     "end": 16,
+     "line": 1,
+     "name": "MyClass"
+    }
+   ],
+   "output": "MyClass",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "3d249e446fadae3c"
+   ]
+  },
+  {
+   "key": "0d11a4306e59",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName handles property initializers: ClassName.propName"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "AsExpression",
+     "file": "/t.ts",
+     "start": 18,
+     "end": 29,
+     "line": 1
+    }
+   ],
+   "output": "Foo.bar",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f3c676f1b24540f3"
+   ]
+  },
+  {
+   "key": "1356cd6693b8",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName returns function name"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "FunctionDeclaration",
+     "file": "/t.ts",
+     "start": 0,
+     "end": 21,
+     "line": 1,
+     "name": "doStuff"
+    }
+   ],
+   "output": "doStuff",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "bf98129dccb4eaf9"
+   ]
+  },
+  {
+   "key": "44e5e8e980e0",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName handles setters: ClassName.setterName"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "AsExpression",
+     "file": "/t.ts",
+     "start": 46,
+     "end": 57,
+     "line": 1
+    }
+   ],
+   "output": "Svc.value",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "8d7eaed8aeb8164a"
+   ]
+  },
+  {
+   "key": "4bfa962bfc60",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName handles arrow functions inside class methods"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "AsExpression",
+     "file": "/t.ts",
+     "start": 49,
+     "end": 60,
+     "line": 1
+    }
+   ],
+   "output": "Svc.run.cb",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "2f4386560fe96ac6"
+   ]
+  },
+  {
+   "key": "567653fa772c",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > returns violation for each existing element"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/t.ts",
+     "start": 0,
+     "end": 10,
+     "line": 1,
+     "name": "A"
+    }
+   ],
+   "output": "A",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "9901f3ed44aac51f"
+   ]
+  },
+  {
+   "key": "6e133c1a2fe9",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "against PoC fixtures > notExist with PoC routes"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "FunctionDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "start": 288,
+     "end": 518,
+     "line": 8,
+     "name": "parseBarOrder"
+    }
+   ],
+   "output": "parseBarOrder",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a63ee662f3879697"
+   ]
+  },
+  {
+   "key": "79524b79e9c9",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "against PoC fixtures > notExist with PoC routes"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "FunctionDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "start": 50,
+     "end": 286,
+     "line": 2,
+     "name": "parseFooOrder"
+    }
+   ],
+   "output": "parseFooOrder",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a63ee662f3879697"
+   ]
+  },
+  {
+   "key": "80e94ee1f436",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName returns variable name"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "VariableDeclaration",
+     "file": "/t.ts",
+     "start": 6,
+     "end": 16,
+     "line": 1,
+     "name": "myVar"
+    }
+   ],
+   "output": "myVar",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "9707335573e8df71"
+   ]
+  },
+  {
+   "key": "841b4f047fb6",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName handles getters: ClassName.getterName"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "AsExpression",
+     "file": "/t.ts",
+     "start": 33,
+     "end": 44,
+     "line": 1
+    }
+   ],
+   "output": "Svc.value",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "100f2772fd5f59a2"
+   ]
+  },
+  {
+   "key": "871e817dbe16",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName falls back to kind name for top-level nodes"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ExpressionStatement",
+     "file": "/t.ts",
+     "start": 0,
+     "end": 5,
+     "line": 1
+    }
+   ],
+   "output": "ExpressionStatement",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "e5fbab47762dc69c"
+   ]
+  },
+  {
+   "key": "9675f3510391",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > violation message says \"should not exist\""
+    },
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > includes because in violations when provided"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/t.ts",
+     "start": 0,
+     "end": 12,
+     "line": 1,
+     "name": "Foo"
+    }
+   ],
+   "output": "Foo",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "dc86909463b42180"
+   ]
+  },
+  {
+   "key": "b5827b9258b8",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName handles arrow functions assigned to variables"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "AsExpression",
+     "file": "/t.ts",
+     "start": 34,
+     "end": 45,
+     "line": 1
+    }
+   ],
+   "output": "handler",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "b2a3f0e20ff8da3e"
+   ]
+  },
+  {
+   "key": "bce925d61b45",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > returns violation for each existing element"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/t.ts",
+     "start": 22,
+     "end": 32,
+     "line": 3,
+     "name": "C"
+    }
+   ],
+   "output": "C",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "9901f3ed44aac51f"
+   ]
+  },
+  {
+   "key": "c3660b478023",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName handles getters: ClassName.getterName"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "GetAccessor",
+     "file": "/t.ts",
+     "start": 12,
+     "end": 47,
+     "line": 1,
+     "name": "value"
+    }
+   ],
+   "output": "value",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "100f2772fd5f59a2"
+   ]
+  },
+  {
+   "key": "c8eb26e772fd",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName handles constructors: ClassName.constructor"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "AsExpression",
+     "file": "/t.ts",
+     "start": 41,
+     "end": 52,
+     "line": 1
+    }
+   ],
+   "output": "Config.constructor",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "ff660bddc901d86c"
+   ]
+  },
+  {
+   "key": "cd51f3f2aedb",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName handles constructors: ClassName.constructor"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "Constructor",
+     "file": "/t.ts",
+     "start": 15,
+     "end": 55,
+     "line": 1
+    }
+   ],
+   "output": "constructor",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "ff660bddc901d86c"
+   ]
+  },
+  {
+   "key": "e1c2180004a4",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "notExist() > returns violation for each existing element"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/t.ts",
+     "start": 11,
+     "end": 21,
+     "line": 2,
+     "name": "B"
+    }
+   ],
+   "output": "B",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "9901f3ed44aac51f"
+   ]
+  },
+  {
+   "key": "e68facdbe3d9",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName returns function name for inner nodes in standalone functions"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "AsExpression",
+     "file": "/t.ts",
+     "start": 31,
+     "end": 42,
+     "line": 1
+    }
+   ],
+   "output": "handler",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "693ed8dee75d7854"
+   ]
+  },
+  {
+   "key": "eb80a71fa675",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName handles setters: ClassName.setterName"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "SetAccessor",
+     "file": "/t.ts",
+     "start": 12,
+     "end": 60,
+     "line": 1,
+     "name": "value"
+    }
+   ],
+   "output": "value",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "8d7eaed8aeb8164a"
+   ]
+  },
+  {
+   "key": "f4f6a5caebc9",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName handles function expressions assigned to variables"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "AsExpression",
+     "file": "/t.ts",
+     "start": 39,
+     "end": 50,
+     "line": 1
+    }
+   ],
+   "output": "handler",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "31e81d1785e26b68"
+   ]
+  },
+  {
+   "key": "f54291a356e8",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName handles anonymous classes: returns method name only"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "AsExpression",
+     "file": "/t.ts",
+     "start": 44,
+     "end": 55,
+     "line": 1
+    }
+   ],
+   "output": "doWork",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "955f8122e56cb737"
+   ]
+  },
+  {
+   "key": "fb087d205a13",
+   "function": "getElementName",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementName walks up to ClassName.methodName for inner nodes"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "AsExpression",
+     "file": "/t.ts",
+     "start": 39,
+     "end": 50,
+     "line": 1
+    }
+   ],
+   "output": "MyService.doWork",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "fe2de0787bd49490"
+   ]
+  }
+ ]
+}

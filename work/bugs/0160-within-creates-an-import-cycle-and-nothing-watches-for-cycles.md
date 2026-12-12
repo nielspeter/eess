@@ -69,7 +69,7 @@ The cycle itself is survivable — ESM tolerates it and nothing is currently
 broken. What is not survivable, for a product whose thesis is "drift fails the
 build", is that **the repo ships a cycle detector and does not run it on
 itself**. That is a dogfooding hole of exactly the kind
-[bug 0152](./0152-no-guardrail-against-hand-rolled-presets-recurring.md) is
+[bug 0152](./fixed/0152-no-guardrail-against-hand-rolled-presets-recurring.md) is
 about.
 
 ## Fix

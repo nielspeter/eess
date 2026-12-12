@@ -1,0 +1,1288 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/shape-presets-check.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "5e7868386557",
+   "tests": [
+    "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+    "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+    "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "runEval",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "runEval contains call to 'eval' at line 2",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "remove eval(); parse or dispatch explicitly",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts::runEval::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+     ],
+     "executions": 4,
+     "byTest": {
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing": 1,
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error": 1,
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "b90aad649dd9",
+   "tests": [
+    "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+    "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+    "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain Function constructor",
+     "ruleId": "preset/recommended/no-function-constructor",
+     "severity": "error",
+     "element": "makeFn",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "makeFn contains Function constructor at line 6",
+     "because": "the Function constructor is eval() in disguise",
+     "suggestion": "define the function directly instead of building it from a string",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts::makeFn::Function constructor#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+     ],
+     "executions": 4,
+     "byTest": {
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing": 1,
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error": 1,
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "db1e70bf3cfd",
+   "tests": [
+    "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+    "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+    "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "preset/recommended/no-silent-catch",
+     "severity": "warn",
+     "element": "swallow",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": "a silent catch hides failures",
+     "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+     "docs": null,
+     "codeFrame": "     9 | export function swallow(): void {\n    10 |   try {\n    11 |     risky()\n  > 12 |   } catch {\n    13 |     // silently swallowed\n    14 |   }\n    15 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts::swallow::silent catch#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+     ],
+     "executions": 4,
+     "byTest": {
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing": 1,
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error": 1,
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "56b420a1060d",
+   "tests": [
+    "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+    "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+    "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "noop",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/recommended/src/dangerous.ts",
+     "line": 17,
+     "kind": "violation",
+     "message": "noop has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+     ],
+     "executions": 4,
+     "byTest": {
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing": 1,
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error": 1,
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "dfe660767fa3",
+   "tests": [
+    "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+    "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+    "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "repositories": "**/repositories/**",
+        "services": "**/services/**",
+        "routes": "**/routes/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "repositories",
+        "services",
+        "routes"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [repositories, services, routes] should respect layer order [repositories -> services -> routes]",
+     "ruleId": "preset/layered/layer-order",
+     "severity": "error",
+     "element": "user-service.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"services\" imports higher layer \"repositories\" (allowed: routes)",
+     "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+     "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [repositories, services, routes] should respect layer order [repositories -> services -> routes]",
+     "ruleId": "preset/layered/layer-order",
+     "severity": "error",
+     "element": "type-only-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/type-only-route.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "Layer \"routes\" imports higher layer \"services\" (allowed: none)",
+     "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+     "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [repositories, services, routes] should respect layer order [repositories -> services -> routes]",
+     "ruleId": "preset/layered/layer-order",
+     "severity": "error",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"routes\" imports higher layer \"services\" (allowed: none)",
+     "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+     "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "services->repositories::<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::import::../repositories/user-repo.js::findUser",
+    "routes->services::<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/type-only-route.ts::import::../services/user-service.js::getUser",
+    "routes->services::<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts::import::../services/user-service.js::getUser"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+     ],
+     "executions": 4,
+     "byTest": {
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing": 1,
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error": 1,
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "04c7933eee49",
+   "tests": [
+    "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+    "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+    "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "repositories": "**/repositories/**",
+        "services": "**/services/**",
+        "routes": "**/routes/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+     ],
+     "executions": 4,
+     "byTest": {
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing": 1,
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error": 1,
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "e7e799589c29",
+   "tests": [
+    "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+    "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+    "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "preset/layered/type-imports-only",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyHaveTypeImportsFrom",
+      "args": [
+       "**/repositories/**",
+       "**/services/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/type-imports-only",
+        "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+        "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+        "imperative": "Use `import type` for cross-layer imports from this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/type-imports-only'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/routes/**\" should only have type imports from \"**/repositories/**\", \"**/services/**\"",
+     "ruleId": "preset/layered/type-imports-only",
+     "severity": "warn",
+     "element": "user-route.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "user-route.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts\" which should be a type-only import",
+     "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+     "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/presets/layered/src/routes/user-route.ts::import::<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts::getUser"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing",
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error",
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+     ],
+     "executions": 4,
+     "byTest": {
+      "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing": 1,
+      "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error": 1,
+      "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "105d101e138d",
+   "tests": [
+    "shape presets through the check pipeline (returning form) > dataLayerIsolation also flows through checkAll (another migrated preset)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/data/extend-base",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/repositories/**",
+           "repositories"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseRepository"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/data/extend-base",
+        "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+        "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+        "imperative": "Do NOT define a repository that does not extend the base repository",
+        "declarationSpelling": "expectEmpty: ['preset/data/extend-base'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/repositories/**\" or reside in folder matching \"**/repositories/**\" should extend \"BaseRepository\"",
+     "ruleId": "preset/data/extend-base",
+     "severity": "error",
+     "element": "OrderRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad-repo.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrderRepository does not extend \"BaseRepository\"",
+     "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+     "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+     "docs": null,
+     "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/repositories/**\" or reside in folder matching \"**/repositories/**\" should extend \"BaseRepository\"",
+     "ruleId": "preset/data/extend-base",
+     "severity": "error",
+     "element": "OrderRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/repositories/bad/bad-repo.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrderRepository does not extend \"BaseRepository\"",
+     "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+     "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+     "docs": null,
+     "codeFrame": "    1 | // Does not extend BaseRepository — violates extend-base\n  > 2 | export class OrderRepository {\n    3 |   findById(id: number): { id: number } {\n    4 |     return { id }\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    null,
+    "OrderRepository::OrderRepository does not extend \"BaseRepository\"#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "shape presets through the check pipeline (returning form) > dataLayerIsolation also flows through checkAll (another migrated preset)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "shape presets through the check pipeline (returning form) > dataLayerIsolation also flows through checkAll (another migrated preset)": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing": [
+   "fn ts:cli/commands/check.ts#runCheck",
+   "fn ts:presets/layered.ts#layeredArchitecture",
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error": [
+   "fn ts:core/check-all.ts#checkAll",
+   "fn ts:presets/layered.ts#layeredArchitecture",
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it": [
+   "fn ts:cli/commands/baseline.ts#runBaseline",
+   "fn ts:core/check-all.ts#checkAll",
+   "fn ts:helpers/baseline.ts#withBaseline",
+   "fn ts:presets/layered.ts#layeredArchitecture",
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "shape presets through the check pipeline (returning form) > dataLayerIsolation also flows through checkAll (another migrated preset)": [
+   "fn ts:core/check-all.ts#checkAll",
+   "fn ts:presets/data-layer.ts#dataLayerIsolation"
+  ]
+ }
+}

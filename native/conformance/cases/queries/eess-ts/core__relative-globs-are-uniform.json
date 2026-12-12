@@ -1,0 +1,2304 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "0508c15b320d",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'resideInFolder' selects the root folder from a relative glob"
+    },
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'resideInFolder' agrees with the absolute spelling of the same folder"
+    },
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'resideInFolder' means the ROOT folder, not any folder of that name"
+    }
+   ],
+   "calls": 3,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "0f0c580ef618",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'resideInFile' selects the root folder from a relative glob"
+    },
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'resideInFile' agrees with the absolute spelling of the same folder"
+    },
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'resideInFile' means the ROOT folder, not any folder of that name"
+    }
+   ],
+   "calls": 3,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "bed4ed4ff01e",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'havePathMatching' selects the root folder from a relative glob"
+    },
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'havePathMatching' agrees with the absolute spelling of the same folder"
+    },
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'havePathMatching' means the ROOT folder, not any folder of that name"
+    }
+   ],
+   "calls": 3,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "a4257c07b2d3",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'atPath (preset options)' selects the root folder from a relative glob"
+    },
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'atPath (preset options)' agrees with the absolute spelling of the same folder"
+    },
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'atPath (preset options)' means the ROOT folder, not any folder of that name"
+    }
+   ],
+   "calls": 3,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "src/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "71795855f07f",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'resideInFolder' agrees with the absolute spelling of the same folder"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/src/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "2fad0fe8af28",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'resideInFile' agrees with the absolute spelling of the same folder"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/src/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "f53b1fba031c",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'havePathMatching' agrees with the absolute spelling of the same folder"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/src/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "59dc41e43198",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'atPath (preset options)' agrees with the absolute spelling of the same folder"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/src/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "9a2a7df971fd",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'resideInFolder' means the ROOT folder, not any folder of that name"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/src/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts",
+     "start": 331,
+     "end": 359,
+     "line": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "93f448825e3b",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'resideInFile' means the ROOT folder, not any folder of that name"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/src/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts",
+     "start": 331,
+     "end": 359,
+     "line": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "42d75189b347",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'havePathMatching' means the ROOT folder, not any folder of that name"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/src/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts",
+     "start": 331,
+     "end": 359,
+     "line": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "e0653d5d786d",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'atPath (preset options)' means the ROOT folder, not any folder of that name"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/src/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts",
+     "start": 331,
+     "end": 359,
+     "line": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "d2e730fbdafa",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'resideInFolder' still selects nothing for a genuinely absent folder"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/no-such-folder/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "00862f8a4236",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'resideInFile' still selects nothing for a genuinely absent folder"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/no-such-folder/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "33c737976f9b",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'havePathMatching' still selects nothing for a genuinely absent folder"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/no-such-folder/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "187e61077ab0",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > 'atPath (preset options)' still selects nothing for a genuinely absent folder"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "src/no-such-folder/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "a6431e683b9a",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > importFrom accepts the relative spelling (module predicate)"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "importFrom",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts",
+     "start": 0,
+     "end": 186,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts",
+     "start": 0,
+     "end": 175,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/mixed-import.ts",
+     "start": 142,
+     "end": 300,
+     "line": 3
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/non-type-import.ts",
+     "start": 0,
+     "end": 149,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts",
+     "start": 138,
+     "end": 185,
+     "line": 3
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-star-infra.ts",
+     "start": 0,
+     "end": 39,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-type-domain.ts",
+     "start": 0,
+     "end": 50,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/infra/api-client.ts",
+     "start": 0,
+     "end": 166,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/infra/database.ts",
+     "start": 0,
+     "end": 111,
+     "line": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "e7ca0ab4068f",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > importFrom accepts the relative spelling (module predicate)"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "importFrom",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts",
+     "start": 0,
+     "end": 186,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts",
+     "start": 0,
+     "end": 175,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/mixed-import.ts",
+     "start": 142,
+     "end": 300,
+     "line": 3
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/non-type-import.ts",
+     "start": 0,
+     "end": 149,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts",
+     "start": 138,
+     "end": 185,
+     "line": 3
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-star-infra.ts",
+     "start": 0,
+     "end": 39,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-type-domain.ts",
+     "start": 0,
+     "end": 50,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/infra/api-client.ts",
+     "start": 0,
+     "end": 166,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/infra/database.ts",
+     "start": 0,
+     "end": 111,
+     "line": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "66d9a255e36f",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > crossLayer().layer stops reporting a relative glob as dead"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "crossLayer",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "layer",
+        "args": [
+         "a",
+         "src/domain/**"
+        ]
+       },
+       {
+        "name": "layer",
+        "args": [
+         "b",
+         "**/services/**"
+        ]
+       },
+       {
+        "name": "mapping",
+        "args": [
+         {
+          "opaque": "function",
+          "source": "() => false"
+         }
+        ]
+       },
+       {
+        "name": "forEachPair",
+        "args": []
+       },
+       {
+        "name": "should",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "haveMatchingCounterpart",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             []
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "unnamed",
+     "origin": "layer(\"b\", \"**/services/**\")",
+     "glob": "**/services/**",
+     "position": "discovery",
+     "fault": "no-match",
+     "onDisk": "holds-typescript",
+     "advice": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "5af5ae16b9a1",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > crossLayer().layer stops reporting a relative glob as dead"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "crossLayer",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "layer",
+        "args": [
+         "a",
+         "src/no-such-folder/**"
+        ]
+       },
+       {
+        "name": "layer",
+        "args": [
+         "b",
+         "**/services/**"
+        ]
+       },
+       {
+        "name": "mapping",
+        "args": [
+         {
+          "opaque": "function",
+          "source": "() => false"
+         }
+        ]
+       },
+       {
+        "name": "forEachPair",
+        "args": []
+       },
+       {
+        "name": "should",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "haveMatchingCounterpart",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             []
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "unnamed",
+     "origin": "layer(\"a\", \"src/no-such-folder/**\")",
+     "glob": "src/no-such-folder/**",
+     "position": "discovery",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    },
+    {
+     "kind": "dead-glob",
+     "rule": "unnamed",
+     "origin": "layer(\"b\", \"**/services/**\")",
+     "glob": "**/services/**",
+     "position": "discovery",
+     "fault": "no-match",
+     "onDisk": "holds-typescript",
+     "advice": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "22fb2170677c",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > CONTROL: an anchored glob keeps meaning \"anywhere\" on every surface"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFolder",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts",
+     "start": 331,
+     "end": 359,
+     "line": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "a2d51f736e7c",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > CONTROL: an anchored glob keeps meaning \"anywhere\" on every surface"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts",
+     "start": 331,
+     "end": 359,
+     "line": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "c3dc89cef866",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > CONTROL: an anchored glob keeps meaning \"anywhere\" on every surface"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "havePathMatching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts",
+     "start": 331,
+     "end": 359,
+     "line": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "3371be6f9926",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/relative-globs-are-uniform.test.ts",
+     "test": "a project-relative path glob means the same thing everywhere (bug 0033) > CONTROL: an anchored glob keeps meaning \"anywhere\" on every surface"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/domain/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "start": 0,
+     "end": 41,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "start": 0,
+     "end": 1172,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "start": 74,
+     "end": 302,
+     "line": 2
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts",
+     "start": 331,
+     "end": 359,
+     "line": 7
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  }
+ ]
+}

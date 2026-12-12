@@ -1,0 +1,306 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "scenarioTestStats",
+ "projects": {},
+ "cases": [
+  {
+   "key": "016493840d86",
+   "function": "scenarioTestStats",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > honors a custom extract override"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "extract": {
+      "opaque": "function",
+      "source": "(t) => {\n\t\t\tconst m = /^FEATURE (\\S+\\.feature) (.+)$/.exec(t);\n\t\t\tif (m?.[1] === undefined || m[2] === undefined) return undefined;\n\t\t\treturn {\n\t\t\t\tpath: m[1],\n\t\t\t\ttitle: m[2]\n\t\t\t};\n\t\t}"
+     }
+    }
+   ],
+   "output": {
+    "citations": 0,
+    "scenarios": 4
+   },
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "117a8084c38f",
+   "function": "scenarioTestStats",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > is non-vacuous — the green project carries real citations (incl. a template literal)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output": {
+    "citations": 2,
+    "scenarios": 4
+   },
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "3195b2c03851",
+   "function": "scenarioTestStats",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > sees it.only and the test() alias, not just plain it()"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/aliases/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output": {
+    "citations": 2,
+    "scenarios": 4
+   },
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/aliases/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "5ec9444c944c",
+   "function": "scenarioTestStats",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenariosCovered() — the coverage direction > passes when every scenario is cited (green, non-vacuous)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output": {
+    "citations": 4,
+    "scenarios": 4
+   },
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "8b862ef0afd2",
+   "function": "scenarioTestStats",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > resolves a citation whose scenario title contains a backtick (bug 0104)"
+    },
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > counts a backticked scenario as covered by the test that cites it"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "quoted-features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output": {
+    "citations": 1,
+    "scenarios": 1
+   },
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ]
+  }
+ ]
+}

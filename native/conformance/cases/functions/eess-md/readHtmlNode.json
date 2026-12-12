@@ -1,0 +1,4501 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "readHtmlNode",
+ "modules": [
+  "model/html-attributes"
+ ],
+ "cases": [
+  {
+   "key": "0a38c9fa9911",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > removing the whole run of blank lines decides split-tag, not only the first"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</div>",
+     "position": {
+      "start": {
+       "line": 6,
+       "column": 1,
+       "offset": 41
+      },
+      "end": {
+       "line": 6,
+       "column": 7,
+       "offset": 47
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href=\"./a.md\"\n\n\ntitle=\"t\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "div",
+      "line": 6,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0fa2c59c00a5",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > an unfinished tag inside a tagfilter element whose end tag the node holds is silenced (D5)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<textarea>\n<a href=\"x\n</textarea>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 12,
+       "offset": 33
+      }
+     }
+    },
+    {
+     "source": "<textarea>\n<a href=\"x\n</textarea>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "textarea",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 10
+     }
+    ],
+    "ends": [],
+    "unfinished": [],
+    "silenced": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 11,
+      "cause": "unterminated"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "10941c2007c9",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > gives each attribute its own line inside a multi-line block"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a\n  title=\"t\"\n  href=\"./x.md\">x</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 5,
+       "column": 7,
+       "offset": 49
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a\n  title=\"t\"\n  href=\"./x.md\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "title",
+        "value": "t",
+        "quote": "\"",
+        "line": 3
+       },
+       {
+        "name": "href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 4
+       }
+      ],
+      "line": 2,
+      "start": 6,
+      "end": 37
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 4,
+      "start": 38
+     },
+     {
+      "name": "div",
+      "line": 5,
+      "start": 43
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1466c3f0965b",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads href in any letter case and quoting, spaces around =, and a tag over several lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a\n  class=\"x\"\n  href=\"./d.md\">d</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 5,
+       "column": 7,
+       "offset": 49
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a\n  class=\"x\"\n  href=\"./d.md\">d</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "class",
+        "value": "x",
+        "quote": "\"",
+        "line": 3
+       },
+       {
+        "name": "href",
+        "value": "./d.md",
+        "quote": "\"",
+        "line": 4
+       }
+      ],
+      "line": 2,
+      "start": 6,
+      "end": 37
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 4,
+      "start": 38
+     },
+     {
+      "name": "div",
+      "line": 5,
+      "start": 43
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1879109393c8",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > an unclosed <textarea> has no inside, so P15’s split after it is split-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</div>",
+     "position": {
+      "start": {
+       "line": 6,
+       "column": 1,
+       "offset": 41
+      },
+      "end": {
+       "line": 6,
+       "column": 7,
+       "offset": 47
+      }
+     }
+    },
+    {
+     "source": "<div>\n<textarea>\n<a href=\"./x\n\nmd\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "div",
+      "line": 6,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1b27da25f837",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > an unfinished end tag is not reported: it is no link (E7)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\nx</a",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 2,
+       "column": 5,
+       "offset": 10
+      }
+     }
+    },
+    {
+     "source": "<div>\nx</a\n\n>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "20f8e68342e4",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > without its source, a node cannot tell a blank line, so its unfinished tag is unterminated"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href=\"./x",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 2,
+       "column": 13,
+       "offset": 18
+      }
+     }
+    },
+    "no-source"
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 6,
+      "cause": "unterminated"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "26d566caafde",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > E3: P15 inside a blockquote is split-tag: the blank line there is a lone >"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</div>",
+     "position": {
+      "start": {
+       "line": 5,
+       "column": 3,
+       "offset": 39
+      },
+      "end": {
+       "line": 5,
+       "column": 9,
+       "offset": 45
+      }
+     }
+    },
+    {
+     "source": "> <div>\n> <a href=\"./x\n>\n> md\">x</a>\n> </div>\n",
+     "depth": 1
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "div",
+      "line": 5,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "28f8a3c04cfe",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads an unquoted value to whitespace or >, so href=docs/ is docs/"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<a href=docs/>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "column": 15,
+       "offset": 14
+      }
+     }
+    },
+    {
+     "source": "<a href=docs/>x</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "docs/",
+        "quote": {
+         "$undefined": true
+        },
+        "line": 1
+       }
+      ],
+      "line": 1,
+      "start": 0,
+      "end": 14
+     }
+    ],
+    "ends": [],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "29597b273261",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > keeps the first of two hrefs, and reads a valueless href as \"\""
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<a href=\"./first.md\" href=\"./second.md\">",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "column": 41,
+       "offset": 40
+      }
+     }
+    },
+    {
+     "source": "<a href=\"./first.md\" href=\"./second.md\">D</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./first.md",
+        "quote": "\"",
+        "line": 1
+       }
+      ],
+      "line": 1,
+      "start": 0,
+      "end": 40
+     }
+    ],
+    "ends": [],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3100c4729167",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a missing space between attributes (P9) and an @click before href (P10)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div align=center>\n<a @click=\"go\" href=\"./x.md\">C</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 60
+      }
+     }
+    },
+    {
+     "source": "<div align=center>\n<a @click=\"go\" href=\"./x.md\">C</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [
+       {
+        "name": "align",
+        "value": "center",
+        "quote": {
+         "$undefined": true
+        },
+        "line": 1
+       }
+      ],
+      "line": 1,
+      "start": 0,
+      "end": 18
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "@click",
+        "value": "go",
+        "quote": "\"",
+        "line": 2
+       },
+       {
+        "name": "href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 19,
+      "end": 48
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 49
+     },
+     {
+      "name": "div",
+      "line": 3,
+      "start": 54
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "35c0971c117a",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > decodes a value after tokenizing: ./R&amp;D.md is ./R&D.md, and &lt;a href…&gt; is no tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n&lt;a href=\"./x.md\"&gt;\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 36
+      }
+     }
+    },
+    {
+     "source": "<div>\n&lt;a href=\"./x.md\"&gt;\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [
+     {
+      "name": "div",
+      "line": 3,
+      "start": 30
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "37819f3dec66",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads <script>, <textarea> and <pre> content: tagfilter elements change no state (D5, D6)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<pre>\n<a href=\"./x.md\">P</a>\n</pre>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 35
+      }
+     }
+    },
+    {
+     "source": "<pre>\n<a href=\"./x.md\">P</a>\n</pre>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "pre",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 6,
+      "end": 23
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 24
+     },
+     {
+      "name": "pre",
+      "line": 3,
+      "start": 29
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "37912f6c5882",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > B1 and B2: a block its container ended is unterminated"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 3,
+       "column": 19,
+       "offset": 31
+      },
+      "end": {
+       "line": 3,
+       "column": 23,
+       "offset": 35
+      }
+     }
+    },
+    {
+     "source": "- <div>\n  <a\nhref=\"./gone.md\">x</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 3,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3d637af7c838",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > P15: a blank line inside a quoted value with no > so far is split-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</div>",
+     "position": {
+      "start": {
+       "line": 5,
+       "column": 1,
+       "offset": 30
+      },
+      "end": {
+       "line": 5,
+       "column": 7,
+       "offset": 36
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href=\"./x\n\nmd\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "div",
+      "line": 5,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3d866ee3693b",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > removing the whole run of blank lines decides split-tag, not only the first"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href=\"./a.md\"",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 2,
+       "column": 17,
+       "offset": 22
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href=\"./a.md\"\n\n\ntitle=\"t\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 6,
+      "cause": "split-tag"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4003b66c30cd",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads </ before anything but a letter as a bogus comment, to the next >"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n</ <a href=\"./x.md\">x</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 38
+      }
+     }
+    },
+    {
+     "source": "<div>\n</ <a href=\"./x.md\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 27
+     },
+     {
+      "name": "div",
+      "line": 3,
+      "start": 32
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "42f09ab96701",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > P15: a blank line inside a quoted value with no > so far is split-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 4,
+       "column": 6,
+       "offset": 25
+      },
+      "end": {
+       "line": 4,
+       "column": 10,
+       "offset": 29
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href=\"./x\n\nmd\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 4,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "435b5b29f918",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > JavaScript that builds a tag the tokenizer can finish is read, not silenced (D5)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<script>\nconst s = \"<a href=\\\"\" + u\n</script>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 10,
+       "offset": 45
+      }
+     }
+    },
+    {
+     "source": "<script>\nconst s = \"<a href=\\\"\" + u\n</script>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "script",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 8
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "\\\"\"",
+        "quote": {
+         "$undefined": true
+        },
+        "line": 2
+       },
+       {
+        "name": "+",
+        "value": "",
+        "quote": {
+         "$undefined": true
+        },
+        "line": 2
+       },
+       {
+        "name": "u",
+        "value": "",
+        "quote": {
+         "$undefined": true
+        },
+        "line": 2
+       },
+       {
+        "name": "<",
+        "value": "",
+        "quote": {
+         "$undefined": true
+        },
+        "line": 3
+       },
+       {
+        "name": "script",
+        "value": "",
+        "quote": {
+         "$undefined": true
+        },
+        "line": 3
+       }
+      ],
+      "line": 2,
+      "start": 20,
+      "end": 45
+     }
+    ],
+    "ends": [],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4a4765525072",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > keeps the first of two hrefs, and reads a valueless href as \"\""
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 20,
+       "offset": 19
+      },
+      "end": {
+       "line": 1,
+       "column": 24,
+       "offset": 23
+      }
+     }
+    },
+    {
+     "source": "the <a href>element</a> here\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 1,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4b9ee2886e19",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > an unfinished tag inside a tagfilter element whose end tag the node holds is silenced (D5)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<script>\nconst s = '<a href=\"' + u\n</script>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 10,
+       "offset": 44
+      }
+     }
+    },
+    {
+     "source": "<script>\nconst s = '<a href=\"' + u\n</script>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "script",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 8
+     }
+    ],
+    "ends": [],
+    "unfinished": [],
+    "silenced": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 20,
+      "cause": "unterminated"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4f11c192d576",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > B3: a quote that never closes is unterminated, though a later paragraph holds \" and >"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href=\"./gone.md>x</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 37
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href=\"./gone.md>x</a>\n</div>\n\nSee \"this\" -> there.\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 6,
+      "cause": "unterminated"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4f665d199de5",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > cuts comments and CDATA out, wherever they sit in the node (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<!-- <a href=\"./x.md\">K</a> -->\n<a href=\"./y.md\">Y</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 4,
+       "column": 7,
+       "offset": 67
+      }
+     }
+    },
+    {
+     "source": "<div>\n<!-- <a href=\"./x.md\">K</a> -->\n<a href=\"./y.md\">Y</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./y.md",
+        "quote": "\"",
+        "line": 3
+       }
+      ],
+      "line": 3,
+      "start": 38,
+      "end": 55
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 3,
+      "start": 56
+     },
+     {
+      "name": "div",
+      "line": 4,
+      "start": 61
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5de750f1e041",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a quoted > as part of the value: title=\"a>b\" (bug 0593)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<a title=\"a>b\" href=\"./x.md\">",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 5,
+       "offset": 4
+      },
+      "end": {
+       "line": 1,
+       "column": 34,
+       "offset": 33
+      }
+     }
+    },
+    {
+     "source": "see <a title=\"a>b\" href=\"./x.md\">x</a> here\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "title",
+        "value": "a>b",
+        "quote": "\"",
+        "line": 1
+       },
+       {
+        "name": "href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 1
+       }
+      ],
+      "line": 1,
+      "start": 0,
+      "end": 29
+     }
+    ],
+    "ends": [],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6497a885e568",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > does not read data-href, :href, xlink:href or href= inside another value as href"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a xlink:href=\"./x.md\">x</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 41
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a xlink:href=\"./x.md\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "xlink:href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 6,
+      "end": 29
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 30
+     },
+     {
+      "name": "div",
+      "line": 3,
+      "start": 35
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "67011a4fa8c5",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > split-tag only where removing the blank line finishes the tag: four that it does not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href=\"./x",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 3,
+       "offset": 2
+      },
+      "end": {
+       "line": 2,
+       "column": 15,
+       "offset": 22
+      }
+     }
+    },
+    {
+     "source": "> <div>\n> <a href=\"./x\n\nmd\">x</a>\n",
+     "depth": 1
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 6,
+      "cause": "unterminated"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7163fe4d1937",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a missing space between attributes (P9) and an @click before href (P10)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href=\"./x.md\"title=\"y\">W</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 44
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href=\"./x.md\"title=\"y\">W</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 2
+       },
+       {
+        "name": "title",
+        "value": "y",
+        "quote": "\"",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 6,
+      "end": 32
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 33
+     },
+     {
+      "name": "div",
+      "line": 3,
+      "start": 38
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "754b1eef246c",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > B1 and B2: a block its container ended is unterminated"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 3,
+       "column": 19,
+       "offset": 31
+      },
+      "end": {
+       "line": 3,
+       "column": 23,
+       "offset": 35
+      }
+     }
+    },
+    {
+     "source": "> <div>\n> <a\nhref=\"./gone.md\">x</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 3,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "764ba75c979d",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > ends a comment at <!-->, <!---> and --!>, as the HTML tokenizer does (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<!--->\n<a href=\"./x.md\">x</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 4,
+       "column": 7,
+       "offset": 42
+      }
+     }
+    },
+    {
+     "source": "<div>\n<!--->\n<a href=\"./x.md\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 3
+       }
+      ],
+      "line": 3,
+      "start": 13,
+      "end": 30
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 3,
+      "start": 31
+     },
+     {
+      "name": "div",
+      "line": 4,
+      "start": 36
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7696a9ec0fa7",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a fence and a code span inside an HTML block, as GitHub renders them (D4)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n`<a href=\"./x.md\">C</a>`\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 37
+      }
+     }
+    },
+    {
+     "source": "<div>\n`<a href=\"./x.md\">C</a>`\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 7,
+      "end": 24
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 25
+     },
+     {
+      "name": "div",
+      "line": 3,
+      "start": 31
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "783a88ed63e9",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > split-tag is matched by the tag’s offset: an earlier tag on its line does not keep it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href=\"./y.md\">y</a> <a href=\"./x",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 2,
+       "column": 36,
+       "offset": 41
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href=\"./y.md\">y</a> <a href=\"./x\n\nprose without gt\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./y.md",
+        "quote": "\"",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 6,
+      "end": 23
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 24
+     }
+    ],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 29,
+      "cause": "unterminated"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7f861b668552",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > B1 and B2: a block its container ended is unterminated"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 3,
+       "offset": 2
+      },
+      "end": {
+       "line": 2,
+       "column": 5,
+       "offset": 12
+      }
+     }
+    },
+    {
+     "source": "> <div>\n> <a\nhref=\"./gone.md\">x</a>\n",
+     "depth": 1
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 6,
+      "cause": "unterminated"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "801058ba2349",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads href in any letter case and quoting, spaces around =, and a tag over several lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href = \"./c.md\">c</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 37
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href = \"./c.md\">c</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./c.md",
+        "quote": "\"",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 6,
+      "end": 25
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 26
+     },
+     {
+      "name": "div",
+      "line": 3,
+      "start": 31
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8584f2f5c7e9",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > keeps the first of two hrefs, and reads a valueless href as \"\""
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 42,
+       "offset": 41
+      },
+      "end": {
+       "line": 1,
+       "column": 46,
+       "offset": 45
+      }
+     }
+    },
+    {
+     "source": "<a href=\"./first.md\" href=\"./second.md\">D</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 1,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8acc0fa7cebd",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads an unquoted value to whitespace or >, so href=docs/ is docs/"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 16,
+       "offset": 15
+      },
+      "end": {
+       "line": 1,
+       "column": 20,
+       "offset": 19
+      }
+     }
+    },
+    {
+     "source": "<a href=docs/>x</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 1,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8bcc326da9c1",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > does not read data-href, :href, xlink:href or href= inside another value as href"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a title=\"href=./x.md\">x</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 41
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a title=\"href=./x.md\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "title",
+        "value": "href=./x.md",
+        "quote": "\"",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 6,
+      "end": 29
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 30
+     },
+     {
+      "name": "div",
+      "line": 3,
+      "start": 35
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8c31dc86f013",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads href in any letter case and quoting, spaces around =, and a tag over several lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href='./b.md'>b</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 35
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href='./b.md'>b</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./b.md",
+        "quote": "'",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 6,
+      "end": 23
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 24
+     },
+     {
+      "name": "div",
+      "line": 3,
+      "start": 29
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8de9e415dffc",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a fence and a code span inside an HTML block, as GitHub renders them (D4)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<details>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "column": 10,
+       "offset": 9
+      }
+     }
+    },
+    {
+     "source": "<details>\n\n```\n<a href=\"./x.md\">F</a>\n```\n\n</details>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "details",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 9
+     }
+    ],
+    "ends": [],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "92d9eed644a6",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > E1, E2: a tag the end of the document cuts is unterminated, not split-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href=\"./x",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 2,
+       "column": 13,
+       "offset": 18
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href=\"./x\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 6,
+      "cause": "unterminated"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "933aaba85ba3",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads href in any letter case and quoting, spaces around =, and a tag over several lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<A HREF=\"./a.md\">a</A>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 35
+      }
+     }
+    },
+    {
+     "source": "<div>\n<A HREF=\"./a.md\">a</A>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./a.md",
+        "quote": "\"",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 6,
+      "end": 23
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 24
+     },
+     {
+      "name": "div",
+      "line": 3,
+      "start": 29
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "972b34c82f32",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > E3: P15 inside a blockquote is split-tag: the blank line there is a lone >"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href=\"./x",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 3,
+       "offset": 2
+      },
+      "end": {
+       "line": 2,
+       "column": 15,
+       "offset": 22
+      }
+     }
+    },
+    {
+     "source": "> <div>\n> <a href=\"./x\n>\n> md\">x</a>\n> </div>\n",
+     "depth": 1
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 6,
+      "cause": "split-tag"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9a911786d342",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > split-tag only where removing the blank line finishes the tag: four that it does not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href=\"./x.md",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 2,
+       "column": 16,
+       "offset": 21
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href=\"./x.md\n\nSee this.\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 6,
+      "cause": "unterminated"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a039872b3429",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > keeps the first of two hrefs, and reads a valueless href as \"\""
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<a href>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 5,
+       "offset": 4
+      },
+      "end": {
+       "line": 1,
+       "column": 13,
+       "offset": 12
+      }
+     }
+    },
+    {
+     "source": "the <a href>element</a> here\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "",
+        "quote": {
+         "$undefined": true
+        },
+        "line": 1
+       }
+      ],
+      "line": 1,
+      "start": 0,
+      "end": 8
+     }
+    ],
+    "ends": [],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a2645491af6a",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a fence and a code span inside an HTML block, as GitHub renders them (D4)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</details>",
+     "position": {
+      "start": {
+       "line": 7,
+       "column": 1,
+       "offset": 43
+      },
+      "end": {
+       "line": 7,
+       "column": 11,
+       "offset": 53
+      }
+     }
+    },
+    {
+     "source": "<details>\n\n```\n<a href=\"./x.md\">F</a>\n```\n\n</details>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "details",
+      "line": 7,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a4b51c140985",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > split-tag only where removing the blank line finishes the tag: four that it does not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 4,
+       "column": 6,
+       "offset": 29
+      },
+      "end": {
+       "line": 4,
+       "column": 10,
+       "offset": 33
+      }
+     }
+    },
+    {
+     "source": "> <div>\n> <a href=\"./x\n\nmd\">x</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 4,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "aa4399519613",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a quoted > as part of the value: title=\"a>b\" (bug 0593)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 35,
+       "offset": 34
+      },
+      "end": {
+       "line": 1,
+       "column": 39,
+       "offset": 38
+      }
+     }
+    },
+    {
+     "source": "see <a title=\"a>b\" href=\"./x.md\">x</a> here\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 1,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "aeb9652d51e7",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > cuts comments and CDATA out, wherever they sit in the node (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<![CDATA[\n<a href=\"./x.md\">D</a>\n]]>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 4,
+       "offset": 36
+      }
+     }
+    },
+    {
+     "source": "<![CDATA[\n<a href=\"./x.md\">D</a>\n]]>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 28
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b7c67430111d",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > decodes a value after tokenizing: ./R&amp;D.md is ./R&D.md, and &lt;a href…&gt; is no tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 25,
+       "offset": 24
+      },
+      "end": {
+       "line": 1,
+       "column": 29,
+       "offset": 28
+      }
+     }
+    },
+    {
+     "source": "<a href=\"./R&amp;D.md\">x</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 1,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b9f336402485",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > P15: a blank line inside a quoted value with no > so far is split-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href=\"./x",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 2,
+       "column": 13,
+       "offset": 18
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href=\"./x\n\nmd\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 6,
+      "cause": "split-tag"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bcc42e11ab90",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads <area href> as a link start"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<map name=\"m\">\n<area shape=\"rect\" href=\"./x.md\" alt=\"A\">\n</map>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 63
+      }
+     }
+    },
+    {
+     "source": "<map name=\"m\">\n<area shape=\"rect\" href=\"./x.md\" alt=\"A\">\n</map>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "map",
+      "attributes": [
+       {
+        "name": "name",
+        "value": "m",
+        "quote": "\"",
+        "line": 1
+       }
+      ],
+      "line": 1,
+      "start": 0,
+      "end": 14
+     },
+     {
+      "name": "area",
+      "attributes": [
+       {
+        "name": "shape",
+        "value": "rect",
+        "quote": "\"",
+        "line": 2
+       },
+       {
+        "name": "href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 2
+       },
+       {
+        "name": "alt",
+        "value": "A",
+        "quote": "\"",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 15,
+      "end": 56
+     }
+    ],
+    "ends": [
+     {
+      "name": "map",
+      "line": 3,
+      "start": 57
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bda9351a1f97",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > removing the whole run of blank lines decides split-tag, not only the first"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 5,
+       "column": 12,
+       "offset": 36
+      },
+      "end": {
+       "line": 5,
+       "column": 16,
+       "offset": 40
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href=\"./a.md\"\n\n\ntitle=\"t\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 5,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bff088285555",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads no tag inside another tag’s quoted value: <img alt=\"<a href=…>\">"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<img alt=\"<a href='./g.md'>\">",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 5,
+       "offset": 4
+      },
+      "end": {
+       "line": 1,
+       "column": 34,
+       "offset": 33
+      }
+     }
+    },
+    {
+     "source": "see <img alt=\"<a href='./g.md'>\"> here\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "img",
+      "attributes": [
+       {
+        "name": "alt",
+        "value": "<a href='./g.md'>",
+        "quote": "\"",
+        "line": 1
+       }
+      ],
+      "line": 1,
+      "start": 0,
+      "end": 29
+     }
+    ],
+    "ends": [],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c05490232663",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > ends a comment at <!-->, <!---> and --!>, as the HTML tokenizer does (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<!-- a --!>\n<a href=\"./x.md\">x</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 4,
+       "column": 7,
+       "offset": 47
+      }
+     }
+    },
+    {
+     "source": "<div>\n<!-- a --!>\n<a href=\"./x.md\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 3
+       }
+      ],
+      "line": 3,
+      "start": 18,
+      "end": 35
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 3,
+      "start": 36
+     },
+     {
+      "name": "div",
+      "line": 4,
+      "start": 41
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c53c21f12aa6",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > split-tag only where removing the blank line finishes the tag: four that it does not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href=\"./x",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 3,
+       "offset": 2
+      },
+      "end": {
+       "line": 2,
+       "column": 15,
+       "offset": 22
+      }
+     }
+    },
+    {
+     "source": "- <div>\n  <a href=\"./x\n\nmd\">x</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 6,
+      "cause": "unterminated"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ca7f850a0762",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads a fence and a code span inside an HTML block, as GitHub renders them (D4)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<details>\n```\n<a href=\"./x.md\">F</a>\n```\n</details>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 5,
+       "column": 11,
+       "offset": 51
+      }
+     }
+    },
+    {
+     "source": "<details>\n```\n<a href=\"./x.md\">F</a>\n```\n</details>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "details",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 9
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 3
+       }
+      ],
+      "line": 3,
+      "start": 14,
+      "end": 31
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 3,
+      "start": 32
+     },
+     {
+      "name": "details",
+      "line": 5,
+      "start": 41
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ce5f8d3ff58e",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > B1 and B2: a block its container ended is unterminated"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 3,
+       "offset": 2
+      },
+      "end": {
+       "line": 2,
+       "column": 5,
+       "offset": 12
+      }
+     }
+    },
+    {
+     "source": "- <div>\n  <a\nhref=\"./gone.md\">x</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 6,
+      "cause": "unterminated"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d66127d1bf8d",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > does not read data-href, :href, xlink:href or href= inside another value as href"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 21,
+       "offset": 20
+      },
+      "end": {
+       "line": 1,
+       "column": 25,
+       "offset": 24
+      }
+     }
+    },
+    {
+     "source": "see <a :href=\"foo\">x</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 1,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d914d8696427",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > E1, E2: a tag the end of the document cuts is unterminated, not split-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href=\"./x.md\"",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 2,
+       "column": 17,
+       "offset": 22
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href=\"./x.md\"\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 6,
+      "cause": "unterminated"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d9c8bcac0189",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > ends a comment at <!-->, <!---> and --!>, as the HTML tokenizer does (D2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<!-->\n<a href=\"./x.md\">x</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 4,
+       "column": 7,
+       "offset": 41
+      }
+     }
+    },
+    {
+     "source": "<div>\n<!-->\n<a href=\"./x.md\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 3
+       }
+      ],
+      "line": 3,
+      "start": 12,
+      "end": 29
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 3,
+      "start": 30
+     },
+     {
+      "name": "div",
+      "line": 4,
+      "start": 35
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "db71c0447f29",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > an end tag must be the element’s own: </scripts> closes no <script> (E11)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<script>\nconst s = '<a href=\"' + u\n</scripts>\n",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 4,
+       "column": 1,
+       "offset": 46
+      }
+     }
+    },
+    {
+     "source": "<script>\nconst s = '<a href=\"' + u\n</scripts>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "script",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 8
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 20,
+      "cause": "unterminated"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dccf3bf5e512",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads <script>, <textarea> and <pre> content: tagfilter elements change no state (D5, D6)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<script>\nvar s = '<a href=\"./x.md\">S</a>'\n</script>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 10,
+       "offset": 51
+      }
+     }
+    },
+    {
+     "source": "<script>\nvar s = '<a href=\"./x.md\">S</a>'\n</script>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "script",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 8
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 18,
+      "end": 35
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 36
+     },
+     {
+      "name": "script",
+      "line": 3,
+      "start": 42
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dd9db24e1282",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > does not read data-href, :href, xlink:href or href= inside another value as href"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<a :href=\"foo\">",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 5,
+       "offset": 4
+      },
+      "end": {
+       "line": 1,
+       "column": 20,
+       "offset": 19
+      }
+     }
+    },
+    {
+     "source": "see <a :href=\"foo\">x</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": ":href",
+        "value": "foo",
+        "quote": "\"",
+        "line": 1
+       }
+      ],
+      "line": 1,
+      "start": 0,
+      "end": 15
+     }
+    ],
+    "ends": [],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dda620aba6fb",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > an unclosed <textarea> has no inside, so P15’s split after it is split-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 5,
+       "column": 6,
+       "offset": 36
+      },
+      "end": {
+       "line": 5,
+       "column": 10,
+       "offset": 40
+      }
+     }
+    },
+    {
+     "source": "<div>\n<textarea>\n<a href=\"./x\n\nmd\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 5,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e0d9ef2cdc60",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > an unclosed <textarea> has no inside, so P15’s split after it is split-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<textarea>\n<a href=\"./x",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 13,
+       "offset": 29
+      }
+     }
+    },
+    {
+     "source": "<div>\n<textarea>\n<a href=\"./x\n\nmd\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "textarea",
+      "attributes": [],
+      "line": 2,
+      "start": 6,
+      "end": 16
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 3,
+      "start": 17,
+      "cause": "split-tag"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e37c7e742a8f",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > decodes a value after tokenizing: ./R&amp;D.md is ./R&D.md, and &lt;a href…&gt; is no tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<a href=\"./R&amp;D.md\">",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "column": 24,
+       "offset": 23
+      }
+     }
+    },
+    {
+     "source": "<a href=\"./R&amp;D.md\">x</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./R&D.md",
+        "quote": "\"",
+        "line": 1
+       }
+      ],
+      "line": 1,
+      "start": 0,
+      "end": 23
+     }
+    ],
+    "ends": [],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e6ff45b978b7",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > E3: P15 inside a blockquote is split-tag: the blank line there is a lone >"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 4,
+       "column": 8,
+       "offset": 32
+      },
+      "end": {
+       "line": 4,
+       "column": 12,
+       "offset": 36
+      }
+     }
+    },
+    {
+     "source": "> <div>\n> <a href=\"./x\n>\n> md\">x</a>\n> </div>\n",
+     "depth": 1
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 4,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e971c712949f",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > does not read data-href, :href, xlink:href or href= inside another value as href"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a data-href=\"./x.md\">x</a>\n</div>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 7,
+       "offset": 40
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a data-href=\"./x.md\">x</a>\n</div>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "data-href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 6,
+      "end": 28
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 29
+     },
+     {
+      "name": "div",
+      "line": 3,
+      "start": 34
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eace432e62c2",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > split-tag only where removing the blank line finishes the tag: four that it does not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "</a>",
+     "position": {
+      "start": {
+       "line": 4,
+       "column": 6,
+       "offset": 29
+      },
+      "end": {
+       "line": 4,
+       "column": 10,
+       "offset": 33
+      }
+     }
+    },
+    {
+     "source": "- <div>\n  <a href=\"./x\n\nmd\">x</a>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [],
+    "ends": [
+     {
+      "name": "a",
+      "line": 4,
+      "start": 0
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f068792edddf",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > split-tag only where removing the blank line finishes the tag: four that it does not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<div>\n<a href=\"./x",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 2,
+       "column": 13,
+       "offset": 18
+      }
+     }
+    },
+    {
+     "source": "<div>\n<a href=\"./x\n\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "div",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 5
+     }
+    ],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 6,
+      "cause": "unterminated"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f463326f0719",
+   "function": "readHtmlNode",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > reads <script>, <textarea> and <pre> content: tagfilter elements change no state (D5, D6)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "html",
+     "value": "<textarea>\n<a href=\"./x.md\">S</a>\n</textarea>",
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 3,
+       "column": 12,
+       "offset": 45
+      }
+     }
+    },
+    {
+     "source": "<textarea>\n<a href=\"./x.md\">S</a>\n</textarea>\n",
+     "depth": 0
+    }
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "textarea",
+      "attributes": [],
+      "line": 1,
+      "start": 0,
+      "end": 10
+     },
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./x.md",
+        "quote": "\"",
+        "line": 2
+       }
+      ],
+      "line": 2,
+      "start": 11,
+      "end": 28
+     }
+    ],
+    "ends": [
+     {
+      "name": "a",
+      "line": 2,
+      "start": 29
+     },
+     {
+      "name": "textarea",
+      "line": 3,
+      "start": 34
+     }
+    ],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

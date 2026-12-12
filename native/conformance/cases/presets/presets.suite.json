@@ -1,0 +1,38 @@
+{
+ "schema": "eess-preset-expansions/1",
+ "dialect": "eess-ts",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFiles": 32,
+ "tests": 363,
+ "testsFailed": 3,
+ "testsCallingAPreset": 186,
+ "calls": 249,
+ "casesAfterDeduplication": 171,
+ "byPreset": {
+  "agentGuardrails": {
+   "calls": 70,
+   "cases": 45
+  },
+  "dataLayerIsolation": {
+   "calls": 23,
+   "cases": 17
+  },
+  "layeredArchitecture": {
+   "calls": 42,
+   "cases": 34
+  },
+  "recommended": {
+   "calls": 65,
+   "cases": 41
+  },
+  "strictBoundaries": {
+   "calls": 49,
+   "cases": 34
+  }
+ },
+ "bytes": 1467679,
+ "recorderErrors": 0
+}

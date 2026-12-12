@@ -1,0 +1,193 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "cyclomaticComplexity",
+ "projects": {
+  "a10544b574f9baad": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+  }
+ },
+ "cases": [
+  {
+   "key": "6c951b54abff",
+   "function": "cyclomaticComplexity",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "cyclomaticComplexity > counts for-of loops"
+    },
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "cyclomaticComplexity > counts logical AND/OR operators"
+    },
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "cyclomaticComplexity > counts ternary expressions"
+    }
+   ],
+   "calls": 3,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "start": 310,
+     "end": 518,
+     "line": 11
+    }
+   ],
+   "output": 6,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "7908ccc7d66a",
+   "function": "cyclomaticComplexity",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "cyclomaticComplexity > counts if statements"
+    },
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "cyclomaticComplexity > counts nullish coalescing"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+     "start": 196,
+     "end": 440,
+     "line": 4
+    }
+   ],
+   "output": 7,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "7cc84dafb7f3",
+   "function": "cyclomaticComplexity",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "cyclomaticComplexity > returns 1 for a simple method with no decision points"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "start": 184,
+     "end": 208,
+     "line": 6
+    }
+   ],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "af2bfb2288a1",
+   "function": "cyclomaticComplexity",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "cyclomaticComplexity > counts constructor decision points"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "start": 266,
+     "end": 593,
+     "line": 7
+    }
+   ],
+   "output": 5,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "af632d1f8524",
+   "function": "cyclomaticComplexity",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "cyclomaticComplexity > returns 1 for simple function"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+     "start": 524,
+     "end": 538,
+     "line": 18
+    }
+   ],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "ea2a42f16c95",
+   "function": "cyclomaticComplexity",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "cyclomaticComplexity > counts getter decision points"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "start": 653,
+     "end": 796,
+     "line": 21
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/a-predicate-that-cannot-judge-is-refused.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "457d5cee09a1",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-predicate-that-cannot-judge-is-refused.test.ts",
+     "test": "eess-ts refuses an undecided subject (ADR-021) > select() refuses with a remedy that is true in eess-ts"
+    }
+   ],
+   "calls": 2,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "have a readable status",
+        "undecided": {
+         "opaque": "function",
+         "source": "(c) => [{\n\t\tfile: \"status.md\",\n\t\tline: 1,\n\t\telement: c.getName() ?? \"<anonymous>\",\n\t\tmessage: \"status cannot be read\"\n\t}]"
+        },
+        "test": {
+         "opaque": "function",
+         "source": "() => {\n\t\tthrow new Error(\"test() called on an undecided subject\");\n\t}"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "label": "class",
+     "identify": {
+      "opaque": "function",
+      "source": "(c) => ({ name: c.getName() ?? \"\" })"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "select() cannot answer: a predicate cannot judge a subject, and select() hands back no findings to report it. UserService: status cannot be read (and 2 more). Fix the cause, or use a predicate that can judge every subject: eess-ts rules refuse an undecided subject rather than report it (ADR-021)."
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  }
+ ]
+}

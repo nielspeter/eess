@@ -86,12 +86,17 @@ It prints the stale-exclusion warning on stderr, then `1` and the surviving mess
 
 ## Root cause
 
+At the native cutover the unused-exclusion warning and the dedupe are eess-kernel-native's
+(crates/eess-kernel-native/src/filters.rs `exclude`, about line 464, and dedupe.rs
+`dedupe_config_findings`, about lines 24-44); packages/core/src/execute-rule.ts (about line 90) and
+dedupe-config-findings.ts (about line 56) are now calls into it. The fix goes there.
+
 - **Part 1.** The kernel warns about an exclusion that matched no violation
-  (`packages/core/src/execute-rule.ts:90`). It cannot tell "nothing matched because the target is
+  (`packages/core/src/execute-rule.ts` line 90 at 8595143). It cannot tell "nothing matched because the target is
   gone" from "nothing was judged because the instrument failed".
 - **Part 2.** `dedupeConfigFindings` collapses findings with the same key and states the collapse as
   one authored option fanned out by a preset (`affectedNote`,
-  `packages/core/src/dedupe-config-findings.ts:56`). An instrument finding is not that shape: one
+  `packages/core/src/dedupe-config-findings.ts` line 56 at 8595143). An instrument finding is not that shape: one
   parser can fail twice for different reasons. eess-md's docs (`docs/markdown.md`, "Code blocks that
   parse") state the collapse; the kernel's note does not.
 

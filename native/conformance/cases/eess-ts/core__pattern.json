@@ -1,0 +1,1008 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/pattern.test.ts",
+ "projects": {
+  "8a2e87007700f576": {
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2024",
+     "module": "Node16",
+     "moduleResolution": "Node16",
+     "noEmit": true
+    },
+    "files": [
+     "./src/paginated-correct.ts"
+    ]
+   },
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n"
+   },
+   "extra": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2024\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 11,
+     "module": 100,
+     "moduleResolution": 3,
+     "noEmit": true,
+     "configFilePath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+    },
+    "disk": true,
+    "also": {
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+    }
+   }
+  },
+  "3428719096dddc79": {
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2024",
+     "module": "Node16",
+     "moduleResolution": "Node16",
+     "noEmit": true
+    },
+    "files": [
+     "./src/paginated-missing.ts"
+    ]
+   },
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n"
+   },
+   "extra": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2024\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 11,
+     "module": 100,
+     "moduleResolution": 3,
+     "noEmit": true,
+     "configFilePath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+    },
+    "disk": true,
+    "also": {
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+    }
+   }
+  },
+  "42890f8c28aec3f0": {
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2024",
+     "module": "Node16",
+     "moduleResolution": "Node16",
+     "noEmit": true
+    },
+    "files": [
+     "./src/paginated-wrong-type.ts"
+    ]
+   },
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+   },
+   "extra": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2024\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 11,
+     "module": 100,
+     "moduleResolution": 3,
+     "noEmit": true,
+     "configFilePath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+    },
+    "disk": true,
+    "also": {
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n"
+    }
+   }
+  },
+  "8864b110fd8d7ac5": {
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2024",
+     "module": "Node16",
+     "moduleResolution": "Node16",
+     "noEmit": true
+    },
+    "files": [
+     "./src/paginated-async.ts"
+    ]
+   },
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n"
+   },
+   "extra": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2024\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 11,
+     "module": 100,
+     "moduleResolution": 3,
+     "noEmit": true,
+     "configFilePath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+    },
+    "disk": true,
+    "also": {
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+    }
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "2df9f4f1ea7d",
+   "tests": [
+    "followPattern > passes when return type matches all properties",
+    "followPattern > works via .followPattern() on FunctionRuleBuilder"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "followPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePattern",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "paginated-collection",
+           {
+            "returnShape": {
+             "total": "number",
+             "skip": "number",
+             "limit": "number",
+             "items": "T[]"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8a2e87007700f576",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "followPattern > passes when return type matches all properties",
+      "followPattern > works via .followPattern() on FunctionRuleBuilder"
+     ],
+     "executions": 2,
+     "byTest": {
+      "followPattern > passes when return type matches all properties": 1,
+      "followPattern > works via .followPattern() on FunctionRuleBuilder": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "dd6ce412ae8a",
+   "tests": [
+    "followPattern > fails when return type is missing a property",
+    "followPattern > reports all missing properties in one violation"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "followPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePattern",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "paginated-collection",
+           {
+            "returnShape": {
+             "total": "number",
+             "skip": "number",
+             "limit": "number",
+             "items": "T[]"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3428719096dddc79",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should follow pattern \"paginated-collection\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "listUsers",
+     "file": "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "\"listUsers\" does not follow pattern \"paginated-collection\": missing property \"skip\"; missing property \"limit\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should follow pattern \"paginated-collection\"\n\n  \"listUsers\" does not follow pattern \"paginated-collection\": missing property \"skip\"; missing property \"limit\"\n  tests/fixtures/patterns/src/paginated-missing.ts:6 — listUsers\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should follow pattern \"paginated-collection\"\n\n  \"listUsers\" does not follow pattern \"paginated-collection\": missing property \"skip\"; missing property \"limit\"\n  tests/fixtures/patterns/src/paginated-missing.ts:6 — listUsers\n"
+     ],
+     "tests": [
+      "followPattern > fails when return type is missing a property",
+      "followPattern > reports all missing properties in one violation"
+     ],
+     "executions": 2,
+     "byTest": {
+      "followPattern > fails when return type is missing a property": 1,
+      "followPattern > reports all missing properties in one violation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f0262a8035d0",
+   "tests": [
+    "followPattern > fails when property type mismatches"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "followPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePattern",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "paginated-collection",
+           {
+            "returnShape": {
+             "total": "number",
+             "skip": "number",
+             "limit": "number",
+             "items": "T[]"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "42890f8c28aec3f0",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should follow pattern \"paginated-collection\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "listUsers",
+     "file": "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "\"listUsers\" does not follow pattern \"paginated-collection\": property \"total\" has type 'string', expected 'number'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should follow pattern \"paginated-collection\"\n\n  \"listUsers\" does not follow pattern \"paginated-collection\": property \"total\" has type 'string', expected 'number'\n  tests/fixtures/patterns/src/paginated-wrong-type.ts:6 — listUsers\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should follow pattern \"paginated-collection\"\n\n  \"listUsers\" does not follow pattern \"paginated-collection\": property \"total\" has type 'string', expected 'number'\n  tests/fixtures/patterns/src/paginated-wrong-type.ts:6 — listUsers\n"
+     ],
+     "tests": [
+      "followPattern > fails when property type mismatches"
+     ],
+     "executions": 1,
+     "byTest": {
+      "followPattern > fails when property type mismatches": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a84d3235f2eb",
+   "tests": [
+    "followPattern > unwraps Promise<T> for async functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "followPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePattern",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "paginated-collection",
+           {
+            "returnShape": {
+             "total": "number",
+             "skip": "number",
+             "limit": "number",
+             "items": "T[]"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8864b110fd8d7ac5",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "followPattern > unwraps Promise<T> for async functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "followPattern > unwraps Promise<T> for async functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c56d95bfa34d",
+   "tests": [
+    "followPattern > handles T[] constraint (matches any array)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "followPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePattern",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "array-result",
+           {
+            "returnShape": {
+             "items": "T[]"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8a2e87007700f576",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "followPattern > handles T[] constraint (matches any array)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "followPattern > handles T[] constraint (matches any array)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "92a33037c76e",
+   "tests": [
+    "followPattern > accepts TypeMatcher as constraint"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "followPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePattern",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "matcher-pattern",
+           {
+            "returnShape": {
+             "total": {
+              "chain": [
+               {
+                "name": "isNumber",
+                "from": "@nielspeter/eess-ts",
+                "args": []
+               }
+              ]
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8a2e87007700f576",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "followPattern > accepts TypeMatcher as constraint"
+     ],
+     "executions": 1,
+     "byTest": {
+      "followPattern > accepts TypeMatcher as constraint": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "eb319237b950",
+   "tests": [
+    "followPattern > works via .satisfy() on RuleBuilder"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "followPattern",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "definePattern",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "paginated-collection",
+               {
+                "returnShape": {
+                 "total": "number",
+                 "skip": "number",
+                 "limit": "number",
+                 "items": "T[]"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8a2e87007700f576",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "followPattern > works via .satisfy() on RuleBuilder"
+     ],
+     "executions": 1,
+     "byTest": {
+      "followPattern > works via .satisfy() on RuleBuilder": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ecac3ae9c42e",
+   "tests": [
+    "followPattern > produces correct violation structure"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "followPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePattern",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "paginated-collection",
+           {
+            "returnShape": {
+             "total": "number",
+             "skip": "number",
+             "limit": "number",
+             "items": "T[]"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "all list endpoints must be paginated"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3428719096dddc79",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should follow pattern \"paginated-collection\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "listUsers",
+     "file": "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "\"listUsers\" does not follow pattern \"paginated-collection\": missing property \"skip\"; missing property \"limit\"",
+     "because": "all list endpoints must be paginated",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should follow pattern \"paginated-collection\"\n\n  \"listUsers\" does not follow pattern \"paginated-collection\": missing property \"skip\"; missing property \"limit\"\n  tests/fixtures/patterns/src/paginated-missing.ts:6 — listUsers\n  Why: all list endpoints must be paginated\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should follow pattern \"paginated-collection\"\n\n  \"listUsers\" does not follow pattern \"paginated-collection\": missing property \"skip\"; missing property \"limit\"\n  tests/fixtures/patterns/src/paginated-missing.ts:6 — listUsers\n  Why: all list endpoints must be paginated\n"
+     ],
+     "tests": [
+      "followPattern > produces correct violation structure"
+     ],
+     "executions": 1,
+     "byTest": {
+      "followPattern > produces correct violation structure": 1
+     }
+    }
+   ]
+  }
+ ]
+}

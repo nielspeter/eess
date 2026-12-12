@@ -1,34 +1,34 @@
+import { refusedAsJavaScriptRefuses } from '../string-pattern.js'
+import { notJudgedByTheEngine } from '../core/native-hooks.js'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
+import { nativeSteps } from '@nielspeter/eess/internal'
 import type { SourceFile } from 'ts-morph'
 import { RuleBuilder } from '../core/rule-builder.js'
 import type { ArchProject } from '../core/project.js'
+import type { ImportOptions } from '../core/import-options.js'
+import type { ExpressionMatcher } from '../helpers/matchers.js'
+import type { ModuleBodyOptions } from '../helpers/body-traversal.js'
+import {
+  resideInFile as resideInFileCondition,
+  resideInFolder as resideInFolderCondition,
+  notExist,
+} from '../conditions/structural.js'
 import {
   resideInFile as resideInFilePredicate,
   resideInFolder as resideInFolderPredicate,
+  havePathMatching as havePathMatchingPredicate,
 } from '../predicates/identity.js'
 import {
   importFrom as importFromPredicate,
   notImportFrom as notImportFromPredicate,
   exportSymbolNamed as exportSymbolNamedPredicate,
 } from '../predicates/module.js'
-import { havePathMatching as havePathMatchingPredicate } from '../predicates/identity.js'
 import {
-  onlyImportFrom as onlyImportFromCondition,
   notImportFrom as notImportFromCondition,
-  onlyHaveTypeImportsFrom as onlyHaveTypeImportsFromCondition,
+  onlyImportFrom as onlyImportFromCondition,
   notHaveAliasedImports as notHaveAliasedImportsCondition,
+  onlyHaveTypeImportsFrom as onlyHaveTypeImportsFromCondition,
 } from '../conditions/dependency.js'
-import type { ImportOptions } from '../core/import-options.js'
-import {
-  notExist,
-  resideInFile as resideInFileCondition,
-  resideInFolder as resideInFolderCondition,
-} from '../conditions/structural.js'
-import type { ExpressionMatcher } from '../helpers/matchers.js'
-import type { ModuleBodyOptions } from '../helpers/body-traversal.js'
-import { createElementCache, SOLE_POPULATION } from '../core/element-cache.js'
-
-/** One collection per project, shared by every rule built from it (plan 0075). */
-const cache = createElementCache<SourceFile>()
 import {
   moduleContain,
   moduleNotContain,
@@ -60,12 +60,7 @@ import {
  */
 export class ModuleRuleBuilder extends RuleBuilder<SourceFile> {
   protected getElements(): SourceFile[] {
-    // Cached for uniformity rather than for speed: measured, 5 × `modules()`
-    // issues zero descendant queries and costs ~1ms, because this is a direct
-    // read of ts-morph's own accessor. Included so the population rule is
-    // "every RuleBuilder subclass that derives elements from the project",
-    // which a test can check, rather than a judgement call per builder.
-    return cache.get(this.project, SOLE_POPULATION, () => this.project.getSourceFiles())
+    return notJudgedByTheEngine('ModuleRuleBuilder.getElements()')
   }
 
   // --- Identity predicates (from predicates/identity.ts) ---
@@ -75,6 +70,7 @@ export class ModuleRuleBuilder extends RuleBuilder<SourceFile> {
    * The regex is tested against the base file name (e.g., "user-service.ts").
    */
   haveNameMatching(pattern: RegExp | string): this {
+    refusedAsJavaScriptRefuses(pattern)
     const regex = typeof pattern === 'string' ? new RegExp(pattern) : pattern
     return this.addPredicate({
       description: `have name matching ${String(regex)}`,
@@ -85,7 +81,7 @@ export class ModuleRuleBuilder extends RuleBuilder<SourceFile> {
   /**
    * After `.that()`: filter modules that reside in a file matching the given glob.
    * After `.should()`: assert modules reside in a file matching the given glob.
-   * Matched against the absolute file path.
+   * Matched against the file's names from its roots, as the `resideInFile` predicate is.
    */
   resideInFile(glob: string): this {
     return this.dualUse(
@@ -97,7 +93,7 @@ export class ModuleRuleBuilder extends RuleBuilder<SourceFile> {
   /**
    * After `.that()`: filter modules that reside in a folder matching the given glob.
    * After `.should()`: assert modules reside in a folder matching the given glob.
-   * Matched against the directory portion of the absolute file path.
+   * Matched against the folder's names from its roots, as the `resideInFolder` predicate is.
    */
   resideInFolder(glob: string): this {
     return this.dualUse(
@@ -174,22 +170,6 @@ export class ModuleRuleBuilder extends RuleBuilder<SourceFile> {
    */
   onlyImportFromWithOptions(globs: string[], options: ImportOptions): this {
     return this.addCondition(onlyImportFromCondition(globs, options))
-  }
-
-  /**
-   * @deprecated Use `notImportFrom()` after `.should()` instead — it now dispatches
-   * as a condition automatically in the condition phase.
-   */
-  notImportFromCondition(...globs: string[]): this {
-    return this.addCondition(notImportFromCondition(...globs))
-  }
-
-  /**
-   * @deprecated Use `notImportFromWithOptions()` after `.should()` instead — it now
-   * dispatches as a condition automatically in the condition phase.
-   */
-  notImportFromConditionWithOptions(globs: string[], options: ImportOptions): this {
-    return this.addCondition(notImportFromCondition(globs, options))
   }
 
   /**
@@ -291,6 +271,7 @@ export class ModuleRuleBuilder extends RuleBuilder<SourceFile> {
     return this.addCondition(haveNoUnusedExportsCondition())
   }
 }
+nativeSteps(ModuleRuleBuilder)
 
 /**
  * Entry point: create a module-level rule builder.
@@ -305,5 +286,7 @@ export class ModuleRuleBuilder extends RuleBuilder<SourceFile> {
  *   .check()
  */
 export function modules(p: ArchProject): ModuleRuleBuilder {
-  return new ModuleRuleBuilder(p)
+  return nativeCalled('modules', '@nielspeter/eess-ts', nativePassed([p]), () => {
+    return new ModuleRuleBuilder(p)
+  })
 }

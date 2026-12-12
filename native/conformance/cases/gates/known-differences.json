@@ -1,0 +1,8 @@
+{
+ "about": "Runs of the gate cases a native gate answers differently from the recorded answer, by suite, as \"<label> · <args or text>\": \"<cause>\". The replay (proto/conformance/replay/gates.rs) fails on a differing run that is not listed here, and on a listed run that is identical now or names no run (finding 0014). The recorded answers are never edited. Empty: on the cases recorded at eess 55daabcf3ae5, every run is identical.",
+ "suites": {
+  "corpus": {},
+  "ledger": {},
+  "crossval": {}
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "exactly",
+ "modules": [
+  "helpers/type-matchers"
+ ],
+ "cases": [
+  {
+   "key": "13f1447f0eae",
+   "function": "exactly",
+   "module": "helpers/type-matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/type-matchers.test.ts",
+     "test": "TypeMatcher > exactly() > matches exact type text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "string"
+   ],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "$notData": "instance of Type"
+      }
+     ],
+     "output": true,
+     "inputNotData": [
+      "instance of Type"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "d86d8d51125b",
+   "function": "exactly",
+   "module": "helpers/type-matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/type-matchers.test.ts",
+     "test": "TypeMatcher > exactly() > rejects different type text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "number"
+   ],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "$notData": "instance of Type"
+      }
+     ],
+     "output": false,
+     "inputNotData": [
+      "instance of Type"
+     ]
+    }
+   ]
+  }
+ ]
+}

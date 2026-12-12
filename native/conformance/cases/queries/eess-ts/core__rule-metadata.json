@@ -1,0 +1,97 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/rule-metadata.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "3224956eaa1d",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-metadata.test.ts",
+     "test": "RuleMetadata > SliceRuleBuilder supports .rule() method"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "SliceRuleBuilder"
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "slice/test",
+        "because": "slice reason",
+        "suggestion": "slice suggestion",
+        "docs": "https://example.com/slice"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "slice/test",
+    "id": "slice/test",
+    "because": "slice reason",
+    "suggestion": "slice suggestion",
+    "docs": "https://example.com/slice",
+    "imperative": "slice reason"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "SliceRuleBuilder"
+   ]
+  },
+  {
+   "key": "b9f9003db6c3",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-metadata.test.ts",
+     "test": "RuleMetadata > SliceRuleBuilder supports .rule() method"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "SliceRuleBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "slices [] should ",
+    "id": {
+     "$undefined": true
+    },
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": {
+     "$undefined": true
+    }
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "SliceRuleBuilder"
+   ]
+  }
+ ]
+}

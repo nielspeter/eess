@@ -1,0 +1,142 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/a-cardinality-rule-cannot-have-a-discovery-glob.test.ts",
+ "projects": {
+  "8fd27e2c119d5632": {
+   "tsconfigPath": "/tmp/eess-0371-1YNb7N/repo/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0371-1YNb7N/repo/src/features/a/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0371-1YNb7N/repo/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0371-1YNb7N/repo/package.json": "{\"name\":\"repo\"}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "e31ae5e7f8fd",
+   "tests": [
+    "bug 0371: a discovery glob and a cardinality assertion cannot meet > a dead discovery glob is therefore REPORTED by check, not silently exempt"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0371",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0371-1YNb7N/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/no-such-area/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0371"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8fd27e2c119d5632",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0371",
+     "ruleId": "test/0371",
+     "severity": "error",
+     "element": "test/0371",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "matching(\"**/no-such-area/**\") resolved no slices: the prefix \"no-such-area/\" was not found in any of this project's 1 file paths. Compare it against a real path — the segment after the prefix names each slice (a directory when files are nested under it, otherwise each matching file name). A slice rule that discovers nothing enforces nothing.",
+     "because": null,
+     "suggestion": "A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/slices.md",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0371: a discovery glob and a cardinality assertion cannot meet > a dead discovery glob is therefore REPORTED by check, not silently exempt"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0371: a discovery glob and a cardinality assertion cannot meet > a dead discovery glob is therefore REPORTED by check, not silently exempt": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "bug 0371: a discovery glob and a cardinality assertion cannot meet > a dead discovery glob is therefore REPORTED by check, not silently exempt": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ]
+ }
+}

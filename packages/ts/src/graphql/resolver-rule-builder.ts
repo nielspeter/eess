@@ -1,28 +1,18 @@
+import { notJudgedByTheEngine, notPlanned } from '../core/native-hooks.js'
 import type { SourceFile } from 'ts-morph'
 import type { Predicate } from '@nielspeter/eess'
 import type { ArchProject } from '../core/project.js'
 import type { GlobNode } from '@nielspeter/eess'
-import { stampGlobs } from '@nielspeter/eess/internal'
-import { globAnyOf } from '@nielspeter/eess'
+import { nativeSteps, nativePassed } from '@nielspeter/eess/internal'
+import { recordedPredicate } from '../core/recorded.js'
 import type { ExpressionMatcher } from '../helpers/matchers.js'
 import type { ArchFunction } from '../models/arch-function.js'
-import { collectFunctions, functionKindOf, type FunctionKind } from '../models/arch-function.js'
+import { GraphqlRuleBuilder } from './graphql-rule-builder.js'
 import {
   functionContain,
   functionNotContain,
   functionUseInsteadOf,
 } from '../conditions/body-analysis-function.js'
-import { GraphqlRuleBuilder } from './graphql-rule-builder.js'
-
-/**
- * The kinds of collected function `resolvers()` does not treat as a resolver. A getter written as a field
- * resolver, `@Field() get fullName()`, is therefore not read.
- */
-const NOT_RESOLVERS: ReadonlySet<FunctionKind> = new Set<FunctionKind>([
-  'constructor',
-  'getter',
-  'setter',
-])
 
 /**
  * Predicate: filter to resolver functions for fields returning types matching the pattern.
@@ -34,17 +24,11 @@ const NOT_RESOLVERS: ReadonlySet<FunctionKind> = new Set<FunctionKind>([
  * @param pattern - Regex or string to match against the resolved return type text
  */
 export function resolveFieldReturning(pattern: RegExp | string): Predicate<ArchFunction> {
-  const desc = typeof pattern === 'string' ? `"${pattern}"` : String(pattern)
-  return {
-    description: `resolve field returning ${desc}`,
-    test(fn: ArchFunction): boolean {
-      const returnType = fn.getReturnType().getText()
-      if (typeof pattern === 'string') {
-        return returnType.includes(pattern)
-      }
-      return pattern.test(returnType)
-    },
-  }
+  return recordedPredicate(
+    'resolveFieldReturning',
+    '@nielspeter/eess-ts/graphql',
+    nativePassed([pattern]),
+  )
 }
 
 /**
@@ -103,14 +87,7 @@ export class ResolverRuleBuilder extends GraphqlRuleBuilder<ArchFunction> {
    * working rule.
    */
   override globs(): readonly GlobNode[] {
-    if (this.glob === undefined) return []
-    return [
-      stampGlobs(
-        globAnyOf([this.glob], 'file-path', 'tsconfig-relative'),
-        'discovery',
-        (g) => `resolvers(p, "${g.glob}")`,
-      ),
-    ]
+    return notPlanned('ResolverRuleBuilder.globs()')
   }
 
   // --- Predicate methods ---
@@ -164,7 +141,7 @@ export class ResolverRuleBuilder extends GraphqlRuleBuilder<ArchFunction> {
    * was and was not looked at.
    */
   protected override examinedUnitNoun(): string {
-    return 'resolvers'
+    return notJudgedByTheEngine('ResolverRuleBuilder.examinedUnitNoun()')
   }
 
   protected override descriptionSubject(): string {
@@ -176,23 +153,7 @@ export class ResolverRuleBuilder extends GraphqlRuleBuilder<ArchFunction> {
   }
 
   protected override getElements(): ArchFunction[] {
-    // Object-literal collection is opt-in for `functions()`, where turning it on
-    // by default would flood every rule with inline callbacks. Here it is the
-    // opposite: a GraphQL resolver map IS an object literal
-    // (`{ Query: { assetCollection: async () => {} } }`), so without this the
-    // builder named `resolvers()` selects the helper functions that happen to
-    // sit beside the resolvers and none of the resolvers themselves — measured
-    // on a real schema as 60 subjects, 0 of them resolvers. Every rule written
-    // against it then passes on the wrong subjects (ADR-008).
-    //
-    // A constructor or an accessor is not treated as a resolver, so a getter field resolver is not read.
-    // Since bug 0315 the collection returns a class's constructor and accessors beside its methods, and a
-    // class-based resolver's injected constructor would otherwise fail every `contain(...)` rule written
-    // against the resolvers.
-    return this.sourceFiles.flatMap((sf) =>
-      collectFunctions(sf, { includeObjectLiteralFunctions: true }).filter(
-        (fn) => !NOT_RESOLVERS.has(functionKindOf(fn)),
-      ),
-    )
+    return notJudgedByTheEngine('ResolverRuleBuilder.getElements()')
   }
 }
+nativeSteps(ResolverRuleBuilder)

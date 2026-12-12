@@ -1,0 +1,86 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/presets/shared.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "c6fce30475d6",
+   "function": "collectRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/shared.test.ts",
+     "test": "collectRule > returns an empty array when severity is off"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/shared",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "**/routes/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFrom",
+       "args": [
+        "**/services/**"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "test/rule"
+    },
+    "error",
+    {
+     "overrides": {
+      "test/rule": "off"
+     }
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ]
+  }
+ ]
+}

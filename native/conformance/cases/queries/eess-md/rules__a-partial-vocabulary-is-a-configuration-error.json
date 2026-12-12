@@ -1,0 +1,229 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/rules/a-partial-vocabulary-is-a-configuration-error.test.ts",
+ "corpora": {
+  "42d82902c089a41b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0284-rbNZ8s"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0284-rbNZ8s",
+   "documents": [
+    {
+     "relPath": "work/proposals/completed/0002-q.md",
+     "frozen": true
+    },
+    {
+     "relPath": "work/proposals/promoted/0001-p.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/proposals/completed/0002-q.md": "# 0002\n\n- **State:** Done — closed\n\n## Verify\n\n- [x] ticked\n\nDeferred: none.\n",
+    "work/proposals/promoted/0001-p.md": "# 0001\n\n- **State:** Promoted — owned by plan 0002\n\n## Verify\n\n- [ ] undisposed box on a closed record\n"
+   },
+   "fileIndex": [
+    "work/proposals/completed/0002-q.md",
+    "work/proposals/promoted/0001-p.md"
+   ]
+  },
+  "8a6858b945cd6dba": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0284-AZdVJS"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0284-AZdVJS",
+   "documents": [
+    {
+     "relPath": "work/proposals/completed/0002-q.md",
+     "frozen": true
+    },
+    {
+     "relPath": "work/proposals/promoted/0001-p.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/proposals/completed/0002-q.md": "# 0002\n\n- **State:** Done — closed\n\n## Verify\n\n- [x] ticked\n\nDeferred: none.\n",
+    "work/proposals/promoted/0001-p.md": "# 0001\n\n- **State:** Promoted — owned by plan 0002\n\n## Verify\n\n- [ ] undisposed box on a closed record\n"
+   },
+   "fileIndex": [
+    "work/proposals/completed/0002-q.md",
+    "work/proposals/promoted/0001-p.md"
+   ]
+  },
+  "becbe88d28558783": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0284-JtSYyY"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0284-JtSYyY",
+   "documents": [
+    {
+     "relPath": "work/proposals/completed/0002-q.md",
+     "frozen": true
+    },
+    {
+     "relPath": "work/proposals/promoted/0001-p.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/proposals/completed/0002-q.md": "# 0002\n\n- **State:** Done — closed\n\n## Verify\n\n- [x] ticked\n\nDeferred: none.\n",
+    "work/proposals/promoted/0001-p.md": "# 0001\n\n- **State:** Promoted — owned by plan 0002\n\n## Verify\n\n- [ ] undisposed box on a closed record\n"
+   },
+   "fileIndex": [
+    "work/proposals/completed/0002-q.md",
+    "work/proposals/promoted/0001-p.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "d721d2a4aae5",
+   "function": "honestyAtClose",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/a-partial-vocabulary-is-a-configuration-error.test.ts",
+     "test": "bug 0284: states and terminalStates are declared together or not at all > states without terminalStates is a configuration error naming both options"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "becbe88d28558783"
+       },
+       {
+        "states": [
+         "Draft",
+         "Ready",
+         "Open",
+         "Done",
+         "Won't-do",
+         "Promoted"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: honestyAtClose was given `states` without `terminalStates`. The two declare one vocabulary — `states` lists every State: token, `terminalStates` the ones that mean closed — and a half takes the other from the defaults, which can leave a closing token outside the terminal set: its records are never t",
+   "corpora": [
+    "becbe88d28558783"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "ed81f2dc719f",
+   "function": "honestyAtClose",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/a-partial-vocabulary-is-a-configuration-error.test.ts",
+     "test": "bug 0284: states and terminalStates are declared together or not at all > terminalStates without states is a configuration error too"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "8a6858b945cd6dba"
+       },
+       {
+        "terminalStates": [
+         "Promoted"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: honestyAtClose was given `terminalStates` without `states`. The two declare one vocabulary — `states` lists every State: token, `terminalStates` the ones that mean closed — and a half takes the other from the defaults, which can leave a closing token outside the terminal set: its records are never t",
+   "corpora": [
+    "8a6858b945cd6dba"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "42f0b07c1902",
+   "function": "ledgerStats",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/a-partial-vocabulary-is-a-configuration-error.test.ts",
+     "test": "bug 0284: states and terminalStates are declared together or not at all > ledgerStats refuses the same partial pair, so the denominator cannot disagree"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "42d82902c089a41b"
+       },
+       {
+        "states": [
+         "Draft",
+         "Ready",
+         "Open",
+         "Done",
+         "Won't-do",
+         "Promoted"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: ledgerStats was given `states` without `terminalStates`. The two declare one vocabulary — `states` lists every State: token, `terminalStates` the ones that mean closed — and a half takes the other from the defaults, which can leave a closing token outside the terminal set: its records are never trea",
+   "corpora": [
+    "42d82902c089a41b"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

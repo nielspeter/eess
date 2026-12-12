@@ -1,0 +1,94 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "parseMemoStats",
+ "modules": [
+  "model/prose"
+ ],
+ "cases": [
+  {
+   "key": "5f2ce0aaa0e0",
+   "function": "parseMemoStats",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo, over a corpus larger than its bound (bug 0666) > the module memo grows to 2^25 characters and no further, and says so for the largest corpus"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [],
+   "output": {
+    "parses": 0,
+    "hits": 0,
+    "evictions": 0,
+    "refused": 0,
+    "held": 0,
+    "bound": 16777216,
+    "reserved": 0,
+    "largestReserved": 0
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "758ce917f5eb",
+   "function": "parseMemoStats",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo, over a corpus larger than its bound (bug 0666) > corpusFromText reserves the text of every document it parses"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [],
+   "output": {
+    "parses": 11,
+    "hits": 6,
+    "evictions": 0,
+    "refused": 0,
+    "held": 10618,
+    "bound": 16777216,
+    "reserved": 480,
+    "largestReserved": 10012
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f0ab05c7623a",
+   "function": "parseMemoStats",
+   "module": "model/prose",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo, over a corpus larger than its bound (bug 0666) > the module memo grows to 2^25 characters and no further, and says so for the largest corpus"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [],
+   "output": {
+    "parses": 11,
+    "hits": 6,
+    "evictions": 0,
+    "refused": 0,
+    "held": 10618,
+    "bound": 33554432,
+    "reserved": 67108864,
+    "largestReserved": 67108864
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

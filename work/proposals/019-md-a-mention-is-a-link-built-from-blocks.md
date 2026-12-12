@@ -69,25 +69,25 @@ identify })` is a `Selection`, and the caller's function reads a key from the pa
   already does exactly that for proposals and plans (`scripts/check-corpus.mjs:533`).
 - **The join exists.** `correspondence()` with `keyBy: { left, right }`, `beComplete()` (no
   counterpart, and `leftAmbiguous`: "matches multiple") and `preserveRelations()`
-  (`packages/core/src/correspondence.ts:165`). The prototype used it unchanged and it decided every
+  (`packages/core/src/correspondence.ts` line 165 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/host_rule.rs`)). The prototype used it unchanged and it decided every
   fixture case correctly.
 - **Its relation message cannot name the expected counterpart.** `preserveRelations` says
   `relates to "X" but its record counterpart does not`; `suggest` applies to `beComplete` only. The
   corpus gate already reaches around `correspondence()` to `matchSelections` to write its own
   message (`scripts/check-corpus.mjs:557-575`). Genuinely new, and the kernel's: ask C.
 - **The fix mechanism exists.** `ArchFix` and `applyFixes` ([plan 0066](../plans/completed/0066-eess-deterministic-autofix.md),
-  `packages/core/src/violation.ts:15`), with `movedLinkFix` as the eess-md precedent
-  (`packages/md/src/model/resolve-link.ts:257`), applied by `eess-ts check --fix --apply`. eess-md
+  `packages/core/src/violation.ts:14`), with `movedLinkFix` as the eess-md precedent
+  (`packages/md/src/model/resolve-link.ts` line 257 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/resolve.rs`)), applied by `eess-ts check --fix --apply`. eess-md
   has no `bin` and `applyFixes` is exported from `@nielspeter/eess/internal` only, so an adopter
   using eess-md alone applies fixes through `eess-ts`; that is true of `movedLinkFix` today and is
   not changed here.
 - **The waiver exists and discloses itself.** `<!-- eess-exclude <rule-id>: <reason> -->` reads
-  Markdown (`packages/core/src/exclusion-comments.ts:117-122`); every suppression is named by rule
+  Markdown (`packages/core/src/exclusion-comments.ts` lines 117-122 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/exclusion_comments.rs`)); every suppression is named by rule
   and file on a green run (`packages/core/src/comment-suppression.ts`).
-- **No element reads a mention.** `links()` reads `link` nodes, and since [bug 0558](../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md)'s part (a) defined `linkReference` nodes (`packages/md/src/model/links.ts:197`);
-  `terms()` and `fields()` read a labelled value per line (`packages/md/src/builders/vocabulary.ts:130`)
+- **No element reads a mention.** `links()` reads `link` nodes, and since [bug 0558](../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md)'s part (a) defined `linkReference` nodes (`packages/md/src/model/links.ts` line 197 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/links.rs`));
+  `terms()` and `fields()` read a labelled value per line (`packages/md/src/builders/vocabulary.ts` line 130 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/terms_rule.rs`))
   and cannot say whether it sits in a link; `pointers()` reads `path.ext:line` for code extensions
-  (`packages/md/src/model/pointers.ts:27`). The link walk is the one that tracks inline ancestry and
+  (`packages/md/src/model/pointers.ts` line 27 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/pointers.rs`)). The link walk is the one that tracks inline ancestry and
   source spans; a mention walk shares it. Genuinely new, and eess-md's: ask A.
 - **Precedent for a caller's spelling matched where the parser says text is:** eess-ts's `access()`
   and `call()`.
@@ -253,7 +253,7 @@ the fix comes back with a prototype first.
 
 **B, two overlapping sources, cannot be built as written** (architect C1, enforcement C2;
 coordinator-checked). `correspondence()` is a terminal that "does NOT compose with the
-`not`/`and`/`or` combinators" (`packages/core/src/correspondence.ts:83-86`), so "two joins; a
+`not`/`and`/`or` combinators" (`packages/core/src/correspondence.ts` lines 83-86 at 8595143), so "two joins; a
 mention either agrees with is green" is two independent verdicts, each red on the other source's
 correct links; one join over the union of both makes every colliding mention "matches multiple".
 The shape both reviewers reasoned toward, not run: one join over the union, the left key including
@@ -278,7 +278,7 @@ proposal claimed the opposite.
 because a mention later in a link's text only needs the link to name some record.
 
 **C is not additive** (product 2, architect I5; coordinator-checked). A baseline entry hashes the
-message when a finding sets no `identity` (`packages/core/src/baseline.ts:95-110`), so rewording
+message when a finding sets no `identity` (`packages/core/src/baseline.ts` lines 95-110 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/baseline.rs`)), so rewording
 `preserveRelations`' message resurfaces every baselined relation finding in every dialect. It also
 edits the function open [bug 0084](../bugs/0084-preserve-relations-right-to-left.md) is about. And
 the corpus gate reaches around `correspondence()` to set `ArchViolation.suggestion`, the structured
@@ -297,7 +297,7 @@ proposal and is recorded as [bug 0537](../bugs/0537-eess-md-alone-has-no-run-lev
   never defined; under `noUncheckedIndexedAccess`, `m.groups.kind` and `m.link.target` are possibly
   undefined, and the natural repair, an empty relation list, makes an external or unresolved link
   green, because `preserveRelations` skips an empty list.
-- **`stateless()` is the wrong helper.** It strips `g` (`packages/md/src/model/name-match.ts:11-18`);
+- **`stateless()` is the wrong helper.** It strips `g` (`packages/md/src/model/name-match.ts` lines 11-18 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native`));
   reading every match needs a private global copy.
 - **The `<span>` acceptance row is wrong.** `see <span>…</span> here`, a mention inside the span, parses as text, HTML,
   text, HTML, text (coordinator-checked), so the mention is plain text, not unread. Only an HTML

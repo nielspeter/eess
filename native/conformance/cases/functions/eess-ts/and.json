@@ -1,0 +1,139 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "and",
+ "modules": [
+  "core/combinators"
+ ],
+ "cases": [
+  {
+   "key": "3a6b95ce8b59",
+   "function": "and",
+   "module": "core/combinators",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "combinator propagation > and() is all, or() is any"
+    },
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "combinator propagation > not() inverts op as well as polarity"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$made": {
+      "function": "resideInFolder",
+      "module": "ts:predicates/identity",
+      "input": [
+       "**/a/**"
+      ]
+     }
+    },
+    {
+     "$made": {
+      "function": "resideInFolder",
+      "module": "ts:predicates/identity",
+      "input": [
+       "**/b/**"
+      ]
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "reside in folder matching \"**/a/**\" and reside in folder matching \"**/b/**\"",
+     "test": {
+      "$fn": true
+     },
+     "globs": {
+      "op": "all",
+      "children": [
+       {
+        "op": "any",
+        "children": [
+         {
+          "glob": "**/a/**",
+          "kind": "parent-dir",
+          "base": "absolute"
+         }
+        ]
+       },
+       {
+        "op": "any",
+        "children": [
+         {
+          "glob": "**/b/**",
+          "kind": "parent-dir",
+          "base": "absolute"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8d8e0a25fa26",
+   "function": "and",
+   "module": "core/combinators",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/predicates/identity.test.ts",
+     "test": "Predicate interface & combinators > and() — description joins with \" and \""
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "description": "positive",
+     "test": {
+      "$notData": "function",
+      "source": "() => true"
+     }
+    },
+    {
+     "description": "even",
+     "test": {
+      "$notData": "function",
+      "source": "() => true"
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "positive and even",
+     "test": {
+      "$fn": true
+     },
+     "globs": {
+      "op": "all",
+      "children": [
+       {
+        "opaque": true
+       },
+       {
+        "opaque": true
+       }
+      ]
+     }
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

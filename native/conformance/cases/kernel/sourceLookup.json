@@ -1,0 +1,91 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "sourceLookup",
+ "module": "source-roots",
+ "cases": [
+  {
+   "key": "c8ca4da3e7b8",
+   "function": "sourceLookup",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > copies the map: changing it after registering changes nothing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": {
+    "$calls": [
+     {
+      "input": [
+       "/tmp/eess-0632-kNzImP/virtual-8/a.md"
+      ],
+      "output": {
+       "kind": "text",
+       "text": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+      }
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-8",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-8/a.md",
+     "exists": false
+    }
+   ]
+  },
+  {
+   "key": "f7789c297f70",
+   "function": "sourceLookup",
+   "module": "source-roots",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "registerSourceText: what it refuses (ADR-024 clauses 2-4) > keeps a __proto__ key as a key"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": {
+    "$calls": [
+     {
+      "input": [
+       "/tmp/eess-0632-kNzImP/virtual-3/__proto__"
+      ],
+      "output": {
+       "kind": "text",
+       "text": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+      }
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-3",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-3/__proto__",
+     "exists": false
+    }
+   ]
+  }
+ ]
+}

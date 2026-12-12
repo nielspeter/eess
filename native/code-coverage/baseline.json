@@ -1,0 +1,30 @@
+{
+  "eess-crossvalidate-native": {
+    "lines": 87.3,
+    "functions": 84.1
+  },
+  "eess-gherkin-native": {
+    "lines": 99.8,
+    "functions": 100
+  },
+  "eess-kernel-native": {
+    "lines": 93.9,
+    "functions": 94.4
+  },
+  "eess-md-native": {
+    "lines": 86.5,
+    "functions": 86.8
+  },
+  "eess-mermaid-native": {
+    "lines": 97.7,
+    "functions": 99.4
+  },
+  "eess-seam": {
+    "lines": 78.4,
+    "functions": 83.8
+  },
+  "eess-ts-native": {
+    "lines": 92.5,
+    "functions": 94.3
+  }
+}

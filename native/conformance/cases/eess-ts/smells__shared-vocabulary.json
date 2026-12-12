@@ -1,0 +1,223 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/smells/shared-vocabulary.test.ts",
+ "projects": {
+  "22009fa4d80f8106": {
+   "tsconfigPath": "/tmp/eess-vocab-5xiJe1/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-vocab-5xiJe1/subject.ts": "\nexport function declaredRule(source: {\n  predicates: string; conditions: string; misplaced: string; reachedShould: string\n  metadata: string; reason: string; severity: string; exclusions: string\n}) {\n  return {\n    predicates: source.predicates,\n    conditions: source.conditions,\n    misplaced: source.misplaced,\n    reachedShould: source.reachedShould,\n    metadata: source.metadata,\n    reason: source.reason,\n    severity: source.severity,\n    exclusions: source.exclusions,\n  }\n}\n\nexport function siblingScope(holder: {\n  project: string; folders: string; ignorePaths: string; ignoreTests: string\n  minLines: string; pattern: string; threshold: string; roots: string\n}) {\n  return {\n    project: holder.project,\n    folders: holder.folders,\n    ignorePaths: holder.ignorePaths,\n    ignoreTests: holder.ignoreTests,\n    minLines: holder.minLines,\n    pattern: holder.pattern,\n    threshold: holder.threshold,\n    roots: holder.roots,\n  }\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-vocab-5xiJe1/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "79c450460f4e09f0": {
+   "tsconfigPath": "/tmp/eess-vocab-3qSqfs/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-vocab-3qSqfs/subject.ts": "\ninterface Cls {\n  getImplements(): { getExpression(): { getText(): string } }[]\n  getDecorators(): { getName(): string }[]\n}\n\nexport function implement(interfaceName: string) {\n  return {\n    description: 'implement \"' + interfaceName + '\"',\n    test: (cls: Cls) =>\n      cls.getImplements().some((impl) => impl.getExpression().getText() === interfaceName),\n  }\n}\n\nexport function haveDecorator(name: string) {\n  return {\n    description: 'have decorator @' + name,\n    test: (cls: Cls) => cls.getDecorators().some((d) => d.getName() === name),\n  }\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-vocab-3qSqfs/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "25d0cb65ef82",
+   "tests": [
+    "a pair sharing no vocabulary at all is not copy-paste > reports nothing for two same-shaped records with no shared identifier"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/no-shared-vocab",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-vocab-5xiJe1/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       5
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/no-shared-vocab"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "22009fa4d80f8106",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a pair sharing no vocabulary at all is not copy-paste > reports nothing for two same-shaped records with no shared identifier"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a pair sharing no vocabulary at all is not copy-paste > reports nothing for two same-shaped records with no shared identifier": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7b5f7a1e2135",
+   "tests": [
+    "a pair sharing no vocabulary at all is not copy-paste > still reports a pair that shares only five vocabulary items"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "smells/few-shared-vocab",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-vocab-3qSqfs/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       5
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/few-shared-vocab"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "79c450460f4e09f0",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 8)",
+     "ruleId": "smells/few-shared-vocab",
+     "severity": "error",
+     "element": "implement",
+     "file": "/tmp/eess-vocab-3qSqfs/subject.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "implement (/tmp/eess-vocab-3qSqfs/subject.ts:7) is 86% similar to haveDecorator (/tmp/eess-vocab-3qSqfs/subject.ts:15) — 6 varying axes: interfaceName -> name, 'implement \"' -> 'have decorator @', getExpression -> d, +3 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-vocab-3qSqfs/subject.ts#haveDecorator::/tmp/eess-vocab-3qSqfs/subject.ts#implement"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a pair sharing no vocabulary at all is not copy-paste > still reports a pair that shares only five vocabulary items"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a pair sharing no vocabulary at all is not copy-paste > still reports a pair that shares only five vocabulary items": 1
+     }
+    }
+   ]
+  }
+ ]
+}

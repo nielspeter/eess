@@ -1,0 +1,1057 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/user-defined-globs.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "dad9f4483566",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/user-defined-globs.test.ts",
+     "test": "a user-defined predicate declares a selector glob > reaches globs() stamped position: selector"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePredicate",
+          "from": "@nielspeter/eess",
+          "args": [
+           "reside in '**/nonexistent-folder/**'",
+           {
+            "opaque": "function",
+            "source": "() => true"
+           },
+           {
+            "op": "any",
+            "children": [
+             {
+              "glob": "**/nonexistent-folder/**",
+              "kind": "file-path"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/nonexistent-folder/**",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "reside in '**/nonexistent-folder/**'"
+      }
+     ]
+    },
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/banned/**",
+       "kind": "import-target",
+       "base": {
+        "$undefined": true
+       },
+       "position": "condition",
+       "origin": "not import from \"**/banned/**\""
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "92a1b13149e4",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/user-defined-globs.test.ts",
+     "test": "a user-defined predicate declares a selector glob > is REPORTED as a dead glob, which is the half that matters"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "satisfy",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "definePredicate",
+            "from": "@nielspeter/eess",
+            "args": [
+             "reside in '**/nonexistent-folder/**'",
+             {
+              "opaque": "function",
+              "source": "() => true"
+             },
+             {
+              "op": "any",
+              "children": [
+               {
+                "glob": "**/nonexistent-folder/**",
+                "kind": "file-path"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/banned/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "that reside in '**/nonexistent-folder/**' should not import from \"**/banned/**\"",
+     "origin": "reside in '**/nonexistent-folder/**'",
+     "glob": "**/nonexistent-folder/**",
+     "position": "selector",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "1af1ad528337",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/user-defined-globs.test.ts",
+     "test": "a user-defined predicate declares a selector glob > is not reported when the glob is alive"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "satisfy",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "definePredicate",
+            "from": "@nielspeter/eess",
+            "args": [
+             "reside in '**/fixtures/modules/**'",
+             {
+              "opaque": "function",
+              "source": "() => true"
+             },
+             {
+              "op": "any",
+              "children": [
+               {
+                "glob": "**/fixtures/modules/**",
+                "kind": "file-path"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/banned/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "daaf315c3c85",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/user-defined-globs.test.ts",
+     "test": "a user-defined predicate declares a selector glob > declares nothing when no globs are passed, and does not become a finding"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePredicate",
+          "from": "@nielspeter/eess",
+          "args": [
+           "is a source file",
+           {
+            "opaque": "function",
+            "source": "() => true"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/banned/**",
+       "kind": "import-target",
+       "base": {
+        "$undefined": true
+       },
+       "position": "condition",
+       "origin": "not import from \"**/banned/**\""
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "d9f350784331",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/user-defined-globs.test.ts",
+     "test": "a user-defined predicate declares a selector glob > declares nothing when no globs are passed, and does not become a finding"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "satisfy",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "definePredicate",
+            "from": "@nielspeter/eess",
+            "args": [
+             "is a source file",
+             {
+              "opaque": "function",
+              "source": "() => true"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/banned/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "842046509732",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/user-defined-globs.test.ts",
+     "test": "a user-defined predicate declares a selector glob > honours the declared kind, so import-target stays exempt"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "satisfy",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "definePredicate",
+            "from": "@nielspeter/eess",
+            "args": [
+             "imports fastify",
+             {
+              "opaque": "function",
+              "source": "() => true"
+             },
+             {
+              "op": "any",
+              "children": [
+               {
+                "glob": "fastify",
+                "kind": "import-target"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/banned/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "c7493dae2d7d",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/user-defined-globs.test.ts",
+     "test": "a user-defined predicate declares a selector glob > honours the declared kind, so import-target stays exempt"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "satisfy",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "definePredicate",
+            "from": "@nielspeter/eess",
+            "args": [
+             "resides in fastify",
+             {
+              "opaque": "function",
+              "source": "() => true"
+             },
+             {
+              "op": "any",
+              "children": [
+               {
+                "glob": "fastify",
+                "kind": "file-path"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/banned/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "that resides in fastify should not import from \"**/banned/**\"",
+     "origin": "resides in fastify",
+     "glob": "fastify",
+     "position": "selector",
+     "fault": "unanchored",
+     "onDisk": {
+      "$undefined": true
+     },
+     "advice": "these are matched against ABSOLUTE file paths, so a project-relative glob matches nothing — prefix these with \"**/\""
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "49cc31ea2a6b",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/user-defined-globs.test.ts",
+     "test": "a user-defined condition declares a condition glob > reaches globs() stamped position: condition"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/fixtures/modules/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "defineCondition",
+          "from": "@nielspeter/eess",
+          "args": [
+           "not import from '**/nonexistent-folder/**'",
+           {
+            "opaque": "function",
+            "source": "() => []"
+           },
+           {
+            "op": "any",
+            "children": [
+             {
+              "glob": "**/nonexistent-folder/**",
+              "kind": "import-target"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/fixtures/modules/**",
+       "kind": "parent-dir",
+       "base": "absolute",
+       "position": "selector",
+       "origin": "reside in folder matching \"**/fixtures/modules/**\""
+      }
+     ]
+    },
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/nonexistent-folder/**",
+       "kind": "import-target",
+       "position": "condition",
+       "origin": "not import from '**/nonexistent-folder/**'"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "6cf07b4b8f2e",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/user-defined-globs.test.ts",
+     "test": "a user-defined condition declares a condition glob > is visible but never a fault, even when it matches nothing"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/fixtures/modules/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "defineCondition",
+          "from": "@nielspeter/eess",
+          "args": [
+           "reside in '**/nonexistent-folder/**'",
+           {
+            "opaque": "function",
+            "source": "() => []"
+           },
+           {
+            "op": "any",
+            "children": [
+             {
+              "glob": "**/nonexistent-folder/**",
+              "kind": "file-path"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/fixtures/modules/**",
+       "kind": "parent-dir",
+       "base": "absolute",
+       "position": "selector",
+       "origin": "reside in folder matching \"**/fixtures/modules/**\""
+      }
+     ]
+    },
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/nonexistent-folder/**",
+       "kind": "file-path",
+       "position": "condition",
+       "origin": "reside in '**/nonexistent-folder/**'"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "06d5fef350f7",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/user-defined-globs.test.ts",
+     "test": "a user-defined condition declares a condition glob > is visible but never a fault, even when it matches nothing"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/fixtures/modules/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "satisfy",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "defineCondition",
+            "from": "@nielspeter/eess",
+            "args": [
+             "reside in '**/nonexistent-folder/**'",
+             {
+              "opaque": "function",
+              "source": "() => []"
+             },
+             {
+              "op": "any",
+              "children": [
+               {
+                "glob": "**/nonexistent-folder/**",
+                "kind": "file-path"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  }
+ ]
+}

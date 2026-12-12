@@ -30,6 +30,7 @@
  * Always reports the files it scanned so a green is provably non-vacuous.
  * Exits non-zero on any error-severity violation. Run: `npm run check:baseline`.
  */
+import { relative } from 'node:path'
 import picomatch from 'picomatch'
 import { workspace } from '@nielspeter/eess-ts'
 import { recommended } from '@nielspeter/eess-ts/presets'
@@ -51,10 +52,16 @@ const p = workspace([
   'packages/crossvalidate/tsconfig.build.json',
 ])
 
-// Denominator: the source files `recommended` actually scanned (same include +
-// picomatch it uses internally, over each file's absolute path).
+// Denominator: the source files `recommended` actually scanned. Its
+// `resideInFile(INCLUDE)` matches each file's path relative to the project root
+// (bug 0339), so this does too. Matched against the absolute path, as it was,
+// picomatch reads no file under a checkout whose path holds a dot folder (a `**`
+// never enters one) and the gate printed "across 0 source files" while the
+// preset judged every file.
 const matches = picomatch(INCLUDE)
-const filesScanned = p.getSourceFiles().filter((sf) => matches(sf.getFilePath())).length
+const filesScanned = p
+  .getSourceFiles()
+  .filter((sf) => matches(relative(process.cwd(), sf.getFilePath()))).length
 
 // report:'return' so this script owns emission and the exit code / summary.
 const violations = recommended(p, { include: INCLUDE, report: 'return' })

@@ -1,0 +1,244 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/reverse-dependency-workspace-roots.test.ts",
+ "projects": {
+  "43cdfb19110771c1": {
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/consumer.ts": "import { alphaApi } from './handler.js'\nconsole.log(alphaApi)\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts": "export const alphaApi = 1\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/api/consumer.ts": "import { betaApi } from './handler.js'\nconsole.log(betaApi)\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/api/handler.ts": "export const betaApi = 1\n"
+   },
+   "extra": {
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"strict\": true\n  },\n  \"include\": [\"src/**/*.ts\"]\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"strict\": true\n  },\n  \"include\": [\"src/**/*.ts\"]\n}\n"
+   },
+   "memory": false
+  },
+  "c350254eae64e0f6": {
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts": "export const alphaApi = 1\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/api/handler.ts": "export const betaApi = 1\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/other/consumer.ts": "import { alphaApi } from '../api/handler.js'\nconsole.log(alphaApi)\n"
+   },
+   "extra": {
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"strict\": true\n  },\n  \"include\": [\"src/**/*.ts\"]\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"strict\": true\n  },\n  \"include\": [\"src/**/*.ts\"]\n}\n"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "547aa25f2c25",
+   "tests": [
+    "onlyBeImportedVia resolves per package in a workspace (plan 0148) > a project-relative allowlist accepts an importer in EVERY package, not just the tie-break winner"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "workspace",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           [
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "src/api/handler.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyBeImportedVia",
+      "args": [
+       "src/api/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "43cdfb19110771c1",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "onlyBeImportedVia resolves per package in a workspace (plan 0148) > a project-relative allowlist accepts an importer in EVERY package, not just the tie-break winner"
+     ],
+     "executions": 1,
+     "byTest": {
+      "onlyBeImportedVia resolves per package in a workspace (plan 0148) > a project-relative allowlist accepts an importer in EVERY package, not just the tie-break winner": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "34f21f3b29c2",
+   "tests": [
+    "onlyBeImportedVia resolves per package in a workspace (plan 0148) > CONTROL: an importer genuinely outside the allowlist still violates"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "workspace",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           [
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "src/api/handler.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyBeImportedVia",
+      "args": [
+       "src/api/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c350254eae64e0f6",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"src/api/handler.ts\" should only be imported via \"src/api/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "handler.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "handler.ts is imported by src/other/consumer.ts which does not match [src/api/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"src/api/handler.ts\" should only be imported via \"src/api/**\"\n\n  handler.ts is imported by src/other/consumer.ts which does not match [src/api/**]\n  tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts:1 — handler.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"src/api/handler.ts\" should only be imported via \"src/api/**\"\n\n  handler.ts is imported by src/other/consumer.ts which does not match [src/api/**]\n  tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts:1 — handler.ts\n"
+     ],
+     "tests": [
+      "onlyBeImportedVia resolves per package in a workspace (plan 0148) > CONTROL: an importer genuinely outside the allowlist still violates"
+     ],
+     "executions": 1,
+     "byTest": {
+      "onlyBeImportedVia resolves per package in a workspace (plan 0148) > CONTROL: an importer genuinely outside the allowlist still violates": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "onlyBeImportedVia resolves per package in a workspace (plan 0148) > a project-relative allowlist accepts an importer in EVERY package, not just the tie-break winner": [
+   "fn ts:core/project.ts#resetProjectCache"
+  ],
+  "onlyBeImportedVia resolves per package in a workspace (plan 0148) > CONTROL: an importer genuinely outside the allowlist still violates": [
+   "fn ts:core/project.ts#resetProjectCache"
+  ]
+ }
+}

@@ -1,0 +1,140 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/smells/duplicate-bodies.test.ts",
+ "projects": {
+  "ef7b0e78dac34f72": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/pair.ts"
+    ]
+   },
+   "files": {
+    "/src/pair.ts": "export function f1() {\n  const alpha = 1\n  const beta = 2\n  const gamma = alpha + beta\n  return gamma\n}\nexport function f2() {\n  const alpha = 1\n  const beta = 2\n  const gamma = alpha + beta\n  return gamma\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "2366c9b0a775",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/duplicate-bodies.test.ts",
+     "test": "smells.duplicateBodies() > plan 0103: minDistinctVocabulary() > examinedUnits() is unchanged by the floor — it gates pairing, not selection"
+    }
+   ],
+   "calls": 2,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       999
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ef7b0e78dac34f72",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "bc1490aa488d",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/duplicate-bodies.test.ts",
+     "test": "smells.duplicateBodies() > plan 0103: minDistinctVocabulary() > examinedUnits() is unchanged by the floor — it gates pairing, not selection"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ef7b0e78dac34f72",
+     "sourceFiles": 1
+    }
+   ]
+  }
+ ]
+}

@@ -41,7 +41,7 @@ outside the repository; each runs in well under a second).
   `| **Deciders** | team |`. `doc.tables[0]` is
   `{ header: ["Status","Proposed"], rows: [["Date","2026-01-02"],["Deciders","team"]] }`, and
   `resolveFieldValue(doc, { label: 'Status' })` over all four forms returns `absent`: `FieldForm` is
-  `'bold' | 'heading' | 'bold-line' | 'plain'` (`packages/md/src/model/fields.ts:30`). The first
+  `'bold' | 'heading' | 'bold-line' | 'plain'` (`packages/md/src/model/fields.ts:14`). The first
   field sits in the table's header row, so a `rows()` reading has to bend its column patterns around
   it, and the value's links are flattened.
 - **C.** A link in a table cell is examined by `links()` (`examined=1`), and nothing on it says which
@@ -50,7 +50,7 @@ outside the repository; each runs in well under a second).
   `doc.tables[].rowLines`, works for a row and cannot give the column.
 - **D.** `https://github.com/<owner>/<repo>/blob/main/adr/0001-x.md` resolves as
   `{ kind: 'external' }`, decided before anything else is read
-  (`packages/md/src/model/resolve-link.ts:419`). Rewritten by the caller to `/adr/0001-x.md`, it
+  (`packages/md/src/model/resolve-link.ts` line 419 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/resolve.rs`)). Rewritten by the caller to `/adr/0001-x.md`, it
   resolves. eess's own example writes that rewrite by hand
   (`examples/md/a-link-names-the-record-it-mentions.test.ts`), so this is the second caller to.
 - **E.** In `~~ADR-0003~~ and ~~ADR~~-0004`, `mentions()` matches `ADR-0003` and `ADR-0004`, the
@@ -76,7 +76,7 @@ What the survey answered, so those items do not return as asks:
 | Front matter read whatever it holds                                  | **By design**, [bug 0087](../bugs/fixed/0087-frontmatter-parsed-as-setext-heading.md) and [spike 0613](../spikes/0613-which-readers-the-front-matter-guard-answers-to.md). A scalar key is still readable as a `plain` field (measured).                                                                                                  |
 | `areLabelled()` on fields that share one paragraph                   | **Owned**, [bug 0414](../bugs/0414-a-label-after-a-soft-break-is-reported-never-read.md). Not silent: the rule reports the label and a zero-examined finding (measured).                                                                                                                                                                  |
 | Only the files git tracks                                            | **Owned**, [bug 0446](../bugs/0446-a-link-to-an-untracked-file-resolves.md); `ignore` does not help ([bug 0673](../bugs/0673-corpus-ignore-says-its-folders-are-never-walked-and-they-are.md)).                                                                                                                                           |
-| `areInCode()` on mentions                                            | **Owned**, [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md); `m.inCode` exists (`packages/md/src/model/mentions.ts:28`).                                                                                                                                                                                     |
+| `areInCode()` on mentions                                            | **Owned**, [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md); `m.inCode` exists (`packages/md/src/model/mentions.ts:21`).                                                                                                                                                                                     |
 | A mention that is a whole code span                                  | **Built, unreleased**: `keepBackticks` and `codeGroups`, [plan 0647](../plans/completed/0647-md-a-mention-reading-that-keeps-backticks.md).                                                                                                                                                                                               |
 | `diagram()` over a class diagram in a Markdown fence, found in place | **Owned**, [proposal 006](./006-mermaid-beyond-classdiagram.md) ask A2, [plan 0213](../plans/0213-diagram-provenance-for-fence-callers.md) (Draft, blocked on [bug 0211](../bugs/0211-diagram-sniffs-its-input-and-reads-arbitrary-files.md)). Measured: `diagram(block.value)` parses and a rule runs, its finding at `<inline>` line 3. |
 | An eess-md-only rules file from a CLI                                | **Exists**, with eess-ts installed: `eess-ts check rules.mjs` runs it with no tsconfig (measured, 88 ms).                                                                                                                                                                                                                                 |
@@ -98,10 +98,10 @@ The six asks, against what is there:
 - **E** is new, and would sit beside [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md)'s `escaped` fact on `MdMention`.
 - **F** is new. Nothing in it is Markdown: the selections are predicates, so it belongs in the kernel.
 
-> **Corrected in review, 2026-12-02:** false, and the duplication this lane's survey exists to catch. The kernel's `correspondence()` with `beComplete({ direction: 'left-to-right' })` already says "claimed by exactly one", linear in the selections: on this proposal's own fixture it reports `document "other/z.md" has no matching claim` and `document "guides/how-to/y.md" matches multiple claims`, examined 3 (`packages/core/src/correspondence.ts:226-247`, measured by the architect lens and re-run by the coordinator). [Proposal 017](./017-md-blocks-to-check-a-documents-shape.md) had noted it. What is missing is a finding that names the claimers, and a report of a selection that claims nothing.
+> **Corrected in review, 2026-12-02:** false, and the duplication this lane's survey exists to catch. The kernel's `correspondence()` with `beComplete({ direction: 'left-to-right' })` already says "claimed by exactly one", linear in the selections: on this proposal's own fixture it reports `document "other/z.md" has no matching claim` and `document "guides/how-to/y.md" matches multiple claims`, examined 3 (`packages/core/src/correspondence.ts` lines 226-247 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/host_rule.rs`), measured by the architect lens and re-run by the coordinator). [Proposal 017](./017-md-blocks-to-check-a-documents-shape.md) had noted it. What is missing is a finding that names the claimers, and a report of a selection that claims nothing.
 
 **Related, not an ask.** Finding A's and F's absence findings name a line, never the element
-(`docs/a.md:11 should not exist`, from `atLine`, `packages/md/src/builders/sections.ts:47-49`). That
+(`docs/a.md:11 should not exist`, from `atLine`, `packages/md/src/builders/sections.ts` lines 47-49 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/sections_rule.rs`)). That
 is the defect [bug 0590](../bugs/0590-a-mention-absence-finding-does-not-name-its-match.md) records
 for mentions, on another builder. It is a defect, not a wish, so it goes to that bug or a sibling, not
 into this proposal.
@@ -218,7 +218,7 @@ join. Its two real gaps are defects in existing code, not a new condition.
    happen: the unit is documents. `haveSectionsInOrder(['Contex', 'Decison'])` over this repository's
    ADRs would be green. A dead name and a near-miss name must be this rule's own findings.
 3. **D's dead-prefix guard is modelled on a warning.** An exclusion that matches nothing is a stderr
-   line (`packages/core/src/execute-rule.ts:86-93`), not a finding. With a mistyped prefix every
+   line (`packages/core/src/execute-rule.ts` lines 86-93 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/terminal.rs`)), not a finding. With a mistyped prefix every
    hosted URL stays `external`, and `links().that().areInternal().should().resolve()` passes,
    measured: 2 links examined, 0 findings. It must be a failing finding no filter suppresses.
 

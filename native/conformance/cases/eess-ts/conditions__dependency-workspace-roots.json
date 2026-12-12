@@ -1,0 +1,502 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/dependency-workspace-roots.test.ts",
+ "projects": {
+  "83bba911f307f9bb": {
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/consumer.ts": "import { alphaApi } from './api/handler.js'\nconsole.log(alphaApi)\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/consumer.ts": "import { betaApi } from './api/handler.js'\nconsole.log(betaApi)\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts": "export const alphaApi = 1\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/api/handler.ts": "export const betaApi = 1\n"
+   },
+   "extra": {
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"strict\": true\n  },\n  \"include\": [\"src/**/*.ts\"]\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"strict\": true\n  },\n  \"include\": [\"src/**/*.ts\"]\n}\n"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "e487573c84cc",
+   "tests": [
+    "dependency conditions resolve per package in a workspace (plan 0148) > onlyImportFrom accepts a project-relative glob for the importer in EVERY package"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "workspace",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           [
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/consumer.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFrom",
+      "args": [
+       "src/api/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "83bba911f307f9bb",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "dependency conditions resolve per package in a workspace (plan 0148) > onlyImportFrom accepts a project-relative glob for the importer in EVERY package"
+     ],
+     "executions": 1,
+     "byTest": {
+      "dependency conditions resolve per package in a workspace (plan 0148) > onlyImportFrom accepts a project-relative glob for the importer in EVERY package": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "adb56f1c7d11",
+   "tests": [
+    "dependency conditions resolve per package in a workspace (plan 0148) > notImportFrom correctly flags a project-relative glob match in EVERY package, not just the tie-break winner"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "workspace",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           [
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/consumer.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "src/api/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "83bba911f307f9bb",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/consumer.ts\" should not import from \"src/api/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/consumer.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer.ts imports \"src/api/handler.ts\" which matches forbidden [src/api/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/consumer.ts\" should not import from \"src/api/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/consumer.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer.ts imports \"src/api/handler.ts\" which matches forbidden [src/api/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/consumer.ts::import::<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts::alphaApi",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/consumer.ts::import::<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/api/handler.ts::betaApi"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "dependency conditions resolve per package in a workspace (plan 0148) > notImportFrom correctly flags a project-relative glob match in EVERY package, not just the tie-break winner"
+     ],
+     "executions": 1,
+     "byTest": {
+      "dependency conditions resolve per package in a workspace (plan 0148) > notImportFrom correctly flags a project-relative glob match in EVERY package, not just the tie-break winner": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "542dc09b62de",
+   "tests": [
+    "dependency conditions resolve per package in a workspace (plan 0148) > dependOn (satisfy form) accepts a project-relative glob for the importer in EVERY package"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "workspace",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           [
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/consumer.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "dependOn",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/api/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "83bba911f307f9bb",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "dependency conditions resolve per package in a workspace (plan 0148) > dependOn (satisfy form) accepts a project-relative glob for the importer in EVERY package"
+     ],
+     "executions": 1,
+     "byTest": {
+      "dependency conditions resolve per package in a workspace (plan 0148) > dependOn (satisfy form) accepts a project-relative glob for the importer in EVERY package": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "377288bacf6b",
+   "tests": [
+    "dependency conditions resolve per package in a workspace (plan 0148) > CONTROL: a target genuinely outside the allowlist still violates onlyImportFrom"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "workspace",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           [
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/consumer.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFrom",
+      "args": [
+       "src/nonexistent/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "83bba911f307f9bb",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/consumer.ts\" should only import from \"src/nonexistent/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/consumer.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer.ts imports \"<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts\" which does not match any of [src/nonexistent/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/consumer.ts\" should only import from \"src/nonexistent/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/consumer.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer.ts imports \"<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/api/handler.ts\" which does not match any of [src/nonexistent/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/consumer.ts::import::<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts::alphaApi",
+    "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/consumer.ts::import::<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/api/handler.ts::betaApi"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "dependency conditions resolve per package in a workspace (plan 0148) > CONTROL: a target genuinely outside the allowlist still violates onlyImportFrom"
+     ],
+     "executions": 1,
+     "byTest": {
+      "dependency conditions resolve per package in a workspace (plan 0148) > CONTROL: a target genuinely outside the allowlist still violates onlyImportFrom": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "dependency conditions resolve per package in a workspace (plan 0148) > onlyImportFrom accepts a project-relative glob for the importer in EVERY package": [
+   "fn ts:core/project.ts#resetProjectCache"
+  ],
+  "dependency conditions resolve per package in a workspace (plan 0148) > notImportFrom correctly flags a project-relative glob match in EVERY package, not just the tie-break winner": [
+   "fn ts:core/project.ts#resetProjectCache"
+  ],
+  "dependency conditions resolve per package in a workspace (plan 0148) > dependOn (satisfy form) accepts a project-relative glob for the importer in EVERY package": [
+   "fn ts:core/project.ts#resetProjectCache"
+  ],
+  "dependency conditions resolve per package in a workspace (plan 0148) > CONTROL: a target genuinely outside the allowlist still violates onlyImportFrom": [
+   "fn ts:core/project.ts#resetProjectCache"
+  ]
+ }
+}

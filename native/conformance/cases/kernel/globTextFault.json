@@ -1,0 +1,601 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "globTextFault",
+ "module": "glob-syntax",
+ "cases": [
+  {
+   "key": "1823fa511ea8",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative ./guides/a.md is no fault"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "./guides/a.md",
+    "file-path",
+    "repo-relative"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "19bf7479798b",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, the eess-ts bases (unchanged from syntacticFault) > an unanchored path glob is unanchored on the absolute base only"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "src/**",
+    "file-path",
+    "tsconfig-relative"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "21a01996a04d",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, the eess-ts bases (unchanged from syntacticFault) > a ./ anywhere is a dot-segment on every eess-ts base"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "./src/**",
+    "file-path",
+    "normalized"
+   ],
+   "output": "dot-segment",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "226282808781",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, the eess-ts bases (unchanged from syntacticFault) > a ./ anywhere is a dot-segment on every eess-ts base"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "./src/**",
+    "file-path",
+    "absolute"
+   ],
+   "output": "dot-segment",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "256622137dbc",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative guides/../guides/** is parent-segment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "guides/../guides/**",
+    "file-path",
+    "repo-relative"
+   ],
+   "output": "parent-segment",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2745cf613693",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, the eess-ts bases (unchanged from syntacticFault) > a ./ anywhere is a dot-segment on every eess-ts base"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "**/./src/**",
+    "file-path",
+    "normalized"
+   ],
+   "output": "dot-segment",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2a69538f863c",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative **/./guides/** is dot-segment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "**/./guides/**",
+    "file-path",
+    "repo-relative"
+   ],
+   "output": "dot-segment",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2b62b54557f4",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative guides/\\(x\\)/** is no fault"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "guides/\\(x\\)/**",
+    "file-path",
+    "repo-relative"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2fbe1c290513",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, the eess-ts bases (unchanged from syntacticFault) > an unanchored path glob is unanchored on the absolute base only"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "**/src/**",
+    "file-path"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4c7c2183f221",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative docs/a\\ b.md is no fault"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "docs/a\\ b.md",
+    "file-path",
+    "repo-relative"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "580cd4fffa4c",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative ../guides/** is parent-segment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "../guides/**",
+    "file-path",
+    "repo-relative"
+   ],
+   "output": "parent-segment",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6b429e63f35a",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative docs\\a.md is no fault"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "docs\\a.md",
+    "file-path",
+    "repo-relative"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "743548f54ac5",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, the eess-ts bases (unchanged from syntacticFault) > a ./ anywhere is a dot-segment on every eess-ts base"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "**/./src/**",
+    "file-path",
+    "tsconfig-relative"
+   ],
+   "output": "dot-segment",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "79aaebc60a0c",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, the eess-ts bases (unchanged from syntacticFault) > an unanchored path glob is unanchored on the absolute base only"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "src/**",
+    "file-path",
+    "normalized"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8f232b1eb07e",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, the eess-ts bases (unchanged from syntacticFault) > an unanchored path glob is unanchored on the absolute base only"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "src/**",
+    "file-path"
+   ],
+   "output": "unanchored",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9e232d2d22a9",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative guides\\** is no fault"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "guides\\**",
+    "file-path",
+    "repo-relative"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a611eeac7169",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, the eess-ts bases (unchanged from syntacticFault) > a ./ anywhere is a dot-segment on every eess-ts base"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "**/./src/**",
+    "file-path",
+    "absolute"
+   ],
+   "output": "dot-segment",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a8a7c7b72786",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, the eess-ts bases (unchanged from syntacticFault) > an unanchored path glob is unanchored on the absolute base only"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "src/**",
+    "parent-dir",
+    "absolute"
+   ],
+   "output": "unanchored",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b8fcf4f37e3f",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, the eess-ts bases (unchanged from syntacticFault) > an unanchored path glob is unanchored on the absolute base only"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "fastify",
+    "specifier"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ba261239612a",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, the eess-ts bases (unchanged from syntacticFault) > an unanchored path glob is unanchored on the absolute base only"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "/abs/src/**",
+    "file-path"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c82f19448866",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative guides/./x/** is dot-segment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "guides/./x/**",
+    "file-path",
+    "repo-relative"
+   ],
+   "output": "dot-segment",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d8a94c2a64b7",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative ./guides/** is no fault"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "./guides/**",
+    "file-path",
+    "repo-relative"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d93c827f486f",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative guides/\\[draft\\]/** is no fault"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "guides/\\[draft\\]/**",
+    "file-path",
+    "repo-relative"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dfb2b4e5a35a",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative guides/** is no fault"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "guides/**",
+    "file-path",
+    "repo-relative"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e2e319e1bd11",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, the eess-ts bases (unchanged from syntacticFault) > a ./ anywhere is a dot-segment on every eess-ts base"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "./src/**",
+    "file-path",
+    "tsconfig-relative"
+   ],
+   "output": "dot-segment",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f26d8d3b2c69",
+   "function": "globTextFault",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative /guides/** is anchored"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "/guides/**",
+    "file-path",
+    "repo-relative"
+   ],
+   "output": "anchored",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

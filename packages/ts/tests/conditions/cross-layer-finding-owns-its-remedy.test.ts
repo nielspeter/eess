@@ -33,10 +33,13 @@ import {
 } from '../../src/conditions/cross-layer.js'
 import type { SourceFile } from 'ts-morph'
 import type { Layer, LayerPair } from '../../src/models/cross-layer.js'
-import type { PairConditionContext } from '../../src/core/pair-condition.js'
+import type { PairCondition } from '../../src/core/pair-condition.js'
 import type { ArchProject } from '../../src/core/project.js'
 import type { ArchViolation } from '@nielspeter/eess'
 import type { RuleMetadata } from '@nielspeter/eess'
+
+/** The context a pair condition is evaluated in (`pair-condition.ts`' `PairConditionContext`, not exported). */
+type PairConditionContext = Parameters<PairCondition['evaluate']>[1]
 
 const tsConfigPath = path.resolve(import.meta.dirname, '../fixtures/cross-layer/tsconfig.json')
 

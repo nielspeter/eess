@@ -1,0 +1,2091 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/class-rules-read-a-destructured-default.test.ts",
+ "projects": {
+  "33783c4539e37feb": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/destructured.ts"
+    ]
+   },
+   "files": {
+    "/src/destructured.ts": "export class Destructured {\n  m({ a = eval('x') } = {}) { return a }\n  n([, b = eval('y')] = []) { return b }\n  q({ e = 4242 * 2 } = {}) { return e }\n  r({ f = () => { try { work() } catch (err) {} } } = {}) { return f }\n  s({ outer: { inner = eval('w') } = {} } = {}) { return inner }\n  t({ [eval('k')]: key } = {}) { return key }\n  set v({ w = eval('v') }) {}\n  constructor({ c = eval('c') } = {}) {}\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "73bc1a919a6359dc": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/named.ts"
+    ]
+   },
+   "files": {
+    "/src/named.ts": "export class Named {\n  retry({ attempts = 4949 } = {}) { return attempts }\n  signed({ offset = -4545 } = {}) { return offset }\n  deep({ o: { p = 4848 } = {} } = {}) { return p }\n  scaled({ s = 4747 * 10 } = {}) { return s }\n  keyed({ [4646]: k } = {}) { return k }\n  m() { const f = ({ x = 5000 }) => x; return f({}) }\n  pair([first = 4343] = []) { return first }\n  constructor({ timeout = 4141 } = {}) {}\n  outer({ timeout } = { timeout: 4040 }) { return timeout }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "fc1f55aa3a98a171": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/ordered.ts"
+    ]
+   },
+   "files": {
+    "/src/ordered.ts": "export class Ordered {\n  m(\n    x = eval('a'),\n    { y = eval('b') } = {},\n    z = eval('c'),\n  ) {\n    return eval('d')\n  }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "5e04492896d77d36": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/scopes.ts"
+    ]
+   },
+   "files": {
+    "/src/scopes.ts": "export class Decorated {\n  @Dec(eval('a'))\n  m({ y = eval('b') } = {}) { return y }\n}\nexport class Shared {\n  static m({ a = eval('s') } = {}) { return a }\n  m(x = eval('i')) { return x }\n}\nexport class Propertied {\n  static m = eval('p')\n  m({ a = eval('q') } = {}) { return a }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "67d785762c2c8fa7": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/keyed.ts"
+    ]
+   },
+   "files": {
+    "/src/keyed.ts": "export class Keyed {\n  k({\n    [eval('key')]:\n      { inner = eval('inner') } =\n        eval('dflt'),\n  } = {}) { return 1 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "059b396e9e23a195": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/registry.ts"
+    ]
+   },
+   "files": {
+    "/src/registry.ts": "export class Tracked { m({ tracker = register('tracked') } = {}) { return tracker } }\nexport class Untracked { m({ value = 1 } = {}) { return value } }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "9b406ea28f8d76a1": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/plain.ts"
+    ]
+   },
+   "files": {
+    "/src/plain.ts": "export class Plain {\n  m(a = eval('x')) { return a }\n  q(e = 4242 * 2) { return e }\n  r(f = () => { try { work() } catch (err) {} }) { return f }\n  o({ c } = { c: eval('z') }) { return c }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "fb1cfbb7b41a",
+   "tests": [
+    "bug 0309: the class rules read a default inside a destructured parameter > the class rules read a default inside a destructured parameter"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0309-eval",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0309-eval"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "33783c4539e37feb",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-eval",
+     "severity": "error",
+     "element": "Destructured",
+     "file": "/src/destructured.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Destructured contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Destructured {\n    2 |   m({ a = eval('x') } = {}) { return a }\n    3 |   n([, b = eval('y')] = []) { return b }\n    4 |   q({ e = 4242 * 2 } = {}) { return e }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-eval",
+     "severity": "error",
+     "element": "Destructured",
+     "file": "/src/destructured.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Destructured contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Destructured {\n    2 |   m({ a = eval('x') } = {}) { return a }\n    3 |   n([, b = eval('y')] = []) { return b }\n    4 |   q({ e = 4242 * 2 } = {}) { return e }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-eval",
+     "severity": "error",
+     "element": "Destructured",
+     "file": "/src/destructured.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Destructured contains call to 'eval' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Destructured {\n    2 |   m({ a = eval('x') } = {}) { return a }\n    3 |   n([, b = eval('y')] = []) { return b }\n    4 |   q({ e = 4242 * 2 } = {}) { return e }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-eval",
+     "severity": "error",
+     "element": "Destructured",
+     "file": "/src/destructured.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Destructured contains call to 'eval' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Destructured {\n    2 |   m({ a = eval('x') } = {}) { return a }\n    3 |   n([, b = eval('y')] = []) { return b }\n    4 |   q({ e = 4242 * 2 } = {}) { return e }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-eval",
+     "severity": "error",
+     "element": "Destructured",
+     "file": "/src/destructured.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Destructured contains call to 'eval' at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Destructured {\n    2 |   m({ a = eval('x') } = {}) { return a }\n    3 |   n([, b = eval('y')] = []) { return b }\n    4 |   q({ e = 4242 * 2 } = {}) { return e }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-eval",
+     "severity": "error",
+     "element": "Destructured",
+     "file": "/src/destructured.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Destructured contains call to 'eval' at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Destructured {\n    2 |   m({ a = eval('x') } = {}) { return a }\n    3 |   n([, b = eval('y')] = []) { return b }\n    4 |   q({ e = 4242 * 2 } = {}) { return e }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/destructured.ts::Destructured.m::call to 'eval'#1",
+    "class-body::/src/destructured.ts::Destructured.n::call to 'eval'#1",
+    "class-body::/src/destructured.ts::Destructured.s::call to 'eval'#1",
+    "class-body::/src/destructured.ts::Destructured.t::call to 'eval'#1",
+    "class-body::/src/destructured.ts::Destructured.constructor::call to 'eval'#1",
+    "class-body::/src/destructured.ts::Destructured.v::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0309: the class rules read a default inside a destructured parameter > the class rules read a default inside a destructured parameter"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0309: the class rules read a default inside a destructured parameter > the class rules read a default inside a destructured parameter": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "55c34923cb6a",
+   "tests": [
+    "bug 0309: the class rules read a default inside a destructured parameter > the class rules read a default inside a destructured parameter"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0309-magic",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noMagicNumbers",
+          "from": "@nielspeter/eess-ts/rules/code-quality",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0309-magic"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "33783c4539e37feb",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0309-magic",
+     "severity": "error",
+     "element": "Destructured.q",
+     "file": "/src/destructured.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Destructured.q contains magic number 4242 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Destructured {\n    2 |   m({ a = eval('x') } = {}) { return a }\n    3 |   n([, b = eval('y')] = []) { return b }\n  > 4 |   q({ e = 4242 * 2 } = {}) { return e }\n    5 |   r({ f = () => { try { work() } catch (err) {} } } = {}) { return f }\n    6 |   s({ outer: { inner = eval('w') } = {} } = {}) { return inner }\n    7 |   t({ [eval('k')]: key } = {}) { return key }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0309: the class rules read a default inside a destructured parameter > the class rules read a default inside a destructured parameter"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0309: the class rules read a default inside a destructured parameter > the class rules read a default inside a destructured parameter": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8b7d3123a5fc",
+   "tests": [
+    "bug 0309: the class rules read a default inside a destructured parameter > the class rules read a default inside a destructured parameter"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0309-catch",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0309-catch"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "33783c4539e37feb",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "test/0309-catch",
+     "severity": "error",
+     "element": "Destructured.r",
+     "file": "/src/destructured.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 |   m({ a = eval('x') } = {}) { return a }\n    3 |   n([, b = eval('y')] = []) { return b }\n    4 |   q({ e = 4242 * 2 } = {}) { return e }\n  > 5 |   r({ f = () => { try { work() } catch (err) {} } } = {}) { return f }\n    6 |   s({ outer: { inner = eval('w') } = {} } = {}) { return inner }\n    7 |   t({ [eval('k')]: key } = {}) { return key }\n    8 |   set v({ w = eval('v') }) {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0309: the class rules read a default inside a destructured parameter > the class rules read a default inside a destructured parameter"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0309: the class rules read a default inside a destructured parameter > the class rules read a default inside a destructured parameter": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fb74fd5b0379",
+   "tests": [
+    "bug 0309: the class rules read a default inside a destructured parameter > noMagicNumbers exempts a whole default inside the class's own destructured parameter, not a nested function's"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0309-named",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noMagicNumbers",
+          "from": "@nielspeter/eess-ts/rules/code-quality",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0309-named"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "73bc1a919a6359dc",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0309-named",
+     "severity": "error",
+     "element": "Named.m.f",
+     "file": "/src/named.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "Named.m contains magic number 5000 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 |   deep({ o: { p = 4848 } = {} } = {}) { return p }\n     5 |   scaled({ s = 4747 * 10 } = {}) { return s }\n     6 |   keyed({ [4646]: k } = {}) { return k }\n  >  7 |   m() { const f = ({ x = 5000 }) => x; return f({}) }\n     8 |   pair([first = 4343] = []) { return first }\n     9 |   constructor({ timeout = 4141 } = {}) {}\n    10 |   outer({ timeout } = { timeout: 4040 }) { return timeout }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0309-named",
+     "severity": "error",
+     "element": "Named.outer",
+     "file": "/src/named.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "Named.outer contains magic number 4040 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     7 |   m() { const f = ({ x = 5000 }) => x; return f({}) }\n     8 |   pair([first = 4343] = []) { return first }\n     9 |   constructor({ timeout = 4141 } = {}) {}\n  > 10 |   outer({ timeout } = { timeout: 4040 }) { return timeout }\n    11 | }\n    12 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0309-named",
+     "severity": "error",
+     "element": "Named.scaled",
+     "file": "/src/named.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Named.scaled contains magic number 4747 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 |   retry({ attempts = 4949 } = {}) { return attempts }\n    3 |   signed({ offset = -4545 } = {}) { return offset }\n    4 |   deep({ o: { p = 4848 } = {} } = {}) { return p }\n  > 5 |   scaled({ s = 4747 * 10 } = {}) { return s }\n    6 |   keyed({ [4646]: k } = {}) { return k }\n    7 |   m() { const f = ({ x = 5000 }) => x; return f({}) }\n    8 |   pair([first = 4343] = []) { return first }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0309-named",
+     "severity": "error",
+     "element": "Named.keyed",
+     "file": "/src/named.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "Named.keyed contains magic number 4646 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 |   signed({ offset = -4545 } = {}) { return offset }\n    4 |   deep({ o: { p = 4848 } = {} } = {}) { return p }\n    5 |   scaled({ s = 4747 * 10 } = {}) { return s }\n  > 6 |   keyed({ [4646]: k } = {}) { return k }\n    7 |   m() { const f = ({ x = 5000 }) => x; return f({}) }\n    8 |   pair([first = 4343] = []) { return first }\n    9 |   constructor({ timeout = 4141 } = {}) {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0309: the class rules read a default inside a destructured parameter > noMagicNumbers exempts a whole default inside the class's own destructured parameter, not a nested function's"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0309: the class rules read a default inside a destructured parameter > noMagicNumbers exempts a whole default inside the class's own destructured parameter, not a nested function's": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cc1a47df57b8",
+   "tests": [
+    "bug 0309: the class rules read a default inside a destructured parameter > a match in a destructured default is numbered after every match the search read before in that member"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0309-ordinals",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0309-ordinals"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "fc1f55aa3a98a171",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains call to 'eval' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Ordered {\n    2 |   m(\n    3 |     x = eval('a'),\n    4 |     { y = eval('b') } = {},",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Ordered {\n    2 |   m(\n    3 |     x = eval('a'),\n    4 |     { y = eval('b') } = {},",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains call to 'eval' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Ordered {\n    2 |   m(\n    3 |     x = eval('a'),\n    4 |     { y = eval('b') } = {},",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-ordinals",
+     "severity": "error",
+     "element": "Ordered",
+     "file": "/src/ordered.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Ordered contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Ordered {\n    2 |   m(\n    3 |     x = eval('a'),\n    4 |     { y = eval('b') } = {},",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/ordered.ts::Ordered.m::call to 'eval'#1",
+    "class-body::/src/ordered.ts::Ordered.m::call to 'eval'#2",
+    "class-body::/src/ordered.ts::Ordered.m::call to 'eval'#3",
+    "class-body::/src/ordered.ts::Ordered.m::call to 'eval'#4"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0309: the class rules read a default inside a destructured parameter > a match in a destructured default is numbered after every match the search read before in that member"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0309: the class rules read a default inside a destructured parameter > a match in a destructured default is numbered after every match the search read before in that member": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f9da33618634",
+   "tests": [
+    "bug 0309: the class rules read a default inside a destructured parameter > a destructured-default match is numbered after a decorator, a same-named static member and a property of that name"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0309-scopes",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0309-scopes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5e04492896d77d36",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-scopes",
+     "severity": "error",
+     "element": "Decorated",
+     "file": "/src/scopes.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Decorated contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Decorated {\n    2 |   @Dec(eval('a'))\n    3 |   m({ y = eval('b') } = {}) { return y }\n    4 | }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-scopes",
+     "severity": "error",
+     "element": "Decorated",
+     "file": "/src/scopes.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Decorated contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Decorated {\n    2 |   @Dec(eval('a'))\n    3 |   m({ y = eval('b') } = {}) { return y }\n    4 | }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-scopes",
+     "severity": "error",
+     "element": "Shared",
+     "file": "/src/scopes.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Shared contains call to 'eval' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 |   @Dec(eval('a'))\n    3 |   m({ y = eval('b') } = {}) { return y }\n    4 | }\n  > 5 | export class Shared {\n    6 |   static m({ a = eval('s') } = {}) { return a }\n    7 |   m(x = eval('i')) { return x }\n    8 | }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-scopes",
+     "severity": "error",
+     "element": "Shared",
+     "file": "/src/scopes.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Shared contains call to 'eval' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 |   @Dec(eval('a'))\n    3 |   m({ y = eval('b') } = {}) { return y }\n    4 | }\n  > 5 | export class Shared {\n    6 |   static m({ a = eval('s') } = {}) { return a }\n    7 |   m(x = eval('i')) { return x }\n    8 | }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-scopes",
+     "severity": "error",
+     "element": "Propertied",
+     "file": "/src/scopes.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "Propertied contains call to 'eval' at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 |   static m({ a = eval('s') } = {}) { return a }\n     7 |   m(x = eval('i')) { return x }\n     8 | }\n  >  9 | export class Propertied {\n    10 |   static m = eval('p')\n    11 |   m({ a = eval('q') } = {}) { return a }\n    12 | }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-scopes",
+     "severity": "error",
+     "element": "Propertied",
+     "file": "/src/scopes.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "Propertied contains call to 'eval' at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 |   static m({ a = eval('s') } = {}) { return a }\n     7 |   m(x = eval('i')) { return x }\n     8 | }\n  >  9 | export class Propertied {\n    10 |   static m = eval('p')\n    11 |   m({ a = eval('q') } = {}) { return a }\n    12 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "class-body::/src/scopes.ts::Decorated.m::call to 'eval'#1",
+    "class-body::/src/scopes.ts::Decorated.m::call to 'eval'#2",
+    "class-body::/src/scopes.ts::Shared.m::call to 'eval'#1",
+    "class-body::/src/scopes.ts::Shared.m::call to 'eval'#2",
+    "class-body::/src/scopes.ts::Propertied.m::call to 'eval'#1",
+    "class-body::/src/scopes.ts::Propertied.m::call to 'eval'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0309: the class rules read a default inside a destructured parameter > a destructured-default match is numbered after a decorator, a same-named static member and a property of that name"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0309: the class rules read a default inside a destructured parameter > a destructured-default match is numbered after a decorator, a same-named static member and a property of that name": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3466651cdb87",
+   "tests": [
+    "bug 0309: the class rules read a default inside a destructured parameter > a destructured parameter is read in the order it runs: computed key, then default, then nested pattern"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0309-order",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0309-order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "67d785762c2c8fa7",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-order",
+     "severity": "error",
+     "element": "Keyed",
+     "file": "/src/keyed.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Keyed contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Keyed {\n    2 |   k({\n    3 |     [eval('key')]:\n    4 |       { inner = eval('inner') } =",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-order",
+     "severity": "error",
+     "element": "Keyed",
+     "file": "/src/keyed.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Keyed contains call to 'eval' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Keyed {\n    2 |   k({\n    3 |     [eval('key')]:\n    4 |       { inner = eval('inner') } =",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-order",
+     "severity": "error",
+     "element": "Keyed",
+     "file": "/src/keyed.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Keyed contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Keyed {\n    2 |   k({\n    3 |     [eval('key')]:\n    4 |       { inner = eval('inner') } =",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/keyed.ts::Keyed.k::call to 'eval'#1",
+    "class-body::/src/keyed.ts::Keyed.k::call to 'eval'#2",
+    "class-body::/src/keyed.ts::Keyed.k::call to 'eval'#3"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0309: the class rules read a default inside a destructured parameter > a destructured parameter is read in the order it runs: computed key, then default, then nested pattern"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0309: the class rules read a default inside a destructured parameter > a destructured parameter is read in the order it runs: computed key, then default, then nested pattern": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1ab974d5b8d3",
+   "tests": [
+    "bug 0309: the class rules read a default inside a destructured parameter > classContain counts a call in a destructured default as the class containing it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0309-contain",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "classContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "register"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0309-contain"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "059b396e9e23a195",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should contain call to 'register'",
+     "ruleId": "test/0309-contain",
+     "severity": "error",
+     "element": "Untracked",
+     "file": "/src/registry.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Untracked does not contain call to 'register'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Tracked { m({ tracker = register('tracked') } = {}) { return tracker } }\n  > 2 | export class Untracked { m({ value = 1 } = {}) { return value } }\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0309: the class rules read a default inside a destructured parameter > classContain counts a call in a destructured default as the class containing it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0309: the class rules read a default inside a destructured parameter > classContain counts a call in a destructured default as the class containing it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "810baad81ffd",
+   "tests": [
+    "bug 0309: the class rules read a default inside a destructured parameter > CONTROL — a plain parameter default and a whole pattern default are read as before"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0309-eval-c",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0309-eval-c"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9b406ea28f8d76a1",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-eval-c",
+     "severity": "error",
+     "element": "Plain",
+     "file": "/src/plain.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Plain contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Plain {\n    2 |   m(a = eval('x')) { return a }\n    3 |   q(e = 4242 * 2) { return e }\n    4 |   r(f = () => { try { work() } catch (err) {} }) { return f }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0309-eval-c",
+     "severity": "error",
+     "element": "Plain",
+     "file": "/src/plain.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Plain contains call to 'eval' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Plain {\n    2 |   m(a = eval('x')) { return a }\n    3 |   q(e = 4242 * 2) { return e }\n    4 |   r(f = () => { try { work() } catch (err) {} }) { return f }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/plain.ts::Plain.m::call to 'eval'#1",
+    "class-body::/src/plain.ts::Plain.o::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0309: the class rules read a default inside a destructured parameter > CONTROL — a plain parameter default and a whole pattern default are read as before"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0309: the class rules read a default inside a destructured parameter > CONTROL — a plain parameter default and a whole pattern default are read as before": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0ac0310fadd9",
+   "tests": [
+    "bug 0309: the class rules read a default inside a destructured parameter > CONTROL — a plain parameter default and a whole pattern default are read as before"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0309-magic-c",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noMagicNumbers",
+          "from": "@nielspeter/eess-ts/rules/code-quality",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0309-magic-c"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9b406ea28f8d76a1",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0309-magic-c",
+     "severity": "error",
+     "element": "Plain.q",
+     "file": "/src/plain.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Plain.q contains magic number 4242 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Plain {\n    2 |   m(a = eval('x')) { return a }\n  > 3 |   q(e = 4242 * 2) { return e }\n    4 |   r(f = () => { try { work() } catch (err) {} }) { return f }\n    5 |   o({ c } = { c: eval('z') }) { return c }\n    6 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0309: the class rules read a default inside a destructured parameter > CONTROL — a plain parameter default and a whole pattern default are read as before"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0309: the class rules read a default inside a destructured parameter > CONTROL — a plain parameter default and a whole pattern default are read as before": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8668ff26c6e5",
+   "tests": [
+    "bug 0309: the class rules read a default inside a destructured parameter > CONTROL — a plain parameter default and a whole pattern default are read as before"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0309-catch-c",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0309-catch-c"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9b406ea28f8d76a1",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "test/0309-catch-c",
+     "severity": "error",
+     "element": "Plain.r",
+     "file": "/src/plain.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Plain {\n    2 |   m(a = eval('x')) { return a }\n    3 |   q(e = 4242 * 2) { return e }\n  > 4 |   r(f = () => { try { work() } catch (err) {} }) { return f }\n    5 |   o({ c } = { c: eval('z') }) { return c }\n    6 | }\n    7 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0309: the class rules read a default inside a destructured parameter > CONTROL — a plain parameter default and a whole pattern default are read as before"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0309: the class rules read a default inside a destructured parameter > CONTROL — a plain parameter default and a whole pattern default are read as before": 1
+     }
+    }
+   ]
+  }
+ ]
+}

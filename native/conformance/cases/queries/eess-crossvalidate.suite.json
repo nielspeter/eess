@@ -1,0 +1,32 @@
+{
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "package": "eess-crossvalidate",
+ "seen": 82,
+ "inOtherSeams": 39,
+ "outsideATest": 0,
+ "query": 0,
+ "element": 43,
+ "recorderErrors": 0,
+ "queries": {},
+ "elementFunctions": {
+  "files": 9,
+  "cases": 40,
+  "bytes": 70163,
+  "testsAssigned": 33,
+  "testsWithACase": 33,
+  "perFunction": {
+   "adrCitationsResolve": 1,
+   "citedScenarioSites": 2,
+   "embeddedDiagramsMatchCode": 5,
+   "scenarioExemptionsCurrent": 7,
+   "scenarioTestStats": 5,
+   "scenarioTestsResolve": 10,
+   "scenariosCovered": 8,
+   "{features}.features": 1,
+   "{features}.scenarios": 1
+  }
+ }
+}

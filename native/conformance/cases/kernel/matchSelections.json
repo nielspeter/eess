@@ -1,0 +1,1105 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "matchSelections",
+ "module": "matching",
+ "cases": [
+  {
+   "key": "0eab21788bf8",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "packages/core/tests/matching.test.ts",
+     "test": "matchSelections() — shared matching engine > matchBy: Cartesian matching, same order as a nested loop"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "n": 1
+     },
+     {
+      "n": 2
+     }
+    ],
+    [
+     {
+      "m": 1
+     },
+     {
+      "m": 2
+     }
+    ],
+    {
+     "matchBy": {
+      "$notData": "function",
+      "source": "(l, x) => l.n === x.m"
+     }
+    }
+   ],
+   "output": {
+    "pairs": [
+     {
+      "left": {
+       "n": 1
+      },
+      "right": {
+       "m": 1
+      }
+     },
+     {
+      "left": {
+       "n": 2
+      },
+      "right": {
+       "m": 2
+      }
+     }
+    ],
+    "leftUnmatched": [],
+    "rightUnmatched": [],
+    "leftAmbiguous": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "44b6c129ef97",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "packages/core/tests/matching.test.ts",
+     "test": "matchSelections() — shared matching engine > keyBy: flags a left matching multiple rights as ambiguous"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "k": "a"
+     }
+    ],
+    [
+     {
+      "k": "a"
+     },
+     {
+      "k": "a"
+     }
+    ],
+    {
+     "leftKey": {
+      "$notData": "function",
+      "source": "(x) => x.k"
+     },
+     "rightKey": {
+      "$notData": "function",
+      "source": "(x) => x.k"
+     }
+    }
+   ],
+   "output": {
+    "pairs": [
+     {
+      "left": {
+       "k": "a"
+      },
+      "right": {
+       "k": "a"
+      }
+     },
+     {
+      "left": {
+       "k": "a"
+      },
+      "right": {
+       "k": "a"
+      }
+     }
+    ],
+    "leftUnmatched": [],
+    "rightUnmatched": [],
+    "leftAmbiguous": [
+     {
+      "k": "a"
+     }
+    ]
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "96f1c6713638",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "packages/core/tests/matching.test.ts",
+     "test": "matchSelections() — shared matching engine > throws when neither matchBy nor keys are given"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     1
+    ],
+    [
+     2
+    ],
+    {}
+   ],
+   "threw": {
+    "$error": "TypeError",
+    "message": "matchSelections requires either matchBy or both leftKey and rightKey"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c4fdd847d9f7",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "packages/core/tests/matching.test.ts",
+     "test": "matchSelections() — shared matching engine > keyBy: pairs by key, reports unmatched both ways"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "k": "a"
+     },
+     {
+      "k": "b"
+     }
+    ],
+    [
+     {
+      "k": "a"
+     },
+     {
+      "k": "c"
+     }
+    ],
+    {
+     "leftKey": {
+      "$notData": "function",
+      "source": "(x) => x.k"
+     },
+     "rightKey": {
+      "$notData": "function",
+      "source": "(x) => x.k"
+     }
+    }
+   ],
+   "output": {
+    "pairs": [
+     {
+      "left": {
+       "k": "a"
+      },
+      "right": {
+       "k": "a"
+      }
+     }
+    ],
+    "leftUnmatched": [
+     {
+      "k": "b"
+     }
+    ],
+    "rightUnmatched": [
+     {
+      "k": "c"
+     }
+    ],
+    "leftAmbiguous": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "161f7f3474c1",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "matchSelections (finding 5291) > neither a predicate nor both keys is refused"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     },
+     {
+      "name": "d"
+     }
+    ],
+    [
+     {
+      "name": "x"
+     },
+     {
+      "name": "y"
+     },
+     {
+      "name": "z"
+     }
+    ],
+    {
+     "leftKey": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "TypeError",
+    "message": "matchSelections requires either matchBy or both leftKey and rightKey"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1d291054bc4f",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "matchSelections (finding 5291) > by a predicate: in a nested loop, the same element twice is one element"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     },
+     {
+      "name": "d"
+     }
+    ],
+    [
+     {
+      "name": "x"
+     },
+     {
+      "name": "y"
+     },
+     {
+      "name": "z"
+     }
+    ],
+    {
+     "pairs": [],
+     "matchBy": {
+      "$notData": "function",
+      "source": "(l, r) => pairs.includes(l.name + r.name)"
+     }
+    }
+   ],
+   "output": {
+    "pairs": [],
+    "leftUnmatched": [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     },
+     {
+      "name": "d"
+     }
+    ],
+    "rightUnmatched": [
+     {
+      "name": "x"
+     },
+     {
+      "name": "y"
+     },
+     {
+      "name": "z"
+     }
+    ],
+    "leftAmbiguous": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "65fdd2d98941",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "matchSelections (finding 5291) > by key: pairs, unmatched both ways, ambiguous"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     },
+     {
+      "name": "d"
+     }
+    ],
+    [
+     {
+      "name": "x"
+     },
+     {
+      "name": "y"
+     },
+     {
+      "name": "z"
+     }
+    ],
+    {
+     "leftKeys": {
+      "a": "1",
+      "b": "1",
+      "c": "1",
+      "d": "1"
+     },
+     "rightKeys": {
+      "x": "3",
+      "y": "4",
+      "z": "5"
+     },
+     "leftKey": {
+      "$notData": "function",
+      "source": "(e) => leftKeys[e.name] ?? \"\""
+     },
+     "rightKey": {
+      "$notData": "function",
+      "source": "(e) => rightKeys[e.name] ?? \"\""
+     }
+    }
+   ],
+   "output": {
+    "pairs": [],
+    "leftUnmatched": [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     },
+     {
+      "name": "d"
+     }
+    ],
+    "rightUnmatched": [
+     {
+      "name": "x"
+     },
+     {
+      "name": "y"
+     },
+     {
+      "name": "z"
+     }
+    ],
+    "leftAmbiguous": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7373dc5746e9",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "matchSelections (finding 5291) > by key: pairs, unmatched both ways, ambiguous"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    [
+     {
+      "name": "x"
+     },
+     {
+      "name": "y"
+     },
+     {
+      "name": "z"
+     }
+    ],
+    {
+     "leftKeys": {},
+     "rightKeys": {
+      "x": "1",
+      "y": "1",
+      "z": "2"
+     },
+     "leftKey": {
+      "$notData": "function",
+      "source": "(e) => leftKeys[e.name] ?? \"\""
+     },
+     "rightKey": {
+      "$notData": "function",
+      "source": "(e) => rightKeys[e.name] ?? \"\""
+     }
+    }
+   ],
+   "output": {
+    "pairs": [],
+    "leftUnmatched": [],
+    "rightUnmatched": [
+     {
+      "name": "x"
+     },
+     {
+      "name": "y"
+     },
+     {
+      "name": "z"
+     }
+    ],
+    "leftAmbiguous": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "84d9e9759e3c",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "matchSelections (finding 5291) > by key: pairs, unmatched both ways, ambiguous"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     },
+     {
+      "name": "d"
+     }
+    ],
+    [],
+    {
+     "leftKeys": {
+      "a": "1",
+      "b": "2",
+      "c": "3",
+      "d": "3"
+     },
+     "rightKeys": {},
+     "leftKey": {
+      "$notData": "function",
+      "source": "(e) => leftKeys[e.name] ?? \"\""
+     },
+     "rightKey": {
+      "$notData": "function",
+      "source": "(e) => rightKeys[e.name] ?? \"\""
+     }
+    }
+   ],
+   "output": {
+    "pairs": [],
+    "leftUnmatched": [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     },
+     {
+      "name": "d"
+     }
+    ],
+    "rightUnmatched": [],
+    "leftAmbiguous": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8b983ce0621b",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "matchSelections (finding 5291) > neither a predicate nor both keys is refused"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     },
+     {
+      "name": "d"
+     }
+    ],
+    [
+     {
+      "name": "x"
+     },
+     {
+      "name": "y"
+     },
+     {
+      "name": "z"
+     }
+    ],
+    {}
+   ],
+   "threw": {
+    "$error": "TypeError",
+    "message": "matchSelections requires either matchBy or both leftKey and rightKey"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cd02fae4bc4e",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "matchSelections (finding 5291) > by a predicate: in a nested loop, the same element twice is one element"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     },
+     {
+      "name": "d"
+     }
+    ],
+    [
+     {
+      "name": "x"
+     },
+     {
+      "name": "y"
+     },
+     {
+      "name": "z"
+     }
+    ],
+    {
+     "pairs": [
+      "ax"
+     ],
+     "matchBy": {
+      "$notData": "function",
+      "source": "(l, r) => pairs.includes(l.name + r.name)"
+     },
+     "leftKeys": {
+      "a": "2"
+     },
+     "rightKeys": {
+      "x": "2"
+     },
+     "leftKey": {
+      "$notData": "function",
+      "source": "(e) => leftKeys[e.name] ?? \"\""
+     },
+     "rightKey": {
+      "$notData": "function",
+      "source": "(e) => rightKeys[e.name] ?? \"\""
+     }
+    }
+   ],
+   "output": {
+    "pairs": [
+     {
+      "left": {
+       "name": "a"
+      },
+      "right": {
+       "name": "x"
+      }
+     }
+    ],
+    "leftUnmatched": [
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     },
+     {
+      "name": "d"
+     }
+    ],
+    "rightUnmatched": [
+     {
+      "name": "y"
+     },
+     {
+      "name": "z"
+     }
+    ],
+    "leftAmbiguous": []
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d47f72c9c54b",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "matchSelections (finding 5291) > by a predicate: in a nested loop, the same element twice is one element"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "name": "a"
+     },
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     }
+    ],
+    [
+     {
+      "name": "x"
+     },
+     {
+      "name": "y"
+     },
+     {
+      "name": "z"
+     }
+    ],
+    {
+     "pairs": [
+      "ax",
+      "ay",
+      "bx"
+     ],
+     "matchBy": {
+      "$notData": "function",
+      "source": "(l, r) => pairs.includes(l.name + r.name)"
+     }
+    }
+   ],
+   "output": {
+    "pairs": [
+     {
+      "left": {
+       "name": "a"
+      },
+      "right": {
+       "name": "x"
+      }
+     },
+     {
+      "left": {
+       "name": "a"
+      },
+      "right": {
+       "name": "y"
+      }
+     },
+     {
+      "left": {
+       "name": "a"
+      },
+      "right": {
+       "name": "x"
+      }
+     },
+     {
+      "left": {
+       "name": "a"
+      },
+      "right": {
+       "name": "y"
+      }
+     },
+     {
+      "left": {
+       "name": "b"
+      },
+      "right": {
+       "name": "x"
+      }
+     }
+    ],
+    "leftUnmatched": [],
+    "rightUnmatched": [
+     {
+      "name": "z"
+     }
+    ],
+    "leftAmbiguous": [
+     {
+      "name": "a"
+     },
+     {
+      "name": "a"
+     }
+    ]
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e166d1497524",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "matchSelections (finding 5291) > by key: pairs, unmatched both ways, ambiguous"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     },
+     {
+      "name": "d"
+     }
+    ],
+    [
+     {
+      "name": "x"
+     },
+     {
+      "name": "y"
+     },
+     {
+      "name": "z"
+     }
+    ],
+    {
+     "leftKeys": {
+      "a": "1",
+      "b": "2",
+      "c": "2",
+      "d": "9"
+     },
+     "rightKeys": {
+      "x": "1",
+      "y": "2",
+      "z": "2"
+     },
+     "leftKey": {
+      "$notData": "function",
+      "source": "(e) => leftKeys[e.name] ?? \"\""
+     },
+     "rightKey": {
+      "$notData": "function",
+      "source": "(e) => rightKeys[e.name] ?? \"\""
+     }
+    }
+   ],
+   "output": {
+    "pairs": [
+     {
+      "left": {
+       "name": "a"
+      },
+      "right": {
+       "name": "x"
+      }
+     },
+     {
+      "left": {
+       "name": "b"
+      },
+      "right": {
+       "name": "y"
+      }
+     },
+     {
+      "left": {
+       "name": "b"
+      },
+      "right": {
+       "name": "z"
+      }
+     },
+     {
+      "left": {
+       "name": "c"
+      },
+      "right": {
+       "name": "y"
+      }
+     },
+     {
+      "left": {
+       "name": "c"
+      },
+      "right": {
+       "name": "z"
+      }
+     }
+    ],
+    "leftUnmatched": [
+     {
+      "name": "d"
+     }
+    ],
+    "rightUnmatched": [],
+    "leftAmbiguous": [
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     }
+    ]
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f277c0839a1a",
+   "function": "matchSelections",
+   "module": "matching",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "matchSelections (finding 5291) > by a predicate: in a nested loop, the same element twice is one element"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     },
+     {
+      "name": "d"
+     }
+    ],
+    [
+     {
+      "name": "x"
+     },
+     {
+      "name": "y"
+     },
+     {
+      "name": "z"
+     }
+    ],
+    {
+     "pairs": [
+      "ax",
+      "ay",
+      "bz",
+      "dz"
+     ],
+     "matchBy": {
+      "$notData": "function",
+      "source": "(l, r) => pairs.includes(l.name + r.name)"
+     }
+    }
+   ],
+   "output": {
+    "pairs": [
+     {
+      "left": {
+       "name": "a"
+      },
+      "right": {
+       "name": "x"
+      }
+     },
+     {
+      "left": {
+       "name": "a"
+      },
+      "right": {
+       "name": "y"
+      }
+     },
+     {
+      "left": {
+       "name": "b"
+      },
+      "right": {
+       "name": "z"
+      }
+     },
+     {
+      "left": {
+       "name": "d"
+      },
+      "right": {
+       "name": "z"
+      }
+     }
+    ],
+    "leftUnmatched": [
+     {
+      "name": "c"
+     }
+    ],
+    "rightUnmatched": [],
+    "leftAmbiguous": [
+     {
+      "name": "a"
+     }
+    ]
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

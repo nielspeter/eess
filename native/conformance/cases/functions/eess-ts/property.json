@@ -1,0 +1,171 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "property",
+ "modules": [
+  "helpers/matchers"
+ ],
+ "cases": [
+  {
+   "key": "67cc8e501060",
+   "function": "property",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-property.test.ts",
+     "test": "property() ExpressionMatcher > metadata > has description for regex name + value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$regex": "^additional",
+     "flags": ""
+    },
+    true
+   ],
+   "output": {
+    "$members": {
+     "description": "property /^additional/ = true",
+     "syntaxKinds": [
+      304
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "806dc7924c20",
+   "function": "property",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-property.test.ts",
+     "test": "property() ExpressionMatcher > metadata > has description for string value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "type",
+    "object"
+   ],
+   "output": {
+    "$members": {
+     "description": "property 'type' = object",
+     "syntaxKinds": [
+      304
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8104e68d0b98",
+   "function": "property",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-property.test.ts",
+     "test": "property() ExpressionMatcher > metadata > has description for name + boolean value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "additionalProperties",
+    true
+   ],
+   "output": {
+    "$members": {
+     "description": "property 'additionalProperties' = true",
+     "syntaxKinds": [
+      304
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "91849d247796",
+   "function": "property",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-property.test.ts",
+     "test": "property() ExpressionMatcher > metadata > has description for name-only"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "additionalProperties"
+   ],
+   "output": {
+    "$members": {
+     "description": "property 'additionalProperties'",
+     "syntaxKinds": [
+      304
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f533def85195",
+   "function": "property",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-property.test.ts",
+     "test": "property() ExpressionMatcher > metadata > has syntaxKinds for PropertyAssignment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "foo"
+   ],
+   "output": {
+    "$members": {
+     "description": "property 'foo'",
+     "syntaxKinds": [
+      304
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

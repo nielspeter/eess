@@ -1,0 +1,286 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/class-code-without-a-metric-ceiling.test.ts",
+ "projects": {
+  "814262f1eef32554": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/unmeasured.ts"
+    ]
+   },
+   "files": {
+    "/src/unmeasured.ts": "export class Unmeasured {\n  static { if (A) {} if (B) {} if (C) {} }\n  onDebounced = debounce((a: number) => { if (a) {} if (!a) {} if (a > 1) {} })\n  handlers = { onEvent(a: number) { if (a) {} if (!a) {} if (a > 1) {} } }\n  onDirect = (a: number) => { if (a) {} if (!a) {} if (a > 1) {} }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "725255dd7570",
+   "tests": [
+    "bug 0312: code a class runs that no metric ceiling measures > KNOWN GAP — a static block and a function nested in a property value have no complexity or line ceiling"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0312-cc",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           2
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0312-cc"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "814262f1eef32554",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method with cyclomatic complexity > 2",
+     "ruleId": "test/0312-cc",
+     "severity": "error",
+     "element": "Unmeasured.onDirect",
+     "file": "/src/unmeasured.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Unmeasured.onDirect has cyclomatic complexity 4 (max: 2) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 |   static { if (A) {} if (B) {} if (C) {} }\n    3 |   onDebounced = debounce((a: number) => { if (a) {} if (!a) {} if (a > 1) {} })\n    4 |   handlers = { onEvent(a: number) { if (a) {} if (!a) {} if (a > 1) {} } }\n  > 5 |   onDirect = (a: number) => { if (a) {} if (!a) {} if (a > 1) {} }\n    6 | }\n    7 | ",
+     "measured": 4,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/unmeasured.ts::Unmeasured.onDirect::complexity"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0312: code a class runs that no metric ceiling measures > KNOWN GAP — a static block and a function nested in a property value have no complexity or line ceiling"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0312: code a class runs that no metric ceiling measures > KNOWN GAP — a static block and a function nested in a property value have no complexity or line ceiling": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7771db9f03d3",
+   "tests": [
+    "bug 0312: code a class runs that no metric ceiling measures > KNOWN GAP — a static block and a function nested in a property value have no complexity or line ceiling"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0312-lines",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethodLines",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           0
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0312-lines"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "814262f1eef32554",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method longer than 0 code lines",
+     "ruleId": "test/0312-lines",
+     "severity": "error",
+     "element": "Unmeasured.onDirect",
+     "file": "/src/unmeasured.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Unmeasured.onDirect has 1 code lines (max: 0)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 |   static { if (A) {} if (B) {} if (C) {} }\n    3 |   onDebounced = debounce((a: number) => { if (a) {} if (!a) {} if (a > 1) {} })\n    4 |   handlers = { onEvent(a: number) { if (a) {} if (!a) {} if (a > 1) {} } }\n  > 5 |   onDirect = (a: number) => { if (a) {} if (!a) {} if (a > 1) {} }\n    6 | }\n    7 | ",
+     "measured": 1,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/unmeasured.ts::Unmeasured.onDirect::lines"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0312: code a class runs that no metric ceiling measures > KNOWN GAP — a static block and a function nested in a property value have no complexity or line ceiling"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0312: code a class runs that no metric ceiling measures > KNOWN GAP — a static block and a function nested in a property value have no complexity or line ceiling": 1
+     }
+    }
+   ]
+  }
+ ]
+}

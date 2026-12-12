@@ -1,0 +1,751 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/predicates/type.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "bc2ad43bf09e",
+   "tests": [
+    "type predicates > areInterfaces() > matches InterfaceDeclaration"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areInterfaces",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 160,
+      "end": 269,
+      "line": 8,
+      "name": "SafeOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "163708a17a22",
+   "tests": [
+    "type predicates > areInterfaces() > rejects TypeAliasDeclaration"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areInterfaces",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "TypeAliasDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 564,
+      "end": 621,
+      "line": 25,
+      "name": "PartialStrictOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "590d58d23a31",
+   "tests": [
+    "type predicates > areTypeAliases() > matches TypeAliasDeclaration"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areTypeAliases",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "TypeAliasDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 564,
+      "end": 621,
+      "line": 25,
+      "name": "PartialStrictOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "f5eaea21474c",
+   "tests": [
+    "type predicates > areTypeAliases() > rejects InterfaceDeclaration"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areTypeAliases",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 160,
+      "end": 269,
+      "line": 8,
+      "name": "SafeOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "9f72a7d72ede",
+   "tests": [
+    "type predicates > haveProperty() > matches interface with the property"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveProperty",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 160,
+      "end": 269,
+      "line": 8,
+      "name": "SafeOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "c287dadf5e59",
+   "tests": [
+    "type predicates > haveProperty() > rejects interface without the property"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveProperty",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 900,
+      "end": 972,
+      "line": 36,
+      "name": "UnrelatedOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "55d3e5d5ac06",
+   "tests": [
+    "type predicates > haveProperty() > matches type alias with the property (Partial<>)"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveProperty",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "TypeAliasDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 564,
+      "end": 621,
+      "line": 25,
+      "name": "PartialStrictOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "62a0786e51bc",
+   "tests": [
+    "type predicates > haveProperty() > matches type alias with the property (Pick<>)"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveProperty",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "TypeAliasDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 665,
+      "end": 720,
+      "line": 28,
+      "name": "PickedOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "49ee4c216d81",
+   "tests": [
+    "type predicates > havePropertyOfType() > matches when property type satisfies matcher"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyOfType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "isString",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 56,
+      "end": 137,
+      "line": 2,
+      "name": "UnsafeOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "66afa27fd580",
+   "tests": [
+    "type predicates > havePropertyOfType() > rejects when property type does not satisfy matcher"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyOfType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "isString",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 160,
+      "end": 269,
+      "line": 8,
+      "name": "SafeOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "d9bb55602e79",
+   "tests": [
+    "type predicates > havePropertyOfType() > rejects when property does not exist"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyOfType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "isString",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 900,
+      "end": 972,
+      "line": 36,
+      "name": "UnrelatedOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "22d59a0da2e8",
+   "tests": [
+    "type predicates > havePropertyOfType() > resolves through Partial<> for property type matching"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyOfType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "sortBy",
+       {
+        "chain": [
+         {
+          "name": "isUnionOfLiterals",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "TypeAliasDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 564,
+      "end": 621,
+      "line": 25,
+      "name": "PartialStrictOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "e1ba85252a5b",
+   "tests": [
+    "type predicates > extendType() > returns false for interface that does not extend"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "extendType",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "BaseConfig"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 160,
+      "end": 269,
+      "line": 8,
+      "name": "SafeOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,1599 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/class-entry-point.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "1acf661a0501",
+   "tests": [
+    "classes() entry point integration > all BaseService subclasses should be exported"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "classes() entry point integration > all BaseService subclasses should be exported"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() entry point integration > all BaseService subclasses should be exported": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "349aa3c36cb0",
+   "tests": [
+    "classes() entry point integration > abstract classes should not exist in service folder (negative test)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "because",
+      "args": [
+       "abstract classes should live in the domain layer"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are abstract should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BaseService should not exist",
+     "because": "abstract classes should live in the domain layer",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n  Why: abstract classes should live in the domain layer\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n  Why: abstract classes should live in the domain layer\n"
+     ],
+     "tests": [
+      "classes() entry point integration > abstract classes should not exist in service folder (negative test)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() entry point integration > abstract classes should not exist in service folder (negative test)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a8be2ed899ba",
+   "tests": [
+    "classes() entry point integration > classes with getTotal should extend BaseService"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveMethodNamed",
+      "args": [
+       "getTotal"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldExtend",
+      "args": [
+       "BaseService"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "classes() entry point integration > classes with getTotal should extend BaseService"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() entry point integration > classes with getTotal should extend BaseService": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "33dd18d7d4af",
+   "tests": [
+    "classes() entry point integration > fluent chain reads naturally"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^Order",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldHaveMethodNamed",
+      "args": [
+       "getTotal"
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "order services must expose a total"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "classes() entry point integration > fluent chain reads naturally"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() entry point integration > fluent chain reads naturally": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0e12dcc27324",
+   "tests": [
+    "classes() entry point integration > acceptParameterOfType (plan 0031) > repos must accept DatabaseClient"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameStartingWith",
+      "args": [
+       "Repo"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/members.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "acceptParameterOfType",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "classes() entry point integration > acceptParameterOfType (plan 0031) > repos must accept DatabaseClient"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() entry point integration > acceptParameterOfType (plan 0031) > repos must accept DatabaseClient": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "90ad8b7adcc1",
+   "tests": [
+    "classes() entry point integration > acceptParameterOfType (plan 0031) > repos must accept DatabaseClient"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameStartingWith",
+      "args": [
+       "Repo"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/members.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "acceptParameterOfType",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "NoSuchTypeAnywhere",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name starting with \"Repo\" and reside in file matching \"**/members.ts\" should accept parameter of matching type",
+     "ruleId": null,
+     "severity": "error",
+     "element": "RepoAcceptingDb",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 139,
+     "kind": "violation",
+     "message": "RepoAcceptingDb has no parameter with matching type",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    136 |   }\n    137 | }\n    138 | \n  > 139 | export class RepoAcceptingDb {\n    140 |   constructor(\n    141 |     private db: DatabaseClient,\n    142 |     private logger: Logger,",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name starting with \"Repo\" and reside in file matching \"**/members.ts\" should accept parameter of matching type\n\n  RepoAcceptingDb has no parameter with matching type\n  tests/fixtures/poc/src/members.ts:139 — RepoAcceptingDb\n\n    136 |   }\n    137 | }\n    138 | \n  > 139 | export class RepoAcceptingDb {\n    140 |   constructor(\n    141 |     private db: DatabaseClient,\n    142 |     private logger: Logger,\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name starting with \"Repo\" and reside in file matching \"**/members.ts\" should accept parameter of matching type\n\n  RepoAcceptingDb has no parameter with matching type\n  tests/fixtures/poc/src/members.ts:139 — RepoAcceptingDb\n\n    136 |   }\n    137 | }\n    138 | \n  > 139 | export class RepoAcceptingDb {\n    140 |   constructor(\n    141 |     private db: DatabaseClient,\n    142 |     private logger: Logger,\n"
+     ],
+     "tests": [
+      "classes() entry point integration > acceptParameterOfType (plan 0031) > repos must accept DatabaseClient"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() entry point integration > acceptParameterOfType (plan 0031) > repos must accept DatabaseClient": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e7ae0cb8c873",
+   "tests": [
+    "classes() entry point integration > notAcceptParameterOfType (plan 0031) > classes with Service in name should not accept DatabaseClient — DI boundary rule"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Service",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/members.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notAcceptParameterOfType",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceAcceptingDb",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 121,
+     "kind": "violation",
+     "message": "ServiceAcceptingDb.constructor parameter \"db\" has type \"DatabaseClient\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    118 | \n    119 | // --- Classes with typed constructor/method params ---\n    120 | \n  > 121 | export class ServiceAcceptingDb {\n    122 |   constructor(private db: DatabaseClient) {\n    123 |     void db\n    124 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithDbMethod",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 133,
+     "kind": "violation",
+     "message": "ServiceWithDbMethod.connect parameter \"db\" has type \"DatabaseClient\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    130 |   }\n    131 | }\n    132 | \n  > 133 | export class ServiceWithDbMethod {\n    134 |   connect(db: DatabaseClient): void {\n    135 |     void db\n    136 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithDbEverywhere",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 150,
+     "kind": "violation",
+     "message": "ServiceWithDbEverywhere.constructor parameter \"db\" has type \"DatabaseClient\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    147 | }\n    148 | \n    149 | /** Class with DatabaseClient in both constructor and method — tests multi-member scanning */\n  > 150 | export class ServiceWithDbEverywhere {\n    151 |   constructor(private db: DatabaseClient) {\n    152 |     void db\n    153 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithDbEverywhere",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 150,
+     "kind": "violation",
+     "message": "ServiceWithDbEverywhere.reconnect parameter \"db\" has type \"DatabaseClient\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    147 | }\n    148 | \n    149 | /** Class with DatabaseClient in both constructor and method — tests multi-member scanning */\n  > 150 | export class ServiceWithDbEverywhere {\n    151 |   constructor(private db: DatabaseClient) {\n    152 |     void db\n    153 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithDbSetter",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 160,
+     "kind": "violation",
+     "message": "ServiceWithDbSetter.db parameter \"value\" has type \"DatabaseClient\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    157 | }\n    158 | \n    159 | /** Class with setter accepting DatabaseClient — tests set accessor scanning */\n  > 160 | export class ServiceWithDbSetter {\n    161 |   private _db: DatabaseClient | undefined\n    162 |   set db(value: DatabaseClient) {\n    163 |     this._db = value",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 5]\n\n  Rule: that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type\n\n  ServiceAcceptingDb.constructor parameter \"db\" has type \"DatabaseClient\"\n  tests/fixtures/poc/src/members.ts:121 — ServiceAcceptingDb\n\n    118 | \n    119 | // --- Classes with typed constructor/method params ---\n    120 | \n  > 121 | export class ServiceAcceptingDb {\n    122 |   constructor(private db: DatabaseClient) {\n    123 |     void db\n    124 |   }\n\nArchitecture Violation [2 of 5]\n\n  Rule: that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type\n\n  ServiceWithDbMethod.connect parameter \"db\" has type \"DatabaseClient\"\n  tests/fixtures/poc/src/members.ts:133 — ServiceWithDbMethod\n\n    130 |   }\n    131 | }\n    132 | \n  > 133 | export class ServiceWithDbMethod {\n    134 |   connect(db: DatabaseClient): void {\n    135 |     void db\n    136 |   }\n\nArchitecture Violation [3 of 5]\n\n  Rule: that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type\n\n  ServiceWithDbEverywhere.constructor parameter \"db\" has type \"DatabaseClient\"\n  tests/fixtures/poc/src/members.ts:150 — ServiceWithDbEverywhere\n\n    147 | }\n    148 | \n    149 | /** Class with DatabaseClient in both constructor and method — tests multi-member scanning */\n  > 150 | export class ServiceWithDbEverywhere {\n    151 |   constructor(private db: DatabaseClient) {\n    152 |     void db\n    153 |   }\n\nArchitecture Violation [4 of 5]\n\n  Rule: that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type\n\n  ServiceWithDbEverywhere.reconnect parameter \"db\" has type \"DatabaseClient\"\n  tests/fixtures/poc/src/members.ts:150 — ServiceWithDbEverywhere\n\n    147 | }\n    148 | \n    149 | /** Class with DatabaseClient in both constructor and method — tests multi-member scanning */\n  > 150 | export class ServiceWithDbEverywhere {\n    151 |   constructor(private db: DatabaseClient) {\n    152 |     void db\n    153 |   }\n\nArchitecture Violation [5 of 5]\n\n  Rule: that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type\n\n  ServiceWithDbSetter.db parameter \"value\" has type \"DatabaseClient\"\n  tests/fixtures/poc/src/members.ts:160 — ServiceWithDbSetter\n\n    157 | }\n    158 | \n    159 | /** Class with setter accepting DatabaseClient — tests set accessor scanning */\n  > 160 | export class ServiceWithDbSetter {\n    161 |   private _db: DatabaseClient | undefined\n    162 |   set db(value: DatabaseClient) {\n    163 |     this._db = value\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 5]\n\n  Rule: that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type\n\n  ServiceAcceptingDb.constructor parameter \"db\" has type \"DatabaseClient\"\n  tests/fixtures/poc/src/members.ts:121 — ServiceAcceptingDb\n\n    118 | \n    119 | // --- Classes with typed constructor/method params ---\n    120 | \n  > 121 | export class ServiceAcceptingDb {\n    122 |   constructor(private db: DatabaseClient) {\n    123 |     void db\n    124 |   }\n\nArchitecture Violation [2 of 5]\n\n  Rule: that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type\n\n  ServiceWithDbMethod.connect parameter \"db\" has type \"DatabaseClient\"\n  tests/fixtures/poc/src/members.ts:133 — ServiceWithDbMethod\n\n    130 |   }\n    131 | }\n    132 | \n  > 133 | export class ServiceWithDbMethod {\n    134 |   connect(db: DatabaseClient): void {\n    135 |     void db\n    136 |   }\n\nArchitecture Violation [3 of 5]\n\n  Rule: that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type\n\n  ServiceWithDbEverywhere.constructor parameter \"db\" has type \"DatabaseClient\"\n  tests/fixtures/poc/src/members.ts:150 — ServiceWithDbEverywhere\n\n    147 | }\n    148 | \n    149 | /** Class with DatabaseClient in both constructor and method — tests multi-member scanning */\n  > 150 | export class ServiceWithDbEverywhere {\n    151 |   constructor(private db: DatabaseClient) {\n    152 |     void db\n    153 |   }\n\nArchitecture Violation [4 of 5]\n\n  Rule: that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type\n\n  ServiceWithDbEverywhere.reconnect parameter \"db\" has type \"DatabaseClient\"\n  tests/fixtures/poc/src/members.ts:150 — ServiceWithDbEverywhere\n\n    147 | }\n    148 | \n    149 | /** Class with DatabaseClient in both constructor and method — tests multi-member scanning */\n  > 150 | export class ServiceWithDbEverywhere {\n    151 |   constructor(private db: DatabaseClient) {\n    152 |     void db\n    153 |   }\n\nArchitecture Violation [5 of 5]\n\n  Rule: that have name matching /Service/ and reside in file matching \"**/members.ts\" should not accept parameter of matching type\n\n  ServiceWithDbSetter.db parameter \"value\" has type \"DatabaseClient\"\n  tests/fixtures/poc/src/members.ts:160 — ServiceWithDbSetter\n\n    157 | }\n    158 | \n    159 | /** Class with setter accepting DatabaseClient — tests set accessor scanning */\n  > 160 | export class ServiceWithDbSetter {\n    161 |   private _db: DatabaseClient | undefined\n    162 |   set db(value: DatabaseClient) {\n    163 |     this._db = value\n"
+     ],
+     "tests": [
+      "classes() entry point integration > notAcceptParameterOfType (plan 0031) > classes with Service in name should not accept DatabaseClient — DI boundary rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() entry point integration > notAcceptParameterOfType (plan 0031) > classes with Service in name should not accept DatabaseClient — DI boundary rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0cb31536e080",
+   "tests": [
+    "classes() entry point integration > notAcceptParameterOfType (plan 0031) > CleanService passes the DI boundary rule"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       "CleanService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notAcceptParameterOfType",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "classes() entry point integration > notAcceptParameterOfType (plan 0031) > CleanService passes the DI boundary rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() entry point integration > notAcceptParameterOfType (plan 0031) > CleanService passes the DI boundary rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "10fa5e95858d",
+   "tests": [
+    "classes() entry point integration > setter parameter scanning (plan 0031 branch coverage) > acceptParameterOfType detects matching param in setter"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       "ServiceWithDbSetter"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "acceptParameterOfType",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "classes() entry point integration > setter parameter scanning (plan 0031 branch coverage) > acceptParameterOfType detects matching param in setter"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() entry point integration > setter parameter scanning (plan 0031 branch coverage) > acceptParameterOfType detects matching param in setter": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "908763321591",
+   "tests": [
+    "classes() entry point integration > setter parameter scanning (plan 0031 branch coverage) > acceptParameterOfType fails when setter has non-matching param"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       "ServiceWithLoggerSetter"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "acceptParameterOfType",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /ServiceWithLoggerSetter/ should accept parameter of matching type",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithLoggerSetter",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 169,
+     "kind": "violation",
+     "message": "ServiceWithLoggerSetter has no parameter with matching type",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    166 | }\n    167 | \n    168 | /** Class with setter accepting Logger (no DatabaseClient) — tests setter negative path */\n  > 169 | export class ServiceWithLoggerSetter {\n    170 |   private _logger: Logger | undefined\n    171 |   set logger(value: Logger) {\n    172 |     this._logger = value",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /ServiceWithLoggerSetter/ should accept parameter of matching type\n\n  ServiceWithLoggerSetter has no parameter with matching type\n  tests/fixtures/poc/src/members.ts:169 — ServiceWithLoggerSetter\n\n    166 | }\n    167 | \n    168 | /** Class with setter accepting Logger (no DatabaseClient) — tests setter negative path */\n  > 169 | export class ServiceWithLoggerSetter {\n    170 |   private _logger: Logger | undefined\n    171 |   set logger(value: Logger) {\n    172 |     this._logger = value\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /ServiceWithLoggerSetter/ should accept parameter of matching type\n\n  ServiceWithLoggerSetter has no parameter with matching type\n  tests/fixtures/poc/src/members.ts:169 — ServiceWithLoggerSetter\n\n    166 | }\n    167 | \n    168 | /** Class with setter accepting Logger (no DatabaseClient) — tests setter negative path */\n  > 169 | export class ServiceWithLoggerSetter {\n    170 |   private _logger: Logger | undefined\n    171 |   set logger(value: Logger) {\n    172 |     this._logger = value\n"
+     ],
+     "tests": [
+      "classes() entry point integration > setter parameter scanning (plan 0031 branch coverage) > acceptParameterOfType fails when setter has non-matching param"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() entry point integration > setter parameter scanning (plan 0031 branch coverage) > acceptParameterOfType fails when setter has non-matching param": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "21f887acba9e",
+   "tests": [
+    "classes() entry point integration > setter parameter scanning (plan 0031 branch coverage) > notAcceptParameterOfType detects matching param in setter"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       "ServiceWithDbSetter"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notAcceptParameterOfType",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /ServiceWithDbSetter/ should not accept parameter of matching type",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithDbSetter",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 160,
+     "kind": "violation",
+     "message": "ServiceWithDbSetter.db parameter \"value\" has type \"DatabaseClient\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    157 | }\n    158 | \n    159 | /** Class with setter accepting DatabaseClient — tests set accessor scanning */\n  > 160 | export class ServiceWithDbSetter {\n    161 |   private _db: DatabaseClient | undefined\n    162 |   set db(value: DatabaseClient) {\n    163 |     this._db = value",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /ServiceWithDbSetter/ should not accept parameter of matching type\n\n  ServiceWithDbSetter.db parameter \"value\" has type \"DatabaseClient\"\n  tests/fixtures/poc/src/members.ts:160 — ServiceWithDbSetter\n\n    157 | }\n    158 | \n    159 | /** Class with setter accepting DatabaseClient — tests set accessor scanning */\n  > 160 | export class ServiceWithDbSetter {\n    161 |   private _db: DatabaseClient | undefined\n    162 |   set db(value: DatabaseClient) {\n    163 |     this._db = value\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /ServiceWithDbSetter/ should not accept parameter of matching type\n\n  ServiceWithDbSetter.db parameter \"value\" has type \"DatabaseClient\"\n  tests/fixtures/poc/src/members.ts:160 — ServiceWithDbSetter\n\n    157 | }\n    158 | \n    159 | /** Class with setter accepting DatabaseClient — tests set accessor scanning */\n  > 160 | export class ServiceWithDbSetter {\n    161 |   private _db: DatabaseClient | undefined\n    162 |   set db(value: DatabaseClient) {\n    163 |     this._db = value\n"
+     ],
+     "tests": [
+      "classes() entry point integration > setter parameter scanning (plan 0031 branch coverage) > notAcceptParameterOfType detects matching param in setter"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() entry point integration > setter parameter scanning (plan 0031 branch coverage) > notAcceptParameterOfType detects matching param in setter": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8334e833096a",
+   "tests": [
+    "classes() entry point integration > type matcher combinators with class conditions > not(matching(...)) works with acceptParameterOfType"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       "CleanService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "acceptParameterOfType",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "matching",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               {
+                "regex": "DatabaseClient",
+                "flags": ""
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "classes() entry point integration > type matcher combinators with class conditions > not(matching(...)) works with acceptParameterOfType"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() entry point integration > type matcher combinators with class conditions > not(matching(...)) works with acceptParameterOfType": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ad5b46df31f9",
+   "tests": [
+    "classes() entry point integration > type matcher combinators with class conditions > and(...matchers) works with notAcceptParameterOfType"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       "CleanService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notAcceptParameterOfType",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "and",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "matching",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               {
+                "regex": "Database",
+                "flags": ""
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "chain": [
+             {
+              "name": "matching",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               {
+                "regex": "Client",
+                "flags": ""
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "classes() entry point integration > type matcher combinators with class conditions > and(...matchers) works with notAcceptParameterOfType"
+     ],
+     "executions": 1,
+     "byTest": {
+      "classes() entry point integration > type matcher combinators with class conditions > and(...matchers) works with notAcceptParameterOfType": 1
+     }
+    }
+   ]
+  }
+ ]
+}

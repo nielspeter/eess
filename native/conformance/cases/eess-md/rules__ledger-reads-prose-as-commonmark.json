@@ -1,0 +1,2964 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/rules/ledger-reads-prose-as-commonmark.test.ts",
+ "corpora": {
+  "ee3db18166f1ac6c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-yNxOHK"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-yNxOHK",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "1c0f9771126c24e9": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-xlW4Uy"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-xlW4Uy",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n````md\n```md\n- **State:** Draft — an example\n```\n````\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "c7e885b5a33bae53": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-019lA9"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-019lA9",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\nAn example:\n\n    - **State:** Draft — an example\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "5d2a8333397f53a6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-znRF3G"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-znRF3G",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n~~~~md\n~~~md\n- **State:** Draft — an example\n~~~\n~~~~\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "3c2d492f8cecf76a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-WzSUtZ"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-WzSUtZ",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n## Status\n\n- **State:** Done — closed <!-- a note -->\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "a233e40763f62df7": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-ifpENA"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-ifpENA",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n## Status\n\n- **State:** Done — closed in `ledger.ts`\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "5da681d835c8ce45": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-0ceDZL"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-0ceDZL",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n## Status\n\n<div>\n- **State:** Done — closed\n</div>\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "297ba4a63eac7399": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-CENQm6"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-CENQm6",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n## Status\n\n<details><summary>s</summary>\n- **State:** Done — closed\n</details>\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "0013f8144271e0ea": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-6tcNbw"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-6tcNbw",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n<details>\n<summary>example</summary>\n```md\n- **State:** Draft — an example\n```\n</details>\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "9caf7d45436eae57": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-xNzgwo"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-xNzgwo",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n<div>\n<summary>example</summary>\n```md\n- **State:** Draft — an example\n```\n</div>\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "5e1cec99bcfecc92": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-hajfGU"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-hajfGU",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n<details>\n<summary>example</summary>\n```md\n- **State:** Draft — an example\n```\n</details>\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "72ea910bcd2e9e75": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-InrWMf"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-InrWMf",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n<details>\n<summary>example</summary>\n  ```md\n  - **State:** Draft — an example\n  ```\n</details>\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "b80909681665801e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-5UNbJV"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-5UNbJV",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n<details>\n<summary>example</summary>\n    ```md\n    - **State:** Draft — an example\n    ```\n</details>\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "c687fcfbbd4fd158": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-BdYk14"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-BdYk14",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n<details>\n<summary>example</summary>\n\t```md\n\t- **State:** Draft — an example\n\t```\n</details>\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "04c95d77a6c92fff": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-fPRRek"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-fPRRek",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n- **State:** Draft — open\n\n```md\nan example\n\t```"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "516fc14a1070c77d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-9l0TSH"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-9l0TSH",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n- **State:** Draft — open\n\n```md\nan example\n    ```"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "16c69d0db337b578": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-bTdGYi"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-bTdGYi",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n- **State:** Draft — open\n\n```md\nan example\n> ```"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "716e89db734099a7": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-1BI7r4"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-1BI7r4",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n- **State:** Draft — open\n\n```md\nan example\n```"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "ae7cc0b02f9a92c6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-uRXU0v"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-uRXU0v",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n- **State:** Draft — open\n\n```md\nan example\n```\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "7778a1d96a1c6024": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-eWoyPy"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-eWoyPy",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n- **State:** Draft — open\n\n```\n```"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "11590f1e488f8952": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-waOWcK"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-waOWcK",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n- **State:** Draft — open\n\nAn example:\n\n    indented code"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "678d0a2a63d7c08a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-txixGp"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-txixGp",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n- **State:** Draft — open\n\n- note:\n  ```md\n  an example"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "6c2f03467c0a7abc": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-FcVnfe"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-FcVnfe",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n- **State:** Draft — open\n\n> ```md\n> an example"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "b471edc48f8aea56": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-yMKFgY"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-yMKFgY",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n## Status\n\n- note:\n  ```md\n  an example its list item ends\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "793b4c080b2ac152": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-wvw6Tp"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-wvw6Tp",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n## Status\n\n    - **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "38d93050e2bb9a6f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-Lx9FnX"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-Lx9FnX",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n## Status\n\n```\n- **State:** Done — closed\n```\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "b4642a177ddf264a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-tBEJs2"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-tBEJs2",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n## Status\n\n```sh\n## build first\n```\n\n    - **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "16f3686aaa63a5ae": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-LjjN6d"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-LjjN6d",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "a17f99156cbf6d67": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "*.md"
+      ],
+      "cwd": "/tmp/ledger-prose-H76v8O"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-H76v8O",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    },
+    {
+     "relPath": "notes.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n- **State:** Draft — open\n",
+    "notes.md": "# How to write a record\n\n```md\n## Status\n\n- **State:** Draft\n```\n"
+   },
+   "fileIndex": [
+    "0001-x.md",
+    "notes.md"
+   ]
+  },
+  "48ffebf1f56fdda4": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-sF0fAN"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-sF0fAN",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n```md\nan example with no closer\n\n**State:** Done\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "3cf50e04a7fa16a2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-iDCqXq"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-iDCqXq",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n- note:\n  ```md\n  an example its list item ends\n- another note\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "1d6c077b643e589a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-sryhWz"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-sryhWz",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n````md\n```md\nDeferred: none\n```\n````\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] deferred→0002 — moved\n\nDeferred: 0002\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  },
+  "c10793ae2d79ab9f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "0001-x.md"
+      ],
+      "cwd": "/tmp/ledger-prose-rB1ak1"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-prose-rB1ak1",
+   "documents": [
+    {
+     "relPath": "0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-x.md": "# 0001 x\n\n\n## Status\n\n- **State:** Done — closed\n\n## Tasks\n\n- [ ] deferred→0002 — moved\n\nDeferred: none\n"
+   },
+   "fileIndex": [
+    "0001-x.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "189366de7afa",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a closed record reports its silent box whatever example of a State line it shows"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "ee3db18166f1ac6c"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ee3db18166f1ac6c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-yNxOHK/0001-x.md",
+     "line": 10,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "325fa315a653",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a closed record reports its silent box whatever example of a State line it shows"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "1c0f9771126c24e9"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1c0f9771126c24e9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-xlW4Uy/0001-x.md",
+     "line": 15,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "4da894b30e58",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a closed record reports its silent box whatever example of a State line it shows"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "c7e885b5a33bae53"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c7e885b5a33bae53"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-019lA9/0001-x.md",
+     "line": 13,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "8a36ebcd89bb",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a closed record reports its silent box whatever example of a State line it shows"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "5d2a8333397f53a6"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5d2a8333397f53a6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-znRF3G/0001-x.md",
+     "line": 15,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "d3bcef54c054",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a State line carrying inline HTML or inline code is still the record’s own"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "3c2d492f8cecf76a"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3c2d492f8cecf76a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-WzSUtZ/0001-x.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "6b90cee3a077",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a State line carrying inline HTML or inline code is still the record’s own"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "a233e40763f62df7"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a233e40763f62df7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-ifpENA/0001-x.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "d9d9bead822b",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > an HTML block is read as it was, so a real State line inside one is still the record’s own"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "5da681d835c8ce45"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5da681d835c8ce45"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-0ceDZL/0001-x.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "f470a49fe086",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > an HTML block is read as it was, so a real State line inside one is still the record’s own"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "297ba4a63eac7399"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "297ba4a63eac7399"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-CENQm6/0001-x.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "7b93f41a3ab2",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fenced example inside an HTML block is an example, not the record’s own State"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "0013f8144271e0ea"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0013f8144271e0ea"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-6tcNbw/0001-x.md",
+     "line": 16,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "12b07a434479",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fenced example inside an HTML block is an example, not the record’s own State"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "9caf7d45436eae57"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9caf7d45436eae57"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-xNzgwo/0001-x.md",
+     "line": 16,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "96e30e10df1b",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fenced example inside an HTML block is one however far it is indented"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "5e1cec99bcfecc92"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5e1cec99bcfecc92"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-hajfGU/0001-x.md",
+     "line": 16,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "51718575da3b",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fenced example inside an HTML block is one however far it is indented"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "72ea910bcd2e9e75"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "72ea910bcd2e9e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-InrWMf/0001-x.md",
+     "line": 16,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "e89417c770c0",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fenced example inside an HTML block is one however far it is indented"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "b80909681665801e"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b80909681665801e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-5UNbJV/0001-x.md",
+     "line": 16,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "0e7f9270e6a2",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fenced example inside an HTML block is one however far it is indented"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "c687fcfbbd4fd158"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c687fcfbbd4fd158"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-BdYk14/0001-x.md",
+     "line": 16,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "d3f0cbbf344e",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fence is closed only by a closer CommonMark accepts, at the end of the document too"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "04c95d77a6c92fff"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "04c95d77a6c92fff"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/unterminated-fence",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-fPRRek/0001-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "a fenced code block opened here never closes, so by CommonMark everything after it is code — no State: line or task box below it can be read",
+     "because": "a record the gate cannot read would pass with nothing checked",
+     "suggestion": "close the fence where the example ends — above the State: line — with a line of at least as many backticks or tildes as opened it",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "12006ed57dc8",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fence is closed only by a closer CommonMark accepts, at the end of the document too"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "516fc14a1070c77d"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "516fc14a1070c77d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/unterminated-fence",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-9l0TSH/0001-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "a fenced code block opened here never closes, so by CommonMark everything after it is code — no State: line or task box below it can be read",
+     "because": "a record the gate cannot read would pass with nothing checked",
+     "suggestion": "close the fence where the example ends — above the State: line — with a line of at least as many backticks or tildes as opened it",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "7073815769c0",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fence is closed only by a closer CommonMark accepts, at the end of the document too"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "16c69d0db337b578"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "16c69d0db337b578"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/unterminated-fence",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-bTdGYi/0001-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "a fenced code block opened here never closes, so by CommonMark everything after it is code — no State: line or task box below it can be read",
+     "because": "a record the gate cannot read would pass with nothing checked",
+     "suggestion": "close the fence where the example ends — above the State: line — with a line of at least as many backticks or tildes as opened it",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "6630a0330561",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fence is closed only by a closer CommonMark accepts, at the end of the document too"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "716e89db734099a7"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "716e89db734099a7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "b374344b3b68",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fence is closed only by a closer CommonMark accepts, at the end of the document too"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "ae7cc0b02f9a92c6"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ae7cc0b02f9a92c6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "006cd502cd3d",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fence is closed only by a closer CommonMark accepts, at the end of the document too"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "7778a1d96a1c6024"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7778a1d96a1c6024"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "1aa2f7e39a3e",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fence is closed only by a closer CommonMark accepts, at the end of the document too"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "11590f1e488f8952"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "11590f1e488f8952"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "68996a47beca",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fence is closed only by a closer CommonMark accepts, at the end of the document too"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "678d0a2a63d7c08a"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "678d0a2a63d7c08a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/unterminated-fence",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-txixGp/0001-x.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "a fenced code block opened here never closes, so by CommonMark everything after it is code — no State: line or task box below it can be read",
+     "because": "a record the gate cannot read would pass with nothing checked",
+     "suggestion": "close the fence where the example ends — above the State: line — with a line of at least as many backticks or tildes as opened it",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "e13d2aaf12e4",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fence is closed only by a closer CommonMark accepts, at the end of the document too"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "6c2f03467c0a7abc"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6c2f03467c0a7abc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/unterminated-fence",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-FcVnfe/0001-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "a fenced code block opened here never closes, so by CommonMark everything after it is code — no State: line or task box below it can be read",
+     "because": "a record the gate cannot read would pass with nothing checked",
+     "suggestion": "close the fence where the example ends — above the State: line — with a line of at least as many backticks or tildes as opened it",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "36922ae4a521",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fence its list item closes does not hide the list item after it"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "b471edc48f8aea56"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b471edc48f8aea56"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-yMKFgY/0001-x.md",
+     "line": 12,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "377b090ea4f7",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a record whose only State line is inside a code block is reported, not passed"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "793b4c080b2ac152"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "793b4c080b2ac152"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-in-code",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-wvw6Tp/0001-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "the header has a State: line only inside a code block, and this is the first — read as code it states nothing, so its boxes are not checked",
+     "because": "a record the gate cannot read would pass with nothing checked",
+     "suggestion": "write the record's own State: line as prose in the header — if this is it, remove its indent or move it out of the fence; if it is an example, keep it and add the real line; if this document is not a record, list it in boardFiles",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "037b10751b4c",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a record whose only State line is inside a code block is reported, not passed"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "38d93050e2bb9a6f"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "38d93050e2bb9a6f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-in-code",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-Lx9FnX/0001-x.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "the header has a State: line only inside a code block, and this is the first — read as code it states nothing, so its boxes are not checked",
+     "because": "a record the gate cannot read would pass with nothing checked",
+     "suggestion": "write the record's own State: line as prose in the header — if this is it, remove its indent or move it out of the fence; if it is an example, keep it and add the real line; if this document is not a record, list it in boardFiles",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "a2ee5f7cd469",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a record whose only State line is inside a code block is reported, not passed"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "b4642a177ddf264a"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b4642a177ddf264a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-in-code",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-tBEJs2/0001-x.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "the header has a State: line only inside a code block, and this is the first — read as code it states nothing, so its boxes are not checked",
+     "because": "a record the gate cannot read would pass with nothing checked",
+     "suggestion": "write the record's own State: line as prose in the header — if this is it, remove its indent or move it out of the fence; if it is an example, keep it and add the real line; if this document is not a record, list it in boardFiles",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "ae26db3cc1ed",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a record whose only State line is inside a code block is reported, not passed"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "16f3686aaa63a5ae"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "16f3686aaa63a5ae"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-LjjN6d/0001-x.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "a7b676864fb7",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a document that shows a State line only in code is reported, and naming it a board file clears it"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "a17f99156cbf6d67"
+       },
+       {
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "boardFiles": [],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a17f99156cbf6d67"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-in-code",
+     "ruleId": null,
+     "severity": null,
+     "element": "notes.md",
+     "file": "/tmp/ledger-prose-H76v8O/notes.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "the header has a State: line only inside a code block, and this is the first — read as code it states nothing, so its boxes are not checked",
+     "because": "a record the gate cannot read would pass with nothing checked",
+     "suggestion": "write the record's own State: line as prose in the header — if this is it, remove its indent or move it out of the fence; if it is an example, keep it and add the real line; if this document is not a record, list it in boardFiles",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "b57ff07690cd",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a document that shows a State line only in code is reported, and naming it a board file clears it"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "a17f99156cbf6d67"
+       },
+       {
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "boardFiles": [
+         "notes.md"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a17f99156cbf6d67"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "3c308dcc4e5b",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fence that never closes is reported, since the State line and box after it are code"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "48ffebf1f56fdda4"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "48ffebf1f56fdda4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/unterminated-fence",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-sF0fAN/0001-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "a fenced code block opened here never closes, so by CommonMark everything after it is code — no State: line or task box below it can be read",
+     "because": "a record the gate cannot read would pass with nothing checked",
+     "suggestion": "close the fence where the example ends — above the State: line — with a line of at least as many backticks or tildes as opened it",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "f7a1e781efb0",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > a fence its list item closes is not reported, and the record after it is read"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "3cf50e04a7fa16a2"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3cf50e04a7fa16a2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-iDCqXq/0001-x.md",
+     "line": 14,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "5adf0c1391bb",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > an example of `Deferred: none` does not contradict a real deferral, and a real one still does"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "1d6c077b643e589a"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1d6c077b643e589a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 3,
+   "innerTerminals": 3
+  },
+  {
+   "key": "dcfd5f308f25",
+   "tests": [
+    "bug 0286: the ledger reads a document’s prose as CommonMark does > an example of `Deferred: none` does not contradict a real deferral, and a real one still does"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "c10793ae2d79ab9f"
+       },
+       {
+        "closeInPlace": true,
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c10793ae2d79ab9f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/deferred-none-lie",
+     "ruleId": null,
+     "severity": null,
+     "element": "0001-x.md",
+     "file": "/tmp/ledger-prose-rB1ak1/0001-x.md",
+     "line": 12,
+     "kind": "violation",
+     "message": "'deferred: none' contradicts a box disposed as deferred→<home>",
+     "because": "the out-loud summary must reconcile with the box states, not override them",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3,
+   "innerTerminals": 3
+  }
+ ]
+}

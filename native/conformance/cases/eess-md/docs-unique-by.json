@@ -1,0 +1,226 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/docs-unique-by.test.ts",
+ "corpora": {
+  "732f4b08d5452ab4": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-iwV5C4",
+      "roots": [
+       "records/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-iwV5C4",
+   "documents": [
+    {
+     "relPath": "records/0007-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "records/0008-c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "records/done/0007-b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "records/0007-a.md": "# records/0007-a.md\n",
+    "records/0008-c.md": "# records/0008-c.md\n",
+    "records/done/0007-b.md": "# records/done/0007-b.md\n"
+   },
+   "fileIndex": [
+    "records/0007-a.md",
+    "records/0008-c.md",
+    "records/done/0007-b.md"
+   ]
+  },
+  "e36ac71c9c3f26c2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-RbDBrA",
+      "roots": [
+       "records/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-RbDBrA",
+   "documents": [
+    {
+     "relPath": "records/0007-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "records/0008-b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "records/0007-a.md": "# records/0007-a.md\n",
+    "records/0008-b.md": "# records/0008-b.md\n"
+   },
+   "fileIndex": [
+    "records/0007-a.md",
+    "records/0008-b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "8a958e85681e",
+   "tests": [
+    "docs().beUniqueBy() (plan 0459) > a duplicate names both documents by relPath, each at its own line 1"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "records/unique",
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "732f4b08d5452ab4"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(d) => /\\/(\\d+)-[^/]*\\.md$/.exec(d.relPath)?.[1] ?? \"\""
+       },
+       "record number"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "records/unique"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "732f4b08d5452ab4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be unique by record number",
+     "ruleId": "records/unique",
+     "severity": null,
+     "element": "records/0007-a.md",
+     "file": "/tmp/eess-md-tree-iwV5C4/records/0007-a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "records/0007-a.md has the same record number as 1 other: records/done/0007-b.md:1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should be unique by record number",
+     "ruleId": "records/unique",
+     "severity": null,
+     "element": "records/done/0007-b.md",
+     "file": "/tmp/eess-md-tree-iwV5C4/records/done/0007-b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "records/done/0007-b.md has the same record number as 1 other: records/0007-a.md:1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "96bbbd255373",
+   "tests": [
+    "docs().beUniqueBy() (plan 0459) > distinct values are green, every document examined"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e36ac71c9c3f26c2"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(d) => /\\/(\\d+)-[^/]*\\.md$/.exec(d.relPath)?.[1] ?? \"\""
+       },
+       "record number"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e36ac71c9c3f26c2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  }
+ ]
+}

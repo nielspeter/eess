@@ -1,3 +1,5 @@
+import { kernelCall } from './native-seam.js'
+
 /**
  * Every path a glob could legitimately match in a project — the shape of the
  * data, not how to build it.
@@ -98,13 +100,19 @@ export function viewsFor(
   kind: 'file-path' | 'parent-dir' | 'import-target' | 'specifier' | 'literal',
   readsRepoRelative: boolean,
 ): readonly (readonly string[])[] {
-  if (kind === 'file-path')
-    return readsRepoRelative
-      ? [universe.filePaths, universe.tsconfigRelativeFilePaths, universe.repoRelativeFilePaths]
-      : [universe.filePaths, universe.tsconfigRelativeFilePaths]
-  if (kind === 'parent-dir')
-    return readsRepoRelative
-      ? [universe.parentDirs, universe.tsconfigRelativeParentDirs, universe.repoRelativeParentDirs]
-      : [universe.parentDirs, universe.tsconfigRelativeParentDirs]
-  return []
+  // The native kernel names the views (finding 5209); each is the universe's own list.
+  const names = kernelCall('viewsFor', [{}, kind, readsRepoRelative])
+  return (Array.isArray(names) ? names : []).flatMap((n): (readonly string[])[] => {
+    const view = VIEWS.find((v) => v === n)
+    return view === undefined ? [] : [universe[view]]
+  })
 }
+
+const VIEWS = [
+  'filePaths',
+  'parentDirs',
+  'tsconfigRelativeFilePaths',
+  'tsconfigRelativeParentDirs',
+  'repoRelativeFilePaths',
+  'repoRelativeParentDirs',
+] as const

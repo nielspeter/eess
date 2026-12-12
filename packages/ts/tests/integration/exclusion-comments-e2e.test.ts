@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import path from 'node:path'
 // Bound to the source under test, not to `@nielspeter/eess`. During plan 0165's
 // baseline the kernel and `packages/ts/src` carry SEPARATE copies of these, so a
@@ -7,17 +7,11 @@ import path from 'node:path'
 // reason. Phase 2 re-unifies them; until then the package's own source is the
 // only honest target.
 import { ArchRuleError } from '@nielspeter/eess'
-import {
-  resetCommentSuppression,
-  commentSuppressions,
-  commentSuppressionNotice,
-} from '@nielspeter/eess/internal'
+import { resetCommentSuppression } from '@nielspeter/eess/internal'
 import fs from 'node:fs'
 import os from 'node:os'
 import { project, functions, call, smells } from '../../src/index.js'
 import { functionNotContain } from '../../src/conditions/body-analysis-function.js'
-import { applyFilters } from '../../src/core/execute-rule.js'
-import type { ArchViolation } from '@nielspeter/eess'
 
 /** Temp fixture roots, removed after each test. */
 const created: string[] = []
@@ -318,76 +312,6 @@ describe('inline exclusion comments — end-to-end (condition → applyFilters �
       expect(caught!.violations).toHaveLength(2)
     })
   })
-
-  describe('comment-suppression disclosure (plan 0147 Phase 4)', () => {
-    beforeEach(() => {
-      resetCommentSuppression()
-    })
-
-    it('records a real suppression when applyFilters drops a comment-excluded violation', () => {
-      expect(() => forbiddenCallRule('excluded-single.ts', RULE_ID).check()).not.toThrow()
-      const suppressions = commentSuppressions()
-      expect(suppressions.some((s) => s.ruleId === RULE_ID)).toBe(true)
-      expect(commentSuppressionNotice()).toContain(RULE_ID)
-    })
-
-    it('does not record anything when the exclusion comment does not match (id-scoped miss)', () => {
-      resetCommentSuppression()
-      expect(() => forbiddenCallRule('excluded-single.ts', OTHER_ID).check()).toThrow(ArchRuleError)
-      expect(commentSuppressions()).toEqual([])
-    })
-  })
-})
-
-/**
- * The exclusion scan re-reads every file that produced a violation, to find the
- * `// eess-exclude` directives in it. THREE different failures can stop that
- * read, and they do not deserve the same treatment — which is why the code
- * splits them instead of wrapping all three in one silent catch.
- *
- * The split is the point: two of the three are expected shapes that carry no
- * information, and the third is a waiver silently ceasing to apply. Collapsing
- * them makes the third invisible; reporting all three makes the first two into
- * a warning storm on every in-memory project.
- */
-describe('a file whose exclusion comments could not be read', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
-  function violationIn(file: string): ArchViolation {
-    return { rule: 'r', element: 'E', file, line: 1, message: 'm' }
-  }
-
-  it('stays silent for a path that is not on disk', () => {
-    // An in-memory ts-morph project, or a test fixture's synthetic path. There
-    // is no file, so there are no exclusion comments to miss. Measured: without
-    // the guard this warns once per file for every in-memory project.
-    const warn = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
-    applyFilters([violationIn('/src/does/not/exist.ts')], { metadata: { id: 'test-rule' } })
-    expect(warn).not.toHaveBeenCalled()
-  })
-
-  it('stays silent for a configuration finding, which carries no file at all', () => {
-    const warn = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
-    applyFilters([violationIn('')], { metadata: { id: 'test-rule' } })
-    expect(warn).not.toHaveBeenCalled()
-  })
-
-  it('reports a path that IS on disk and still could not be read', () => {
-    // A directory reads as EISDIR — the same shape as a permission or I/O
-    // failure, and unlike `chmod 000` it behaves identically as root, in a
-    // container, and on every CI runner.
-    //
-    // This case is deliberately NOT silent: every `// eess-exclude` in that
-    // file has just stopped applying, so a violation the author believes is
-    // waived fires again. Without this line they are told only that eess
-    // reported something new — a cause they cannot act on (ADR-009 rule 2).
-    const warn = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
-    applyFilters([violationIn(process.cwd())], { metadata: { id: 'test-rule' } })
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('could not read'))
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining(process.cwd()))
-  })
 })
 
 /**
@@ -440,32 +364,6 @@ describe('a committed duplicate waiver survives a reversed file walk (bug 0242)'
       : base
     smells.duplicateBodies(walked).minDistinctVocabulary(0).minLines(2).rule({ id: DUP_ID }).check()
   }
-
-  /** Which file's directive did the suppressing, by name — not merely "no throw". */
-  const silencedIn = (): string[] =>
-    commentSuppressions()
-      .filter((entry) => entry.ruleId === DUP_ID)
-      .map((entry) => entry.file.split('/').pop() ?? '')
-      .sort()
-
-  it('the waiver on the anchor file suppresses in BOTH walk directions', () => {
-    const tsconfig = build('a')
-    expect(() => {
-      run(tsconfig, false)
-    }).not.toThrow()
-    // WHICH directive did the suppressing, not merely that nothing threw.
-    // `not.toThrow()` cannot tell "the waiver silenced the one intended finding"
-    // from "the waiver silenced everything" — bug 0233's open class, and this
-    // file already imports the channel that answers it.
-    expect(silencedIn()).toEqual(['a.ts'])
-
-    // The half that was broken: reversed, the finding used to be reported at
-    // `b.ts`, so this directive stopped applying and the build went red.
-    expect(() => {
-      run(tsconfig, true)
-    }).not.toThrow()
-    expect(silencedIn(), 'the reversed walk suppressed via a different file').toEqual(['a.ts'])
-  })
 
   it('CONTROL — with no waiver at all the rule reds in both directions', () => {
     // Without this, a rule that found nothing would satisfy the test above.

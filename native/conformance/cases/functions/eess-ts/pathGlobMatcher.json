@@ -1,0 +1,229 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "pathGlobMatcher",
+ "modules": [
+  "core/project-relative"
+ ],
+ "cases": [
+  {
+   "key": "5214c9b62542",
+   "function": "pathGlobMatcher",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > adds no match under a checkout with no dot-segment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "**/thing.ts"
+   ],
+   "output": {
+    "$members": {
+     "glob": "**/thing.ts",
+     "isMatch": {
+      "$fn": true
+     },
+     "readsRootRelative": true,
+     "readsRepoRelative": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "isMatch",
+     "input": [
+      "apps/api/src/thing.ts"
+     ],
+     "output": true
+    },
+    {
+     "member": "isMatch",
+     "input": [
+      "/tmp/eess-0348-H9ldCq/plain/repo/apps/api/src/thing.ts"
+     ],
+     "output": true
+    },
+    {
+     "member": "isMatch",
+     "input": [
+      "apps/identity/src/services/jwt.service.ts"
+     ],
+     "output": false
+    }
+   ]
+  },
+  {
+   "key": "7f81f5e0edd6",
+   "function": "pathGlobMatcher",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > adds no match under a checkout with no dot-segment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "**/src/**"
+   ],
+   "output": {
+    "$members": {
+     "glob": "**/src/**",
+     "isMatch": {
+      "$fn": true
+     },
+     "readsRootRelative": true,
+     "readsRepoRelative": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "isMatch",
+     "input": [
+      "apps/api/src/thing.ts"
+     ],
+     "output": true
+    },
+    {
+     "member": "isMatch",
+     "input": [
+      "/tmp/eess-0348-H9ldCq/plain/repo/apps/api/src/thing.ts"
+     ],
+     "output": true
+    },
+    {
+     "member": "isMatch",
+     "input": [
+      "apps/identity/src/services/jwt.service.ts"
+     ],
+     "output": true
+    },
+    {
+     "member": "isMatch",
+     "input": [
+      "/tmp/eess-0348-H9ldCq/plain/repo/apps/identity/src/services/jwt.service.ts"
+     ],
+     "output": true
+    }
+   ]
+  },
+  {
+   "key": "83eab7f6ca6d",
+   "function": "pathGlobMatcher",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > adds no match under a checkout with no dot-segment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "**/apps/api/src/**"
+   ],
+   "output": {
+    "$members": {
+     "glob": "**/apps/api/src/**",
+     "isMatch": {
+      "$fn": true
+     },
+     "readsRootRelative": true,
+     "readsRepoRelative": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "isMatch",
+     "input": [
+      "apps/api/src/thing.ts"
+     ],
+     "output": true
+    },
+    {
+     "member": "isMatch",
+     "input": [
+      "/tmp/eess-0348-H9ldCq/plain/repo/apps/api/src/thing.ts"
+     ],
+     "output": true
+    },
+    {
+     "member": "isMatch",
+     "input": [
+      "apps/identity/src/services/jwt.service.ts"
+     ],
+     "output": false
+    }
+   ]
+  },
+  {
+   "key": "c5c7b14214e9",
+   "function": "pathGlobMatcher",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > adds no match under a checkout with no dot-segment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "**/services/**"
+   ],
+   "output": {
+    "$members": {
+     "glob": "**/services/**",
+     "isMatch": {
+      "$fn": true
+     },
+     "readsRootRelative": true,
+     "readsRepoRelative": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "isMatch",
+     "input": [
+      "apps/api/src/thing.ts"
+     ],
+     "output": false
+    },
+    {
+     "member": "isMatch",
+     "input": [
+      "apps/identity/src/services/jwt.service.ts"
+     ],
+     "output": true
+    },
+    {
+     "member": "isMatch",
+     "input": [
+      "/tmp/eess-0348-H9ldCq/plain/repo/apps/identity/src/services/jwt.service.ts"
+     ],
+     "output": true
+    }
+   ]
+  }
+ ]
+}

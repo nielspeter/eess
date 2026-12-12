@@ -82,6 +82,36 @@ const branch = ({ g }) => g('checkout', '-q', '-b', 'feature')
 
 const E2E = [
   [
+    // The binding is built from `native/`, outside its package directory: an
+    // engine change with no changeset ships a new library under an old version.
+    'an engine change under native/ needs a changeset naming the binding',
+    ({ write, g, pkg }) => {
+      write('packages/binding/package.json', pkg('@nielspeter/eess-binding'))
+      write('native/crates/engine/src/lib.rs', 'pub fn a() {}\n')
+      g('add', '-A')
+      g('commit', '-qm', 'the binding and its engine')
+      branch({ g })
+      write('native/crates/engine/src/lib.rs', 'pub fn a() -> u8 { 1 }\n')
+    },
+    1,
+    ['release/changed-package-needs-changeset', '@nielspeter/eess-binding'],
+  ],
+  [
+    // And only the engine: the cases beside it ship nothing.
+    'a change to the recorded cases under native/ needs no changeset',
+    ({ write, g, pkg }) => {
+      write('packages/binding/package.json', pkg('@nielspeter/eess-binding'))
+      write('native/conformance/cases/a.json', '{}\n')
+      g('add', '-A')
+      g('commit', '-qm', 'the binding and a case')
+      branch({ g })
+      write('native/conformance/cases/a.json', '{"a":1}\n')
+    },
+    0,
+    [],
+    ['@nielspeter/eess-binding'],
+  ],
+  [
     'an UNCOMMITTED change is seen even when the base is HEAD',
     ({ write }) => {
       // No branch, no commit: merge-base === HEAD. An earlier version
@@ -113,12 +143,12 @@ const E2E = [
     // The ✗ form of the denominator, asserted on a RED run. Forcing `brokeCount`
     // to 0 otherwise prints a ✓ directly above the finding it is contradicting,
     // and no fixture noticed.
-    ['release/breaking-needs-minor', '.changeset/breaks.md', 'breaking changeset(s) bump only'],
+    ['release/breaking-needs-major', '.changeset/breaks.md', 'breaking changeset(s) bump less than major'],
   ],
   [
-    // The other direction, in the same shell: the rule must not fire when the
-    // break IS declared past patch, or it reddens every correct release.
-    'a body declaring a break, bumped minor, is quiet',
+    // From 1.0 a break is a major version: a minor is what `^1.0.0` takes
+    // without asking, so it is caught as a patch is.
+    'a body declaring a break, bumped minor, is caught',
     ({ write }) => {
       write('packages/alpha/src/index.ts', 'export const a = 2\n')
       write(
@@ -126,9 +156,23 @@ const E2E = [
         "---\n'@fixture/alpha': minor\n---\n\n**Breaking:** `a` is no longer exported.\n",
       )
     },
+    1,
+    ['release/breaking-needs-major', '.changeset/breaks.md', 'alpha=minor'],
+  ],
+  [
+    // The other direction, in the same shell: the rule must not fire when the
+    // break IS declared major, or it reddens every correct release.
+    'a body declaring a break, bumped major, is quiet',
+    ({ write }) => {
+      write('packages/alpha/src/index.ts', 'export const a = 2\n')
+      write(
+        '.changeset/breaks.md',
+        "---\n'@fixture/alpha': major\n---\n\n**Breaking:** `a` is no longer exported.\n",
+      )
+    },
     0,
     ['1 of 1 changeset(s) declare a break'],
-    ['release/breaking-needs-minor'],
+    ['release/breaking-needs-major'],
   ],
   [
     // The SHELL half of the empty-changeset finding. The pure fixture proves the
@@ -141,7 +185,7 @@ const E2E = [
       write('.changeset/empty.md', '---\n---\n\n**Breaking:** `a` is gone.\n')
     },
     1,
-    ['release/breaking-needs-minor', '.changeset/empty.md'],
+    ['release/breaking-needs-major', '.changeset/empty.md'],
   ],
   [
     // The SHELL half of the consumed-changeset path. `changeset version` deletes
@@ -164,7 +208,7 @@ const E2E = [
       g('commit', '-qm', 'version packages')
     },
     1,
-    ['release/breaking-needs-minor', '.changeset/breaks.md'],
+    ['release/breaking-needs-major', '.changeset/breaks.md'],
   ],
   [
     // Bug 0185, SHELL half. The pure fixture passes `dependentsOf` in as a
@@ -178,23 +222,23 @@ const E2E = [
       write('packages/alpha/src/index.ts', 'export const a = 2\n')
       write(
         '.changeset/kernel.md',
-        "---\n'@fixture/alpha': minor\n---\n\n**Breaking:** `a` is gone.\n",
+        "---\n'@fixture/alpha': major\n---\n\n**Breaking:** `a` is gone.\n",
       )
     },
     1,
     ['release/break-names-dependents', '@fixture/beta', 'leave a dependent unnamed'],
   ],
   [
-    // The quiet direction: naming the dependent AT MINOR satisfies it. Without
+    // The quiet direction: naming the dependent AT MAJOR satisfies it. Without
     // this, a rule that fired on every breaking changeset would pass the row above.
-    'naming the dependent at minor satisfies it',
+    'naming the dependent at major satisfies it',
     ({ write, pkg }) => {
       write('packages/beta/package.json', pkg('@fixture/beta', '1.0.0', { '@fixture/alpha': '^1.0.0' }))
       write('packages/alpha/src/index.ts', 'export const a = 2\n')
       write('packages/beta/src/index.ts', 'export const b = 2\n')
       write(
         '.changeset/kernel.md',
-        "---\n'@fixture/alpha': minor\n'@fixture/beta': minor\n---\n\n**Breaking:** `a` is gone.\n",
+        "---\n'@fixture/alpha': major\n'@fixture/beta': major\n---\n\n**Breaking:** `a` is gone.\n",
       )
     },
     0,
@@ -216,7 +260,7 @@ const E2E = [
       write('packages/beta/src/index.ts', 'export const b = 2\n')
       write(
         '.changeset/kernel.md',
-        "---\n'@fixture/alpha': minor\n'@fixture/beta': patch\n---\n\n**Breaking:** `a` is gone.\n",
+        "---\n'@fixture/alpha': major\n'@fixture/beta': patch\n---\n\n**Breaking:** `a` is gone.\n",
       )
     },
     1,
@@ -237,7 +281,7 @@ const E2E = [
     },
     0,
     ['examined 0 of'],
-    ['declare a break', 'bumping past patch'],
+    ['declare a break', 'bumping major'],
   ],
   [
     'a clean tree with the base at HEAD says it had nothing to read',

@@ -1,0 +1,68 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "suites": {
+  "gherkin": {
+   "gherkin · rule 168 violations [[\"excluding\",{\"regex\":\".\",\"flags\":\"s\"}],[\"should\"],[\"haveUniqueTitles\"]]": {
+    "record": "finding 6092",
+    "cause": "intended (eess bug 0233, finding 6092): `.excluding(/./s)` suppresses every violation `haveUniqueTitles()` found (4), which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 kept nothing and said nothing",
+    "answer": {
+     "exit": 0,
+     "answer": {
+      "receipt": {
+       "violations": [
+        {
+         "rule": "should be unique by title",
+         "element": "should be unique by title",
+         "file": "",
+         "line": 0,
+         "message": "this rule found 4 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+         "suggestion": "this rule found 4 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.",
+         "bypassFilters": true
+        }
+       ],
+       "examined": 12
+      },
+      "stdout": "",
+      "stderr": ""
+     }
+    }
+   },
+   "gherkin · rule 169 check [[\"excluding\",{\"regex\":\".\",\"flags\":\"s\"}],[\"should\"],[\"haveUniqueTitles\"]]": {
+    "record": "finding 6092",
+    "cause": "intended (eess bug 0233, finding 6092): `.excluding(/./s)` suppresses every violation `haveUniqueTitles()` found (4), which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 kept nothing and said nothing",
+    "answer": {
+     "exit": 0,
+     "answer": {
+      "thrown": "Architecture violation (1 found)",
+      "stdout": "",
+      "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should be unique by title\n\n  this rule found 4 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.\n"
+     }
+    }
+   },
+   "gherkin · rule 170 check json [[\"excluding\",{\"regex\":\".\",\"flags\":\"s\"}],[\"should\"],[\"haveUniqueTitles\"]]": {
+    "record": "finding 6092",
+    "cause": "intended (eess bug 0233, finding 6092): `.excluding(/./s)` suppresses every violation `haveUniqueTitles()` found (4), which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 kept nothing and said nothing",
+    "answer": {
+     "exit": 0,
+     "answer": {
+      "thrown": "Architecture violation (1 found)",
+      "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": 12\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should be unique by title\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"should be unique by title\",\n      \"file\": null,\n      \"line\": null,\n      \"kind\": \"configuration\",\n      \"message\": \"this rule found 4 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.\",\n      \"because\": null,\n      \"suggestion\": \"this rule found 4 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+      "stderr": ""
+     }
+    }
+   },
+   "gherkin · rule 171 check github [[\"excluding\",{\"regex\":\".\",\"flags\":\"s\"}],[\"should\"],[\"haveUniqueTitles\"]]": {
+    "record": "finding 6092",
+    "cause": "intended (eess bug 0233, finding 6092): `.excluding(/./s)` suppresses every violation `haveUniqueTitles()` found (4), which the native release reports as an unsuppressable configuration finding unless the rule declares `.expectAllExcluded()`; stock 8595143 kept nothing and said nothing",
+    "answer": {
+     "exit": 0,
+     "answer": {
+      "thrown": "Architecture violation (1 found)",
+      "stdout": "::error title=Architecture Violation%3A should be unique by title::this rule found 4 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding.\n",
+      "stderr": ""
+     }
+    }
+   }
+  }
+ }
+}

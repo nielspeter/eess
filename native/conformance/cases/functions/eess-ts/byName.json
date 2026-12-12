@@ -1,0 +1,86 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "byName",
+ "modules": [
+  "builders/correspondence-builder"
+ ],
+ "cases": [
+  {
+   "key": "19ed4d482213",
+   "function": "byName",
+   "module": "builders/correspondence-builder",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/correspondence-builder.test.ts",
+     "test": "crossProject() > keyFn vocabulary > byName() keys by getName(), with <anonymous> fallback"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "getName": {
+        "$notData": "function",
+        "source": "() => \"X\""
+       }
+      }
+     ],
+     "output": "X",
+     "inputNotData": [
+      "function"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "3fc42ce5c24f",
+   "function": "byName",
+   "module": "builders/correspondence-builder",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/correspondence-builder.test.ts",
+     "test": "crossProject() > keyFn vocabulary > byName() keys by getName(), with <anonymous> fallback"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "getName": {
+        "$notData": "function",
+        "source": "() => undefined"
+       }
+      }
+     ],
+     "output": "<anonymous>",
+     "inputNotData": [
+      "function"
+     ]
+    }
+   ]
+  }
+ ]
+}

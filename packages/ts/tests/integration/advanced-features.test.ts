@@ -289,23 +289,23 @@ describe('structural conditions', () => {
 
   it('resideInFile — classes reside in .ts files', () => {
     expect(() => {
-      classes(p).that().extend('BaseService').should().shouldResideInFile('**/*.ts').check()
+      classes(p).that().extend('BaseService').should().resideInFile('**/*.ts').check()
     }).not.toThrow()
   })
 
   it('resideInFolder — BaseService subclasses reside in src folder', () => {
     expect(() => {
-      classes(p).that().extend('BaseService').should().shouldResideInFolder('**/src').check()
+      classes(p).that().extend('BaseService').should().resideInFolder('**/src').check()
     }).not.toThrow()
   })
 
-  it('haveNameMatching via conditionHaveNameMatching', () => {
+  it('haveNameMatching as a condition', () => {
     expect(() => {
       classes(p)
         .that()
         .extend('BaseService')
         .should()
-        .conditionHaveNameMatching(/Service$/)
+        .haveNameMatching(/Service$/)
         .check()
     }).not.toThrow()
   })
@@ -344,7 +344,14 @@ describe('excluding — suppress specific violations', () => {
     try {
       // BaseService is abstract; without excluding it, notExist() throws
       expect(() => {
-        classes(p).that().areAbstract().should().notExist().excluding('BaseService').check()
+        classes(p)
+          .that()
+          .areAbstract()
+          .should()
+          .notExist()
+          .excluding('BaseService')
+          .expectAllExcluded()
+          .check()
       }).not.toThrow()
     } finally {
       warnSpy.mockRestore()
@@ -356,7 +363,14 @@ describe('excluding — suppress specific violations', () => {
 
     try {
       expect(() => {
-        classes(p).that().areAbstract().should().notExist().excluding(/^Base/).check()
+        classes(p)
+          .that()
+          .areAbstract()
+          .should()
+          .notExist()
+          .excluding(/^Base/)
+          .expectAllExcluded()
+          .check()
       }).not.toThrow()
     } finally {
       warnSpy.mockRestore()
@@ -375,6 +389,7 @@ describe('excluding — suppress specific violations', () => {
           .should()
           .notExist()
           .excluding('BaseService', 'NonExistent')
+          .expectAllExcluded()
           .check()
       }).not.toThrow()
 

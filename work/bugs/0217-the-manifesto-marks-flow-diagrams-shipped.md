@@ -28,9 +28,15 @@ graph TD
 followed by three claimed enforcements — "Route may only connect to Service", "Repository
 owns persistence access", "Domain cannot depend on infrastructure".
 
+At the native cutover the Mermaid grammars are eess-mermaid-native's parser (the `.langium` files
+under `packages/mermaid/src/parser/grammar/` are removed) and still model no flow diagram;
+`graph`/`flowchart` are skipped by `foreign_header` in
+`crates/eess-crossvalidate-native/src/mermaid_bind.rs` (about line 117), not `md-mermaid.ts` (about
+line 34). `docs/manifesto.md` (about line 223) still says shipped.
+
 **eess models neither the kind nor the assertions.** There are two grammars,
 `packages/mermaid/src/parser/grammar/class-diagram.langium` and `er-diagram.langium`.
-`graph` is denylisted by name in `FOREIGN_HEADER` (`packages/crossvalidate/src/md-mermaid.ts:34`),
+`graph` is denylisted by name in `FOREIGN_HEADER` (`packages/crossvalidate/src/md-mermaid.ts:21`),
 and the three claimed rules exist for no Mermaid kind eess parses.
 
 The neighbouring section is scrupulous about exactly this distinction — `## Schema Layer —

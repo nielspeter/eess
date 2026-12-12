@@ -158,9 +158,9 @@ describe('functions() entry point integration', () => {
   })
 
   // ----------------------------------------------------------------
-  // 7. areExported predicate + conditionHaveNameMatching condition
+  // 7. areExported predicate + haveNameMatching condition
   // ----------------------------------------------------------------
-  describe('areExported predicate + conditionHaveNameMatching condition', () => {
+  describe('areExported predicate + haveNameMatching condition', () => {
     it('exported top-level parse functions match expected naming', () => {
       // All exported functions whose name starts with "parse" should match
       // /^parse[A-Z]/ (they all do: parseFooOrder, parseBarOrder, parseBazOrder, parseConfig).
@@ -171,7 +171,7 @@ describe('functions() entry point integration', () => {
           .and()
           .haveNameStartingWith('parse')
           .should()
-          .conditionHaveNameMatching(/^parse[A-Z]/)
+          .haveNameMatching(/^parse[A-Z]/)
           .check()
       }).not.toThrow()
     })
@@ -183,7 +183,7 @@ describe('functions() entry point integration', () => {
           .that()
           .areExported()
           .should()
-          .conditionHaveNameMatching(/^parse/)
+          .haveNameMatching(/^parse/)
           .check()
       }).toThrow(ArchRuleError)
     })
@@ -247,12 +247,7 @@ describe('functions() entry point integration', () => {
 
     it('functions with parameter named "order" should match parse naming', () => {
       expect(() => {
-        functions(p)
-          .that()
-          .haveParameterNamed('order')
-          .should()
-          .conditionHaveNameMatching(/parse/)
-          .check()
+        functions(p).that().haveParameterNamed('order').should().haveNameMatching(/parse/).check()
       }).not.toThrow()
     })
 

@@ -24,17 +24,12 @@ import { call } from '../../src/helpers/matchers.js'
 import { modules } from '../../src/builders/module-rule-builder.js'
 import { classes } from '../../src/builders/class-rule-builder.js'
 import { calls } from '../../src/builders/call-rule-builder.js'
-import { generateBaseline, withBaseline, hashViolation } from '../../src/helpers/baseline.js'
+import { hashViolation } from '../../src/helpers/baseline.js'
 import type { ArchProject } from '../../src/core/project.js'
 import type { ArchViolation } from '@nielspeter/eess'
-import { identityCollisions, resetIdentityCollisions } from '@nielspeter/eess/internal'
 
 const duplicateFixture = path.resolve(import.meta.dirname, '../fixtures/smells/duplicate-bodies')
 const siblingFixture = path.resolve(import.meta.dirname, '../fixtures/smells/inconsistent-siblings')
-const collisionFixture = path.resolve(
-  import.meta.dirname,
-  '../fixtures/smells/same-key-object-literals',
-)
 
 /** A repository that follows the majority pattern — pure population noise. */
 const EXTRA_SIBLING = `export class ExtraRepository {
@@ -148,11 +143,6 @@ function materialize(prefix: string, nesting: string[], options: MaterializeOpti
   })
 }
 
-function duplicateFindings(project: ArchProject): ArchViolation[] {
-  resetIdentityCollisions()
-  return smells.duplicateBodies(project).withMinSimilarity(0.8).minLines(2).violations()
-}
-
 function siblingFindings(project: ArchProject): ArchViolation[] {
   return smells
     .inconsistentSiblings(project)
@@ -165,81 +155,6 @@ const identitiesOf = (findings: ArchViolation[], root: string): Set<string> =>
   new Set(findings.map((v) => hashViolation(v, root)))
 
 describe('violation identity is portable across checkouts (bug 0010)', () => {
-  it('the same code at two different absolute paths produces the same identities', () => {
-    const a = materialize('archunit-layout-a-', ['workspace', 'repo'])
-    const b = materialize('archunit-layout-b-', ['a', 'much', 'deeper', 'checkout-renamed'])
-
-    const findingsA = duplicateFindings(a.project)
-    const findingsB = duplicateFindings(b.project)
-
-    // Vacuity guard: a detector that found nothing would make the set equality
-    // below trivially true. This is the check that turns the assertion from
-    // decorative into load-bearing.
-    expect(findingsA.length).toBeGreaterThan(0)
-    expect(findingsB.length).toBe(findingsA.length)
-    expect(a.root).not.toBe(b.root)
-
-    const hashesA = new Set(findingsA.map((v) => hashViolation(v, a.root)))
-    const hashesB = new Set(findingsB.map((v) => hashViolation(v, b.root)))
-
-    expect([...hashesB].sort()).toEqual([...hashesA].sort())
-  })
-
-  it('a baseline generated in one checkout matches every finding in another', () => {
-    const a = materialize('archunit-generated-', ['ci', 'workspace'])
-    const b = materialize('archunit-consumed-', ['home', 'dev', 'projects', 'other-name'])
-
-    const baselinePath = path.join(a.root, 'arch-baseline.json')
-    const findingsA = duplicateFindings(a.project)
-    expect(findingsA.length).toBeGreaterThan(0)
-    generateBaseline(findingsA, baselinePath)
-
-    // Move the baseline file itself into the other checkout, exactly as a
-    // committed baseline travels with the repository.
-    const movedBaseline = path.join(b.root, 'arch-baseline.json')
-    fs.copyFileSync(baselinePath, movedBaseline)
-
-    const findingsB = duplicateFindings(b.project)
-    expect(findingsB.length).toBe(findingsA.length)
-
-    const remaining = withBaseline(movedBaseline).filterNew(findingsB)
-    expect(remaining).toEqual([])
-  })
-
-  it('stored paths are root-relative, so the file reads the same in both checkouts', () => {
-    const a = materialize('archunit-stored-a-', ['one'])
-    const b = materialize('archunit-stored-b-', ['two', 'three', 'four'])
-
-    const write = (target: { root: string; project: ArchProject }): string => {
-      const out = path.join(target.root, 'arch-baseline.json')
-      generateBaseline(duplicateFindings(target.project), out)
-      return fs.readFileSync(out, 'utf-8')
-    }
-
-    const fileA: unknown = JSON.parse(write(a))
-    const fileB: unknown = JSON.parse(write(b))
-    const paths = (parsed: unknown): string[] => {
-      if (parsed === null || typeof parsed !== 'object' || !('violations' in parsed)) return []
-      const { violations } = parsed
-      if (!Array.isArray(violations)) return []
-      return violations
-        .map((v: unknown) =>
-          v !== null && typeof v === 'object' && 'file' in v && typeof v.file === 'string'
-            ? v.file
-            : '',
-        )
-        .sort()
-    }
-
-    expect(paths(fileA).length).toBeGreaterThan(0)
-    expect(paths(fileB)).toEqual(paths(fileA))
-    // Not merely equal — actually relative, with no traversal out of the repo.
-    for (const stored of paths(fileA)) {
-      expect(path.isAbsolute(stored)).toBe(false)
-      expect(stored.startsWith('..')).toBe(false)
-    }
-  })
-
   it('holds when the path is in the rule description rather than the message', () => {
     // A different field, same defect. Any chain scoped by an absolute glob —
     // which is what `strictBoundaries` generates internally from its discovered
@@ -278,81 +193,6 @@ describe('violation identity is portable across checkouts (bug 0010)', () => {
  * the finding itself untouched.
  */
 describe('violation identity is stable under unrelated change (bug 0010)', () => {
-  it('a pairwise finding keeps its identity when the file walk runs in reverse', () => {
-    // ts-morph enumerates tsconfig globs via directory reads. Two machines can
-    // legitimately return a different order, which swaps which half of a
-    // duplicate pair is reported as the subject: A→B becomes B→A, changing both
-    // `element` and `message`.
-    const forward = materialize('archunit-walk-fwd-', ['repo'])
-    const reverse = materialize('archunit-walk-rev-', ['repo'], { reverseWalk: true })
-
-    const forwardFindings = duplicateFindings(forward.project)
-    const reverseFindings = duplicateFindings(reverse.project)
-
-    expect(forwardFindings.length).toBeGreaterThan(0)
-    expect(reverseFindings.length).toBe(forwardFindings.length)
-
-    // The reversal really took effect — asserted at its SOURCE, the enumeration
-    // handed to the detector, rather than at the finding.
-    //
-    // It used to be asserted at the finding: `element` flipped A→B to B→A, and
-    // that flip was read as proof the walk had turned around. Bug 0242 removed
-    // the flip — the anchor is chosen by path then line now, not by walk order —
-    // so the old control would fail here for exactly the right reason. Reading
-    // the order directly proves the same precondition and cannot go stale the
-    // next time the reporting side changes.
-    // Two halves, and the second is the one that makes this non-circular.
-    //
-    // (a) the two layouts really enumerate in opposite orders, and
-    // (b) the DETECTOR really asked for that enumeration. Without (b) this
-    //     asserts only that the fixture built a reversed array — its own input.
-    //     Measured: bypass the injection (`this.project._project.getSourceFiles()`
-    //     inside the builder) and (a) alone stays green while no reversed walk
-    //     ever reaches the detector. Found by testing review of bug 0242.
-    //
-    // What the pair still does NOT prove: that the detector HONOURED the order
-    // rather than re-sorting it after reading. That mutation keeps both halves
-    // green, and no end-to-end derivation can close it — the fix exists to
-    // remove every observable that varies with walk order. The ordering rule's
-    // primary guard is therefore the pure-data test in
-    // `tests/smells/anchor-determinism.test.ts`; this one guards the wiring.
-    expect(forward.reads(), 'the detector never read the injected enumeration').toBeGreaterThan(0)
-    expect(reverse.reads(), 'the detector never read the injected enumeration').toBeGreaterThan(0)
-    const walkOrder = (layout: Layout): string[] =>
-      layout.project.getSourceFiles().map((f) => f.getBaseName())
-    expect(walkOrder(forward).length).toBeGreaterThan(1)
-    expect(walkOrder(reverse)).toEqual([...walkOrder(forward)].reverse())
-
-    // And the finding does NOT move with it (bug 0242). The stronger claim, and
-    // the one the old control's mere removal would have lost: not only does the
-    // identity hash survive the reversal, the reported subject is the same body
-    // — so a `// eess-exclude` an author commits against it keeps suppressing on
-    // a machine that walks the two files the other way round.
-    // Sorted on both sides: the claim is "the same subjects", and the SEQUENCE of
-    // findings is ordered by cluster rank with a stable sort, so equal-ranked
-    // findings keep walk order. This fixture yields one finding today, which
-    // would make an order-sensitive assertion pass for a reason that evaporates
-    // the day it yields two.
-    //
-    // Asserted on `file` and `line`, not on `element`. Those two fields are the
-    // entire subject of this bug — `isExcludedByComment` keys a single-line
-    // waiver on the violation's file AND on `line === comment.line + 1` — and a
-    // name is only a proxy for them. Measured: take `line` from the wrong
-    // endpoint and an element-only assertion stays green across all 3600 tests.
-    // Found by testing review of bug 0242.
-    //
-    // Root-relative, because the two layouts sit at different absolute paths by
-    // construction; sorted, because the SEQUENCE of findings is cluster-rank
-    // ordered with a stable sort and this fixture yields one finding today.
-    const sites = (findings: ArchViolation[], root: string): string[] =>
-      findings.map((v) => `${path.relative(root, v.file)}:${String(v.line)}:${v.element}`).sort()
-    expect(sites(reverseFindings, reverse.root)).toEqual(sites(forwardFindings, forward.root))
-
-    const forwardIds = identitiesOf(forwardFindings, forward.root)
-    const reverseIds = identitiesOf(reverseFindings, reverse.root)
-    expect([...reverseIds].sort()).toEqual([...forwardIds].sort())
-  })
-
   it('a population-derived finding survives an unrelated sibling being added', () => {
     // "3 of 5 files in X use Y" is a fact about the folder, not about the file
     // being reported. Adding a sixth file rewrites it — and with it every
@@ -607,69 +447,5 @@ export function b(): void {
     expect(idsIn(after, 'b')).toEqual(idsIn(before, 'b'))
     // And `a` itself legitimately gains one.
     expect(idsIn(after, 'a').length).toBe(idsIn(before, 'a').length + 1)
-  })
-
-  it('two findings from one rule never share an identity', () => {
-    // `identity` replaces element AND message in the hash, so a producer that
-    // picks too coarse a form silently merges distinct findings: accepting one
-    // in a baseline would accept the other. Collision is the failure mode this
-    // primitive introduces, so it gets its own guard.
-    //
-    // The fixture matters more than the assertion here. An earlier cut pointed
-    // at duplicate-bodies/, which yields exactly ONE finding — so `1 === 1`
-    // held for any identity function at all, including a literal constant, the
-    // worst possible implementation. This fixture yields several findings from
-    // one rule in one file, including two object literals that share a key
-    // name, which is the shape that actually collided (measured: 3 findings, 2
-    // identities, before the owning-binding prefix).
-    const layout = materialize('archunit-collision-', ['repo'], {
-      fixture: collisionFixture,
-    })
-    const findings = duplicateFindings(layout.project)
-
-    // Vacuity guard with teeth: one finding can never collide with anything.
-    expect(findings.length, 'the fixture must produce several findings').toBeGreaterThan(2)
-    expect(identitiesOf(findings, layout.root).size).toBe(findings.length)
-
-    // **The assertion above no longer measures this producer**, and this one does.
-    //
-    // `disambiguateIdentities` guarantees distinct identities for every rule, so
-    // `size === length` became true for all possible input the day it landed. Measured:
-    // collapsing this producer's identity to a literal constant left the entire suite green,
-    // including this row — whose own comment says collision "is the failure mode this
-    // primitive introduces, so it gets its own guard".
-    //
-    // `identityCollisions()` reports what the mechanism had to repair, so a producer that
-    // stops identifying its findings is visible again. Zero is the assertion: this producer is
-    // expected to be correct on its own, with the mechanism as a net it never needs.
-    expect(
-      identityCollisions().filter((c) => c.rule.includes('duplicate')),
-      'duplicateBodies must produce distinct identities WITHOUT relying on disambiguation',
-    ).toEqual([])
-  })
-
-  it('distinguishes same-named keys in different object literals', () => {
-    // The specific collision above, asserted on the names rather than the
-    // count, so a regression says which half broke.
-    const layout = materialize('archunit-samekey-', ['repo'], { fixture: collisionFixture })
-    const elements = duplicateFindings(layout.project).map((v) => v.element)
-
-    expect(elements.length).toBeGreaterThan(0)
-    // Every reported element is qualified by the binding that owns its literal.
-    for (const element of elements) {
-      expect(element, 'object-literal findings must name their owning binding').toMatch(
-        /^(routeA|routeB|routeC|routeD|routeE|routeF)\./,
-      )
-    }
-    // Both `handler` keys are represented — they are not merged into one.
-    //
-    // They now sit in two DIFFERENT clusters (the fixture gained a second and
-    // third shape when findings began reporting per cluster rather than per
-    // pair), which makes this a sharper version of the original bug: two
-    // same-named keys reported as two separate findings whose identities must
-    // not merge. Under the old fixture all three bodies were identical, so once
-    // they collapsed into one cluster there was nothing left to distinguish.
-    expect(elements.some((e) => e.startsWith('routeA.'))).toBe(true)
-    expect(elements.some((e) => e.startsWith('routeB.'))).toBe(true)
   })
 })

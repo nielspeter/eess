@@ -195,6 +195,6 @@ s.that()
 
 - `graphql` package installed as a peer dependency (`npm install -D graphql`)
 - `.graphql` schema files or inline SDL strings
-- Resolver files as standard TypeScript (analyzed via ts-morph)
+- Resolver files as standard TypeScript (read by eess's native engine; return types by TypeScript's checker)
 
 The `graphql` package is optional — eess-ts core works without it. Only install it if you use `eess-ts/graphql`.

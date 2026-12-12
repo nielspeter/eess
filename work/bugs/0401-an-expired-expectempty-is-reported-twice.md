@@ -45,23 +45,29 @@ export default [
 
 ## Root cause
 
+At the native cutover the kernel terminal is eess-kernel-native's
+(crates/eess-kernel-native/src/terminal.rs `evidenced`, about lines 54 and 69, and host_rule.rs
+`evidenced`, about line 963), which keeps declared_empty and pushes the expiry, so both findings
+come out; eess-ts's own fixed terminal (packages/ts/src/core/terminal-execution.ts) is gone. The fix
+goes there.
+
 Two layers each detect the expiry, and nothing tells the second that the first already did.
 
-- The terminal reports it itself: `expiredExpectEmptyViolation` (`packages/core/src/terminal-builder.ts:295`).
+- The terminal reports it itself: `expiredExpectEmptyViolation` (`packages/core/src/terminal-builder.ts` line 295 at 8595143).
 - It also marks its receipt `declaredEmpty: true` whenever `.expectEmpty()` was declared, whatever
-  it examined (`packages/core/src/terminal-builder.ts:279-282`), and reuses that receipt on the
+  it examined (`packages/core/src/terminal-builder.ts` lines 279-282 at 8595143), and reuses that receipt on the
   expiry return.
 - The emitter's gate sees a declared-empty receipt with evidence and adds
-  `emitter/expired-declaration` (`packages/core/src/report.ts:113-114`).
+  `emitter/expired-declaration` (`packages/core/src/report.ts` lines 113-114 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/report.rs`)).
 
-**eess-ts already fixed this in its own terminal.** `packages/ts/src/core/terminal-execution.ts:111-121`
+**eess-ts already fixed this in its own terminal.** `packages/ts/src/core/terminal-execution.ts` lines 111-121 at 8595143
 returns the expiry with a receipt that carries no `declaredEmpty`, so the emitter adds nothing; its
 comment says keeping both "double-reported one fault". This is the same defect, fixed in one terminal
 and not the other (read from the code; no eess-ts rule was run).
 
 The emitter finding is documented as "the mirror of the terminal's own
 `expiredExpectEmptyViolation`, at the seam a preset's declaration reaches"
-(`packages/core/src/emitter-findings.ts:218-219`): it was meant for declarations that never pass
+(`packages/core/src/emitter-findings.ts` lines 218-219 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/emitter.rs`)): it was meant for declarations that never pass
 through a terminal, and it also fires for ones that do.
 
 ## Fix

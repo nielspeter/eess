@@ -1,7 +1,8 @@
+import { refusedAsJavaScriptRefuses } from '../string-pattern.js'
+import { nativePassed } from '@nielspeter/eess/internal'
+import { recordedPredicate } from '../core/recorded.js'
 import type { SourceFile } from 'ts-morph'
 import type { Predicate } from '@nielspeter/eess'
-import { globNode } from '@nielspeter/eess'
-import { isProjectRelative, matchesPath, pathGlobMatcher } from '../core/project-relative.js'
 
 /** Types that have a name — ClassDeclaration, FunctionDeclaration, InterfaceDeclaration, etc. */
 export interface Named {
@@ -25,119 +26,52 @@ export interface Exportable {
  * - RegExp: tested against the name directly
  * - string: converted to RegExp (e.g. 'Service$' becomes /Service$/)
  */
-export function haveNameMatching<T extends Named>(pattern: RegExp | string): Predicate<T> {
-  const regex = typeof pattern === 'string' ? new RegExp(pattern) : pattern
-  return {
-    description: `have name matching ${String(regex)}`,
-    test: (element) => {
-      const name = element.getName()
-      return name !== undefined && regex.test(name)
-    },
-  }
+export function haveNameMatching<T extends Named>(_pattern: RegExp | string): Predicate<T> {
+  refusedAsJavaScriptRefuses(_pattern)
+  return recordedPredicate('haveNameMatching', '@nielspeter/eess-ts', nativePassed([_pattern]))
 }
 
 /**
  * Matches elements whose name starts with the given prefix.
  */
-export function haveNameStartingWith<T extends Named>(prefix: string): Predicate<T> {
-  return {
-    description: `have name starting with "${prefix}"`,
-    test: (element) => {
-      const name = element.getName()
-      return name?.startsWith(prefix) ?? false
-    },
-  }
+export function haveNameStartingWith<T extends Named>(_prefix: string): Predicate<T> {
+  return recordedPredicate('haveNameStartingWith', '@nielspeter/eess-ts', nativePassed([_prefix]))
 }
 
 /**
  * Matches elements whose name ends with the given suffix.
  */
-export function haveNameEndingWith<T extends Named>(suffix: string): Predicate<T> {
-  return {
-    description: `have name ending with "${suffix}"`,
-    test: (element) => {
-      const name = element.getName()
-      return name?.endsWith(suffix) ?? false
-    },
-  }
+export function haveNameEndingWith<T extends Named>(_suffix: string): Predicate<T> {
+  return recordedPredicate('haveNameEndingWith', '@nielspeter/eess-ts', nativePassed([_suffix]))
 }
 
 // --- File & Folder predicates ---
 
 /**
  * Matches elements that reside in a file matching the given glob.
- * The glob is matched against the absolute file path, the path named from the
- * project root (bug 0339) and — for a `'**\/'`-led glob only — the path named from
- * the repository root (bug 0348). See `core/project-relative.ts`, which owns which
- * spelling gets which.
+ * The glob reads the file by its names from the project root (bug 0339) and, for a
+ * `'**\/'`-led glob, from the repository root and each root's own folder (bug 0348);
+ * by its absolute path only outside those roots, or for an absolute glob. A `!` negates
+ * over all the names. See "How a path glob is matched" in `docs/core-concepts.md`.
  *
  * @example
  * resideInFile('** /routes.ts')   // matches /abs/path/src/routes.ts
  * resideInFile('** /src/*.ts')    // matches any .ts file directly in src/
  */
-export function resideInFile<T extends Located>(glob: string): Predicate<T> {
-  const matcher = pathGlobMatcher(glob)
-  return {
-    // `base: 'normalized'` when the glob is project-relative — the anchor check
-    // in `syntacticFault` calls an unanchored glob dead against absolute paths,
-    // and it stops being dead exactly when it starts working (plan 0067 C).
-    //
-    // Deliberately NOT `readsRootRelativePath`, which is the wider population
-    // this predicate matches against since bug 0339 — but the reason is inertness,
-    // not reachability. The two differ only by `'**\/'`-led globs, and
-    // `syntacticFault`'s single base-sensitive branch is
-    // `base === 'absolute' && !isAnchored(glob)`, which such a glob never reaches.
-    // So declaring the wider population would change no verdict, and
-    // `base: 'absolute'` stays reachable either way — `'*/x/**'` still declares it
-    // and still trips `unanchored`. (An earlier version of this comment claimed
-    // the wider predicate would make that fault dead code. It would not; the
-    // decision is right and the stated reason was wrong.)
-    globs: globNode({
-      glob,
-      kind: 'file-path',
-      base: isProjectRelative(glob) ? 'normalized' : 'absolute',
-    }),
-    description: `reside in file matching "${glob}"`,
-    test: (element) => {
-      const sourceFile = element.getSourceFile()
-      return matchesPath(matcher, sourceFile, sourceFile.getFilePath())
-    },
-  }
+export function resideInFile<T extends Located>(_glob: string): Predicate<T> {
+  return recordedPredicate('resideInFile', '@nielspeter/eess-ts', nativePassed([_glob]))
 }
 
 /**
  * Matches elements that reside in a folder matching the given glob.
- * The glob is matched against the directory portion of the absolute file path.
+ * The glob reads the file's folder by its names, as `resideInFile` reads the file.
  *
  * @example
  * resideInFolder('** /routes/**')   // matches files anywhere under a routes/ folder
  * resideInFolder('** /src/services/**')
  */
-export function resideInFolder<T extends Located>(glob: string): Predicate<T> {
-  const matcher = pathGlobMatcher(glob)
-  return {
-    // `parent-dir`, not `file-path`: the test below reads the directory
-    // portion, so this glob is matched against the immediate parent and
-    // nothing else. It is the only selector in src/ that does.
-    globs: globNode({
-      glob,
-      kind: 'parent-dir',
-      base: isProjectRelative(glob) ? 'normalized' : 'absolute',
-    }),
-    description: `reside in folder matching "${glob}"`,
-    test: (element) => {
-      const sourceFile = element.getSourceFile()
-      const filePath = sourceFile.getFilePath()
-      const dirPath = filePath.substring(0, filePath.lastIndexOf('/'))
-      // The same directory, named from the project root, as well as absolutely
-      // (plan 0067 C; bug 0339 extended it to the `'**\/'`-led spelling, which
-      // is the one that could not match from a project path holding a
-      // dot-segment). `'src/domain/**'` means that folder AT THE ROOT, which is
-      // narrower and more accurate than the `'**/src/domain/**'` the old advice
-      // prescribed.
-      return matchesPath(matcher, sourceFile, dirPath)
-    },
-  }
+export function resideInFolder<T extends Located>(_glob: string): Predicate<T> {
+  return recordedPredicate('resideInFolder', '@nielspeter/eess-ts', nativePassed([_glob]))
 }
 
 /**
@@ -160,17 +94,8 @@ export function resideInFolder<T extends Located>(glob: string): Predicate<T> {
  * @example
  * modules(p).that().havePathMatching('** /services/*.ts')
  */
-export function havePathMatching(glob: string): Predicate<SourceFile> {
-  const matcher = pathGlobMatcher(glob)
-  return {
-    globs: globNode({
-      glob,
-      kind: 'file-path',
-      base: isProjectRelative(glob) ? 'normalized' : 'absolute',
-    }),
-    description: `have path matching "${glob}"`,
-    test: (sourceFile) => matchesPath(matcher, sourceFile, sourceFile.getFilePath()),
-  }
+export function havePathMatching(_glob: string): Predicate<SourceFile> {
+  return recordedPredicate('havePathMatching', '@nielspeter/eess-ts', nativePassed([_glob]))
 }
 
 // --- Export predicates ---
@@ -179,18 +104,12 @@ export function havePathMatching(glob: string): Predicate<SourceFile> {
  * Matches elements that are exported from their module.
  */
 export function areExported<T extends Exportable>(): Predicate<T> {
-  return {
-    description: 'are exported',
-    test: (element) => element.isExported(),
-  }
+  return recordedPredicate('areExported', '@nielspeter/eess-ts', [])
 }
 
 /**
  * Matches elements that are NOT exported from their module.
  */
 export function areNotExported<T extends Exportable>(): Predicate<T> {
-  return {
-    description: 'are not exported',
-    test: (element) => !element.isExported(),
-  }
+  return recordedPredicate('areNotExported', '@nielspeter/eess-ts', [])
 }

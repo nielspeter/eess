@@ -1,0 +1,236 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "recommended",
+ "projects": {},
+ "cases": [
+  {
+   "key": "25564204a795",
+   "function": "recommended",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/all-off-and-aggregation.test.ts",
+     "test": "a preset that constructed nothing (bugs 0190, 0261) > recommended() with every rule off reports, instead of returning a silent []"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/recommended",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "report": "return",
+     "overrides": {
+      "preset/recommended/no-eval": "off",
+      "preset/recommended/no-function-constructor": "off",
+      "preset/recommended/no-silent-catch": "off",
+      "preset/recommended/no-empty-bodies": "off"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "emitter/pass-without-evidence",
+     "ruleId": "emitter/pass-without-evidence",
+     "element": "emitter/pass-without-evidence",
+     "file": "",
+     "line": 0,
+     "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+     "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ]
+  },
+  {
+   "key": "8dd2a48d36f5",
+   "function": "recommended",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/init.test.ts",
+     "test": "template option shapes stay valid against the presets > recommended and agentGuardrails accept the generated option objects"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/recommended",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "include": "**/lib/**",
+     "report": "builders"
+    }
+   ],
+   "output": [
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a FunctionRuleBuilder built outside the recorder"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "outputNotData": [
+    "a ModuleRuleBuilder built outside the recorder",
+    "a FunctionRuleBuilder built outside the recorder"
+   ]
+  },
+  {
+   "key": "941e871357e1",
+   "function": "recommended",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/all-off-and-aggregation.test.ts",
+     "test": "deliver()'s aggregating path agrees with the emitter (bug 0206) > and the non-aggregating default reaches the same verdict"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/recommended",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "overrides": {
+      "preset/recommended/no-eval": "off",
+      "preset/recommended/no-function-constructor": "off",
+      "preset/recommended/no-silent-catch": "off",
+      "preset/recommended/no-empty-bodies": "off"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ]
+  },
+  {
+   "key": "c89d8987347b",
+   "function": "recommended",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/shape-presets-check.test.ts",
+     "test": "shape presets through the check pipeline (returning form) > spreading a shape preset does not throw (spread-of-void regression)"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/recommended",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "report": "builders"
+    }
+   ],
+   "output": [
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a FunctionRuleBuilder built outside the recorder"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "outputNotData": [
+    "a ModuleRuleBuilder built outside the recorder",
+    "a FunctionRuleBuilder built outside the recorder"
+   ]
+  }
+ ]
+}

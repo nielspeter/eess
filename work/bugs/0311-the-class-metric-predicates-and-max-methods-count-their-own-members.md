@@ -31,10 +31,16 @@ tests do not run it. The other cells are pinned.
 
 ## Root cause
 
-`haveCyclomaticComplexity` (`packages/ts/src/predicates/metrics.ts:10`) lists the bodies of methods,
-constructors and accessors itself. `haveMoreMethodsThan` (`packages/ts/src/predicates/metrics.ts:69`)
-and `maxMethods` (`packages/ts/src/rules/metrics.ts:230`) count through `methodCount`
-(`packages/ts/src/helpers/complexity.ts:79`), which is `cls.getMethods().length`.
+At the native cutover both are eess-ts-native's: `haveCyclomaticComplexity` in
+`crates/eess-ts-native/src/eval_rest.rs` (about line 320) and the method count in
+`src/element_at.rs` `method_count` (about line 439); `packages/ts/src/predicates/metrics.ts` and
+`rules/metrics.ts` are recorded predicates handed to the engine, and `methodCount` no longer exists
+in TS.
+
+`haveCyclomaticComplexity` (`packages/ts/src/predicates/metrics.ts` line 10 at 8595143) lists the bodies of methods,
+constructors and accessors itself. `haveMoreMethodsThan` (`packages/ts/src/predicates/metrics.ts` line 69 at 8595143)
+and `maxMethods` (`packages/ts/src/rules/metrics.ts` line 230 at 8595143) count through `methodCount`
+(`packages/ts/src/helpers/complexity.ts` line 79 at 8595143), which is `cls.getMethods().length`.
 
 ## Fix
 

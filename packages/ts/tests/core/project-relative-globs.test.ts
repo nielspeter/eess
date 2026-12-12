@@ -4,7 +4,7 @@ import { Project } from 'ts-morph'
 import { modules, classes } from '../../src/index.js'
 import { resideInFolder, resideInFile } from '../../src/predicates/identity.js'
 import { diagnose } from '../../src/core/diagnose.js'
-import { isProjectRelative, relativeToRoot } from '../../src/core/project-relative.js'
+import { relativeToRoot } from '../../src/core/project-relative.js'
 import type { ArchProject } from '../../src/core/project.js'
 
 const tsconfigPath = path.resolve(import.meta.dirname, '../fixtures/modules/tsconfig.json')
@@ -111,7 +111,6 @@ describe('a project-relative path glob (plan 0067 C)', () => {
     // runtime normalized it and `syntacticFault` still called it dead. `./` is
     // a mistake in both readings, so it stays failing — and both surfaces must
     // agree that it does.
-    expect(isProjectRelative('./src/domain/**')).toBe(false)
     const rule = modules(p)
       .that()
       .resideInFolder('./src/domain/**')
@@ -130,7 +129,6 @@ describe('a project-relative path glob (plan 0067 C)', () => {
     // nothing (no absolute path has a single segment before `domain`), but the
     // ROOT-RELATIVE form of the directory is `src/domain`, which it does match.
     // So it selects nothing iff anchored globs are left alone.
-    expect(isProjectRelative('*/domain/**')).toBe(false)
     expect(modules(p).that().resideInFolder('*/domain/**').subjects()).toEqual([])
   })
 

@@ -15,7 +15,7 @@
 ## Symptom
 
 `fields()`' header (`region: 'header'`, also `haveField`'s) ends at the first line `DEEP_HEADING`
-(`packages/md/src/model/fields.ts:148`) matches, a line pattern. Where the parse disagrees with the
+(`packages/md/src/model/fields.ts` line 148 at 8595143) matches, a line pattern. Where the parse disagrees with the
 pattern, the header's end is wrong. Measured with `forms: ['bold', 'heading']`, a second record
 supplying a header value:
 
@@ -30,12 +30,17 @@ supplying a header value:
 
 A related misattribution: with a `## Notes` inside a fence that never closes, above the field,
 `haveField` says "no Status field … it carries no wrapped label" while `**Status:**` is in the file.
-The `'closed-fences'` code probe (`packages/md/src/model/field-verdict.ts:293`) reads the header-cut
+The `'closed-fences'` code probe (`packages/md/src/model/field-verdict.ts` line 293 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/field_reading.rs`)) reads the header-cut
 lines, so it never reaches the field.
 
 ## Root cause
 
-`headerEnd` (`packages/md/src/model/fields.ts:158`) reads text lines; it cannot tell a heading nested
+At the native cutover the field header's end is found in eess-md-native
+(`crates/eess-md-native/src/fields.rs`, the `deep_heading` line pattern about line 64, tested about
+line 284); `model/fields.ts` and `model/field-verdict.ts` only call it. The fix (header end from the
+parse's headings) goes there.
+
+`headerEnd` (`packages/md/src/model/fields.ts` line 158 at 8595143) reads text lines; it cannot tell a heading nested
 in a container from indented code, nor see a setext heading or an HTML block. [Bug 0622](./fixed/0622-an-indented-line-like-a-heading-ends-the-field-header.md)'s fix limited
 the indent to three spaces, the top-level rule, which is right outside containers and wrong inside a
 list item.

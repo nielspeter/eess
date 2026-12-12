@@ -1,0 +1,453 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/helpers/module-edge-migration.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "24127ca2cddb",
+   "tests": [
+    "item 13 — a frozen 0.27.0 baseline, after bug 0028 moved identity > no longer absorbs anything, and that is the migration cost",
+    "item 13 — a frozen 0.27.0 baseline, after bug 0028 moved identity > a baseline written now replays with zero new findings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-dynamic.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-dynamic.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-dynamic.ts dynamically imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-import.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-reexport-type.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport-type.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-reexport-type.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-reexport.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "consumer-reexport.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-star.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-star.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-star.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-type-expr.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-type-expr.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-type-expr.ts references the type from \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "imports-twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "imports-twice.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "imports-twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "imports-twice.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "mixed.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "mixed.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "mixed.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "twice.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "twice.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 15,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-dynamic.ts::dynamic::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport-type.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SecretShape",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-star.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-type-expr.ts::type-expression::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SecretShape",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Reexported",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET#1",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Again"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 13 — a frozen 0.27.0 baseline, after bug 0028 moved identity > no longer absorbs anything, and that is the migration cost",
+      "item 13 — a frozen 0.27.0 baseline, after bug 0028 moved identity > a baseline written now replays with zero new findings"
+     ],
+     "executions": 2,
+     "byTest": {
+      "item 13 — a frozen 0.27.0 baseline, after bug 0028 moved identity > no longer absorbs anything, and that is the migration cost": 1,
+      "item 13 — a frozen 0.27.0 baseline, after bug 0028 moved identity > a baseline written now replays with zero new findings": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "item 13 — a frozen 0.27.0 baseline, after bug 0028 moved identity > no longer absorbs anything, and that is the migration cost": [
+   "fn ts:helpers/baseline.ts#withBaseline",
+   "method Baseline.filterNew"
+  ],
+  "item 13 — a frozen 0.27.0 baseline, after bug 0028 moved identity > a baseline written now replays with zero new findings": [
+   "fn ts:helpers/baseline.ts#generateBaseline",
+   "fn ts:helpers/baseline.ts#withBaseline",
+   "method Baseline.filterNew"
+  ]
+ }
+}

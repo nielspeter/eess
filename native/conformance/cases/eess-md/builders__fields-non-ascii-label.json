@@ -1,0 +1,218 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+ "corpora": {
+  "b11b2e57cef8f9e3": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Z8QHmn",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Z8QHmn",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Owner:** Bob\n\n## Body\n",
+    "b.md": "# B\n\n## Größe: F7\n\n**Owner:** Zed\n\n## Body\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "3b565f5c2877063d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-eIbqOY",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-eIbqOY",
+   "documents": [
+    {
+     "relPath": "work/plans/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/plans/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/plans/a.md": "# A\n\n- **State:** Open\n\n- [ ] x\n",
+    "work/plans/b.md": "# B\n\n## Größe: F7\n\n## Status\n\n- **State:** Done\n\n- [x] x\n"
+   },
+   "fileIndex": [
+    "work/plans/a.md",
+    "work/plans/b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "b349042439db",
+   "tests": [
+    "a field heading in a non-ASCII label continues the header (bug 0604) > a value rule over the header judges every record"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b11b2e57cef8f9e3"
+       },
+       {
+        "label": "Owner",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "b11b2e57cef8f9e3"
+           },
+           {
+            "terms": [
+             "Ann",
+             "Bob"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b11b2e57cef8f9e3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve against the vocabulary",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md:5",
+     "file": "/tmp/eess-md-tree-Z8QHmn/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "'Zed' (Owner, line 5) does not resolve against the vocabulary (2 terms)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "d4c421716a5e",
+   "tests": [
+    "a field heading in a non-ASCII label continues the header (bug 0604) > honestyAtClose reads a state below a non-ASCII field heading, so a misplaced close reds"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "3b565f5c2877063d"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3b565f5c2877063d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/b.md",
+     "file": "/tmp/eess-md-tree-eIbqOY/work/plans/b.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  }
+ ]
+}

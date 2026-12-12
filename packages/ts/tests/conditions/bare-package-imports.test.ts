@@ -13,7 +13,6 @@
  * no test anywhere for a bare specifier, because every fixture used path globs.
  */
 import path from 'node:path'
-import picomatch from 'picomatch'
 import { describe, it, expect } from 'vitest'
 import { Project } from 'ts-morph'
 import {
@@ -27,7 +26,6 @@ import {
 // `as` renaming in test files — it caught this the moment it was written,
 // which is the rule working.
 import * as modulePredicates from '../../src/predicates/module.js'
-import { importCandidates, matchedCandidate } from '../../src/core/import-candidates.js'
 import { layeredArchitecture } from '../../src/presets/layered.js'
 import type { ArchProject } from '../../src/core/project.js'
 import type { ConditionContext } from '@nielspeter/eess'
@@ -220,65 +218,6 @@ describe('bug 0014 — bare package specifiers', () => {
 
       // And permitted once the allowed layer is the one holding the import.
       expect(restrictedTo('**/bare-imports/src')).toEqual([])
-    })
-  })
-
-  describe('importCandidates', () => {
-    it('offers the resolved path and the bare specifier, primary first', () => {
-      const [decl] = fixture('src/installed-package.ts').getImportDeclarations()
-      if (!decl) throw new Error('no import declaration')
-      const candidates = importCandidates(decl)
-      expect(candidates).toHaveLength(2)
-      expect(candidates[0]).toContain('node_modules')
-      expect(candidates[1]).toBe('picomatch')
-    })
-
-    it('offers only the specifier when the import does not resolve', () => {
-      const [decl] = fixture('src/missing-package.ts').getImportDeclarations()
-      if (!decl) throw new Error('no import declaration')
-      expect([...importCandidates(decl)]).toEqual(['no-such-package-xyz'])
-    })
-
-    it('offers only the resolved path for a relative specifier', () => {
-      const [decl] = fixture('src/app/consumer.ts').getImportDeclarations()
-      if (!decl) throw new Error('no import declaration')
-      const candidates = importCandidates(decl)
-      expect(candidates).toHaveLength(1)
-      expect(candidates[0]).toContain('/services/helper.ts')
-    })
-
-    it('matchedCandidate returns the PRIMARY when both candidates match', () => {
-      // This is the property that keeps violation messages — and therefore
-      // baseline identities — stable. Nothing else in the suite asserts a
-      // dependency violation's exact message text, so without this the
-      // "baselines are unaffected" claim rests on reading the code.
-      const [decl] = fixture('src/installed-package.ts').getImportDeclarations()
-      if (!decl) throw new Error('no import declaration')
-      const candidates = importCandidates(decl)
-      const matchEverything = picomatch('**')
-      expect(matchEverything(candidates[0])).toBe(true)
-      expect(matchEverything('picomatch')).toBe(true)
-      expect(matchedCandidate(candidates, [matchEverything])).toBe(candidates[0])
-    })
-
-    it('keeps the primary candidate identical to the pre-fix resolution, corpus-wide', () => {
-      // The invariant that protects every existing baseline: violation messages
-      // interpolate the primary candidate, and `hashViolation` hashes the
-      // message. Checked against this repo's own source rather than a fixture,
-      // so it covers relative imports, bare packages, subpath imports and
-      // type-only imports as they actually occur.
-      const realProject = new Project({ tsConfigFilePath: 'tsconfig.json' })
-      let checked = 0
-      for (const sourceFile of realProject.getSourceFiles()) {
-        for (const decl of sourceFile.getImportDeclarations()) {
-          const resolved = decl.getModuleSpecifierSourceFile()
-          const beforeTheFix = resolved ? resolved.getFilePath() : decl.getModuleSpecifierValue()
-          expect(importCandidates(decl)[0]).toBe(beforeTheFix)
-          checked++
-        }
-      }
-      // Guard the guard: an empty corpus would pass this loop trivially.
-      expect(checked).toBeGreaterThan(500)
     })
   })
 })

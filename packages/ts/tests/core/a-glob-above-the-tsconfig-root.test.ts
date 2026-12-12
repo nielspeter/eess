@@ -27,7 +27,6 @@ import { project } from '../../src/core/project.js'
 import { resideInFile } from '../../src/predicates/identity.js'
 import { notImportFrom } from '../../src/conditions/dependency.js'
 import { diskSet } from '../../src/core/disk-set.js'
-import { pathGlobMatcher, relativeToRepoRoot, repoRootOf } from '../../src/core/project-relative.js'
 import type { ArchProject } from '../../src/core/project.js'
 
 let base: string
@@ -170,19 +169,6 @@ describe('bug 0348: a glob naming segments above the tsconfig root', () => {
     expect(selected(underDot, ABOVE_THE_TSCONFIG).length).toBeGreaterThan(0)
   })
 
-  it('answers no repository root for a relative tsconfig path, rather than the wrong one', () => {
-    // `repoRootOfDir` guards on `path.isAbsolute` before walking, and its docstring argues
-    // the guard is load-bearing: `discoverIdentityRoot` calls `path.resolve`, so a relative
-    // input walks up from the CURRENT WORKING DIRECTORY and answers with *this* repository's
-    // root — a plausible-looking wrong answer, which ADR-009 rule 2 forbids, rather than a
-    // missing one. Review dropped the guard and the whole suite stayed green, so the
-    // argument had no falsifier. This is it.
-    expect(repoRootOf('./tsconfig.json')).toBeUndefined()
-    expect(repoRootOf('sub/tsconfig.json')).toBeUndefined()
-    // The other half, so "always undefined" cannot pass it.
-    expect(repoRootOf(plain.tsConfigPath)).toBeDefined()
-  })
-
   it('a declared-empty rule whose selector went dead still fails', () => {
     // THE ROW THAT GOES RED TO GREEN, and the only one. Every other assertion in this file
     // moves a finding from precise to degraded when the gate is removed — they prove the gate
@@ -256,41 +242,6 @@ describe('bug 0348: a glob naming segments above the tsconfig root', () => {
     // And under the dot-directory too. Without this line the only proof the machinery
     // FIRES runs on the plain checkout, while every other case here is about the other one.
     expect(deadSelectors(underDot, 'apps/identity/**')).toEqual(['apps/identity/**'])
-  })
-
-  it('adds no match under a checkout with no dot-segment', () => {
-    // The property the whole ruling rests on, measured rather than argued. The identity-relative
-    // path is a SUFFIX of the absolute path, and `**` crosses any dot-free segment, so a
-    // globstar-led glob that matches the suffix matches the whole — UNLESS a stripped segment
-    // begins with `.`, which is exactly the defect. So on an ordinary checkout the third view
-    // contributes nothing, and "every view added makes a glob match more" — the objection this
-    // fix had to answer — does not hold for this one.
-    const files = plain.getSourceFiles()
-    expect(files.length).toBeGreaterThan(0)
-    let repoViewMatches = 0
-    for (const glob of ['**/apps/api/src/**', '**/src/**', '**/services/**', '**/thing.ts']) {
-      const matcher = pathGlobMatcher(glob)
-      expect(matcher.readsRepoRelative).toBe(true)
-      for (const sf of files) {
-        const absolute = sf.getFilePath()
-        const fromRepoRoot = relativeToRepoRoot(sf, absolute, plain.tsConfigPath)
-        expect(fromRepoRoot, `no repo view for ${absolute}`).toBeDefined()
-        if (fromRepoRoot !== undefined && matcher.isMatch(fromRepoRoot)) {
-          repoViewMatches += 1
-          expect(matcher.isMatch(absolute), `${glob} gained ${absolute} from the third view`).toBe(
-            true,
-          )
-        }
-      }
-    }
-    // The denominator, and it has to count the times the third view actually MATCHED.
-    // An iteration counter here was `4 * files.length` BY CONSTRUCTION — true however
-    // dead the view was — so a view that matched nothing, or that was silently the
-    // absolute path, satisfied "repo match implies absolute match" trivially and this
-    // test stayed green. Review measured exactly that hole. Not pinned to a literal
-    // count either (ADR-009 rule 4): one hit per file is the floor, and it scales with
-    // the fixture.
-    expect(repoViewMatches).toBeGreaterThanOrEqual(files.length)
   })
 
   it('CONTROL: a glob relative to the package root keeps meaning the package root', () => {

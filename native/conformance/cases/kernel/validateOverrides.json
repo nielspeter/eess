@@ -1,0 +1,95 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "validateOverrides",
+ "module": "preset-dispatch",
+ "cases": [
+  {
+   "key": "1498c6bd8e07",
+   "function": "validateOverrides",
+   "module": "preset-dispatch",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/shared.test.ts",
+     "test": "validateOverrides > does nothing when overrides is undefined"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$undefined": true
+    },
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6d3823339d86",
+   "function": "validateOverrides",
+   "module": "preset-dispatch",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/shared.test.ts",
+     "test": "validateOverrides > warns for unrecognized override keys"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule/typo": "off"
+    },
+    [
+     "rule/a",
+     "rule/b"
+    ]
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "[eess] Override key 'rule/typo' does not match any rule in this preset. Available rules: rule/a, rule/b\n",
+   "stderrWrites": [
+    "[eess] Override key 'rule/typo' does not match any rule in this preset. Available rules: rule/a, rule/b\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9a6790c43717",
+   "function": "validateOverrides",
+   "module": "preset-dispatch",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/shared.test.ts",
+     "test": "validateOverrides > does nothing when all override keys are known"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule/a": "off"
+    },
+    [
+     "rule/a",
+     "rule/b"
+    ]
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

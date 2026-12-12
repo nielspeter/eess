@@ -22,6 +22,10 @@ a heading's anchor does. Measured: `[x](./a.markdown#L1)` and `[x](./a.rst#L1)` 
 
 ## Root cause
 
+At the native cutover fragment judging is in eess-md-native (`crates/eess-md-native/src/resolve.rs`,
+about lines 1197 and 1235, which test `ends_with(".md")` only); `model/resolve-link.ts` only calls
+it. The fix (a named list of host-rendered extensions) goes there.
+
 `unloadedVerdict` (`packages/md/src/model/resolve-link.ts`) decides by `path.endsWith('.md')`, the
 same test `notInCorpusReasons` uses for `not-markdown`; neither knows which formats a host renders.
 

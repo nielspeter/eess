@@ -87,7 +87,7 @@ it; that break now moves both constructors, and its changeset names both.
 Note 2026-10-19: [ADR-022](../../../adr/022-eess-mds-root-fixes-no-documents-shape.md) clause 1 says
 eess-md's root fixes no document shape, with `corpus()`'s `DEFAULT_FROZEN` the one known exception,
 and allows `corpusFromText` to share that default only because it ships before
-[bug 0497](../../bugs/0497-corpus-freezes-two-folder-names-by-default.md)'s fix, which removes the
+[bug 0497](../../bugs/fixed/0497-corpus-freezes-two-folder-names-by-default.md)'s fix, which removes the
 default from both constructors as one flagged break.
 
 **One registry for what a corpus knows about itself.** Today `registerCorpusMatchers`

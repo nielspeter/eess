@@ -18,7 +18,7 @@ one-way `beComplete()` counts the side it never reads).
 
 ## Problem
 
-eess-md checks that a link resolves (`linkResolves`, `packages/md/src/conditions/resolve.ts:31`).
+eess-md checks that a link resolves (`linkResolves`, `packages/md/src/conditions/resolve.ts` line 31 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/resolve.rs`)).
 Nothing checks that a relation two documents declare is held from both ends.
 
 Most links are one-way by nature, so "every link must link back" is not a spec. What two corpora
@@ -38,24 +38,24 @@ actually want is narrower: links made under a **declared marker** must be answer
 ## Existing code survey
 
 - **Links are parsed with their source and line.** `MdLinkRef` carries `url`, `text`, `line` and
-  `external` (`packages/md/src/model/links.ts:6-23`); `MdLink` adds `doc`
-  (`packages/md/src/model/links.ts:74-76`). Only inline links become `MdLink`s:
-  `collectLinks` visits `link` nodes (`packages/md/src/model/links.ts:36`), so a reference-style
+  `external` (`packages/md/src/model/links.ts` lines 6-23 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/links.rs`)); `MdLink` adds `doc`
+  (`packages/md/src/model/links.ts` lines 74-76 at 8595143). Only inline links become `MdLink`s:
+  `collectLinks` visits `link` nodes (`packages/md/src/model/links.ts` line 36 at 8595143), so a reference-style
   link, `[text][ref]`, is invisible to eess-md as well as to the consumer's regex.
 - **Resolution exists and is internal.** `resolveTargets` strips `#fragment`, URL-decodes, treats a
   leading `/` as repo-rooted, and joins with `posix` (`packages/md/src/conditions/resolve.ts`,
   around lines 55-70). It is not exported. The consumer's rule re-implemented it with
   `path.join` and a text regex, which missed anchors, decoding, repo-rooted links, and different
   spellings of the same path.
-- **`correspondence()` is re-exported by eess-md** (`packages/md/src/index.ts:50`) and reports what
-  is missing from either side (`beComplete`, `packages/core/src/correspondence.ts:109`).
+- **`correspondence()` is re-exported by eess-md** (`packages/md/src/index.ts` line 50 at 8595143 (the file has changed since)) and reports what
+  is missing from either side (`beComplete`, `packages/core/src/correspondence.ts` line 109 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/host_rule.rs`)).
 - **Emptiness can already be declared.** Every kernel terminal has `.expectNonEmpty()`
-  (`packages/core/src/terminal-builder.ts:74-91`), and eess-ts's `crossProject()` reports an empty
-  side with a per-side `.expectEmpty(side)` (`packages/ts/src/builders/correspondence-builder.ts:273`).
+  (`packages/core/src/terminal-builder.ts:65-82`), and eess-ts's `crossProject()` reports an empty
+  side with a per-side `.expectEmpty(side)` (`packages/ts/src/builders/correspondence-builder.ts` line 273 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native/src/cross_project.rs`)).
   The kernel `correspondence()` has the first, but [bug 0400](../../bugs/fixed/0400-a-one-way-becomplete-counts-the-side-it-never-reads.md) keeps it from firing on a one-way check.
 - **No marker selector.** Selecting "links on a `**Related to:**` line" needs a hand-written
   predicate over `doc.text`. The nearest selector is `docs(c).that().haveSection()`
-  (`packages/md/src/builders/docs.ts:45`), which selects documents, not links.
+  (`packages/md/src/builders/docs.ts` line 45 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/docs_rule.rs`)), which selects documents, not links.
 
 ## Measured: the composition with released parts
 
@@ -209,7 +209,7 @@ merge after a method review found the first synthesis unfaithful in five places.
   (C1), product preferred it (its I3), and enforcement's criteria are met by it. For each selected
   link, the check is whether the target holds any link resolving to the source: set membership
   against an index of every internal link in the corpus, the same shape as `linkResolves`
-  (`packages/md/src/conditions/resolve.ts:31`). Built that way:
+  (`packages/md/src/conditions/resolve.ts` line 31 at 8595143). Built that way:
   - several links back are one answer, so the measured false red disappears;
   - `examined` is the selected links only, so a misspelt marker selects nothing and the existing
     zero-examined finding fires, with no dependence on [bug 0400](../../bugs/fixed/0400-a-one-way-becomplete-counts-the-side-it-never-reads.md)'s decision;
@@ -220,14 +220,14 @@ merge after a method review found the first synthesis unfaithful in five places.
   an `.expectEmpty()` on it ([ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3).
 - **A's break class belongs to the rule that consumes the selector**, because
   `RuleBuilder.select()` returns a bare `Selection` with no evidence
-  (`packages/core/src/rule-builder.ts:195-197`) (architect, enforcement).
+  (`packages/core/src/rule-builder.ts` lines 195-197 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/recorded_rule.rs`)) (architect, enforcement).
 - **"A line starting with the marker" fails open** (architect, enforcement, measured): a wrapped
   header field or a marker followed by a list leaves links unselected while `examined` stays above
   zero, and a reference-style link on a marker line is invisible. The unit is the Markdown block. A
   label form shares eess-md's existing label grammar, private to the ledger rule
-  (`packages/md/src/rules/ledger.ts:147-152`), rather than adding a second (architect).
+  (`packages/md/src/rules/ledger.ts` lines 147-152 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/ledger.rs`)), rather than adding a second (architect).
 - **C is a function, not a field on `MdLink`** (architect, product): the resolved target depends on
-  `LinkResolveOptions` and can be several candidates (`packages/md/src/conditions/resolve.ts:52-65`),
+  `LinkResolveOptions` and can be several candidates (`packages/md/src/conditions/resolve.ts` lines 52-65 at 8595143),
   while the corpus is parsed before any rule's options exist. The lenses disagree on its signature:
   the architect proposes `resolveLink(link, corpus, options)` returning the one existing repo path
   or `undefined`; product proposes `resolveLink(link, options?)` returning every candidate. B must
@@ -379,7 +379,7 @@ resolver and a counted exemption. The case is that narrow, and no wider.
    counts as linking back, though it never acknowledged the relation.
 2. **How a relation is declared: by the author, as a label or a section.** eess does not choose the
    convention, and both are one mechanism, links owned by a Markdown block, so Ask A covers both.
-   The label form shares the ledger rule's grammar (`packages/md/src/rules/ledger.ts:147-152`), and
+   The label form shares the ledger rule's grammar (`packages/md/src/rules/ledger.ts` lines 147-152 at 8595143), and
    links carry a section path from the same block walk rather than a third heading walk (the
    architect's request). This overrules the product lens's order (section first, label later):
    the one validated user declares by label. A declaration that selects nothing in the whole corpus
@@ -397,7 +397,7 @@ resolver and a counted exemption. The case is that narrow, and no wider.
    ([ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3). It is never silent: the run discloses how many links it did not select because
    their target is frozen. That count is disclosure, not a gate; the plan names its channel (the
    rule's result, and its JSON output). "Frozen" is the adopter's own declaration, eess-md's
-   `frozen` corpus option (`packages/md/src/corpus.ts:32`, `packages/md/src/model/document.ts:58`),
+   `frozen` corpus option (`packages/md/src/corpus.ts:26`, `packages/md/src/model/document.ts:58`),
    never this repository's folder names. This
    follows the enforcement and product lenses (exempt with a count) and overrules the architect
    lens's "report it".

@@ -1,0 +1,399 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/archunit__arch-rules.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "5f3d301ef07a",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#5f3d301ef07a, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\nimport { noAnyProperties } from \"@nielspeter/eess-ts/rules/typescript\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .satisfy(noAnyProperties())\n    .rule({ \"id\": \"adr005/no-any\", \"because\": \"any bypasses the type checker, hiding bugs that strict mode catches\", \"suggestion\": \"Use a specific type, unknown with narrowing, or a generic\", \"docs\": \"https://github.com/NielsPeter/ts-archunit/blob/main/adr/005-no-any-no-type-assertions.md\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "0daa3fdf3993",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#0daa3fdf3993, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\nimport { moduleNoTypeAssertions } from \"@nielspeter/eess-ts/rules/typescript\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .satisfy(moduleNoTypeAssertions())\n    .rule({ \"id\": \"adr005/no-as-cast-module\", \"because\": \"as casts bypass the type checker — refactoring silently breaks\", \"suggestion\": \"Use a type guard (`value is T`), or narrow with `in`/`typeof` — which is usually already there, since 17 of the 22 casts this rule first found sat directly after the check that made them unnecessary. At a genuine JS-interop boundary, waive it with a `// eess-exclude adr005/no-as-cast-module: <reason>` comment naming the boundary.\", \"docs\": \"https://github.com/NielsPeter/ts-archunit/blob/main/adr/005-no-any-no-type-assertions.md\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "342ec92b7da6",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#342ec92b7da6, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\nimport { noTypeAssertions } from \"@nielspeter/eess-ts/rules/typescript\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .satisfy(noTypeAssertions())\n    .rule({ \"id\": \"adr005/no-as-cast\", \"because\": \"as casts bypass the type checker — refactoring silently breaks\", \"suggestion\": \"Use ts-morph Node type guards (Node.isClassDeclaration etc.) or explicit type annotations\", \"docs\": \"https://github.com/NielsPeter/ts-archunit/blob/main/adr/005-no-any-no-type-assertions.md\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "0e69f11b5245",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#0e69f11b5245, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .notContain(call(\"require\"))\n    .rule({ \"id\": \"adr004/no-require\", \"because\": \"ts-archunit is ESM-only — CommonJS require() breaks module resolution\", \"suggestion\": \"Use import ... from '...' (static) or import('...') (dynamic)\", \"docs\": \"https://github.com/NielsPeter/ts-archunit/blob/main/adr/004-esm-only-package.md\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "b31a5dfe421b",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#b31a5dfe421b, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .notContain(call(\"require\"))\n    .rule({ \"id\": \"adr004/no-require-fn\", \"because\": \"ESM only\", \"docs\": \"https://github.com/NielsPeter/ts-archunit/blob/main/adr/004-esm-only-package.md\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "760f282f8dfb",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#760f282f8dfb, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .notImportFromCondition(\"**/node_modules/typescript/**\")\n    .rule({ \"id\": \"adr002/no-raw-ts\", \"because\": \"ts-morph wraps the TypeScript compiler API — using it directly creates version coupling and verbose code\", \"suggestion\": \"Use ts-morph APIs: Project, Node, SyntaxKind, type checker methods\", \"docs\": \"https://github.com/NielsPeter/ts-archunit/blob/main/adr/002-ts-morph-ast-engine.md\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "444ede267fe6",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#444ede267fe6, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, noEval } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .satisfy(noEval())\n    .rule({ \"id\": \"security/no-eval\", \"because\": \"eval executes arbitrary code — security risk and prevents static analysis\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "a71a6fe33137",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#a71a6fe33137, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, noGenericErrors } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .satisfy(noGenericErrors())\n    .rule({ \"id\": \"quality/typed-errors\", \"because\": \"Generic Error loses context. Typed errors enable consistent handling.\", \"suggestion\": \"Use ArchRuleError or a specific Error subclass\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "61516db91684",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#61516db91684, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .haveNameEndingWith(\"Builder\")\n    .and()\n    .resideInFolder(\"**/src/builders/**\")\n    .should()\n    .beExported()\n    .rule({ \"id\": \"quality/builders-exported\", \"because\": \"Builders are the public API — unexported builders are unreachable\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6a09da9d07b1",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#6a09da9d07b1, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^(modules|classes|functions|types|slices|project)$\", \"\"))\n    .and()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .beExported()\n    .rule({ \"id\": \"quality/entry-points-exported\", \"because\": \"Entry point functions are the primary user API\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "9c6f84ea884b",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#9c6f84ea884b, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/helpers/**\")\n    .should()\n    .notImportFromCondition(\"**/src/builders/**\")\n    .rule({ \"id\": \"arch/helpers-no-builders\", \"because\": \"Helpers are lower-level primitives — builders depend on helpers, not the reverse\", \"suggestion\": \"Move the shared logic down to src/core/, or — if the helper starts a rule chain — move the file itself to src/builders/ (see bugs/0054)\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "01c2d6f01c5f",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#01c2d6f01c5f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/core/**\")\n    .should()\n    .notImportFromCondition(\"**/src/builders/**\")\n    .rule({ \"id\": \"arch/core-no-builders\", \"because\": \"Core is the foundation — it must not depend on entry points\", \"suggestion\": \"If core needs builder functionality, extract it to core first\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a3b0c05abb84",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#a3b0c05abb84, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/core/**\")\n    .should()\n    .notImportFromCondition(\"**/src/predicates/**\")\n    .rule({ \"id\": \"arch/core-no-predicates\", \"because\": \"Core must not depend on predicate implementations\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1d86aaeda73b",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#1d86aaeda73b, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/core/**\")\n    .should()\n    .notImportFromCondition(\"**/src/conditions/**\")\n    .rule({ \"id\": \"arch/core-no-conditions\", \"because\": \"Core must not depend on condition implementations\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a9d36d8a7102",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#a9d36d8a7102, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/core/**\")\n    .should()\n    .notImportFromCondition(\"**/src/smells/**\")\n    .rule({ \"id\": \"arch/core-no-smells\", \"because\": \"Core must not depend on smell detectors\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e38ebefde82e",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#e38ebefde82e, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/core/**\")\n    .should()\n    .notImportFromCondition(\"**/src/rules/**\")\n    .rule({ \"id\": \"arch/core-no-rules\", \"because\": \"Core must not depend on standard rule implementations\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d846c0989998",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#d846c0989998, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/core/**\")\n    .should()\n    .notImportFromCondition(\"**/src/graphql/**\")\n    .rule({ \"id\": \"arch/core-no-graphql\", \"because\": \"Core must not depend on the graphql extension\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "3738149f27ca",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#3738149f27ca, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/core/**\")\n    .should()\n    .notImportFromCondition(\"**/src/cli/**\")\n    .rule({ \"id\": \"arch/core-no-cli\", \"because\": \"Core must not depend on the CLI layer\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "35e505052594",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#35e505052594, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/core/**\")\n    .should()\n    .notImportFromCondition(\"**/src/helpers/**\")\n    .rule({ \"id\": \"arch/core-no-helpers\", \"because\": \"Core is the foundation — helpers depend on core, not the reverse\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1d42c776c436",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#1d42c776c436, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/rules/**\")\n    .should()\n    .notImportFromCondition(\"**/src/builders/**\")\n    .rule({ \"id\": \"arch/rules-no-builders\", \"because\": \"Standard rules are conditions, not builders\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "61af8500f8d9",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#61af8500f8d9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/predicates/**\")\n    .should()\n    .notImportFromCondition(\"**/src/conditions/**\")\n    .rule({ \"id\": \"arch/predicates-independent\", \"because\": \"Predicates filter, conditions assert — they are independent concerns\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d4b06b310841",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#d4b06b310841, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/models/**\")\n    .should()\n    .notImportFromCondition(\"**/src/builders/**\")\n    .rule({ \"id\": \"arch/models-no-builders\", \"because\": \"Models are data representations — they must not depend on the rule engine\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e4d595d7688d",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#e4d595d7688d, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/conditions/**\")\n    .should()\n    .notImportFromCondition(\"**/src/builders/**\")\n    .rule({ \"id\": \"arch/conditions-no-builders\", \"because\": \"Conditions are reusable — they must not depend on specific entry points\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "97e847d2a3eb",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#97e847d2a3eb, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .assignedFrom({ \"core\": \"**/src/core/**\", \"builders\": \"**/src/builders/**\", \"predicates\": \"**/src/predicates/**\", \"conditions\": \"**/src/conditions/**\", \"helpers\": \"**/src/helpers/**\", \"models\": \"**/src/models/**\" })\n    .should()\n    .beFreeOfCycles()\n    .rule({ \"id\": \"arch/no-cycles\", \"because\": \"Circular dependencies between modules prevent independent testing and reasoning\", \"suggestion\": \"Extract shared code to a lower-level module (core or helpers)\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "fc2ec74efeb0",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#fc2ec74efeb0, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, noEmptyBodies } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .satisfy(noEmptyBodies())\n    .rule({ \"id\": \"hygiene/no-empty-bodies\", \"because\": \"An empty function compiles but does nothing — dead code or unfinished work\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "671c80232f14",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#671c80232f14, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, noStubComments } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .satisfy(noStubComments())\n    .rule({ \"id\": \"hygiene/no-stubs\", \"because\": \"TODO/FIXME/HACK comments indicate unfinished work — resolve before merging\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "6434ca732701",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#6434ca732701, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoEval } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .satisfy(functionNoEval())\n    .rule({ \"id\": \"security/no-eval-fn\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "1d22599dd17c",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#1d22599dd17c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoGenericErrors } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .satisfy(functionNoGenericErrors())\n    .excluding(new RegExp(\"haveMaxExports\", \"\"), new RegExp(\"havePropertyNamed\", \"\"), new RegExp(\"notHavePropertyNamed\", \"\"), new RegExp(\"haveArgumentWithProperty\", \"\"), new RegExp(\"notHaveArgumentWithProperty\", \"\"), \"areHtmlElements\", \"project\", \"workspace\", \"fromFunctionInitializerDeclaration\", \"requireGraphQL\", \"loadSchemaFromGlob\", \"loadRuleFiles\", \"resolveExported\")\n    .rule({ \"id\": \"quality/typed-errors-fn\", \"because\": \"Use ArchRuleError or a specific Error subclass\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "a0ff5d070bee",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#a0ff5d070bee, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, moduleNoEval } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .satisfy(moduleNoEval())\n    .rule({ \"id\": \"security/no-eval-module\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "5eb33c4d6b16",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#5eb33c4d6b16, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoJsonParse } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .satisfy(functionNoJsonParse())\n    .excluding(\"getVersion\", \"withBaseline\", \"readPriorHashes\", \"readJsonc\", \"planPackageJson\", \"declaresWorkspaces\")\n    .rule({ \"id\": \"security/no-json-parse\", \"because\": \"ts-archunit analyzes AST, not JSON — JSON.parse should not appear in source\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "7123fb90d8ea",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#7123fb90d8ea, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/presets/**\")\n    .should()\n    .notImportFrom(\"**/src/graphql/**\")\n    .rule({ \"id\": \"arch/presets-no-graphql\", \"because\": \"Presets are core — they must not depend on the optional graphql extension\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "98218e546034",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#98218e546034, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/src/presets/**\")\n    .should()\n    .notImportFrom(\"**/src/cli/**\")\n    .rule({ \"id\": \"arch/presets-no-cli\", \"because\": \"Presets are used programmatically — they must not depend on CLI infrastructure\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "b8f9205af12c",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#b8f9205af12c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .and()\n    .haveNameMatching(new RegExp(\"^(?!index\\\\.ts$)\", \"\"))\n    .should()\n    .notHaveDefaultExport()\n    .rule({ \"id\": \"quality/no-default-exports\", \"because\": \"Named exports are easier to refactor and tree-shake\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "3f7f4a848fc0",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#3f7f4a848fc0, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, noConsoleLog } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .satisfy(noConsoleLog())\n    .rule({ \"id\": \"quality/no-console-log\", \"because\": \"Use console.warn for user-facing warnings or throw for errors\", \"suggestion\": \"Replace console.log() with console.warn() or remove it\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "7be8567016ee",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#7be8567016ee, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .notContain(call(\"console.log\"))\n    .rule({ \"id\": \"quality/no-console-log-fn\", \"because\": \"Use console.warn for user-facing warnings or throw for errors\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    },
+    {
+      "key": "9620e95ff901",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#9620e95ff901, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/tests/**/*.test.ts\")\n    .should()\n    .notHaveAliasedImports()\n    .rule({ \"id\": \"quality/no-aliased-imports\", \"because\": \"aliases hide API naming problems — use the real export name\", \"suggestion\": \"Import the symbol by its original name, or fix the export if the name conflicts\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "872e1d11bcd2",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#872e1d11bcd2, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/src/predicates/module.ts\")\n    .and()\n    .areExported()\n    .and()\n    .haveParameterNamed(\"glob\")\n    .and()\n    .haveParameterCount(1)\n    .should()\n    .notExist()\n    .rule({ \"id\": \"api/no-single-glob-predicates\", \"because\": \"Single-glob predicates silently ignore extra arguments — use ...globs variadic\", \"suggestion\": \"Change (glob: string) to (...globs: string[]) to match condition variants\" }),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "8bea9004e5ff",
+      "rulesFile": "// eess-ts rule case archunit__arch-rules#8bea9004e5ff, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\nimport { moduleNoTypeAssertions } from \"@nielspeter/eess-ts/rules/typescript\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .that()\n    .satisfy({ \"description\": \"reside in this project's src/ (\\\"<EESS>/packages/ts/src/\\\")\", \"test\": ((element) => element.getSourceFile().getFilePath().startsWith(SRC_PREFIX)) })\n    .should()\n    .satisfy(moduleNoTypeAssertions())\n    .rule({ \"id\": \"adr005/no-as-cast-module\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: SRC_PREFIX is not defined.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "different"
+    }
+  ]
+}

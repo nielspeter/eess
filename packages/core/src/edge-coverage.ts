@@ -40,6 +40,7 @@
  * established the pattern for a run-scoped notice that conditions produce and
  * the CLI consumes; this follows it, including the test reset.
  */
+import { nativeRunState } from './native-seam.js'
 
 /**
  * Why a rule tested no edges. The three are not interchangeable, and saying the
@@ -69,37 +70,7 @@ export interface EdgeCoverage {
   readonly reason: UntestedReason
 }
 
-const coverage = new Map<string, EdgeCoverage>()
-
-/**
- * Record what a condition had to work with.
- *
- * Keyed on the rule description, and **accumulated** rather than overwritten:
- * one rule can evaluate its condition more than once (a `.check()` after a
- * `.violations()`, or the same description in two files), and taking the last
- * write would report the smaller run.
- */
-export function recordEdgeCoverage(
-  rule: string,
-  subjects: number,
-  edges: number,
-  reason: UntestedReason = 'no-edges',
-): void {
-  const prior = coverage.get(rule)
-  // The MINIMUM edge count, not the maximum. Two evaluations of the same rule
-  // description — the same preset over two projects, or the same chain written
-  // twice — merge on this key, and taking the max let a run that tested edges
-  // erase a run that tested none. Measured: the vacuous run vanished from the
-  // report. For a disclosure OF vacuity the conservative direction is to keep
-  // the smaller evidence; over-disclosing costs a footnote, under-disclosing is
-  // the silent pass this module exists to surface.
-  coverage.set(rule, {
-    rule,
-    subjects: Math.max(prior?.subjects ?? 0, subjects),
-    edges: prior === undefined ? edges : Math.min(prior.edges, edges),
-    reason: prior !== undefined && prior.edges <= edges ? prior.reason : reason,
-  })
-}
+// The run's edge coverage is the native kernel's (ADR-025 clause 1, finding 4285).
 
 /**
  * Rules that had subjects and tested no edges — the vacuous passes.
@@ -109,7 +80,7 @@ export function recordEdgeCoverage(
  * reporting it here would give one fault two owners.
  */
 export function untestedRules(): readonly EdgeCoverage[] {
-  return [...coverage.values()].filter((c) => c.subjects > 0 && c.edges === 0)
+  return nativeRunState({ read: true }).untested
 }
 
 /**
@@ -120,34 +91,10 @@ export function untestedRules(): readonly EdgeCoverage[] {
  * judge whether an edge-free population is correct here.
  */
 export function edgeCoverageNotice(): string | undefined {
-  const untested = untestedRules()
-  if (untested.length === 0) return undefined
-
-  const because: Record<UntestedReason, string> = {
-    'no-edges':
-      'those subjects have no imports at all, which is correct for a dependency-free module and ' +
-      'means the rule certified nothing otherwise',
-    'all-filtered':
-      'those subjects DO have imports — every one was excluded by `ignoreTypeImports` before the ' +
-      'check saw it, so the allowlist was never consulted',
-    'none-matched':
-      'those subjects have imports, and none matched the allowlist glob — so either nothing is ' +
-      'in scope by design, or the glob is wrong',
-  }
-  const lines = untested.map(
-    (c) =>
-      `  - ${c.rule}\n    ${String(c.subjects)} subject${c.subjects === 1 ? '' : 's'}, 0 edges tested — ${because[c.reason]}.`,
-  )
-  const count = untested.length
-  return (
-    `[eess] ${String(count)} allowlist rule${count === 1 ? '' : 's'} passed without ` +
-    `testing a single edge:\n${lines.join('\n')}\n` +
-    `  An allowlist constrains edges, so a subject with none cannot violate it. Only you can ` +
-    `tell an intended shape from a rule that certified nothing.`
-  )
+  return nativeRunState({ read: true }).coverageNotice ?? undefined
 }
 
 /** Drop the tally. The CLI resets per run; tests reset per case. */
 export function resetEdgeCoverage(): void {
-  coverage.clear()
+  nativeRunState({ reset: 'edge-coverage' })
 }

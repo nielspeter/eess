@@ -1,0 +1,4711 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/not-exist.test.ts",
+ "corpora": {
+  "94e12e805f263a76": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-pP78Co",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-pP78Co",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "384add25cabf965f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-8DiwJD",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-8DiwJD",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "27160973a2176fd8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-IDK61i",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-IDK61i",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "a6d4806f50012433": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-egYY1n",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-egYY1n",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "4854ddb393af17d4": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-I8lNvG",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-I8lNvG",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "4bc50414dfbe8eac": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-d0Y618",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-d0Y618",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "9d71212c3bbc4248": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-xHWleG",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-xHWleG",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "f2417050ec834c55": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-T8MG7A",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-T8MG7A",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "cf1a1c90a60dcfdb": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-1Edn5a",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-1Edn5a",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "b1102e476687cb77": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-RqkBW0",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-RqkBW0",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "d2af0249ca92f9e0": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-89L3yn",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-89L3yn",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "de99a53ce8e1e433": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-OPYp9s",
+      "roots": [
+       "guides/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-OPYp9s",
+   "documents": [
+    {
+     "relPath": "guides/how-to/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/stray.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/how-to/a.md": "# guides/how-to/a.md\n",
+    "guides/stray.md": "# guides/stray.md\n"
+   },
+   "fileIndex": [
+    "guides/how-to/a.md",
+    "guides/stray.md"
+   ]
+  },
+  "9fe8c6caecd6efdf": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-xR0qDc",
+      "roots": [
+       "guides/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-xR0qDc",
+   "documents": [
+    {
+     "relPath": "guides/how-to/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/reference/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/tutorial-c.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/how-to/a.md": "# guides/how-to/a.md\n",
+    "guides/reference/b.md": "# guides/reference/b.md\n",
+    "guides/tutorial-c.md": "# guides/tutorial-c.md\n"
+   },
+   "fileIndex": [
+    "guides/how-to/a.md",
+    "guides/reference/b.md",
+    "guides/tutorial-c.md"
+   ]
+  },
+  "77958161258d3ed5": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-yg0mDH",
+      "roots": [
+       "guides/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-yg0mDH",
+   "documents": [
+    {
+     "relPath": "guides/how-to/tutorial-a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/reference/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/how-to/tutorial-a.md": "# guides/how-to/tutorial-a.md\n",
+    "guides/reference/b.md": "# guides/reference/b.md\n"
+   },
+   "fileIndex": [
+    "guides/how-to/tutorial-a.md",
+    "guides/reference/b.md"
+   ]
+  },
+  "35a338bfe6963ac3": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-wVtQwH",
+      "roots": [
+       "guides/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-wVtQwH",
+   "documents": [
+    {
+     "relPath": "guides/how-to/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/reference/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/how-to/a.md": "# guides/how-to/a.md\n",
+    "guides/reference/b.md": "# guides/reference/b.md\n"
+   },
+   "fileIndex": [
+    "guides/how-to/a.md",
+    "guides/reference/b.md"
+   ]
+  },
+  "0b027da0f68835bc": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-zcUJW8",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-zcUJW8",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "c2ad4d9731db3ee8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-bOut0J",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-bOut0J",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "6f5cb0dfcf234e21": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-zWOLEo",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-zWOLEo",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "19459e7aeaa7ecc8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-iVme29",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-iVme29",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "b9eac1bf22523c5b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-wymy9y",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-wymy9y",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "780020e434c9a41f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-adiY8v",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-adiY8v",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "e91cc4a7b88f63f6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-6FqJgJ",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-6FqJgJ",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "b5e6cb6f0c313933": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-3Jq62H",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-3Jq62H",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "2655ba9de7e779ad": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-ya05i7",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-ya05i7",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "8e39fe0a950a2fbe": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-MwMg6M",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-MwMg6M",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "7b6b9a51758fe920": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-qBZBKV",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-qBZBKV",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "556521ccf4e07c23": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-yDh0FZ",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-yDh0FZ",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "048382b52b8bfb93": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-WBV1j3",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-WBV1j3",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "65e05551ed8e7fab": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-qAtuh2",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-qAtuh2",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "65516ee6e1d5d363": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-u2t42U",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-u2t42U",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "997bddf4c5006b84": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-tdyqSw",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-tdyqSw",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "b9884caab472ae1a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-CKovAQ",
+      "roots": [
+       "nothing-here/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-CKovAQ",
+   "documents": [],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "8897a4c9e0bde340": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-oKdyAg",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-oKdyAg",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  },
+  "fa9a532aebda5fba": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-hh7b0Q",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-hh7b0Q",
+   "documents": [
+    {
+     "relPath": "guides/other.md",
+     "frozen": false
+    },
+    {
+     "relPath": "guides/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "guides/other.md": "# Other\n",
+    "guides/page.md": "# Page\n\nSee [the guide](other.md).\n\nRead `src/a.ts:1` first.\n\n- [ ] an open box\n\nOwner: Platform\n\n## Packages\n\n| Package | Status |\n| ------- | ------ |\n| core    | live   |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "guides/other.md",
+    "guides/page.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "e39da1ff3e6b",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > docs(): a selected document is a finding named by its path, at line 1"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "94e12e805f263a76"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "guides/page.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "94e12e805f263a76"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file guides/page.md should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/page.md",
+     "file": "/tmp/eess-md-tree-pP78Co/guides/page.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/page.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "92b005a3abe4",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > links(): a selected link is a finding at its own line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "384add25cabf965f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "384add25cabf965f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/page.md:3",
+     "file": "/tmp/eess-md-tree-8DiwJD/guides/page.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "guides/page.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "0e383ed38b99",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > pointers(): a selected pointer is a finding at its own line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "27160973a2176fd8"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "27160973a2176fd8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/page.md:5",
+     "file": "/tmp/eess-md-tree-IDK61i/guides/page.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "guides/page.md:5 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "d7e7c27ed3de",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > taskItems(): a selected box is a finding at its own line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a6d4806f50012433"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a6d4806f50012433"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/page.md:7",
+     "file": "/tmp/eess-md-tree-egYY1n/guides/page.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "guides/page.md:7 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "35e1cd0b6879",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > terms(): a selected reference is a finding at its own line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4854ddb393af17d4"
+       },
+       {
+        "label": {
+         "regex": "Owner:",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4854ddb393af17d4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/page.md:9",
+     "file": "/tmp/eess-md-tree-I8lNvG/guides/page.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "guides/page.md:9 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "25cdceba80bc",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > rows(): a selected row is a finding at its own line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "RowsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "rows",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4bc50414dfbe8eac"
+       },
+       {
+        "section": {
+         "regex": "^Packages$",
+         "flags": ""
+        },
+        "columns": {
+         "pkg": {
+          "regex": "^Package$",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4bc50414dfbe8eac"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/page.md:15",
+     "file": "/tmp/eess-md-tree-d0Y618/guides/page.md",
+     "line": 15,
+     "kind": "violation",
+     "message": "guides/page.md:15 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "09f75755bdaa",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > codeBlocks(): a selected block is a finding at its opening fence"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "9d71212c3bbc4248"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => t.startsWith(\"%%canary-invalid\") ? {\n\t\toutcome: \"invalid\",\n\t\tmessage: \"x\",\n\t\tline: 1,\n\t\tremedy: \"x\"\n\t} : t.startsWith(\"%%canary-unrecognised\") ? {\n\t\toutcome: \"unrecognised\",\n\t\tmessage: \"x\",\n\t\tremedy: \"x\"\n\t} : { outcome: \"valid\" })"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9d71212c3bbc4248"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/page.md:17",
+     "file": "/tmp/eess-md-tree-xHWleG/guides/page.md",
+     "line": 17,
+     "kind": "violation",
+     "message": "guides/page.md:17 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "b028b4005a7c",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > an empty selection is green on every builder"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f2417050ec834c55"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/none/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f2417050ec834c55"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "9466d1d182ac",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > an empty selection is green on every builder"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f2417050ec834c55"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "none"
+        },
+        "sources": {
+         "test": "() => false"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f2417050ec834c55"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "9484f28d520b",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > an empty selection is green on every builder"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f2417050ec834c55"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "none"
+        },
+        "sources": {
+         "test": "() => false"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f2417050ec834c55"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "82fb3d8d3f82",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > an empty selection is green on every builder"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f2417050ec834c55"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areChecked",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f2417050ec834c55"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "bc3632ee3412",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > an empty selection is green on every builder"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f2417050ec834c55"
+       },
+       {
+        "label": {
+         "regex": "Owner:",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "none"
+        },
+        "sources": {
+         "test": "() => false"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f2417050ec834c55"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "ee2e43703b9d",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > an empty selection is green on every builder"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "RowsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "rows",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f2417050ec834c55"
+       },
+       {
+        "section": {
+         "regex": "^Packages$",
+         "flags": ""
+        },
+        "columns": {
+         "pkg": {
+          "regex": "^Package$",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "none"
+        },
+        "sources": {
+         "test": "() => false"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f2417050ec834c55"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "8c722a7b4366",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > codeBlocks(): an empty selection is green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cf1a1c90a60dcfdb"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => t.startsWith(\"%%canary-invalid\") ? {\n\t\toutcome: \"invalid\",\n\t\tmessage: \"x\",\n\t\tline: 1,\n\t\tremedy: \"x\"\n\t} : t.startsWith(\"%%canary-unrecognised\") ? {\n\t\toutcome: \"unrecognised\",\n\t\tmessage: \"x\",\n\t\tremedy: \"x\"\n\t} : { outcome: \"valid\" })"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/none/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "cf1a1c90a60dcfdb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "045bbb8c19fc",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > a positive rule over a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b1102e476687cb77"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Prerequisites"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b1102e476687cb77"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/** should have section \"Prerequisites\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder guides/** should have section \"Prerequisites\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true
+  },
+  {
+   "key": "152c530f89a8",
+   "tests": [
+    "notExist() on each md builder (plan 0456) > a positive rule over a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d2af0249ca92f9e0"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Prerequisites"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d2af0249ca92f9e0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/** should have section \"Prerequisites\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder guides/** should have section \"Prerequisites\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "71c3fda22039",
+   "tests": [
+    "block 6: every page claimed by one selection, none by two (plan 0456) > a page outside every selection is a finding naming its path"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "de99a53ce8e1e433"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "or",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/how-to/**"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/reference/**"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "haveNameMatching",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   {
+                    "regex": "^tutorial-",
+                    "flags": ""
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "de99a53ce8e1e433"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that not (reside in folder guides/how-to/** or reside in folder guides/reference/** or have name matching /^tutorial-/) should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/stray.md",
+     "file": "/tmp/eess-md-tree-OPYp9s/guides/stray.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/stray.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "69f365184e51",
+   "tests": [
+    "block 6: every page claimed by one selection, none by two (plan 0456) > when every page is claimed once, both rules are green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9fe8c6caecd6efdf"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "or",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/how-to/**"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/reference/**"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "haveNameMatching",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   {
+                    "regex": "^tutorial-",
+                    "flags": ""
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9fe8c6caecd6efdf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "1ac122800154",
+   "tests": [
+    "block 6: every page claimed by one selection, none by two (plan 0456) > when every page is claimed once, both rules are green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9fe8c6caecd6efdf"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "or",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "and",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/how-to/**"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/reference/**"
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "chain": [
+             {
+              "name": "and",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/how-to/**"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "haveNameMatching",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   {
+                    "regex": "^tutorial-",
+                    "flags": ""
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "chain": [
+             {
+              "name": "and",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/reference/**"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "haveNameMatching",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   {
+                    "regex": "^tutorial-",
+                    "flags": ""
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9fe8c6caecd6efdf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "5aee59f8d38e",
+   "tests": [
+    "block 6: every page claimed by one selection, none by two (plan 0456) > a page claimed by two selections is a finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "77958161258d3ed5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "or",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "and",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/how-to/**"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/reference/**"
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "chain": [
+             {
+              "name": "and",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/how-to/**"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "haveNameMatching",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   {
+                    "regex": "^tutorial-",
+                    "flags": ""
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "chain": [
+             {
+              "name": "and",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/reference/**"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "haveNameMatching",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   {
+                    "regex": "^tutorial-",
+                    "flags": ""
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "77958161258d3ed5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/how-to/** and reside in folder guides/reference/** or reside in folder guides/how-to/** and have name matching /^tutorial-/ or reside in folder guides/reference/** and have name matching /^tutorial-/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/how-to/tutorial-a.md",
+     "file": "/tmp/eess-md-tree-yg0mDH/guides/how-to/tutorial-a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/how-to/tutorial-a.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "20c073f36548",
+   "tests": [
+    "block 6: every page claimed by one selection, none by two (plan 0456) > a selection widened to everything reds the second rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "35a338bfe6963ac3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "or",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "and",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "**"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/reference/**"
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "chain": [
+             {
+              "name": "and",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "**"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "haveNameMatching",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   {
+                    "regex": "^tutorial-",
+                    "flags": ""
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "chain": [
+             {
+              "name": "and",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "resideInFolder",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "guides/reference/**"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "haveNameMatching",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   {
+                    "regex": "^tutorial-",
+                    "flags": ""
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "35a338bfe6963ac3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder ** and reside in folder guides/reference/** or reside in folder ** and have name matching /^tutorial-/ or reside in folder guides/reference/** and have name matching /^tutorial-/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "guides/reference/b.md",
+     "file": "/tmp/eess-md-tree-wVtQwH/guides/reference/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "guides/reference/b.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c66854b64130",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > docs: a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0b027da0f68835bc"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0b027da0f68835bc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "992b5b1bc1f5",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > docs: a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c2ad4d9731db3ee8"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c2ad4d9731db3ee8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "a8c86943c7c5",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > docs: an anchored selector glob over a loaded corpus is a selector fault"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6f5cb0dfcf234e21"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/x/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6f5cb0dfcf234e21"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder /x/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder /x/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"/x/**\") is broken: a leading `/` can never match a path relative to the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `x/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "02dcd24c6225",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > links: a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "19459e7aeaa7ecc8"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in folder guides/**",
+         "globs": {
+          "chain": [
+           {
+            "name": "globNode",
+            "from": "@nielspeter/eess",
+            "args": [
+             {
+              "glob": "guides/**",
+              "kind": "file-path",
+              "base": "normalized"
+             }
+            ]
+           }
+          ]
+         },
+         "originLabel": "inFolder(\"guides/**\")"
+        },
+        "sources": {
+         "test": "(e) => e.doc.relPath.startsWith(glob.replace(/^\\/|\\*.*$/g, \"\"))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "19459e7aeaa7ecc8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in folder guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "e4ebe696a42d",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > links: a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b9eac1bf22523c5b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in folder guides/**",
+         "globs": {
+          "chain": [
+           {
+            "name": "globNode",
+            "from": "@nielspeter/eess",
+            "args": [
+             {
+              "glob": "guides/**",
+              "kind": "file-path",
+              "base": "normalized"
+             }
+            ]
+           }
+          ]
+         },
+         "originLabel": "inFolder(\"guides/**\")"
+        },
+        "sources": {
+         "test": "(e) => e.doc.relPath.startsWith(glob.replace(/^\\/|\\*.*$/g, \"\"))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b9eac1bf22523c5b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in folder guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "545ac8861a6b",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > links: an anchored selector glob over a loaded corpus is a selector fault"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "780020e434c9a41f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in folder /x/**",
+         "globs": {
+          "chain": [
+           {
+            "name": "globNode",
+            "from": "@nielspeter/eess",
+            "args": [
+             {
+              "glob": "/x/**",
+              "kind": "file-path",
+              "base": "normalized"
+             }
+            ]
+           }
+          ]
+         },
+         "originLabel": "inFolder(\"/x/**\")"
+        },
+        "sources": {
+         "test": "(e) => e.doc.relPath.startsWith(glob.replace(/^\\/|\\*.*$/g, \"\"))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "780020e434c9a41f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in folder /x/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in folder /x/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector inFolder(\"/x/**\") is broken: a leading `/` can never match a path relative to the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `x/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "77f6bd4b7e5e",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > pointers: a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e91cc4a7b88f63f6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in folder guides/**",
+         "globs": {
+          "chain": [
+           {
+            "name": "globNode",
+            "from": "@nielspeter/eess",
+            "args": [
+             {
+              "glob": "guides/**",
+              "kind": "file-path",
+              "base": "normalized"
+             }
+            ]
+           }
+          ]
+         },
+         "originLabel": "inFolder(\"guides/**\")"
+        },
+        "sources": {
+         "test": "(e) => e.doc.relPath.startsWith(glob.replace(/^\\/|\\*.*$/g, \"\"))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e91cc4a7b88f63f6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in folder guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "8228d7ce40c4",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > pointers: a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b5e6cb6f0c313933"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in folder guides/**",
+         "globs": {
+          "chain": [
+           {
+            "name": "globNode",
+            "from": "@nielspeter/eess",
+            "args": [
+             {
+              "glob": "guides/**",
+              "kind": "file-path",
+              "base": "normalized"
+             }
+            ]
+           }
+          ]
+         },
+         "originLabel": "inFolder(\"guides/**\")"
+        },
+        "sources": {
+         "test": "(e) => e.doc.relPath.startsWith(glob.replace(/^\\/|\\*.*$/g, \"\"))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b5e6cb6f0c313933"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in folder guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "7cbaef41e237",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > pointers: an anchored selector glob over a loaded corpus is a selector fault"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2655ba9de7e779ad"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in folder /x/**",
+         "globs": {
+          "chain": [
+           {
+            "name": "globNode",
+            "from": "@nielspeter/eess",
+            "args": [
+             {
+              "glob": "/x/**",
+              "kind": "file-path",
+              "base": "normalized"
+             }
+            ]
+           }
+          ]
+         },
+         "originLabel": "inFolder(\"/x/**\")"
+        },
+        "sources": {
+         "test": "(e) => e.doc.relPath.startsWith(glob.replace(/^\\/|\\*.*$/g, \"\"))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2655ba9de7e779ad"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in folder /x/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in folder /x/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector inFolder(\"/x/**\") is broken: a leading `/` can never match a path relative to the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `x/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "016d7c1ea245",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > rows: a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "RowsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "rows",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8e39fe0a950a2fbe"
+       },
+       {
+        "section": {
+         "regex": "^Packages$",
+         "flags": ""
+        },
+        "columns": {
+         "pkg": {
+          "regex": "^Package$",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in folder guides/**",
+         "globs": {
+          "chain": [
+           {
+            "name": "globNode",
+            "from": "@nielspeter/eess",
+            "args": [
+             {
+              "glob": "guides/**",
+              "kind": "file-path",
+              "base": "normalized"
+             }
+            ]
+           }
+          ]
+         },
+         "originLabel": "inFolder(\"guides/**\")"
+        },
+        "sources": {
+         "test": "(e) => e.doc.relPath.startsWith(glob.replace(/^\\/|\\*.*$/g, \"\"))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "8e39fe0a950a2fbe"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in folder guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "098dec091609",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > rows: a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "RowsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "rows",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7b6b9a51758fe920"
+       },
+       {
+        "section": {
+         "regex": "^Packages$",
+         "flags": ""
+        },
+        "columns": {
+         "pkg": {
+          "regex": "^Package$",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in folder guides/**",
+         "globs": {
+          "chain": [
+           {
+            "name": "globNode",
+            "from": "@nielspeter/eess",
+            "args": [
+             {
+              "glob": "guides/**",
+              "kind": "file-path",
+              "base": "normalized"
+             }
+            ]
+           }
+          ]
+         },
+         "originLabel": "inFolder(\"guides/**\")"
+        },
+        "sources": {
+         "test": "(e) => e.doc.relPath.startsWith(glob.replace(/^\\/|\\*.*$/g, \"\"))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "7b6b9a51758fe920"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in folder guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "81835e0c488f",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > rows: an anchored selector glob over a loaded corpus is a selector fault"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "RowsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "rows",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "556521ccf4e07c23"
+       },
+       {
+        "section": {
+         "regex": "^Packages$",
+         "flags": ""
+        },
+        "columns": {
+         "pkg": {
+          "regex": "^Package$",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in folder /x/**",
+         "globs": {
+          "chain": [
+           {
+            "name": "globNode",
+            "from": "@nielspeter/eess",
+            "args": [
+             {
+              "glob": "/x/**",
+              "kind": "file-path",
+              "base": "normalized"
+             }
+            ]
+           }
+          ]
+         },
+         "originLabel": "inFolder(\"/x/**\")"
+        },
+        "sources": {
+         "test": "(e) => e.doc.relPath.startsWith(glob.replace(/^\\/|\\*.*$/g, \"\"))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "556521ccf4e07c23"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in folder /x/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in folder /x/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector inFolder(\"/x/**\") is broken: a leading `/` can never match a path relative to the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `x/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "4027964a34c4",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > terms: a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "048382b52b8bfb93"
+       },
+       {
+        "label": {
+         "regex": "Owner:",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "048382b52b8bfb93"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file 'guides/**' should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in file 'guides/**' should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "b527a6efcf3c",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > terms: a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "65e05551ed8e7fab"
+       },
+       {
+        "label": {
+         "regex": "Owner:",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "guides/**"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "65e05551ed8e7fab"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file 'guides/**' should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in file 'guides/**' should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "9398d053b168",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > terms: an anchored selector glob over a loaded corpus is a selector fault"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "65516ee6e1d5d363"
+       },
+       {
+        "label": {
+         "regex": "Owner:",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "/x/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "65516ee6e1d5d363"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file '/x/**' should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in file '/x/**' should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFile(\"/x/**\") is broken: a leading `/` can never match a path relative to the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `x/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "e1843cfce075",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > taskItems: a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "997bddf4c5006b84"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in folder guides/**",
+         "globs": {
+          "chain": [
+           {
+            "name": "globNode",
+            "from": "@nielspeter/eess",
+            "args": [
+             {
+              "glob": "guides/**",
+              "kind": "file-path",
+              "base": "normalized"
+             }
+            ]
+           }
+          ]
+         },
+         "originLabel": "inFolder(\"guides/**\")"
+        },
+        "sources": {
+         "test": "(e) => e.doc.relPath.startsWith(glob.replace(/^\\/|\\*.*$/g, \"\"))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "997bddf4c5006b84"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in folder guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "1f9ffa1e6fc4",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > taskItems: a corpus that loaded nothing is an empty source, declared empty or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b9884caab472ae1a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in folder guides/**",
+         "globs": {
+          "chain": [
+           {
+            "name": "globNode",
+            "from": "@nielspeter/eess",
+            "args": [
+             {
+              "glob": "guides/**",
+              "kind": "file-path",
+              "base": "normalized"
+             }
+            ]
+           }
+          ]
+         },
+         "originLabel": "inFolder(\"guides/**\")"
+        },
+        "sources": {
+         "test": "(e) => e.doc.relPath.startsWith(glob.replace(/^\\/|\\*.*$/g, \"\"))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b9884caab472ae1a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in folder guides/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in folder guides/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "b95ecbb8a7a4",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > taskItems: an anchored selector glob over a loaded corpus is a selector fault"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8897a4c9e0bde340"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in folder /x/**",
+         "globs": {
+          "chain": [
+           {
+            "name": "globNode",
+            "from": "@nielspeter/eess",
+            "args": [
+             {
+              "glob": "/x/**",
+              "kind": "file-path",
+              "base": "normalized"
+             }
+            ]
+           }
+          ]
+         },
+         "originLabel": "inFolder(\"/x/**\")"
+        },
+        "sources": {
+         "test": "(e) => e.doc.relPath.startsWith(glob.replace(/^\\/|\\*.*$/g, \"\"))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "8897a4c9e0bde340"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in folder /x/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in folder /x/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector inFolder(\"/x/**\") is broken: a leading `/` can never match a path relative to the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `x/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "4a56b1e7b57d",
+   "tests": [
+    "an empty corpus and a broken selector, on the six corpus builders (plan 0456) > codeBlocks: an anchored folder glob is a selector fault, forwarded through its document predicate"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "fa9a532aebda5fba"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => t.startsWith(\"%%canary-invalid\") ? {\n\t\toutcome: \"invalid\",\n\t\tmessage: \"x\",\n\t\tline: 1,\n\t\tremedy: \"x\"\n\t} : t.startsWith(\"%%canary-unrecognised\") ? {\n\t\toutcome: \"unrecognised\",\n\t\tmessage: \"x\",\n\t\tremedy: \"x\"\n\t} : { outcome: \"valid\" })"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/x/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "fa9a532aebda5fba"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder /x/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder /x/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"/x/**\") is broken: a leading `/` can never match a path relative to the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `x/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  }
+ ]
+}

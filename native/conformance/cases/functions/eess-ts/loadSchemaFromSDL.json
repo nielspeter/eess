@@ -1,0 +1,237 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "loadSchemaFromSDL",
+ "modules": [
+  "graphql/schema-loader"
+ ],
+ "cases": [
+  {
+   "key": "2b24fb2d3138",
+   "function": "loadSchemaFromSDL",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader-require-errors.test.ts",
+     "test": "requireGraphQL() error branching > reports the underlying cause when graphql throws during its own module init"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "type Query { hello: String }"
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "[eess-ts/graphql] The \"graphql\" package is installed but could not be loaded: Unexpected token in graphql/index.js",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "requireGraphQL"
+    }
+   },
+   "self": "bound",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5823e8a1c306",
+   "function": "loadSchemaFromSDL",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader-require-errors.test.ts",
+     "test": "requireGraphQL() error branching > reports the underlying cause for a corrupt install (MODULE_NOT_FOUND naming an internal file, not graphql itself)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "type Query { hello: String }"
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "[eess-ts/graphql] The \"graphql\" package is installed but could not be loaded: Cannot find module './language/kinds.js'",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "requireGraphQL"
+    }
+   },
+   "self": "bound",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8106a5886e9f",
+   "function": "loadSchemaFromSDL",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader.test.ts",
+     "test": "schema-loader > loadSchemaFromSDL() > parses a valid SDL string"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "\n        type Query {\n          hello: String\n        }\n      "
+   ],
+   "output": {
+    "schema": {
+     "$notData": "instance of GraphQLSchema"
+    },
+    "documents": [
+     {
+      "filePath": "<inline>",
+      "sdl": "\n        type Query {\n          hello: String\n        }\n      "
+     }
+    ]
+   },
+   "outputNotData": [
+    "instance of GraphQLSchema"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9a308a4c4d7d",
+   "function": "loadSchemaFromSDL",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader-require-errors.test.ts",
+     "test": "requireGraphQL() error branching > reports \"not installed\" when graphql itself cannot be found"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "type Query { hello: String }"
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "[eess-ts/graphql] The \"graphql\" package is required but not installed.\nInstall it with: npm install graphql",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "requireGraphQL"
+    }
+   },
+   "self": "bound",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c5327317eeb2",
+   "function": "loadSchemaFromSDL",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader.test.ts",
+     "test": "schema-loader > loadSchemaFromSDL() > preserves source path when provided"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "type Query { hello: String }",
+    "/path/to/schema.graphql"
+   ],
+   "output": {
+    "schema": {
+     "$notData": "instance of GraphQLSchema"
+    },
+    "documents": [
+     {
+      "filePath": "/path/to/schema.graphql",
+      "sdl": "type Query { hello: String }"
+     }
+    ]
+   },
+   "outputNotData": [
+    "instance of GraphQLSchema"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cb826f01b233",
+   "function": "loadSchemaFromSDL",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader.test.ts",
+     "test": "schema-loader > loadSchemaFromSDL() > throws on invalid SDL"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "not valid graphql {"
+   ],
+   "threw": {
+    "$error": "GraphQLError",
+    "message": "Syntax Error: Unexpected Name \"not\".",
+    "props": {
+     "message": "Syntax Error: Unexpected Name \"not\".",
+     "path": {
+      "$undefined": true
+     },
+     "locations": [
+      {
+       "line": 1,
+       "column": 1
+      }
+     ],
+     "extensions": {}
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ee7f69ec9a59",
+   "function": "loadSchemaFromSDL",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader.test.ts",
+     "test": "schema-loader > loadSchemaFromSDL() > parses schema with minimal type"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "\n        type Query {\n          _empty: Boolean\n        }\n      "
+   ],
+   "output": {
+    "schema": {
+     "$notData": "instance of GraphQLSchema"
+    },
+    "documents": [
+     {
+      "filePath": "<inline>",
+      "sdl": "\n        type Query {\n          _empty: Boolean\n        }\n      "
+     }
+    ]
+   },
+   "outputNotData": [
+    "instance of GraphQLSchema"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

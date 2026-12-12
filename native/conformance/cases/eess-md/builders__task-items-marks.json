@@ -1,0 +1,4137 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/task-items-marks.test.ts",
+ "corpora": {
+  "622135c63227a081": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-s6eqTG",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-s6eqTG",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [~] half\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "a7649985ce492918": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-7jaODC",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-7jaODC",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [WIP] x\n- [1] x\n- [link](u)\n- [ref] x\n\n[ref]: https://example.com\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "8c3eb536c0ac76c2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-IDXcct",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-IDXcct",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [~] half done-otherwise: shipped differently\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "e773636db8a60ec2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-AfeBmG",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-AfeBmG",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [~] half done-otherwise: shipped differently\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "b79d81bcb1d926ef": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-2bnLlR",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-2bnLlR",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [~] a\n- [?] b\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "17208bc2f2edffe7": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-GZHPGS",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-GZHPGS",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [~] a\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "5f5b3879159895b2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-5xqrQB",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-5xqrQB",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [~] a\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "d384d9e4f411bbe6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-gZr91D",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-gZr91D",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [?] deferred→bug 0001\n\nDeferred: none\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "3f928356744bc3f4": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-IVe4xs",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-IVe4xs",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [~] deferred→bug 0001\n\nDeferred: none\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "b6ca622b6e8243d5": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-57Chl2",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-57Chl2",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "2eb08d8868f24477": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-tHBAjZ",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-tHBAjZ",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [ ~ ] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "acd49fb06cc6ee92": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-5fFiVy",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-5fFiVy",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [~]done\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "422a98a10268cc2d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-AL9WyY",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-AL9WyY",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "7a2399f2361452ae": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-2ZE8Ow",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-2ZE8Ow",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "262b5683262e9631": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-RrCyvK",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-RrCyvK",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [ ~ ] a\n\n- [~]done\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "aa3885a332f6f0be": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-AOSF3h",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-AOSF3h",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [~] a\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "374a81e09238673b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-OEz6jm",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-OEz6jm",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [~] a dropped-on-purpose: not needed\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "0b4cd6fd9322f50c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Bo4YEu",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Bo4YEu",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [→] moved on\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "8564180ee3e25bce": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-6Hxcey",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-6Hxcey",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [n] next\n- [o] other\n- [v] very\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "cc9a92014621f631": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-5TrxPm",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-5TrxPm",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [ x ] a\n\n- [x]a\n\n- [ ]\n\n- [x]\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "9d074d42713e39d8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-ZCqjwA",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-ZCqjwA",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [] is truthy in JS\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "dab3e31bde0cbdb3": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-fHU4MH",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-fHU4MH",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- \\[*] a\n- `[*]` a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "b4a7eee1c0679027": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-GI0Cr8",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-GI0Cr8",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [~] a\n\n[~]: https://example.com\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "a2bbb55a379a52d6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-CEEN0J",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-CEEN0J",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- […] quoted\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "40d811ff943aff77": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-U8DTXG",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-U8DTXG",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- \\[…] quoted\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "50d9c52e08814671": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-USnJ8B",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-USnJ8B",
+   "documents": [
+    {
+     "relPath": "docs/vendor/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/plans/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/vendor/b.md": "# B\n\n- [?] unknown\n",
+    "work/plans/a.md": "# A\n\n- [ ] open\n"
+   },
+   "fileIndex": [
+    "docs/vendor/b.md",
+    "work/plans/a.md"
+   ]
+  },
+  "5b73f606e99d7371": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-zoXYIQ",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-zoXYIQ",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "d1af1a2b598192fb": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Y25jiW",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Y25jiW",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n- [?] b\n- [?] c\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "e2547f7b631111ab": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Zmkeck",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Zmkeck",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "05f6439769be445c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-AXwpB9",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-AXwpB9",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n- [ x ] b\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "6afceca4ec02f1bd": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-QUdcVs",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-QUdcVs",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [?] a\n- [ ] b\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "f60aef243e23e2ae": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-0fy2qt",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-0fy2qt",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "5993cf0c48575caa": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-1sAt5m",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-1sAt5m",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [ ] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "7c5d02a1d4cd6192": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-4Thfor",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-4Thfor",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [ ] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "00128c8eb7b57854": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-tj16dp",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-tj16dp",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [ ] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "fff073b24a17c6bd": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-vQgqrz",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-vQgqrz",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [ ] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "4bb43529fb378a45": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-CessbA",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-CessbA",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [ ] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "bae3de7cc2a44e4b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-jLakjy",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-jLakjy",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [ ] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "60767f24f62bf44a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-5lHRBb",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-5lHRBb",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [ ] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "aa7ad184be09",
+   "tests": [
+    "proposal 017 block 17: acceptance rows > a done document holding an undeclared [~] reds at its line"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "622135c63227a081"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "622135c63227a081"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "completed/b.md [~]",
+     "file": "/tmp/eess-md-tree-s6eqTG/completed/b.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "`[~]` is not a box mark this rule was told about (1 box, line 5), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '~': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "7ebf6b50fcf8",
+   "tests": [
+    "proposal 017 block 17: acceptance rows > [WIP], [1], a link and a defined reference stay green and yield no element"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a7649985ce492918"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a7649985ce492918"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "f186814d3d59",
+   "tests": [
+    "proposal 017 block 17: acceptance rows > declaring a mark clears its finding"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "8c3eb536c0ac76c2"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8c3eb536c0ac76c2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "completed/b.md [~]",
+     "file": "/tmp/eess-md-tree-IDXcct/completed/b.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "`[~]` is not a box mark this rule was told about (1 box, line 5), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '~': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "092ca573beaa",
+   "tests": [
+    "proposal 017 block 17: acceptance rows > declaring a mark clears its finding"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "e773636db8a60ec2"
+       },
+       {
+        "marks": {
+         "~": "open"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e773636db8a60ec2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "d7cdf0ade7e5",
+   "tests": [
+    "bug 0445 > an undeclared box is not also a silent open box"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "b79d81bcb1d926ef"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b79d81bcb1d926ef"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "completed/b.md [~]",
+     "file": "/tmp/eess-md-tree-2bnLlR/completed/b.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "`[~]` is not a box mark this rule was told about (1 box, line 5), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '~': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "completed/b.md [?]",
+     "file": "/tmp/eess-md-tree-2bnLlR/completed/b.md",
+     "line": 6,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 6), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "06d8afbc85dd",
+   "tests": [
+    "bug 0445 > a done record whose boxes are all [~] reds through honestyAtClose"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "17208bc2f2edffe7"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "17208bc2f2edffe7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "completed/b.md [~]",
+     "file": "/tmp/eess-md-tree-GZHPGS/completed/b.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "`[~]` is not a box mark this rule was told about (1 box, line 5), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '~': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "a52b7cebbf67",
+   "tests": [
+    "bug 0445 > a done record whose boxes are all [~] reds a notExist() rule through check()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5f5b3879159895b2"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5f5b3879159895b2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "completed/b.md [~]",
+     "file": "/tmp/eess-md-tree-5xqrQB/completed/b.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "`[~]` is not a box mark this rule was told about (1 box, line 5), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '~': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "checkThrew": "ArchRuleError"
+  },
+  {
+   "key": "0381558e4e61",
+   "tests": [
+    "bug 0445 > a done record whose boxes are all [~] reds a notExist() rule through check()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5f5b3879159895b2"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5f5b3879159895b2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "completed/b.md [~]",
+     "file": "/tmp/eess-md-tree-5xqrQB/completed/b.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "`[~]` is not a box mark this rule was told about (1 box, line 5), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '~': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "f2cecb9b9dd0",
+   "tests": [
+    "bug 0445 > an undeclared box carrying a deferral is not a deferral"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "d384d9e4f411bbe6"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d384d9e4f411bbe6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "completed/b.md [?]",
+     "file": "/tmp/eess-md-tree-gZr91D/completed/b.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 5), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "8a577221d770",
+   "tests": [
+    "a declared mark carrying a deferral (plan 0454) > a declared open [~] disposed deferred→ beside Deferred: none is the deferral lie"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "3f928356744bc3f4"
+       },
+       {
+        "marks": {
+         "~": "open"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3f928356744bc3f4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/deferred-none-lie",
+     "ruleId": null,
+     "severity": null,
+     "element": "completed/b.md",
+     "file": "/tmp/eess-md-tree-IVe4xs/completed/b.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "'deferred: none' contradicts a box disposed as deferred→<home>",
+     "because": "the out-loud summary must reconcile with the box states, not override them",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3,
+   "innerTerminals": 3
+  },
+  {
+   "key": "71663258208d",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > a .warn() rule carrying an unread box still fails"
+   ],
+   "terminals": [
+    "warn"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b6ca622b6e8243d5"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b6ca622b6e8243d5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/page.md [?]",
+     "file": "/tmp/eess-md-tree-57Chl2/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 3), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "b65088cd15ac",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > a declared mark written padded is malformed, and its declaration does not clear it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2eb08d8868f24477"
+       },
+       {
+        "marks": {
+         "~": "open"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2eb08d8868f24477"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:3",
+     "file": "/tmp/eess-md-tree-tHBAjZ/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark `~`), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[~]` followed by a space and the item's text, and declare it if it is not GFM's. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "f457e93d44be",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > the remedy for a malformed box keeps the author's mark and offers [x] only for done work"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "acd49fb06cc6ee92"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "acd49fb06cc6ee92"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:3",
+     "file": "/tmp/eess-md-tree-5fFiVy/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark `~`), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[~]` followed by a space and the item's text, and declare it if it is not GFM's. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "54263f9482fb",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > a positive rule whose every box is unread names the boxes as the cause beside the kernel finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "422a98a10268cc2d"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "anything"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "422a98a10268cc2d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/page.md [?]",
+     "file": "/tmp/eess-md-tree-AL9WyY/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 3), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should anything",
+     "ruleId": null,
+     "severity": null,
+     "element": "should anything",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "eb2c23306383",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > a hand-written state predicate reaches an unread box"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7a2399f2361452ae"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "open"
+        },
+        "sources": {
+         "test": "(t) => t.state === \"open\""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "7a2399f2361452ae"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/page.md [?]",
+     "file": "/tmp/eess-md-tree-2ZE8Ow/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 3), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "e132bee31038",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > [ ~ ] and [~]done, undeclared, are each a malformed box"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "262b5683262e9631"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "262b5683262e9631"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:3",
+     "file": "/tmp/eess-md-tree-RrCyvK/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark `~`), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[~]` followed by a space and the item's text, and declare it if it is not GFM's. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:5",
+     "file": "/tmp/eess-md-tree-RrCyvK/docs/page.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark `~`), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[~]` followed by a space and the item's text, and declare it if it is not GFM's. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "30448e0be15a",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > a declared open [~] without a disposition is a silent open box; with one it is green"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "aa3885a332f6f0be"
+       },
+       {
+        "marks": {
+         "~": "open"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "aa3885a332f6f0be"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "completed/b.md",
+     "file": "/tmp/eess-md-tree-AOSF3h/completed/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "2f41548fe845",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > a declared open [~] without a disposition is a silent open box; with one it is green"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "374a81e09238673b"
+       },
+       {
+        "marks": {
+         "~": "open"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "374a81e09238673b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "e603055c0988",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > a declared done [→] is a closed box, counted by areChecked()"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "0b4cd6fd9322f50c"
+       },
+       {
+        "marks": {
+         "→": "done"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0b4cd6fd9322f50c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "40a7d886afc9",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > a declared done [→] is a closed box, counted by areChecked()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0b4cd6fd9322f50c"
+       },
+       {
+        "marks": {
+         "→": "done"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areChecked",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0b4cd6fd9322f50c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are checked should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "completed/b.md:5",
+     "file": "/tmp/eess-md-tree-Bo4YEu/completed/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "completed/b.md:5 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "58302bc8d2c1",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > a declared letter mark is read; an undeclared [o] and [v] are plain list items"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8564180ee3e25bce"
+       },
+       {
+        "marks": {
+         "n": "open"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "8564180ee3e25bce"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/page.md:3",
+     "file": "/tmp/eess-md-tree-6Hxcey/docs/page.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "docs/page.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "6cde8e1d4484",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > [ x ], [x]a, an empty [ ] and an empty [x] are malformed, and marks cannot clear them"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cc9a92014621f631"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "cc9a92014621f631"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:3",
+     "file": "/tmp/eess-md-tree-5TrxPm/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark `x`), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[x]` followed by a space and the item's text. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:5",
+     "file": "/tmp/eess-md-tree-5TrxPm/docs/page.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark `x`), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[x]` followed by a space and the item's text. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:7",
+     "file": "/tmp/eess-md-tree-5TrxPm/docs/page.md",
+     "line": 7,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark ` `), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[ ]` followed by a space and the item's text. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:9",
+     "file": "/tmp/eess-md-tree-5TrxPm/docs/page.md",
+     "line": 9,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark `x`), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[x]` followed by a space and the item's text. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "0e61002ccdae",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > [ x ], [x]a, an empty [ ] and an empty [x] are malformed, and marks cannot clear them"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cc9a92014621f631"
+       },
+       {
+        "marks": {
+         "~": "open"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "cc9a92014621f631"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:3",
+     "file": "/tmp/eess-md-tree-5TrxPm/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark `x`), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[x]` followed by a space and the item's text. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:5",
+     "file": "/tmp/eess-md-tree-5TrxPm/docs/page.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark `x`), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[x]` followed by a space and the item's text. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:7",
+     "file": "/tmp/eess-md-tree-5TrxPm/docs/page.md",
+     "line": 7,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark ` `), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[ ]` followed by a space and the item's text. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:9",
+     "file": "/tmp/eess-md-tree-5TrxPm/docs/page.md",
+     "line": 9,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark `x`), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[x]` followed by a space and the item's text. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "ccc1448956b7",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > - [] is truthy stays green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9d074d42713e39d8"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9d074d42713e39d8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "535113c4943a",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > an escaped bracket and a bracket in inline code are not marks"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "dab3e31bde0cbdb3"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "dab3e31bde0cbdb3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "428d677c0419",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > limit: [~] beside a link definition [~]: url yields no element, declared or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b4a7eee1c0679027"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b4a7eee1c0679027"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "f13b0377bb54",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > […] is an undeclared mark, cleared by the escape"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a2bbb55a379a52d6"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a2bbb55a379a52d6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/page.md […]",
+     "file": "/tmp/eess-md-tree-CEEN0J/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[…]` is not a box mark this rule was told about (1 box, line 3), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '…': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "78c0f6099138",
+   "tests": [
+    "the builder reports what it cannot read (plan 0454) > […] is an undeclared mark, cleared by the escape"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "40d811ff943aff77"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "40d811ff943aff77"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "1d47b5ac341e",
+   "tests": [
+    "scope, volume, exclusion, dedupe (plan 0454) > a rule whose predicates exclude the document does not report its unread box; one that reaches it does"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "50d9c52e08814671"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in work/"
+        },
+        "sources": {
+         "test": "(t) => t.doc.relPath.startsWith(folder)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "50d9c52e08814671"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in work/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/a.md:3",
+     "file": "/tmp/eess-md-tree-USnJ8B/work/plans/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "work/plans/a.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1944e28098b9",
+   "tests": [
+    "scope, volume, exclusion, dedupe (plan 0454) > a rule whose predicates exclude the document does not report its unread box; one that reaches it does"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "50d9c52e08814671"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in docs/"
+        },
+        "sources": {
+         "test": "(t) => t.doc.relPath.startsWith(folder)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "50d9c52e08814671"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/vendor/b.md [?]",
+     "file": "/tmp/eess-md-tree-USnJ8B/docs/vendor/b.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 3), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "7b064bff2c5a",
+   "tests": [
+    "scope, volume, exclusion, dedupe (plan 0454) > areOpen() and areChecked() both report an unread box"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5b73f606e99d7371"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5b73f606e99d7371"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/page.md [?]",
+     "file": "/tmp/eess-md-tree-zoXYIQ/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 3), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "af07196a8160",
+   "tests": [
+    "scope, volume, exclusion, dedupe (plan 0454) > areOpen() and areChecked() both report an unread box"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5b73f606e99d7371"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areChecked",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5b73f606e99d7371"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/page.md [?]",
+     "file": "/tmp/eess-md-tree-zoXYIQ/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 3), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "55f54c9976e5",
+   "tests": [
+    "scope, volume, exclusion, dedupe (plan 0454) > three undeclared [?] in one document are one finding naming three lines"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d1af1a2b598192fb"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d1af1a2b598192fb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/page.md [?]",
+     "file": "/tmp/eess-md-tree-Y25jiW/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (3 boxes, lines 3, 4 and 5), so they are neither open nor done and no rule can judge them. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "8cee2a24b51d",
+   "tests": [
+    "scope, volume, exclusion, dedupe (plan 0454) > excluding the finding's element does not hide it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e2547f7b631111ab"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "docs/page.md [?]"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e2547f7b631111ab"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/page.md [?]",
+     "file": "/tmp/eess-md-tree-Zmkeck/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 3), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "fb77205a4299",
+   "tests": [
+    "scope, volume, exclusion, dedupe (plan 0454) > two rules over one corpus give one finding per cause after dedupe"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "05f6439769be445c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "05f6439769be445c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:4",
+     "file": "/tmp/eess-md-tree-AXwpB9/docs/page.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark `x`), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[x]` followed by a space and the item's text. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/page.md [?]",
+     "file": "/tmp/eess-md-tree-AXwpB9/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 3), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "0e05dbe1e3f5",
+   "tests": [
+    "scope, volume, exclusion, dedupe (plan 0454) > two rules over one corpus give one finding per cause after dedupe"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "05f6439769be445c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areChecked",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "05f6439769be445c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/malformed-box",
+     "ruleId": "md/malformed-box",
+     "severity": null,
+     "element": "docs/page.md:4",
+     "file": "/tmp/eess-md-tree-AXwpB9/docs/page.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "this box reads like a box (mark `x`), but GFM does not read it as one, so it is neither open nor done. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the mark you meant as `[x]` followed by a space and the item's text. Write `[x]` only if the work is done. If it is not a box, write the bracket escaped (`\\[`) or in inline code. A template's blank box (an issue or PR checklist) is given text, or left out of the rule's selection by its own predicates.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/page.md [?]",
+     "file": "/tmp/eess-md-tree-AXwpB9/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 3), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "487e52e662b1",
+   "tests": [
+    "scope, volume, exclusion, dedupe (plan 0454) > a collapsed box-mark finding says how many rules reported it, and nothing false about them"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6afceca4ec02f1bd"
+       },
+       {
+        "marks": null
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6afceca4ec02f1bd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "completed/b.md:6",
+     "file": "/tmp/eess-md-tree-QUdcVs/completed/b.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "completed/b.md:6 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "completed/b.md [?]",
+     "file": "/tmp/eess-md-tree-QUdcVs/completed/b.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 5), so it is neither open nor done and no rule can judge it.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "78d621d907f8",
+   "tests": [
+    "scope, volume, exclusion, dedupe (plan 0454) > a collapsed box-mark finding says how many rules reported it, and nothing false about them"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "6afceca4ec02f1bd"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6afceca4ec02f1bd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "completed/b.md",
+     "file": "/tmp/eess-md-tree-QUdcVs/completed/b.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "completed/b.md [?]",
+     "file": "/tmp/eess-md-tree-QUdcVs/completed/b.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 5), so it is neither open nor done and no rule can judge it.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "5df0449ef01c",
+   "tests": [
+    "a rule cannot select an unread state (plan 0454) > a taskItems() element's state is open, done or unjudged, never unread, so comparing it with undeclared does not compile"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f60aef243e23e2ae"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "by mark"
+        },
+        "sources": {
+         "test": "(t) => t.mark === \"?\""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f60aef243e23e2ae"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/page.md [?]",
+     "file": "/tmp/eess-md-tree-0fy2qt/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 3), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "e9aa5adb21ec",
+   "tests": [
+    "the model and the declaration (plan 0454) > a declaration with two characters is refused, naming the key"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "5993cf0c48575caa"
+       },
+       {
+        "marks": {
+         "ab": "open"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5993cf0c48575caa"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: box mark 'ab' is not one grapheme; a mark is the one character a reader sees between the brackets.",
+   "innerTerminals": 0
+  },
+  {
+   "key": "31b1453876ae",
+   "tests": [
+    "the model and the declaration (plan 0454) > a declaration with a space is refused, naming the key"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "7c5d02a1d4cd6192"
+       },
+       {
+        "marks": {
+         " ": "open"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7c5d02a1d4cd6192"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: box mark ' ' is GFM's own; GFM reads [ ] as open and [x] as done, so it cannot be declared.",
+   "innerTerminals": 0
+  },
+  {
+   "key": "09405539f395",
+   "tests": [
+    "the model and the declaration (plan 0454) > a declaration with x is refused, naming the key"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "00128c8eb7b57854"
+       },
+       {
+        "marks": {
+         "x": "done"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "00128c8eb7b57854"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: box mark 'x' is GFM's own; GFM reads [ ] as open and [x] as done, so it cannot be declared.",
+   "innerTerminals": 0
+  },
+  {
+   "key": "ad96945cf779",
+   "tests": [
+    "the model and the declaration (plan 0454) > a declaration with X is refused, naming the key"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "fff073b24a17c6bd"
+       },
+       {
+        "marks": {
+         "X": "done"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fff073b24a17c6bd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: box mark 'X' is GFM's own; GFM reads [ ] as open and [x] as done, so it cannot be declared.",
+   "innerTerminals": 0
+  },
+  {
+   "key": "8dd520b2270a",
+   "tests": [
+    "the model and the declaration (plan 0454) > a declaration with a state other than open, done or unjudged is refused, naming the key"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "4bb43529fb378a45"
+       },
+       {
+        "marks": {
+         "~": "half"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4bb43529fb378a45"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: box mark '~' is declared \"half\"; declare it 'open', 'done' or 'unjudged'.",
+   "innerTerminals": 0
+  },
+  {
+   "key": "cccb634c6170",
+   "tests": [
+    "the model and the declaration (plan 0454) > a declaration with a bracket is refused, naming the key"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "bae3de7cc2a44e4b"
+       },
+       {
+        "marks": {
+         "]": "open"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "bae3de7cc2a44e4b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: box mark \"]\" can never be read as a mark: a bracket ends the box, and GFM reads whitespace as its own.",
+   "innerTerminals": 0
+  },
+  {
+   "key": "1c8e90091d72",
+   "tests": [
+    "the model and the declaration (plan 0454) > a declaration with a tab is refused, naming the key"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "60767f24f62bf44a"
+       },
+       {
+        "marks": {
+         "\t": "open"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "60767f24f62bf44a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: box mark \"\\t\" can never be read as a mark: a bracket ends the box, and GFM reads whitespace as its own.",
+   "innerTerminals": 0
+  }
+ ]
+}

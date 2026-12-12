@@ -1,8 +1,9 @@
+import { notJudgedByTheEngine, notPlanned } from '../core/native-hooks.js'
+import { nativeSteps } from '@nielspeter/eess/internal'
 import { FunctionRuleBuilder } from './function-rule-builder.js'
 import type { CallRuleBuilder } from './call-rule-builder.js'
 import type { ArchFunction } from '../models/arch-function.js'
 import type { GlobNode } from '@nielspeter/eess'
-import { extractCallbacks } from '../helpers/callback-extractor.js'
 
 /**
  * A FunctionRuleBuilder that only examines callback functions
@@ -25,10 +26,7 @@ export class ScopedFunctionRuleBuilder extends FunctionRuleBuilder {
    * from the matched call expressions.
    */
   protected override getElements(): ArchFunction[] {
-    const matchedCalls = this.callSelection.getMatchedCalls()
-    return matchedCalls.flatMap((archCall) =>
-      extractCallbacks(archCall.getNode()).map((ec) => ec.fn),
-    )
+    return notJudgedByTheEngine('ScopedFunctionRuleBuilder.getElements()')
   }
 
   /**
@@ -41,6 +39,7 @@ export class ScopedFunctionRuleBuilder extends FunctionRuleBuilder {
    * source, which is what `getElements()` above already does for subjects.
    */
   override globs(): readonly GlobNode[] {
-    return [...this.callSelection.globs(), ...super.globs()]
+    return notPlanned('ScopedFunctionRuleBuilder.globs()')
   }
 }
+nativeSteps(ScopedFunctionRuleBuilder)

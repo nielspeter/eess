@@ -46,6 +46,8 @@ pruneDeadProbeRuns()
 export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
+    // The native host glue, loaded before each test file's tests as each of the package's entry points loads it (finding 4749).
+    setupFiles: ['./tests/support/native-glue.setup.ts'],
     // Plan 0095: the vacuity matrix imports from `dist`, and this suite runs BEFORE the build
     // in both workflows. A matrix row that skipped when `dist/` was absent would be a check
     // that cannot fail, so it lives behind `npm run test:matrix` and an explicit post-build CI

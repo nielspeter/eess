@@ -22,8 +22,8 @@ Measured 2026-12-02 on `main` with `corpusFromText`, on a document with depth-2 
 - `sections(c).that().areAtDepth(2).and().satisfy(not(sectionsNamed(/^(?:Context|Decision)$/))).should().notExist()`
   reports `docs/a.md:11 should not exist`, so "no other section" already works.
 - Nothing reports the repeated `Context` at line 15, or any order.
-- The kernel's `beUniqueBy` (`packages/core/src/unique-by.ts:54`) is wired onto `docs()`
-  (`packages/md/src/builders/docs.ts:129`) and not onto `sections()`.
+- The kernel's `beUniqueBy` (`packages/core/src/unique-by.ts` line 54 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-kernel-native/src/unique_by.rs`)) is wired onto `docs()`
+  (`packages/md/src/builders/docs.ts` line 129 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/docs_rule.rs`)) and not onto `sections()`.
 
 ## Proposed API
 
@@ -61,7 +61,7 @@ A missing section stays `haveSection`'s finding; neither primitive asserts prese
 - **A dead or near-miss name is this rule's own finding.** `beInOrder(['Contex', 'Decison'])` over a
   corpus where no section carries either name must red, naming the names that match nothing, and a
   name off by case or spacing must be reported as that near miss, as `haveSection` reports one
-  (`packages/md/src/model/sections.ts:194`). Without this, a rule whose every name is misspelled passes
+  (`packages/md/src/model/sections.ts` line 194 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/model.rs`)). Without this, a rule whose every name is misspelled passes
   on every document (the review's critical finding).
 - A section that comes before one it must follow reds at its own line, naming both.
 - A heading written twice at the selected depth reds at both lines; the same name at a different
@@ -97,7 +97,7 @@ name is misspelled (measured), which is the reason to ship it rather than a reci
 **Corrections to this record.**
 
 - "each composing with `not`/`and`/`or` and `.select()`" is false: both are conditions, and the kernel's
-  combinators take predicates (`packages/core/src/combinators.ts:27-29`); measured, `not()` around one
+  combinators take predicates (`packages/core/src/combinators.ts:35-37`); measured, `not()` around one
   throws.
 - The order rule is stated two ways: "comes after one it must follow" (Proposed API) and "comes before one
   it must follow" (Acceptance criteria). They blame different headings for one fault.
@@ -115,7 +115,7 @@ name is misspelled (measured), which is the reason to ship it rather than a reci
    rule selecting depth 2, on an out-of-order document, are green with 0 pairs compared; so is a corpus
    where no document holds two listed names. A name is dead when no _selected_ section carries it, and a
    rule that compared no pair is its own unsuppressable finding (the family's "selected N, judged none":
-   `agree-with-path.ts:194-218`).
+   `packages/md/src/conditions/agree-with-path.ts` lines 194-218 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/agree_rule.rs`)).
 
 **Important.**
 

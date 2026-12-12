@@ -1,4 +1,5 @@
 import type { ArchViolation } from './violation.js'
+import { called as nativeCalled } from './native-seam.js'
 import { isArchRuleError } from './errors.js'
 
 /**
@@ -31,16 +32,19 @@ import { isArchRuleError } from './errors.js'
  * generateBaseline(violations, 'arch-baseline.json')
  */
 export function collectViolations(...builders: Array<{ check: () => void }>): ArchViolation[] {
-  const allViolations: ArchViolation[] = []
+  return nativeCalled('collectViolations', '@nielspeter/eess', builders, () => {
+    const allViolations: ArchViolation[] = []
 
-  for (const builder of builders) {
-    try {
-      builder.check()
-    } catch (error: unknown) {
-      if (!isArchRuleError(error)) throw error
-      allViolations.push(...error.violations)
+    for (const builder of builders) {
+      try {
+        builder.check()
+      } catch (error: unknown) {
+        if (!isArchRuleError(error)) throw error
+        // One at a time: a rule may report more violations than a call takes arguments (bug 0667).
+        for (const v of error.violations) allViolations.push(v)
+      }
     }
-  }
 
-  return allViolations
+    return allViolations
+  })
 }

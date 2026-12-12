@@ -91,7 +91,7 @@ values, so the next rewording cannot leave them unable to fail.
       `it('a collapsed box-mark finding says how many rules reported it, and nothing false about them')`
 - [x] The code-block row (`packages/md/tests/code-block-parse.test.ts:184`) states the new note
 - [x] The count survives the rewording: [ADR-016](../../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)'s C3 row
-      (`packages/ts/tests/core/a-walk-that-gave-up-says-so.test.ts:181` matches `/\b3\b/`)
+      (`packages/ts/tests/core/a-walk-that-gave-up-says-so.test.ts` line 181 at 8595143 (retired at the native cutover) matches `/\b3\b/`)
 - [x] `zeroSubjectsViolation`'s collapse still says its rules cannot enforce anything, through its own
       message: `it('an empty selector collapsed across rules still says it enforces nothing (bug 0461)')`;
       a dead selector's likewise, in `it('one wrong shared glob is one finding that names the option')`

@@ -16,7 +16,7 @@ field, `ApplyResult` and the grouping helper) and the three eess-md producers._
 ## Problem
 
 `eess-ts check --fix` without `--apply` prints a dry run: one `would fix: <describe>` line per fix,
-listed per file and by offset within a file (`packages/core/src/apply-fixes.ts`), then a count (`packages/ts/src/cli/commands/check.ts:457-469`). That
+listed per file and by offset within a file (`packages/core/src/apply-fixes.ts`), then a count (`packages/ts/src/cli/commands/check.ts` lines 457-469 at 8595143). That
 serves `movedLinkFix`, which proposes a handful of edits. The mention fix proposes one edit per plain
 mention, about 3,000 to 4,700 in each corpus measured, and the one error a reader can catch is many
 mentions sent to the same wrong target. A flat list hides it. _Corrected 2026-11-01 (review): the
@@ -26,10 +26,10 @@ catches a different class, many mentions sent to one record._
 
 ## Existing code survey
 
-- **`ArchFix` carries no structured target** (`packages/core/src/violation.ts:15-26`): a file, a span,
+- **`ArchFix` carries no structured target** (`packages/core/src/violation.ts:14-25`): a file, a span,
   the replacement text and a one-line `describe`. Grouping by target would mean parsing `describe`
   or the replacement.
-- **The JSON report omits the fix** (`packages/core/src/format-json.ts:199`, `suggestion` is there,
+- **The JSON report omits the fix** (`packages/core/src/format-json.ts` line 199 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/format_json.rs`), `suggestion` is there,
   `fix` is not), so an adopter cannot sample the dry run with a script of their own.
 - **The dry run and `--apply` share one path**, `applyFixes` (`packages/core/src/apply-fixes.ts`),
   with `write: false` for the preview.
@@ -60,7 +60,7 @@ folders lands in different groups: the same [plan 0456](../plans/completed/0456-
 `plans/completed/0456-kernel-…`. A reader looking for many mentions sent to one wrong record would
 miss it. Ask A needs the target as a repository path. _Corrected 2026-11-01 (review): a repository
 path repeats the defect one level up, since eess-md's `relPath` is relative to each corpus's own
-`cwd` (`packages/md/src/corpus.ts:47`), and a project root in a kernel type is what
+`cwd` (`packages/md/src/corpus.ts:41`), and a project root in a kernel type is what
 [ADR-013](../../adr/013-the-kernel-takes-the-fact-not-the-project.md) forbids. The target is an
 opaque identity, in a form each producer resolves._ Until then the docs' pipeline groups by the
 target's file name, which is one record only where a corpus's record file names are unique, and
@@ -99,27 +99,27 @@ until it is settled which document it extends. The measurements were throwaway s
 ### Existing code survey, corrected
 
 - **A is new.** No structured target exists: `ArchFix` is a file, a span, a replacement and a
-  `describe` (`packages/core/src/violation.ts:15`). `ApplyResult` returns only `descriptions` in file
-  and offset order (`packages/core/src/apply-fixes.ts:82`), so eess-ts cannot group even if the field
+  `describe` (`packages/core/src/violation.ts:14`). `ApplyResult` returns only `descriptions` in file
+  and offset order (`packages/core/src/apply-fixes.ts` line 82 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/apply_fixes.rs`)), so eess-ts cannot group even if the field
   existed. The stopgap is the shell pipeline in `docs/markdown.md`, keyed on the target's file name.
 - **B is new on the wire.** The field exists in memory (`ArchViolation.fix`,
-  `packages/core/src/violation.ts:122`), and `formatViolationsJson` leaves it out
-  (`packages/core/src/format-json.ts:199` has `suggestion` and no `fix`). The shape precedent is
+  `packages/core/src/violation.ts:121`), and `formatViolationsJson` leaves it out
+  (`packages/core/src/format-json.ts` line 199 at 8595143 has `suggestion` and no `fix`). The shape precedent is
   `relatedFiles` from
   [bug 0239](../bugs/fixed/0239-a-cluster-finding-carries-one-file-so-diff-aware-drops-the-rest.md):
-  optional in memory, `null` on the wire (`packages/core/src/format-json.ts:213`).
+  optional in memory, `null` on the wire (`packages/core/src/format-json.ts` line 213 at 8595143).
 - **The dry run has no JSON form, and that is a defect today.** `runFix` receives `{ format }` and
-  never reads it (`packages/ts/src/cli/commands/check.ts:62`). Product measured that
+  never reads it (`packages/ts/src/cli/commands/check.ts` line 62 at 8595143). Product measured that
   `check --fix --format json` prints the plain-text dry run. This is a defect whatever B's ruling, and
   it is recorded on its own as
   [bug 0592](../bugs/0592-check-fix-ignores-format-and-the-docs-omit-a-fix-producer.md), together
   with the docs gap that `docs/cli.md` omits the mention fix from the `--fix` producers.
 - **Open question 1: the values already exist at all three producers, all in eess-md.**
-  `movedLinkFix` has `matches[0]` (`packages/md/src/model/resolve-link.ts:282`), the pointer rewrite
-  has `match.file` (`packages/md/src/conditions/pointer-resolve.ts:226-233`), and the mention fix has
-  `fix.target(record)` (`packages/md/src/conditions/be-linked.ts:273`). No other dialect, and not the
+  `movedLinkFix` has `matches[0]` (`packages/md/src/model/resolve-link.ts` line 282 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/resolve.rs`)), the pointer rewrite
+  has `match.file` (`packages/md/src/conditions/pointer-resolve.ts` lines 226-233 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/pointers_rule.rs`)), and the mention fix has
+  `fix.target(record)` (`packages/md/src/conditions/be-linked.ts` line 273 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/mentions_rule.rs`)). No other dialect, and not the
   kernel, produces a fix. Grouping by replacement text in eess-ts alone fails: the mention fix's
-  replacement is relative to each document (`packages/md/src/conditions/be-linked.ts:119`), which is
+  replacement is relative to each document (`packages/md/src/conditions/be-linked.ts` line 119 at 8595143), which is
   the dogfooding defect, and recovering a record from it would put Markdown link parsing in eess-ts,
   against the `eess/md-one-link-resolver` rule.
 - **Open question 2 is answered by the survey.** The same field serves `movedLinkFix` and the pointer
@@ -154,7 +154,7 @@ until it is settled which document it extends. The measurements were throwaway s
 
 1. **B on the `check` report hands out edits the `--fix` door refuses.** The architect measured it;
    enforcement and product agree. Adding `fix: v.fix ?? null` beside
-   `packages/core/src/format-json.ts:199` serialises edits from a builder whose receipt was refused:
+   `packages/core/src/format-json.ts` line 199 at 8595143 serialises edits from a builder whose receipt was refused:
    `check --format json` carried the fixable violation next to `emitter/no-receipt`, while
    `check --fix` refused it and left the file byte-identical. That breaks
    the rule stated in [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md)'s
@@ -189,7 +189,7 @@ until it is settled which document it extends. The measurements were throwaway s
    Rewriting the lines would silently break scripts that copy that pipeline.
 4. **The target's form is unspecified, and "a repository path" repeats the dogfooding defect one
    level up.** eess-md's `relPath` is relative to each corpus's own `cwd`
-   (`packages/md/src/corpus.ts:47`), and `runFix` merges every rule file, so one record can carry two
+   (`packages/md/src/corpus.ts:41`), and `runFix` merges every rule file, so one record can carry two
    keys in one run. A "repository path" in a kernel type implies a project root, which
    [ADR-013](../../adr/013-the-kernel-takes-the-fact-not-the-project.md) forbids. The field is
    defined as an opaque identity: equal strings mean the same referent, in the form the producer
@@ -204,7 +204,7 @@ until it is settled which document it extends. The measurements were throwaway s
 1. **`ApplyResult` returns outcomes, designed once against A and
    [bug 0569](../bugs/0569-fix-apply-exits-0-when-a-fix-was-skipped.md).** A skipped fix vanishes
    from its group today: enforcement measured a fix aimed at `y.md` appearing nowhere, and the skips
-   are an anonymous count (`packages/ts/src/cli/commands/check.ts:465-467`). The grouped output lists
+   are an anonymous count (`packages/ts/src/cli/commands/check.ts` lines 465-467 at 8595143). The grouped output lists
    skipped fixes with file, line and target, and its totals reconcile: applied + folded + skipped +
    no-fix = the findings handed to `runFix`. Counts are distinct edits after the fold, not
    violations. [Bug 0569](../bugs/0569-fix-apply-exits-0-when-a-fix-was-skipped.md) is a sequencing dependency; whether to bundle its fix is the plan's call,
@@ -219,16 +219,16 @@ until it is settled which document it extends. The measurements were throwaway s
    condition. [Bug 0568](../bugs/0568-an-insertion-escapes-the-fix-overlap-check.md) makes equal
    edit lists give order-dependent writes once an insertion producer exists; name it as the claim's
    limit. The grouping reads `ApplyResult`, never `fixable`
-   (`packages/ts/src/cli/commands/check.ts:456`).
+   (`packages/ts/src/cli/commands/check.ts` line 456 at 8595143).
 4. **The wire idiom is `null`, never omitted.** All three reviewers. "Without one, no fix field"
-   contradicts the report's own idiom (`packages/core/src/format-json.ts:175-177`) and the
+   contradicts the report's own idiom (`packages/core/src/format-json.ts` lines 175-177 at 8595143) and the
    `relatedFiles` precedent. Use `fix: null`, and `target: null` inside a fix that has none.
 5. **The span's unit is UTF-16 code units, and nothing says so.** Enforcement measured it: a reader
    counting bytes or code points slices the wrong text. The contract states the unit, or the fix
    carries the text it covers so a sample checks itself. It also states that offsets hold only
    against the file as the run read it, and that `fix.file` is absolute.
 6. **A JSON dry run carries the refusal.** Blocked findings go to stderr as prose today
-   (`packages/ts/src/cli/commands/check.ts:438`). A JSON document on stdout carrying edits but not the
+   (`packages/ts/src/cli/commands/check.ts` line 438 at 8595143). A JSON document on stdout carrying edits but not the
    refusal recreates the gap `summary.reason` closed.
 7. **Non-vacuity goes in suite tests plus a sabotage matrix, not a `check:nonvacuity` row.** Neither
    ask reds a build, and the `--fix` row already spawns about six binary runs on a CI shard that has
@@ -243,7 +243,7 @@ until it is settled which document it extends. The measurements were throwaway s
 ### Minor
 
 - **The fold and `target`.** `sameEdit` ignores `describe` and would ignore `target`
-  (`packages/core/src/apply-fixes.ts:26-30`). Do not add `target` to it: two equal edits would then
+  (`packages/core/src/apply-fixes.ts` lines 26-30 at 8595143). Do not add `target` to it: two equal edits would then
   be skipped as an overlap, and
   [bug 0564](../bugs/fixed/0564-two-identical-fixes-cancel-each-other.md) comes back. State that the
   first wins, or treat disagreeing targets as a producer defect.

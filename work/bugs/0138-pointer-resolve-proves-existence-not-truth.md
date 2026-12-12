@@ -39,7 +39,7 @@ through four revisions in one review round, each wrong in a different way:
 
 `check:corpus` was green on **every one** of these four states, because each
 cited line was a real line in a real file within range — `pointerResolves`
-(`packages/md/src/conditions/pointer-resolve.ts:71-208`, including the
+(`packages/md/src/conditions/pointer-resolve.ts` lines 71-208 at 8595143, including the
 `lineCount` helper at `:79-92` that does the only comparison the condition
 makes) never reads what the line actually contains beyond counting total lines
 in the file. Three of the four wrong states also passed a human review pass
@@ -107,6 +107,13 @@ record's own reproduction.
 
 ## Root cause
 
+The honest doc comment this record cites (`pointer-resolve.ts` lines 54-56 at 8595143) is now on the
+builder's `resolve()` (`packages/md/src/builders/pointers.ts`, about line 31); the judging is
+eess-md-native's (`crates/eess-md-native/src/pointers_rule.rs`). The over-claims the fix targets are
+unchanged: packages/md/README.md (about line 28), docs/markdown.md (about 25), kit/templates/bug.md
+(about line 24), kit/templates/plan.md (about 31), kit/skills/bug/SKILL.md (about 42), kit/README.md
+(about 69).
+
 `pointerResolves` (`packages/md/src/conditions/pointer-resolve.ts`) classifies a
 pointer as `broken` (no file matches), `stale` (file exists but is shorter than
 the referenced line — `lines = lineCount(targetRel)` compared against
@@ -162,7 +169,7 @@ responsibly close on is narrower: **say the ceiling out loud** where it's
 actually read — which review found is not where the first draft pointed.
 
 1. `pointerResolves`'s doc comment
-   (`packages/md/src/conditions/pointer-resolve.ts:54-56`) is already honest —
+   (`packages/md/src/conditions/pointer-resolve.ts` lines 54-56 at 8595143) is already honest —
    quoted approvingly in Root cause — and `check:corpus`'s summary lives in
    `scripts/check-corpus.mjs`, a repo-local dogfood script no adopter ever
    runs. Tightening either changes nothing for anyone outside this repo. The

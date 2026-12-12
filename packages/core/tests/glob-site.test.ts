@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import {
-  isFaultPosition,
   countDeclaredGlobs,
   isGlobNode,
   isOpaqueGlob,
@@ -13,18 +12,6 @@ import {
   type GlobNode,
   type DeclaredGlob,
 } from '../src/glob-site.js'
-
-describe('isFaultPosition', () => {
-  it('selector and discovery are faults', () => {
-    expect(isFaultPosition('selector')).toBe(true)
-    expect(isFaultPosition('discovery')).toBe(true)
-  })
-
-  it('condition and exclusion are not faults', () => {
-    expect(isFaultPosition('condition')).toBe(false)
-    expect(isFaultPosition('exclusion')).toBe(false)
-  })
-})
 
 describe('countDeclaredGlobs', () => {
   it('counts leaves across nested trees', () => {

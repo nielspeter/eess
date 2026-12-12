@@ -7,11 +7,10 @@ import { noProcessEnv, functionNoProcessEnv, moduleNoProcessEnv } from '../../sr
 import type { ArchProject } from '../../src/core/project.js'
 
 /**
- * Bug 0304 — a class or function body finding carries the declaration's line, while
- * its message names the line of the read. The module variant anchors at the read.
- *
- * The KNOWN GAP tests assert today's behaviour; fixing 0304 turns them red. The
- * CONTROL is the variant that already anchors where the fix should.
+ * Bug 0304 — a class or function body finding carried the declaration's line, while
+ * its message named the line of the read. Fixed in the native release: the finding is
+ * anchored at the read, the line its message names, as the module variant (the
+ * CONTROL) always was.
  */
 const SOURCE = [
   'export class Service {', // 1
@@ -39,7 +38,7 @@ function sourceProject(): ArchProject {
 }
 
 describe('bug 0304: a body finding points at the declaration', () => {
-  it('KNOWN GAP — a class body finding is anchored at the class, while its message names the read', () => {
+  it('FIXED — a class body finding is anchored at the read its message names', () => {
     const result = classes(sourceProject())
       .should()
       .satisfy(noProcessEnv())
@@ -47,11 +46,11 @@ describe('bug 0304: a body finding points at the declaration', () => {
       .violations()
 
     expect(result.map((v) => [v.line, v.message])).toEqual([
-      [1, "Service contains access to 'process.env' at line 4"],
+      [4, "Service contains access to 'process.env' at line 4"],
     ])
   })
 
-  it('KNOWN GAP — a function body finding is anchored at the function, while its message names the read', () => {
+  it('FIXED — a function body finding is anchored at the read its message names', () => {
     const result = functions(sourceProject())
       .that()
       .haveNameMatching(/^fn$/)
@@ -61,7 +60,7 @@ describe('bug 0304: a body finding points at the declaration', () => {
       .violations()
 
     expect(result.map((v) => [v.line, v.message])).toEqual([
-      [7, "fn contains access to 'process.env' at line 9"],
+      [9, "fn contains access to 'process.env' at line 9"],
     ])
   })
 

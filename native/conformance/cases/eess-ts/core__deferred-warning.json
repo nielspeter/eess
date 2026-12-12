@@ -1,0 +1,2146 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/deferred-warning.test.ts",
+ "projects": {
+  "74133f797ff13c2b": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/alpha.ts",
+     "./src/beta.ts",
+     "./src/delta.ts",
+     "./src/gamma.ts"
+    ]
+   },
+   "files": {
+    "/src/alpha.ts": "export class AlphaBad {}",
+    "/src/beta.ts": "export class BetaBad {}",
+    "/src/delta.ts": "export class DeltaService {}",
+    "/src/gamma.ts": "export class GammaBad {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "b10ff46562ea102e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/beta.ts",
+     "./src/gamma.ts",
+     "./src/omega.ts"
+    ]
+   },
+   "files": {
+    "/src/beta.ts": "export class BetaBad {}",
+    "/src/gamma.ts": "export class GammaBad {}",
+    "/src/omega.ts": "export class OmegaBad {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "d27dcbb0c48fa82e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export function parseConfig() {}",
+    "/src/b.ts": "export function parseConfig() {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "9737f419e3f3235e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/b.ts",
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/b.ts": "export function parseConfig() {}",
+    "/src/c.ts": "export function parseConfig() {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "b10a331e974f",
+   "tests": [
+    "VACUITY: the fixture really produces findings, not an empty selection > three classes violate, one (DeltaService) does not",
+    "an advisory warning (no accepted list) — unchanged behaviour > .warn() still never throws for ordinary violations, regardless of .asSeverity",
+    "a deferred warning (accepted list) — plan 0090 > stays warn for accepted findings, escalates the one not accepted",
+    "a deferred warning (accepted list) — plan 0090 > checkAll throws because of the one finding not in the accepted list",
+    "a deferred warning (accepted list) — plan 0090 > checkAll does not throw when every current finding is accepted",
+    "a deferred warning (accepted list) — plan 0090 > the swap: removing an accepted finding and adding a NEW one still fails, at the same count",
+    "identity collisions make `accepted` unsafe, and are escalated — review fix > a rule with no collision is unaffected — the fix does not widen",
+    "diagnose() previews a breach before check() discovers it — plan 0090 > reports deferred-warning with the count and identities of what is not accepted",
+    "diagnose() previews a breach before check() discovers it — plan 0090 > stays silent when every current finding is accepted"
+   ],
+   "terminals": [
+    "violations",
+    "warn"
+   ],
+   "executions": 9,
+   "id": "test/service-suffix",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/service-suffix"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "74133f797ff13c2b",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "error",
+     "element": "AlphaBad",
+     "file": "/src/alpha.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AlphaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class AlphaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "error",
+     "element": "BetaBad",
+     "file": "/src/beta.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BetaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class BetaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "error",
+     "element": "GammaBad",
+     "file": "/src/gamma.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "GammaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class GammaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "VACUITY: the fixture really produces findings, not an empty selection > three classes violate, one (DeltaService) does not",
+      "a deferred warning (accepted list) — plan 0090 > stays warn for accepted findings, escalates the one not accepted",
+      "a deferred warning (accepted list) — plan 0090 > checkAll throws because of the one finding not in the accepted list",
+      "a deferred warning (accepted list) — plan 0090 > checkAll does not throw when every current finding is accepted",
+      "a deferred warning (accepted list) — plan 0090 > the swap: removing an accepted finding and adding a NEW one still fails, at the same count",
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > a rule with no collision is unaffected — the fix does not widen",
+      "diagnose() previews a breach before check() discovers it — plan 0090 > reports deferred-warning with the count and identities of what is not accepted",
+      "diagnose() previews a breach before check() discovers it — plan 0090 > stays silent when every current finding is accepted"
+     ],
+     "executions": 8,
+     "byTest": {
+      "VACUITY: the fixture really produces findings, not an empty selection > three classes violate, one (DeltaService) does not": 1,
+      "a deferred warning (accepted list) — plan 0090 > stays warn for accepted findings, escalates the one not accepted": 1,
+      "a deferred warning (accepted list) — plan 0090 > checkAll throws because of the one finding not in the accepted list": 1,
+      "a deferred warning (accepted list) — plan 0090 > checkAll does not throw when every current finding is accepted": 1,
+      "a deferred warning (accepted list) — plan 0090 > the swap: removing an accepted finding and adding a NEW one still fails, at the same count": 1,
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > a rule with no collision is unaffected — the fix does not widen": 1,
+      "diagnose() previews a breach before check() discovers it — plan 0090 > reports deferred-warning with the count and identities of what is not accepted": 1,
+      "diagnose() previews a breach before check() discovers it — plan 0090 > stays silent when every current finding is accepted": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: test/service-suffix — that reside in folder matching \"**/src/**\" should have name matching /Service$/\n\n  AlphaBad does not have a name matching /Service$/\n  ../../../../../../../../../src/alpha.ts:1 — AlphaBad\n\n  > 1 | export class AlphaBad {}\n\nArchitecture Violation [2 of 3]\n\n  Rule: test/service-suffix — that reside in folder matching \"**/src/**\" should have name matching /Service$/\n\n  BetaBad does not have a name matching /Service$/\n  ../../../../../../../../../src/beta.ts:1 — BetaBad\n\n  > 1 | export class BetaBad {}\n\nArchitecture Violation [3 of 3]\n\n  Rule: test/service-suffix — that reside in folder matching \"**/src/**\" should have name matching /Service$/\n\n  GammaBad does not have a name matching /Service$/\n  ../../../../../../../../../src/gamma.ts:1 — GammaBad\n\n  > 1 | export class GammaBad {}\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: test/service-suffix — that reside in folder matching \"**/src/**\" should have name matching /Service$/\n\n  AlphaBad does not have a name matching /Service$/\n  ../../../../../../../../../src/alpha.ts:1 — AlphaBad\n\n  > 1 | export class AlphaBad {}\n\nArchitecture Violation [2 of 3]\n\n  Rule: test/service-suffix — that reside in folder matching \"**/src/**\" should have name matching /Service$/\n\n  BetaBad does not have a name matching /Service$/\n  ../../../../../../../../../src/beta.ts:1 — BetaBad\n\n  > 1 | export class BetaBad {}\n\nArchitecture Violation [3 of 3]\n\n  Rule: test/service-suffix — that reside in folder matching \"**/src/**\" should have name matching /Service$/\n\n  GammaBad does not have a name matching /Service$/\n  ../../../../../../../../../src/gamma.ts:1 — GammaBad\n\n  > 1 | export class GammaBad {}\n"
+     ],
+     "tests": [
+      "an advisory warning (no accepted list) — unchanged behaviour > .warn() still never throws for ordinary violations, regardless of .asSeverity"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an advisory warning (no accepted list) — unchanged behaviour > .warn() still never throws for ordinary violations, regardless of .asSeverity": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0ffcd6e41d28",
+   "tests": [
+    "an advisory warning (no accepted list) — unchanged behaviour > every violation stays warn, however many, and checkAll never throws",
+    "an advisory warning (no accepted list) — unchanged behaviour > .check() still always throws, regardless of .asSeverity — the terminal is untouched"
+   ],
+   "terminals": [
+    "violations",
+    "check"
+   ],
+   "executions": 3,
+   "id": "test/service-suffix",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/service-suffix"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "74133f797ff13c2b",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "warn",
+     "element": "AlphaBad",
+     "file": "/src/alpha.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AlphaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class AlphaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "warn",
+     "element": "BetaBad",
+     "file": "/src/beta.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BetaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class BetaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "warn",
+     "element": "GammaBad",
+     "file": "/src/gamma.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "GammaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class GammaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "an advisory warning (no accepted list) — unchanged behaviour > every violation stays warn, however many, and checkAll never throws"
+     ],
+     "executions": 2,
+     "byTest": {
+      "an advisory warning (no accepted list) — unchanged behaviour > every violation stays warn, however many, and checkAll never throws": 2
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: test/service-suffix — that reside in folder matching \"**/src/**\" should have name matching /Service$/\n\n  AlphaBad does not have a name matching /Service$/\n  ../../../../../../../../../src/alpha.ts:1 — AlphaBad\n\n  > 1 | export class AlphaBad {}\n\nArchitecture Violation [2 of 3]\n\n  Rule: test/service-suffix — that reside in folder matching \"**/src/**\" should have name matching /Service$/\n\n  BetaBad does not have a name matching /Service$/\n  ../../../../../../../../../src/beta.ts:1 — BetaBad\n\n  > 1 | export class BetaBad {}\n\nArchitecture Violation [3 of 3]\n\n  Rule: test/service-suffix — that reside in folder matching \"**/src/**\" should have name matching /Service$/\n\n  GammaBad does not have a name matching /Service$/\n  ../../../../../../../../../src/gamma.ts:1 — GammaBad\n\n  > 1 | export class GammaBad {}\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: test/service-suffix — that reside in folder matching \"**/src/**\" should have name matching /Service$/\n\n  AlphaBad does not have a name matching /Service$/\n  ../../../../../../../../../src/alpha.ts:1 — AlphaBad\n\n  > 1 | export class AlphaBad {}\n\nArchitecture Violation [2 of 3]\n\n  Rule: test/service-suffix — that reside in folder matching \"**/src/**\" should have name matching /Service$/\n\n  BetaBad does not have a name matching /Service$/\n  ../../../../../../../../../src/beta.ts:1 — BetaBad\n\n  > 1 | export class BetaBad {}\n\nArchitecture Violation [3 of 3]\n\n  Rule: test/service-suffix — that reside in folder matching \"**/src/**\" should have name matching /Service$/\n\n  GammaBad does not have a name matching /Service$/\n  ../../../../../../../../../src/gamma.ts:1 — GammaBad\n\n  > 1 | export class GammaBad {}\n"
+     ],
+     "tests": [
+      "an advisory warning (no accepted list) — unchanged behaviour > .check() still always throws, regardless of .asSeverity — the terminal is untouched"
+     ],
+     "executions": 1,
+     "byTest": {
+      "an advisory warning (no accepted list) — unchanged behaviour > .check() still always throws, regardless of .asSeverity — the terminal is untouched": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "174f90c82972",
+   "tests": [
+    "a deferred warning (accepted list) — plan 0090 > stays warn for accepted findings, escalates the one not accepted",
+    "a deferred warning (accepted list) — plan 0090 > checkAll throws because of the one finding not in the accepted list"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/service-suffix",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/service-suffix"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "AlphaBad::AlphaBad does not have a name matching /Service$/",
+         "BetaBad::BetaBad does not have a name matching /Service$/"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "74133f797ff13c2b",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "warn",
+     "element": "AlphaBad",
+     "file": "/src/alpha.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AlphaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class AlphaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "warn",
+     "element": "BetaBad",
+     "file": "/src/beta.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BetaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class BetaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "error",
+     "element": "GammaBad",
+     "file": "/src/gamma.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "GammaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class GammaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "acceptedWarnings": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a deferred warning (accepted list) — plan 0090 > stays warn for accepted findings, escalates the one not accepted",
+      "a deferred warning (accepted list) — plan 0090 > checkAll throws because of the one finding not in the accepted list"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a deferred warning (accepted list) — plan 0090 > stays warn for accepted findings, escalates the one not accepted": 1,
+      "a deferred warning (accepted list) — plan 0090 > checkAll throws because of the one finding not in the accepted list": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e55770a5fd41",
+   "tests": [
+    "a deferred warning (accepted list) — plan 0090 > checkAll does not throw when every current finding is accepted",
+    "identity collisions make `accepted` unsafe, and are escalated — review fix > a rule with no collision is unaffected — the fix does not widen"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/service-suffix",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/service-suffix"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "AlphaBad::AlphaBad does not have a name matching /Service$/",
+         "BetaBad::BetaBad does not have a name matching /Service$/",
+         "GammaBad::GammaBad does not have a name matching /Service$/"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "74133f797ff13c2b",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "warn",
+     "element": "AlphaBad",
+     "file": "/src/alpha.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AlphaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class AlphaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "warn",
+     "element": "BetaBad",
+     "file": "/src/beta.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BetaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class BetaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "warn",
+     "element": "GammaBad",
+     "file": "/src/gamma.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "GammaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class GammaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "acceptedWarnings": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a deferred warning (accepted list) — plan 0090 > checkAll does not throw when every current finding is accepted",
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > a rule with no collision is unaffected — the fix does not widen"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a deferred warning (accepted list) — plan 0090 > checkAll does not throw when every current finding is accepted": 1,
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > a rule with no collision is unaffected — the fix does not widen": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ebeca61a08c8",
+   "tests": [
+    "a deferred warning (accepted list) — plan 0090 > is identity-based, not a bare count: matching COUNT with the wrong subjects still fails"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/service-suffix",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/service-suffix"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "fake::one",
+         "fake::two",
+         "fake::three"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "74133f797ff13c2b",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "error",
+     "element": "AlphaBad",
+     "file": "/src/alpha.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AlphaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class AlphaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "error",
+     "element": "BetaBad",
+     "file": "/src/beta.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BetaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class BetaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "error",
+     "element": "GammaBad",
+     "file": "/src/gamma.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "GammaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class GammaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "acceptedWarnings": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a deferred warning (accepted list) — plan 0090 > is identity-based, not a bare count: matching COUNT with the wrong subjects still fails"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a deferred warning (accepted list) — plan 0090 > is identity-based, not a bare count: matching COUNT with the wrong subjects still fails": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "2754291ea528",
+   "tests": [
+    "a deferred warning (accepted list) — plan 0090 > the swap: removing an accepted finding and adding a NEW one still fails, at the same count"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/service-suffix",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/service-suffix"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "AlphaBad::AlphaBad does not have a name matching /Service$/",
+         "BetaBad::BetaBad does not have a name matching /Service$/",
+         "GammaBad::GammaBad does not have a name matching /Service$/"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b10ff46562ea102e",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "warn",
+     "element": "BetaBad",
+     "file": "/src/beta.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BetaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class BetaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "warn",
+     "element": "GammaBad",
+     "file": "/src/gamma.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "GammaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class GammaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "error",
+     "element": "OmegaBad",
+     "file": "/src/omega.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "OmegaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class OmegaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "acceptedWarnings": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a deferred warning (accepted list) — plan 0090 > the swap: removing an accepted finding and adding a NEW one still fails, at the same count"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a deferred warning (accepted list) — plan 0090 > the swap: removing an accepted finding and adding a NEW one still fails, at the same count": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "7467e9d386b0",
+   "tests": [
+    "identity collisions make `accepted` unsafe, and are escalated — review fix > two same-named violations across files collide onto bare + \"#1\"",
+    "identity collisions make `accepted` unsafe, and are escalated — review fix > the swap, reproduced with a colliding subject: a genuinely new finding is escalated, not silently absorbed",
+    "identity collisions make `accepted` unsafe, and are escalated — review fix > diagnose() names the collision, not \"not accepted\" — a different, more urgent cause"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "test/collision",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areExported",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Handler$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/collision"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d27dcbb0c48fa82e",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are exported should have name matching /Handler$/",
+     "ruleId": "test/collision",
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "parseConfig does not have a name matching /Handler$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should have name matching /Handler$/",
+     "ruleId": "test/collision",
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "/src/b.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "parseConfig does not have a name matching /Handler$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    null,
+    "parseConfig::parseConfig does not have a name matching /Handler$/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > two same-named violations across files collide onto bare + \"#1\"",
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > the swap, reproduced with a colliding subject: a genuinely new finding is escalated, not silently absorbed",
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > diagnose() names the collision, not \"not accepted\" — a different, more urgent cause"
+     ],
+     "executions": 3,
+     "byTest": {
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > two same-named violations across files collide onto bare + \"#1\"": 1,
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > the swap, reproduced with a colliding subject: a genuinely new finding is escalated, not silently absorbed": 1,
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > diagnose() names the collision, not \"not accepted\" — a different, more urgent cause": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "157b70e7318c",
+   "tests": [
+    "identity collisions make `accepted` unsafe, and are escalated — review fix > the swap, reproduced with a colliding subject: a genuinely new finding is escalated, not silently absorbed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/collision",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areExported",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Handler$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/collision"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "parseConfig::parseConfig does not have a name matching /Handler$/",
+         "parseConfig::parseConfig does not have a name matching /Handler$/#1"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9737f419e3f3235e",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are exported should have name matching /Handler$/",
+     "ruleId": "test/collision",
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "/src/b.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "parseConfig does not have a name matching /Handler$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should have name matching /Handler$/",
+     "ruleId": "test/collision",
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "/src/c.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "parseConfig does not have a name matching /Handler$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    null,
+    "parseConfig::parseConfig does not have a name matching /Handler$/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > the swap, reproduced with a colliding subject: a genuinely new finding is escalated, not silently absorbed"
+     ],
+     "executions": 2,
+     "byTest": {
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > the swap, reproduced with a colliding subject: a genuinely new finding is escalated, not silently absorbed": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "8ddcb62214e8",
+   "tests": [
+    "identity collisions make `accepted` unsafe, and are escalated — review fix > a rule with no collision is unaffected — the fix does not widen"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/service-suffix",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/service-suffix"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": []
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "74133f797ff13c2b",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "error",
+     "element": "AlphaBad",
+     "file": "/src/alpha.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AlphaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class AlphaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "error",
+     "element": "BetaBad",
+     "file": "/src/beta.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BetaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class BetaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "error",
+     "element": "GammaBad",
+     "file": "/src/gamma.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "GammaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class GammaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "acceptedWarnings": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > a rule with no collision is unaffected — the fix does not widen"
+     ],
+     "executions": 1,
+     "byTest": {
+      "identity collisions make `accepted` unsafe, and are escalated — review fix > a rule with no collision is unaffected — the fix does not widen": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "05565c1b4e33",
+   "tests": [
+    "the accepted/severity invariant survives a re-severity — review coverage > switching to error clears accepted, so a later warn is advisory again"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/service-suffix",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/service-suffix"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": []
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "74133f797ff13c2b",
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "warn",
+     "element": "AlphaBad",
+     "file": "/src/alpha.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "AlphaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class AlphaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "warn",
+     "element": "BetaBad",
+     "file": "/src/beta.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BetaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class BetaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have name matching /Service$/",
+     "ruleId": "test/service-suffix",
+     "severity": "warn",
+     "element": "GammaBad",
+     "file": "/src/gamma.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "GammaBad does not have a name matching /Service$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class GammaBad {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the accepted/severity invariant survives a re-severity — review coverage > switching to error clears accepted, so a later warn is advisory again"
+     ],
+     "executions": 2,
+     "byTest": {
+      "the accepted/severity invariant survives a re-severity — review coverage > switching to error clears accepted, so a later warn is advisory again": 2
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "a deferred warning (accepted list) — plan 0090 > stays warn for accepted findings, escalates the one not accepted": [
+   "fn core:violation.js#subjectOf"
+  ],
+  "a deferred warning (accepted list) — plan 0090 > checkAll throws because of the one finding not in the accepted list": [
+   "fn core:violation.js#subjectOf",
+   "fn ts:core/check-all.ts#checkAll"
+  ],
+  "a deferred warning (accepted list) — plan 0090 > checkAll does not throw when every current finding is accepted": [
+   "fn core:violation.js#subjectOf",
+   "fn ts:core/check-all.ts#checkAll"
+  ],
+  "a deferred warning (accepted list) — plan 0090 > the swap: removing an accepted finding and adding a NEW one still fails, at the same count": [
+   "fn core:violation.js#subjectOf",
+   "fn ts:core/check-all.ts#checkAll"
+  ],
+  "identity collisions make `accepted` unsafe, and are escalated — review fix > a rule with no collision is unaffected — the fix does not widen": [
+   "fn core:violation.js#subjectOf"
+  ],
+  "diagnose() previews a breach before check() discovers it — plan 0090 > reports deferred-warning with the count and identities of what is not accepted": [
+   "fn core:violation.js#subjectOf",
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "diagnose() previews a breach before check() discovers it — plan 0090 > stays silent when every current finding is accepted": [
+   "fn core:violation.js#subjectOf",
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "an advisory warning (no accepted list) — unchanged behaviour > every violation stays warn, however many, and checkAll never throws": [
+   "fn ts:core/check-all.ts#checkAll"
+  ],
+  "a deferred warning (accepted list) — plan 0090 > is identity-based, not a bare count: matching COUNT with the wrong subjects still fails": [
+   "fn ts:core/check-all.ts#checkAll"
+  ],
+  "identity collisions make `accepted` unsafe, and are escalated — review fix > two same-named violations across files collide onto bare + \"#1\"": [
+   "fn core:violation.js#subjectOf"
+  ],
+  "identity collisions make `accepted` unsafe, and are escalated — review fix > the swap, reproduced with a colliding subject: a genuinely new finding is escalated, not silently absorbed": [
+   "fn core:violation.js#subjectOf",
+   "fn ts:core/check-all.ts#checkAll"
+  ],
+  "identity collisions make `accepted` unsafe, and are escalated — review fix > diagnose() names the collision, not \"not accepted\" — a different, more urgent cause": [
+   "fn core:violation.js#subjectOf",
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "the accepted/severity invariant survives a re-severity — review coverage > switching to error clears accepted, so a later warn is advisory again": [
+   "fn ts:core/check-all.ts#checkAll"
+  ]
+ }
+}

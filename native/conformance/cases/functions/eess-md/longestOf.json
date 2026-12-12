@@ -1,0 +1,71 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "longestOf",
+ "modules": [
+  "model/fields"
+ ],
+ "cases": [
+  {
+   "key": "79490b98a469",
+   "function": "longestOf",
+   "module": "model/fields",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "the review round: what was skipped is read or reported (plan 0468) > longestOf keeps the ledger word rules: Done-ish is not Done, and Won’t-do is Won’t-do"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    [
+     "Done",
+     "Won't-do"
+    ]
+   ],
+   "output": {
+    "$notData": "function",
+    "source": "(raw) => {\n\t\tconst text = raw.trim();\n\t\tconst folded = fold(text);\n\t\tfor (const a of byLength) {\n\t\t\tif (!folded.startsWith(fold(a))) continue;\n\t\t\t// The ledger's word characters (letters, digits, `_`, `-`, an apostrophe): `Done-ish` is not `Done`.\n\t\t\tconst next = text.charAt(a.length);\n\t\t\tif (next === \"\" || !/[\\p{L}\\p{N}_'’-]/u.test(next)) return text.slice(0, a.length);\n\t\t};\n\t\treturn text;\n\t}"
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9e4fe82826f0",
+   "function": "longestOf",
+   "module": "model/fields",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "cleanValue and the helpers (plan 0468) > longestOf takes the longest allowed value as a whole word, after trimming"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    [
+     "In progress",
+     "In",
+     "Draft"
+    ]
+   ],
+   "output": {
+    "$notData": "function",
+    "source": "(raw) => {\n\t\tconst text = raw.trim();\n\t\tconst folded = fold(text);\n\t\tfor (const a of byLength) {\n\t\t\tif (!folded.startsWith(fold(a))) continue;\n\t\t\t// The ledger's word characters (letters, digits, `_`, `-`, an apostrophe): `Done-ish` is not `Done`.\n\t\t\tconst next = text.charAt(a.length);\n\t\t\tif (next === \"\" || !/[\\p{L}\\p{N}_'’-]/u.test(next)) return text.slice(0, a.length);\n\t\t};\n\t\treturn text;\n\t}"
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

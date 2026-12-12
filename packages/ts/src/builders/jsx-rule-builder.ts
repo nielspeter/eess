@@ -1,8 +1,10 @@
+import { refusedAsJavaScriptRefuses } from '../string-pattern.js'
+import { notJudgedByTheEngine } from '../core/native-hooks.js'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
+import { nativeSteps } from '@nielspeter/eess/internal'
 import type { ArchProject } from '../core/project.js'
 import { RuleBuilder } from '../core/rule-builder.js'
 import type { ArchJsxElement } from '../models/arch-jsx-element.js'
-import { createElementCache, SOLE_POPULATION } from '../core/element-cache.js'
-import { collectJsxElements } from '../models/arch-jsx-element.js'
 import {
   haveNameMatching as identityHaveNameMatching,
   haveNameStartingWith as identityHaveNameStartingWith,
@@ -23,9 +25,6 @@ import {
   haveAttributeMatching as conditionHaveAttributeMatching,
   notHaveAttributeMatching as conditionNotHaveAttributeMatching,
 } from '../conditions/jsx.js'
-
-/** One collection per project, shared by every rule built from it (plan 0075). */
-const cache = createElementCache<ArchJsxElement>()
 
 /**
  * Rule builder for JSX element architecture rules.
@@ -63,9 +62,7 @@ const cache = createElementCache<ArchJsxElement>()
  */
 export class JsxRuleBuilder extends RuleBuilder<ArchJsxElement> {
   protected getElements(): ArchJsxElement[] {
-    return cache.get(this.project, SOLE_POPULATION, () =>
-      this.project.getSourceFiles().flatMap(collectJsxElements),
-    )
+    return notJudgedByTheEngine('JsxRuleBuilder.getElements()')
   }
 
   // --- Identity predicates (predicate-only, following CallRuleBuilder pattern) ---
@@ -79,6 +76,7 @@ export class JsxRuleBuilder extends RuleBuilder<ArchJsxElement> {
    * rule pass having asserted nothing.
    */
   haveNameMatching(pattern: RegExp | string): this {
+    refusedAsJavaScriptRefuses(pattern)
     return this.addPredicate(identityHaveNameMatching<ArchJsxElement>(pattern))
   }
 
@@ -217,6 +215,7 @@ export class JsxRuleBuilder extends RuleBuilder<ArchJsxElement> {
     return this.addCondition(conditionNotHaveAttributeMatching(name, value))
   }
 }
+nativeSteps(JsxRuleBuilder)
 
 /**
  * Entry point for JSX element architecture rules.
@@ -245,5 +244,7 @@ export class JsxRuleBuilder extends RuleBuilder<ArchJsxElement> {
  * ```
  */
 export function jsxElements(p: ArchProject): JsxRuleBuilder {
-  return new JsxRuleBuilder(p)
+  return nativeCalled('jsxElements', '@nielspeter/eess-ts', nativePassed([p]), () => {
+    return new JsxRuleBuilder(p)
+  })
 }

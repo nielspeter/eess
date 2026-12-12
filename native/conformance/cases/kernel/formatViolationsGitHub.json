@@ -1,0 +1,466 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "formatViolationsGitHub",
+ "module": "format-github",
+ "cases": [
+  {
+   "key": "007098e94b0d",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-github.test.ts",
+     "test": "formatViolationsGitHub > uses ::warning for warn severity"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "<EESS>/packages/ts/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal"
+     }
+    ],
+    "warning"
+   ],
+   "output": "::warning file=src/service.ts,line=42,title=Architecture Violation%3A test rule::bad call to parseInt",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1e2f8552b8ef",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-github.test.ts",
+     "test": "formatViolationsGitHub > formats single violation as ::error"
+    },
+    {
+     "file": "packages/ts/tests/core/format-github.test.ts",
+     "test": "formatViolationsGitHub > uses relative file paths"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "<EESS>/packages/ts/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal"
+     }
+    ]
+   ],
+   "output": "::error file=src/service.ts,line=42,title=Architecture Violation%3A test rule::bad call to parseInt",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "203953bf2fc9",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/core/tests/violation.test.ts",
+     "test": "renderers suppress a Fix: line that repeats the message > formatViolationsGitHub: still shows the \". Fix:\" suffix when the remedy is distinct"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "ServiceA does not extend BaseRepository",
+      "suggestion": "extend BaseRepository"
+     }
+    ]
+   ],
+   "output": "::error file=f.ts,line=1,title=Architecture Violation%3A r::ServiceA does not extend BaseRepository. Fix: extend BaseRepository",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2e627e7d4a78",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-github.test.ts",
+     "test": "locationless configuration findings (plan 0070) > escapes commas and colons in file=, which is a property value too"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "src/a,b.ts",
+      "line": 3,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal"
+     }
+    ]
+   ],
+   "output": "::error file=src/a%2Cb.ts,line=3,title=Architecture Violation%3A test rule::bad call to parseInt",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "35b2e8dadfe3",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/core/tests/violation.test.ts",
+     "test": "renderers suppress a Fix: line that repeats the message > formatViolationsGitHub: suppresses the \". Fix:\" suffix when it repeats the message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units.",
+      "suggestion": "this rule examined zero units.",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": "::error title=Architecture Violation%3A r::this rule examined zero units.",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3fb47892b02e",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-github.test.ts",
+     "test": "formatViolationsGitHub > produces one line per violation for multiple violations"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "<EESS>/packages/ts/src/service.ts",
+      "line": 1,
+      "message": "bad call to parseInt",
+      "element": "A"
+     },
+     {
+      "rule": "test rule",
+      "file": "<EESS>/packages/ts/src/service.ts",
+      "line": 2,
+      "message": "bad call to parseInt",
+      "element": "B"
+     },
+     {
+      "rule": "test rule",
+      "file": "<EESS>/packages/ts/src/service.ts",
+      "line": 3,
+      "message": "bad call to parseInt",
+      "element": "C"
+     }
+    ]
+   ],
+   "output": "::error file=src/service.ts,line=1,title=Architecture Violation%3A test rule::bad call to parseInt\n::error file=src/service.ts,line=2,title=Architecture Violation%3A test rule::bad call to parseInt\n::error file=src/service.ts,line=3,title=Architecture Violation%3A test rule::bad call to parseInt",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "49322909c88b",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format.test.ts",
+     "test": "formatViolationsGitHub sentence joins > still inserts a period when the message does not end in one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "contains call to parseInt",
+      "element": "MyService.getTotal",
+      "suggestion": "Use extractCount()"
+     }
+    ]
+   ],
+   "output": "::error file=../../../../../../../../../project/src/service.ts,line=42,title=Architecture Violation%3A test rule::contains call to parseInt. Fix: Use extractCount()",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5fa61e8bce13",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-github.test.ts",
+     "test": "locationless configuration findings (plan 0070) > a located violation in the same batch keeps its file annotation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "",
+      "line": 0,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal"
+     },
+     {
+      "rule": "test rule",
+      "file": "<EESS>/packages/ts/src/service.ts",
+      "line": 3,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal"
+     }
+    ]
+   ],
+   "output": "::error title=Architecture Violation%3A test rule::bad call to parseInt\n::error file=src/service.ts,line=3,title=Architecture Violation%3A test rule::bad call to parseInt",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8cc55ff4939c",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-github.test.ts",
+     "test": "locationless configuration findings (plan 0070) > emits a run-level annotation with no file/line properties"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "",
+      "line": 0,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal"
+     }
+    ]
+   ],
+   "output": "::error title=Architecture Violation%3A test rule::bad call to parseInt",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9675f786d49b",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-github.test.ts",
+     "test": "formatViolationsGitHub > includes because in message when present"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "<EESS>/packages/ts/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal",
+      "because": "security risk"
+     }
+    ]
+   ],
+   "output": "::error file=src/service.ts,line=42,title=Architecture Violation%3A test rule::bad call to parseInt (security risk)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b0aa2a2e7ae9",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/rule-file-findings.test.ts",
+     "test": "ruleFileFailure > uses line 1, because line 0 is not a valid annotation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "eess-ts: rule file",
+      "element": "arch.rules.ts",
+      "file": "rules/arch.rules.ts",
+      "line": 1,
+      "message": "This rule file could not be evaluated, so its rules enforced nothing in this run: malformed rule. The other rule files in this run were still checked.",
+      "suggestion": "Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": "::error file=rules/arch.rules.ts,line=1,title=Architecture Violation%3A eess-ts%3A rule file::This rule file could not be evaluated, so its rules enforced nothing in this run: malformed rule. The other rule files in this run were still checked. Fix: Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c14f2b302085",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-metadata.test.ts",
+     "test": "RuleMetadata > GitHub format uses ruleId as title when present"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "src/MyService.getTotal.ts",
+      "line": 1,
+      "message": "violation: MyService.getTotal",
+      "element": "MyService.getTotal",
+      "ruleId": "repo/typed-errors"
+     }
+    ]
+   ],
+   "output": "::error file=src/MyService.getTotal.ts,line=1,title=Architecture Violation%3A repo/typed-errors::violation: MyService.getTotal",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c3e8238ede15",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-metadata.test.ts",
+     "test": "RuleMetadata > GitHub format includes suggestion and docs in message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "src/MyService.getTotal.ts",
+      "line": 1,
+      "message": "violation: MyService.getTotal",
+      "element": "MyService.getTotal",
+      "because": "security risk",
+      "suggestion": "Use typed errors",
+      "docs": "https://example.com/docs"
+     }
+    ]
+   ],
+   "output": "::error file=src/MyService.getTotal.ts,line=1,title=Architecture Violation%3A test rule::violation: MyService.getTotal (security risk). Fix: Use typed errors. Docs: https://example.com/docs",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e4d066137217",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format-github.test.ts",
+     "test": "locationless configuration findings (plan 0070) > escapes commas and colons in the title, which is the only identity carrier"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "",
+      "line": 0,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal",
+      "ruleId": "preset/layered: {a,b}"
+     }
+    ]
+   ],
+   "output": "::error title=Architecture Violation%3A preset/layered%3A {a%2Cb}::bad call to parseInt",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "faf7cb502463",
+   "function": "formatViolationsGitHub",
+   "module": "format-github",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format.test.ts",
+     "test": "formatViolationsGitHub sentence joins > does not double the period when the message already ends in one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "This rule file could not be evaluated.",
+      "element": "MyService.getTotal",
+      "suggestion": "Fix the error."
+     }
+    ]
+   ],
+   "output": "::error file=../../../../../../../../../project/src/service.ts,line=42,title=Architecture Violation%3A test rule::This rule file could not be evaluated. Fix: Fix the error.",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

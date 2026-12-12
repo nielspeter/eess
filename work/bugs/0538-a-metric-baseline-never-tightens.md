@@ -17,10 +17,15 @@
 
 ## Symptom
 
-`Baseline.isKnown` in the kernel (`packages/core/src/baseline.ts:259-267`) and its eess-ts copy
-(`packages/ts/src/helpers/baseline.ts:655-686`) both return known for a metric finding whose
+At the native cutover `isKnown` is eess-kernel-native's baseline
+(`crates/eess-kernel-native/src/baseline.rs`, `measured <= accepted.value` about line 677 and its
+eess-ts copy about line 1102), which never reports slack; the TS baseline.ts lines the record cites
+are gone.
+
+`Baseline.isKnown` in the kernel (`packages/core/src/baseline.ts` lines 259-267 at 8595143) and its eess-ts copy
+(`packages/ts/src/helpers/baseline.ts` lines 655-686 at 8595143) both return known for a metric finding whose
 `measured` is `<=` the accepted value. The design is stated beside them, "an improvement stays
-known" (`packages/core/src/baseline.ts:256`, `packages/ts/src/helpers/baseline.ts:104-106`), so
+known" (`packages/core/src/baseline.ts` line 256 at 8595143, `packages/ts/src/helpers/baseline.ts` lines 104-106 at 8595143), so
 paying down debt does not turn the build red (ts-archunit bug 0012's
 reason). Neither copy reports the gap between the two numbers, and neither the CLI's `baseline`
 command nor a run rewrites the accepted value downward. Nothing tells the author the ceiling could

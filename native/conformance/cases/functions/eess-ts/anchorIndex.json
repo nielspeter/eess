@@ -1,0 +1,164 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "anchorIndex",
+ "modules": [
+  "smells/duplicate-report"
+ ],
+ "cases": [
+  {
+   "key": "485bb9ba9097",
+   "function": "anchorIndex",
+   "module": "smells/duplicate-report",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/anchor-determinism.test.ts",
+     "test": "a duplicate finding anchors deterministically, not on walk order > breaks a same-file tie by line, so two bodies in one file still agree"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "file": "/repo/src/same.ts",
+      "line": 40
+     },
+     {
+      "file": "/repo/src/same.ts",
+      "line": 12
+     }
+    ]
+   ],
+   "output": 1,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5cfe47193e19",
+   "function": "anchorIndex",
+   "module": "smells/duplicate-report",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/anchor-determinism.test.ts",
+     "test": "a duplicate finding anchors deterministically, not on walk order > picks the same member however the members are ordered"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "file": "/repo/src/zebra.ts",
+      "line": 10
+     },
+     {
+      "file": "/repo/src/alpha.ts",
+      "line": 99
+     },
+     {
+      "file": "/repo/src/middle.ts",
+      "line": 1
+     }
+    ]
+   ],
+   "output": 1,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6e37358b6f7a",
+   "function": "anchorIndex",
+   "module": "smells/duplicate-report",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/anchor-determinism.test.ts",
+     "test": "a duplicate finding anchors deterministically, not on walk order > CONTROL — a single member is its own anchor"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "file": "/repo/only.ts",
+      "line": 3
+     }
+    ]
+   ],
+   "output": 0,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9eac0a5ff6ab",
+   "function": "anchorIndex",
+   "module": "smells/duplicate-report",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/anchor-determinism.test.ts",
+     "test": "a duplicate finding anchors deterministically, not on walk order > picks the same member however the members are ordered"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "file": "/repo/src/middle.ts",
+      "line": 1
+     },
+     {
+      "file": "/repo/src/alpha.ts",
+      "line": 99
+     },
+     {
+      "file": "/repo/src/zebra.ts",
+      "line": 10
+     }
+    ]
+   ],
+   "output": 1,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "deb012296226",
+   "function": "anchorIndex",
+   "module": "smells/duplicate-report",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/anchor-determinism.test.ts",
+     "test": "a duplicate finding anchors deterministically, not on walk order > breaks a same-file tie by line, so two bodies in one file still agree"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "file": "/repo/src/same.ts",
+      "line": 12
+     },
+     {
+      "file": "/repo/src/same.ts",
+      "line": 40
+     }
+    ]
+   ],
+   "output": 0,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

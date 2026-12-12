@@ -12,10 +12,10 @@
 Both scenario stats functions advertise themselves as non-vacuity instruments:
 
 > `/** Count citations/scenarios for a caller's non-vacuity summary line. */`
-> — `packages/crossvalidate/src/md-gherkin.ts:151`
+> — `packages/crossvalidate/src/md-gherkin.ts` line 151 at 8595143
 
 > `/** Count citing tests / scenarios for a caller's non-vacuity summary line. */`
-> — `packages/crossvalidate/src/gherkin-ts.ts:230`
+> — `packages/crossvalidate/src/gherkin-ts.ts` line 230 at 8595143
 
 But their `scenarios` field does not count anything that was scanned. It counts
 how many scenarios exist **in the feature set** — a number computed without
@@ -63,6 +63,12 @@ A `scenarios > 0` guard is green over a corpus that cites nothing.
 
 ## Root cause
 
+At the native cutover the counts are computed in eess-crossvalidate-native: `scenarioCitationStats`
+in `crates/eess-crossvalidate-native/src/md_gherkin.rs` `stats` (about line 192) and
+`scenarioTestStats` in `src/gherkin_ts.rs` `stats` (about line 288), which keep stock's set-side
+`scenarios`; the doc comments and return types stay in the host glue
+(`packages/crossvalidate/src/md-gherkin.ts`, `gherkin-ts.ts`). A fix changes both.
+
 The two functions mix two different kinds of number behind one flat record, and
 name them alike. `citations` answers "what did we scan?"; `features` and
 `scenarios` answer "what was available to scan?". The existing gate uses them
@@ -75,7 +81,7 @@ console.error(`  scenario↔test — ${s.citations} citations across ${s.scenari
 
 That is an honest summary. The trap is that the record is also documented as
 serving non-vacuity, and only one of its fields can. `tableErStats`
-(`packages/crossvalidate/src/md-mermaid-er.ts:179-200`) is the counter-example
+(`packages/crossvalidate/src/md-mermaid-er.ts` lines 179-200 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-crossvalidate-native/src/mermaid_bind.rs`)) is the counter-example
 that shows the right shape: all three of its fields (`docs`, `entities`,
 `attributes`) count what the scan actually walked.
 
@@ -83,7 +89,7 @@ There is also a hole. `scenarioCitationStats` exposes **no** count of citations
 that carry a scenario title — and that is the only number that proves the
 scenario-title resolution path ran. `citations` includes bare file-level
 citations (a backticked path with no title), which never reach the title check
-at `md-gherkin.ts:137`. So the API cannot express the very fact a caller needs
+at `md-gherkin.ts` line 137 at 8595143. So the API cannot express the very fact a caller needs
 it for.
 
 ## Why it matters
@@ -156,7 +162,7 @@ red. Callers should use both, and the corrected docs should say so.
 
 Deferred:
 
-- **`scenarioTestStats` (`gherkin-ts.ts:231`) keeps its `scenarios` denominator**
+- **`scenarioTestStats` (`gherkin-ts.ts` line 231 at 8595143) keeps its `scenarios` denominator**
   — its `citations` is already a genuine scan count over the project, so the
   record is usable as-is once documented. It gets part 1 (doc clarity), not part
   2 (no missing count).

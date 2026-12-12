@@ -20,6 +20,11 @@ link around it.
 
 ## Root cause
 
+At the native cutover a mention's link extent is read by eess-md-native's phrasing walk
+(`crates/eess-md-native/src/handoff/mentions.rs`, `inline_html` and the `html_link` run about lines
+287-364) with the tag reader in `src/html.rs`; `model/html-attributes.ts` was removed and
+`model/phrasing.ts` (323->22 lines) only calls it. The fix goes there.
+
 The phrasing walk (`packages/md/src/model/phrasing.ts`) links the text of an `<a>` it meets as an
 `html` node ([bug 0601](./fixed/0601-a-mention-inside-an-html-link-is-reported-unread-though-the-link-is-read.md)). An `<a>` micromark left as text is inside a `text` node, so the walk never
 meets a tag; the owner's inline scan (`inlineTagStarts`, `packages/md/src/model/html-attributes.ts`)

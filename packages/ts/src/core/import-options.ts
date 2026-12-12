@@ -1,4 +1,7 @@
-import type { ExportDeclaration, ImportDeclaration } from 'ts-morph'
+import type { ImportDeclaration } from 'ts-morph'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
+import { answeredFor } from '../native-call.js'
+import { NativeHostError } from '@nielspeter/eess/internal'
 
 /**
  * Options for import-related conditions and predicates.
@@ -35,41 +38,18 @@ export interface ImportOptions {
  * - `import * as Foo from '...'` (namespace import is runtime)
  */
 export function isTypeOnlyImport(decl: ImportDeclaration): boolean {
-  // Declaration-level: import type { X } or import type Foo
-  if (decl.isTypeOnly()) return true
-  // Default import creates a runtime binding
-  if (decl.getDefaultImport()) return false
-  // Namespace import creates a runtime binding
-  if (decl.getNamespaceImport()) return false
-  // All named specifiers must be individually type-only
-  const specifiers = decl.getNamedImports()
-  return specifiers.length > 0 && specifiers.every((s) => s.isTypeOnly())
-}
-
-/**
- * Check whether a re-export is purely type-only (no runtime dependency).
- *
- * The `export … from` analogue of {@link isTypeOnlyImport}, and **both halves of
- * the disjunction are needed** — measured, the two spellings put the flag in
- * different places:
- *
- * | form                            | `decl.isTypeOnly()` | specifiers |
- * | ------------------------------- | ------------------- | ---------- |
- * | `export type { X } from 's'`    | **true**            | false      |
- * | `export { type X } from 's'`    | false               | **true**   |
- * | `export type * from 's'`        | **true**            | (none)     |
- * | `export { X } from 's'`         | false               | false      |
- *
- * No default or namespace analogue exists, verified: there is no way to write a
- * re-export that binds a runtime value while every named specifier is
- * type-only, so this needs none of {@link isTypeOnlyImport}'s guards. A bare
- * `export * from 's'` has no named specifiers and is runtime, which is why the
- * second half requires a non-empty list.
- */
-export function isTypeOnlyReExport(decl: ExportDeclaration): boolean {
-  if (decl.isTypeOnly()) return true
-  const specifiers = decl.getNamedExports()
-  return specifiers.length > 0 && specifiers.every((s) => s.isTypeOnly())
+  return nativeCalled('isTypeOnlyImport', '@nielspeter/eess-ts', nativePassed([decl]), () => {
+    // The engine reads the declaration's file once while its text holds (`typeOnlyImports`, finding
+    // 5956's E22), each declaration found by its span.
+    const read = answeredFor(decl, 'typeOnlyImports', '')
+    const typeOnly: unknown =
+      typeof read === 'object' && read !== null ? Reflect.get(read, 'typeOnly') : undefined
+    if (typeof typeOnly !== 'boolean')
+      throw new NativeHostError(
+        `isTypeOnlyImport(): the engine read no import declaration at ${decl.getSourceFile().getFilePath()}:${String(decl.getStart())}`,
+      )
+    return typeOnly
+  })
 }
 
 /**

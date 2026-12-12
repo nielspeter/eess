@@ -57,11 +57,14 @@ describe('the path ends at the first `?` or `#`, whichever comes first (bug 0583
   })
 
   it('haveLiveTargets reads a query-string link into a frozen record as that record, and drops it', () => {
-    const c = corpusFromText({
-      'docs/readme.md': page('[old](./completed/r.md?plain=1)\n\n[live](./live.md)'),
-      'docs/completed/r.md': '# R\n',
-      'docs/live.md': '# L\n',
-    })
+    const c = corpusFromText(
+      {
+        'docs/readme.md': page('[old](./completed/r.md?plain=1)\n\n[live](./live.md)'),
+        'docs/completed/r.md': '# R\n',
+        'docs/live.md': '# L\n',
+      },
+      { frozen: ['**/completed/**'] },
+    )
     const v = links(c).that().areInternal().and().haveLiveTargets().should().resolve().violations()
     expect(v.map((x) => x.message)).toEqual([])
     expect(v.examined).toBe(1)

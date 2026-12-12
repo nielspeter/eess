@@ -1,0 +1,2011 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "corpusFromText",
+ "modules": [
+  "corpus"
+ ],
+ "cases": [
+  {
+   "key": "0be7263ff870",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the other doors over an input that loaded nothing (bug 0642) > scenarioCitationsResolve over a loaded corpus and an empty feature set reports the feature side"
+    },
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "a loaded input that selects nothing is not an empty source (bug 0642, the false-red side) > scenarioCitationsResolve over a loaded corpus with no citation and a loaded feature set holds under expectEmpty"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/a277b8a61912d323",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/a277b8a61912d323",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "docs/story.md": "# A story\n\nNo citation yet.\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/a277b8a61912d323",
+    "fileIndex": {
+     "$set": [
+      "docs/story.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "18c96a50a1c8",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: frozen globs are judged as corpus() judges them (bug 0499) > a frozen glob that can never match is refused through corpusFromText"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "docs/a.md": "# A\n",
+     "docs/b.md": "# B\n"
+    },
+    {
+     "frozen": [
+      "dnoe/**"
+     ]
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpus frozen glob 'dnoe/**' marks none of the corpus's 2 documents — correct the glob, or name it in expectEmptyFrozen if its folder holds no record yet. Removing it is not the same: a record that lands there later is read as live. A frozen glob that marks nothing leaves a rule over the frozen documents judging fewer than you named, and an absence rule over them passing on none.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpus"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2b1aa2a3d7fc",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: expectEmptyRoots keeps corpus() meaning > a dead root beside a live one is refused, and accepted once declared empty"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/2c8b15a93e4e1398",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/2c8b15a93e4e1398",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "docs/a.md": "# A\n"
+    },
+    {
+     "roots": [
+      "docs/**",
+      "notes/**"
+     ],
+     "expectEmptyRoots": [
+      "notes/**"
+     ]
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/2c8b15a93e4e1398",
+    "fileIndex": {
+     "$set": [
+      "docs/a.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2eb634471bbc",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > accepts a file named like a directory corpus() never walks"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/28bc394bc42f0aaf",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/28bc394bc42f0aaf",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "docs/a.md": "# A\n",
+     "docs/dist": "x\n",
+     "coverage": "y\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/28bc394bc42f0aaf",
+    "fileIndex": {
+     "$set": [
+      "coverage",
+      "docs/a.md",
+      "docs/dist"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "344612b6ad34",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: expectEmptyRoots keeps corpus() meaning > a dead root beside a live one is refused, and accepted once declared empty"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "docs/a.md": "# A\n"
+    },
+    {
+     "roots": [
+      "docs/**",
+      "notes/**"
+     ]
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpus root 'notes/**' matches no file — so every rule over this corpus would judge less than you named. Correct the glob, remove the root, or name it in expectEmptyRoots if it is empty on purpose.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpus"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3757023c66a4",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/text-corpus-waivers.test.ts",
+     "test": "a text corpus's root (ADR-024, plan 0632 D2) > with root unset, a kernel refusal the root cannot cause carries no root remedy"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/c20c5d700edb2117",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/c20c5d700edb2117",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "docs/a.md": "# A, forged registry\n"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: registerSourceText: the source-text registry on this realm holds shape 99, and this kernel reads shape 1: two kernel copies of different shapes share it. To fix: install one registry shape: upgrade the package that brings the older kernel.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3ad421b417c8",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: document order > does not depend on the order the map was built in"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/c4dd0b5394779614",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/c4dd0b5394779614",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "c/d.md": "# D\n",
+     "a.md": "# A\n",
+     "b.md": "# B\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/c4dd0b5394779614",
+    "fileIndex": {
+     "$set": [
+      "a.md",
+      "b.md",
+      "c/d.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4063a4f44654",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a path that has no single repo-relative meaning, naming it and why"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "a//b.md": "# X\n"
+    },
+    {}
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: 'a//b.md' is not normalised — key every file by its repo-relative POSIX path, as corpus() indexes it (e.g. 'docs/guide.md').",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "40e1ded6187e",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/link-fragments-reach.test.ts",
+     "test": "what the review of bug 0575 found > a hand-built link from a document the corpus did not load is not judged"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/2c8b15a93e4e1398",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/2c8b15a93e4e1398",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "docs/a.md": "# A\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/2c8b15a93e4e1398",
+    "fileIndex": {
+     "$set": [
+      "docs/a.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "41a346e1acf1",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/resolve-field-value.test.ts",
+     "test": "resolveFieldValue agrees with haveField, document by document (plan 0624) > the value arm names the form the value was read in"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/c7ec1a1c4c70a1bf",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/c7ec1a1c4c70a1bf",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "docs/plain.md": "# A\n\nStatus: open\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/c7ec1a1c4c70a1bf",
+    "fileIndex": {
+     "$set": [
+      "docs/plain.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4559e0274f80",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "a text is parsed once per process, and no verdict depends on it > two documents of one text share one frozen tree, and a write to it throws and changes nothing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/49a5a4c539ad55bf",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/49a5a4c539ad55bf",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "a.md": "# Title\n\n```js\ncode\n```\n",
+     "b.md": "# Title\n\n```js\ncode\n```\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/49a5a4c539ad55bf",
+    "fileIndex": {
+     "$set": [
+      "a.md",
+      "b.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "46bab896be32",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a path that has no single repo-relative meaning, naming it and why"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "./x.md": "# X\n"
+    },
+    {}
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: './x.md' starts with './' — key every file by its repo-relative POSIX path, as corpus() indexes it (e.g. 'docs/guide.md').",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "46e697db81d8",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a path that has no single repo-relative meaning, naming it and why"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "/abs.md": "# X\n"
+    },
+    {}
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: '/abs.md' is absolute — key every file by its repo-relative POSIX path, as corpus() indexes it (e.g. 'docs/guide.md').",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5181cdd0775b",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/text-corpus-waivers.test.ts",
+     "test": "a text corpus's root (ADR-024, plan 0632 D2) > a root under or above the default roots is refused with its own message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "docs/a.md": "# A\n"
+    },
+    {
+     "root": "/__eess_text_corpus__/mine"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: root '/__eess_text_corpus__/mine' lies under or above '/__eess_text_corpus__', where default roots are named by their content. Leave `root` unset, or name a root outside it.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "51f00b0197a6",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo-wiring.test.ts",
+     "test": "the memo every entry point reads through > a text read by two corpora and by findState without its tree is parsed once"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/1c76e9f198dbccf9",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/1c76e9f198dbccf9",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "a.md": "# Plan 1\n\n- **State:** Done\n\n- [x] a\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/1c76e9f198dbccf9",
+    "fileIndex": {
+     "$set": [
+      "a.md"
+     ]
+    }
+   },
+   "self": "bound",
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "57d6c3a5d9f5",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a path that has no single repo-relative meaning, naming it and why"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "a/": "# X\n"
+    },
+    {}
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: 'a/' is not normalised — key every file by its repo-relative POSIX path, as corpus() indexes it (e.g. 'docs/guide.md').",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5aaa3b87218e",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/text-corpus-waivers.test.ts",
+     "test": "a text corpus's root (ADR-024, plan 0632 D2) > equal maps share one root"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/7330dfe9ceac1a72",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/7330dfe9ceac1a72",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "docs/a.md": "# A\n",
+     "docs/b.md": "# B\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/7330dfe9ceac1a72",
+    "fileIndex": {
+     "$set": [
+      "docs/a.md",
+      "docs/b.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5ea567ba3d74",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a path that has no single repo-relative meaning, naming it and why"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "a\\b.md": "# X\n"
+    },
+    {}
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: 'a\\b.md' contains a backslash — key every file by its repo-relative POSIX path, as corpus() indexes it (e.g. 'docs/guide.md').",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "62de6bc37bc9",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo-wiring.test.ts",
+     "test": "the memo every entry point reads through > a text read by two corpora and by findState without its tree is parsed once"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/5efd28854bb8bb30",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/5efd28854bb8bb30",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "b.md": "# Plan 1\n\n- **State:** Done\n\n- [x] a\n",
+     "c.md": "# Plan 1\n\n- **State:** Done\n\n- [x] a\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/5efd28854bb8bb30",
+    "fileIndex": {
+     "$set": [
+      "b.md",
+      "c.md"
+     ]
+    }
+   },
+   "self": "bound",
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "69b0da30d99c",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > resolves an exact path, and a unique suffix in suffix mode"
+    },
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > reports an ambiguous suffix with its candidates in suffix mode"
+    },
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > reports a path the corpus does not hold, and a ../ path, as broken"
+    },
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > in exact mode a suffix match is broken, carrying the one file it matched"
+    },
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > gives a file's text, lines and identifier tokens, with no empty token"
+    },
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > works out a file's tokens and lines once, however often they are asked for"
+    },
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > is made once per corpus and mode, so every rule shares one read of each file"
+    }
+   ],
+   "calls": 8,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/13fc91baf7404a7b",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/13fc91baf7404a7b",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "docs/a.md": "# A\n",
+     "src/one/util.ts": "export const pathSuffixIndex = 1\nexport function $go() {}\n",
+     "src/two/util.ts": "export const other = 2\n",
+     "src/solo.ts": "// solo\nconst x = 1\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/13fc91baf7404a7b",
+    "fileIndex": {
+     "$set": [
+      "docs/a.md",
+      "src/one/util.ts",
+      "src/solo.ts",
+      "src/two/util.ts"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "761fee1a044b",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "a text is parsed once per process, and no verdict depends on it > two documents of one text share one frozen tree, and a write to it throws and changes nothing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/5c204f360f586f20",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/5c204f360f586f20",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "c.md": "# Title\n\n```js\ncode\n```\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/5c204f360f586f20",
+    "fileIndex": {
+     "$set": [
+      "c.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7813b8badadd",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions.test.ts",
+     "test": "mentions(): it fails closed > a pattern matching the empty string is an ArchConfigError at build, saying so"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/91459b1859a5ed0a",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/91459b1859a5ed0a",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "a.md": "# A\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/91459b1859a5ed0a",
+    "fileIndex": {
+     "$set": [
+      "a.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "895598d7a89e",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/text-corpus-waivers.test.ts",
+     "test": "a text corpus's root (ADR-024, plan 0632 D2) > a caller-set root reused with other text is refused, with eess-md remedy"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/eess-0632-test-root",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/eess-0632-test-root",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "docs/a.md": "# A\n"
+    },
+    {
+     "root": "/eess-0632-test-root"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/eess-0632-test-root",
+    "fileIndex": {
+     "$set": [
+      "docs/a.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8bc357a224fa",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/text-corpus-waivers.test.ts",
+     "test": "a text corpus's root (ADR-024, plan 0632 D2) > a relative root is refused"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "docs/a.md": "# A\n"
+    },
+    {
+     "root": "relative/root"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: registerSourceText: root 'relative/root' is relative; a claimed root is absolute. If the cause is the root you set: leave `root` unset, so the texts name their own root, or name a root that does not exist and is used for one map only.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8e83b895c62a",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: frozen globs are judged as corpus() judges them (bug 0499) > an explicit frozen glob that marks nothing is refused, and accepted once declared"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/7330dfe9ceac1a72",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/7330dfe9ceac1a72",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "docs/a.md": "# A\n",
+     "docs/b.md": "# B\n"
+    },
+    {
+     "frozen": [
+      "**/wont-do/**"
+     ],
+     "expectEmptyFrozen": [
+      "**/wont-do/**"
+     ]
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/7330dfe9ceac1a72",
+    "fileIndex": {
+     "$set": [
+      "docs/a.md",
+      "docs/b.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "934fd24927f9",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a path that has no single repo-relative meaning, naming it and why"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "": "# X\n"
+    },
+    {}
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: '' is empty — key every file by its repo-relative POSIX path, as corpus() indexes it (e.g. 'docs/guide.md').",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9474e56aa6be",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a path that has no single repo-relative meaning, naming it and why"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "C:/abs.md": "# X\n"
+    },
+    {}
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: 'C:/abs.md' is absolute — key every file by its repo-relative POSIX path, as corpus() indexes it (e.g. 'docs/guide.md').",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9ef91ef8eee9",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a path that has no single repo-relative meaning, naming it and why"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "a/./b.md": "# X\n"
+    },
+    {}
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: 'a/./b.md' is not normalised — key every file by its repo-relative POSIX path, as corpus() indexes it (e.g. 'docs/guide.md').",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a07464363a09",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a root that exists on disk"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp",
+     "exists": true
+    }
+   ],
+   "input": [
+    {
+     "a.md": "# A\n"
+    },
+    {
+     "root": "/tmp"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: registerSourceText: root '/tmp' exists on disk, so registered text would stand in for a real file. If the cause is the root you set: leave `root` unset, so the texts name their own root, or name a root that does not exist and is used for one map only.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "aee05071bc66",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/text-corpus-waivers.test.ts",
+     "test": "a text corpus's root (ADR-024, plan 0632 D2) > a root under or above the default roots is refused with its own message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "docs/a.md": "# A\n"
+    },
+    {
+     "root": "/__eess_text_corpus__"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: root '/__eess_text_corpus__' lies under or above '/__eess_text_corpus__', where default roots are named by their content. Leave `root` unset, or name a root outside it.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b21d3a2f8abf",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: document order > does not depend on the order the map was built in"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/c4dd0b5394779614",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/c4dd0b5394779614",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "b.md": "# B\n",
+     "a.md": "# A\n",
+     "c/d.md": "# D\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/c4dd0b5394779614",
+    "fileIndex": {
+     "$set": [
+      "a.md",
+      "b.md",
+      "c/d.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c2e22261a492",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: frozen globs are judged as corpus() judges them (bug 0499) > the caller's frozen glob is the one applied, not the default"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/33dc264a6201da6c",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/33dc264a6201da6c",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "docs/a.md": "# A\n",
+     "done/b.md": "# B\n",
+     "completed/c.md": "# C\n"
+    },
+    {
+     "frozen": [
+      "done/**"
+     ]
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/33dc264a6201da6c",
+    "fileIndex": {
+     "$set": [
+      "completed/c.md",
+      "docs/a.md",
+      "done/b.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cc9d3874af72",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses keys that differ only in letter case, naming both"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "Docs/a.md": "# A\n",
+     "docs/b.md": "# B\n"
+    },
+    {}
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: 'docs' and 'Docs' differ only in letter case — a case-insensitive disk (the macOS and Windows default) cannot hold both, so the map would index a tree corpus() could not. Spell them one way.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cfde87aac9d2",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: frozen globs are judged as corpus() judges them (bug 0499) > an explicit frozen glob that marks nothing is refused, and accepted once declared"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "docs/a.md": "# A\n",
+     "docs/b.md": "# B\n"
+    },
+    {
+     "frozen": [
+      "**/wont-do/**"
+     ]
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpus frozen glob '**/wont-do/**' marks none of the corpus's 2 documents — correct the glob, or name it in expectEmptyFrozen if its folder holds no record yet. Removing it is not the same: a record that lands there later is read as live. A frozen glob that marks nothing leaves a rule over the frozen documents judging fewer than you named, and an absence rule over them passing on none.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpus"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dba8aff9a63a",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo, over a corpus larger than its bound (bug 0666) > corpusFromText reserves the text of every document it parses"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/944ca13d4fa45581",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/944ca13d4fa45581",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "a.md": "# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n# A\n",
+     "b.md": "# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n# B\n",
+     "c.txt": "not a document"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/944ca13d4fa45581",
+    "fileIndex": {
+     "$set": [
+      "a.md",
+      "b.md",
+      "c.txt"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dfd64060a14a",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: frozen globs are judged as corpus() judges them (bug 0499) > an explicit frozen glob that marks nothing is refused, and accepted once declared"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "docs/a.md": "# A\n",
+     "docs/b.md": "# B\n",
+     "wont-do/c.md": "# C\n"
+    },
+    {
+     "frozen": [
+      "**/wont-do/**"
+     ],
+     "expectEmptyFrozen": [
+      "**/wont-do/**"
+     ]
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpus frozen glob '**/wont-do/**' is declared in expectEmptyFrozen, but it marks 1 document now — drop it from expectEmptyFrozen. A frozen glob that marks nothing leaves a rule over the frozen documents judging fewer than you named, and an absence rule over them passing on none.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpus"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e207a27cbe94",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a path that is also the directory of another key, naming both"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "a": "x\n",
+     "a/b.md": "# B\n"
+    },
+    {}
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: 'a' is a file and also the directory of 'a/b.md' — on disk one path cannot be both. Rename one of them.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e441a5750a82",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "a text is parsed once per process, and no verdict depends on it > a reader handed no tree reads the line-1 block as the corpus does, after the fallback"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/976f6d0a16bd9c03",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/976f6d0a16bd9c03",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "a.md": "---\n```\n**State:** Done\n```\n---\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/976f6d0a16bd9c03",
+    "fileIndex": {
+     "$set": [
+      "a.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e45df475aef5",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: roots > defaults to every .md key"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/eda56e306c62e4f6",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/eda56e306c62e4f6",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "a.md": "# A\n",
+     "src/b.ts": "export {}\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/eda56e306c62e4f6",
+    "fileIndex": {
+     "$set": [
+      "a.md",
+      "src/b.ts"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e8c14b186b00",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/text-corpus-waivers.test.ts",
+     "test": "ask 2: one record read from text (proposal 028, plan 0632 Phase 3) > a record holding a waiver directive reads its field"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/befe5c11a60b4fcd",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/befe5c11a60b4fcd",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "work/plans/0009-x.md": "# Plan 9\n\n**Status:** Ready\n\n<!-- eess-exclude demo/pointers: an example the record keeps -->\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/befe5c11a60b4fcd",
+    "fileIndex": {
+     "$set": [
+      "work/plans/0009-x.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e949aa1e1abc",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "a text is parsed once per process, and no verdict depends on it > two texts of one length and one long prefix each get their own tree"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/b638896ea65b5c3e",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/b638896ea65b5c3e",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "a.md": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n# A\n",
+     "b.md": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n- A\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/b638896ea65b5c3e",
+    "fileIndex": {
+     "$set": [
+      "a.md",
+      "b.md"
+     ]
+    }
+   },
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eaba993a8f49",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/text-corpus-waivers.test.ts",
+     "test": "a text corpus's root (ADR-024, plan 0632 D2) > a caller-set root reused with other text is refused, with eess-md remedy"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/eess-0632-test-root",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/eess-0632-test-root",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "docs/a.md": "# B\n"
+    },
+    {
+     "root": "/eess-0632-test-root"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: registerSourceText: root '/eess-0632-test-root' is already claimed with other texts; a root names one text per path for the realm. If the cause is the root you set: leave `root` unset, so the texts name their own root, or name a root that does not exist and is used for one map only.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ec52b853279e",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo-wiring.test.ts",
+     "test": "the memo every entry point reads through > clearing the kernel caches forgets every text"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/c25e809a375c5b86",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/__eess_text_corpus__/c25e809a375c5b86",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "a.md": "# Cleared\n"
+    }
+   ],
+   "output": {
+    "documents": {
+     "$notData": "function",
+     "source": "() => documents"
+    },
+    "root": "/__eess_text_corpus__/c25e809a375c5b86",
+    "fileIndex": {
+     "$set": [
+      "a.md"
+     ]
+    }
+   },
+   "self": "bound",
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f04e3767e2a2",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses keys that differ only in letter case, naming both"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "docs/a.md": "# A\n",
+     "docs/A.md": "# A\n"
+    },
+    {}
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: 'docs/a.md' and 'docs/A.md' differ only in letter case — a case-insensitive disk (the macOS and Windows default) cannot hold both, so the map would index a tree corpus() could not. Spell them one way.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fbab056a94a9",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a path that has no single repo-relative meaning, naming it and why"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "../x.md": "# X\n"
+    },
+    {}
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: '../x.md' contains '..' — key every file by its repo-relative POSIX path, as corpus() indexes it (e.g. 'docs/guide.md').",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ff796d899ea7",
+   "function": "corpusFromText",
+   "module": "corpus",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a key under a directory corpus() never walks, naming the path and the directory"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "node_modules/p/readme.md": "# P\n"
+    },
+    {}
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "corpusFromText: 'node_modules/p/readme.md' lies under 'node_modules/', a directory corpus() never walks — a test over it would pass on a file CI cannot see. Move it, or leave it out.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "corpusFromText"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

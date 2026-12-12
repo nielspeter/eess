@@ -1,0 +1,132 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "resideInFolder",
+ "modules": [
+  "predicates/identity"
+ ],
+ "cases": [
+  {
+   "key": "19e8ad006429",
+   "function": "resideInFolder",
+   "module": "predicates/identity",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "combinator propagation > keeps a globless input as a retained child rather than dropping it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "**/nowhere/**"
+   ],
+   "output": {
+    "$members": {
+     "globs": {
+      "op": "any",
+      "children": [
+       {
+        "glob": "**/nowhere/**",
+        "kind": "parent-dir",
+        "base": "absolute"
+       }
+      ]
+     },
+     "description": "reside in folder matching \"**/nowhere/**\"",
+     "test": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a3a1b70c9702",
+   "function": "resideInFolder",
+   "module": "predicates/identity",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "combinator propagation > and() is all, or() is any"
+    },
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "combinator propagation > not() inverts op as well as polarity"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "**/b/**"
+   ],
+   "output": {
+    "$members": {
+     "globs": {
+      "op": "any",
+      "children": [
+       {
+        "glob": "**/b/**",
+        "kind": "parent-dir",
+        "base": "absolute"
+       }
+      ]
+     },
+     "description": "reside in folder matching \"**/b/**\"",
+     "test": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c66c7200c597",
+   "function": "resideInFolder",
+   "module": "predicates/identity",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "combinator propagation > and() is all, or() is any"
+    },
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "combinator propagation > not() inverts op as well as polarity"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "**/a/**"
+   ],
+   "output": {
+    "$members": {
+     "globs": {
+      "op": "any",
+      "children": [
+       {
+        "glob": "**/a/**",
+        "kind": "parent-dir",
+        "base": "absolute"
+       }
+      ]
+     },
+     "description": "reside in folder matching \"**/a/**\"",
+     "test": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

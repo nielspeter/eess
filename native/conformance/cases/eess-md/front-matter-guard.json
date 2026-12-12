@@ -1,0 +1,4271 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/front-matter-guard.test.ts",
+ "corpora": {
+  "def243b951610c21": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n  See [g].\n---\n\n# A\n\n[ok](./b.md)\n\n[g]: ./gone.md\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/815a0027a436d20d",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ac34079a235b2263": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n  See [g].\n---\n\n# A\n\n[ok](./b.md)\n\n[g]: https://example.com\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/71584c35a32543a6",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "62c3e28386f67a68": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n  See [g].\n---\n\n# A\n\n[ok](./b.md)\n\n[g]: https://example.com\n",
+      "docs/adr.md": "# ADR\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7f0c4f0a5d9e4ae8",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "bea8a068b2d7605c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\ntitle: Doc\ntags: [a, b]\n---\n\n# Doc\n\n[ok](./adr.md)\n",
+      "docs/adr.md": "# ADR\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7e6711b164b29394",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "24d320eb6897156a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\ntitle: a\ntitle: b\n---\n\n# Doc\n",
+      "docs/adr.md": "# ADR\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/1c5d74eb57b2849b",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "da6361f7ea8be74c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n  - [ ] open\n---\n\n# Doc\n",
+      "docs/adr.md": "# ADR\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/6cdbb62218784273",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9147fa788bd1045c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\ntags: [adr]\n---\n\n# Doc\n\n[adr]: ./adr.md\n",
+      "docs/adr.md": "# ADR\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/45314a045089fd2f",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "52a07c11ac29615d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n  - [ ] open\n\nb: c\n---\n\n# Doc\n",
+      "docs/adr.md": "# ADR\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8c1eb0a1362defe1",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d4ad8e05ee39edd8": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\njust text\n---\n\n# Doc\n",
+      "docs/adr.md": "# ADR\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f59f7a572587b783",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b46331ac0d96c1a7": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\n{}\n---\n\n# Doc\n",
+      "docs/adr.md": "# ADR\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5ba53cd52ad3136f",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "fe5cae05318b61b4": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "﻿---\ntitle: a\ntitle: b\n---\n\n# Doc\n",
+      "docs/adr.md": "# ADR\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c5886b9ab6ff17a0",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "65da625f388b1fb1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n  - [ ] open\n---\n\n## Sub\n",
+      "docs/adr.md": "# ADR\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4ddb1a31680cc965",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4689d70d61e92a7d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\ntitle: Doc\n\ntags: [adr]\n---\n\n# Doc\n\n[adr]: ./adr.md\n",
+      "docs/adr.md": "# ADR\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a09db4330ed0fac7",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "6ddf031e8098b94b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\n# page settings\ntags: [adr]\n---\n\n# Doc\n\n[adr]: ./adr.md\n",
+      "docs/adr.md": "# Doc\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/cb28e6a3a2ceca41",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "cabdf35e6826fe78": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\ntitle: Doc\ntags: [a, b]\n---\n\n# Doc\n",
+      "docs/adr.md": "# ADR\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/0c8d9405f20f6415",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "5d7e368cc6ae53d1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [g]: ./b.md\nb: c\n---\n\n# A\n\n[ok](./b.md)\n\nSee [g].\n\n[g]: ./gone.md\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ffe6846d9a31c0e6",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "7c3796a501368a3c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [x]: ./b.md\n\n  [y]: ./b.md\nb: c\n---\n\n# A\n\n[ok](./b.md)\n\nSee [x] and [y].\n\n[y]: ./gone.md\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/fb5cfbcd4215cb70",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "45567589c8aa90c9": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [x]: ./b.md\n\n  ```\nb: c\n---\n\n# A\n\n[bad](./gone.md)\n\n```\n\nSee [x].\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/16a4045e786ba635",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b66089270e38c573": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [x]: ./b.md\nb: c\n---\n\n# A\n\n[ok](./b.md)\n\n[see [x]](./gone.md)\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/479c9f80418c2c7d",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "c364d73bdad5913f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\ntitle: Doc\ntags: [a, b]\n---\n\n# Doc\n\nSee [g].\n\n[g]: ./adr.md\n",
+      "docs/adr.md": "# ADR\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/99bd6be9ff551e1a",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/adr.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4c7e6e0dd92f6e25": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [x]: ./gone.md\nb: c\n---\n\n# A\n\n[ok](./b.md)\n\nSee [x].\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f2aed08925725679",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "43418d6522972e3c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\n[x]: ./gone.md\n---\n\n# A\n\nSee [x].\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/563995b4ea7a780e",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "6189124336707067": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [g]: ./gone.md\nb: c\n---\n\n# A\n\n[ok](./b.md) See [g].\n\n[g]: https://example.com\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/80fea5684129a2f2",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "19f5838f18fde457": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  - [ ] t\n\n  [g]: ./b.md\nb: c\n---\n\n# A\n\n[ok](./b.md)\n\nSee [g].\n\n[g]: ./gone.md\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3cb6576741dadabc",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "17e6263ae6821592": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: b\na: c\n\n[g]: ./b.md\n---\n\n# A\n\n[ok](./b.md)\n\nSee [g].\n\n[g]: ./gone.md\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/119d6c31b2401b9c",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "16aed5e5eadb0a04": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [t](./b.md)\n\n  [g]: ./b.md\nb: c\n---\n\n# A\n\n[ok](./b.md)\n\nSee [g].\n\n[g]: ./gone.md\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/9555dce131e7ef51",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "8d5f5c8bac09bfca": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: <a href=\"./gone.md\">x</a>\n---\n\n# A\n\n[ok](./b.md)\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/50f340ff86c644eb",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b0c8bb7d9686bf53": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: <a href=\"https://example.com\">x</a>\n---\n\n# A\n\n[ok](./b.md)\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4009dd674bb2470f",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b098bf035e2a48c1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [t](./b.md)\n\n  ```\nb: c\n---\n\n# A\n\n[bad](./gone.md)\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/414d8e7234ee3546",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f1ac2e8ffb47b283": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [t](./b.md)\n\n  <!--\nb: c\n---\n\n# A\n\n[bad](./gone.md)\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/adffe0cc7ce31200",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "33ad0ffac0ff540e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [t](./b.md)\n\n  <pre>\nb: c\n---\n\n# A\n\n[bad](./gone.md)\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/007bef7c0b33bbe1",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d6eca3390acc6883": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: <a href=\"./b.md\">x</a>\n---\n\n# A\n\n[c](./c.md)\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/380ba5f0e2d512e0",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "cf991d5d8cbfa60b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\n[x]: ./b.md\n---\n\n# A\n\nSee [x].\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4cf3e2d9631cc690",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b8f5236d9b1e1e1a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [x]: ./b.md\nb: c\n---\n\n# A\n\nSee [x].\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/63cc8f4e562773e3",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "97c0671c57780131": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: c\nb: c\n---\n\n# A\n\nSee [x].\n\n[x]: ./b.md\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/df6b1ea9a6995b76",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9fb47695901e81a9": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: <a href=\"./b.md\">x</a>\n---\n\n# A\n\n[ok](./b.md)\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/dbf70cf925c352b9",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "46723fafc7e18813": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: x\n---\n\n# A\n\n[ok](./b.md) <a href=\"./b.md\">x</a>\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/18dd30aa55310310",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "615c3ff7cefd5d1b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  - [ ] t\n\n  [g]: ./b.md\nb: c\n---\n\n# A\n\nSee [g].\n\n[g]: ./c.md\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c685b20e4a72b644",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "bc28a41cbc85e5a2": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  - [ ] t\nb: c\n---\n\n# A\n\nSee [g].\n\n[g]: ./c.md\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/39247918678e7afb",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "0d429c390c2e62d5": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  - [ ] t\n\n  ```\nb: c\n---\n\n# A\n\nSee [g].\n\n[g]: ./b.md\n\n```\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ec90b16ce795c026",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "47c3a095fef57b86": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  - [ ] t\n\n  ```\n  x\n  ```\nb: c\n---\n\n# A\n\nSee [g].\n\n[g]: ./b.md\n\n```\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3ea1bb88fff67a13",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "bbbd4fa8b985a109": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [t](./b.md)\n\n  ```\nb: c\n---\n\n# A\n\n[bad](./b.md)\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3f4c740cfa48cb3b",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "c472c51b44f5bab6": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [t](./b.md)\n\n  ```\n  x\n  ```\nb: c\n---\n\n# A\n\n[bad](./b.md)\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/2be397dec37749bd",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "63744a2fdca94cd4": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  - [ ] t\n\n  ```\nb: c\n---\n\n# A\n\nSee [g].\n\n[g]: ./b.md\n\n```\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8d411673965f25a3",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "93a4832605b8458b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: <a href=\"./b.md\">x</a> <a href=\"./b.md\">y</a>\n---\n\n# A\n\n[ok](./b.md)\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b4ddac36c93abe73",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "bc459ec2f0604f1d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\nhomepage: https://example.com\n---\n\n# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/825771152933892e",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1e8193ff02418032": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: <a href=./gone.md title=a/b>x</a>\n---\n\n# A\n\n[ok](./b.md)\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5d9d13d6ee87bfda",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "076f7d1884e3a5a7": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\na: |\n\n  [t](./b.md)\n\n  ```\nb: c\n---\n\n# A\n\n<a href=./gone.md title=a/b>x</a>\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/68b0cf2577661b12",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "86924e9fe62e8cd8": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\ntitle: Doc\ntags: [a, b]\n---\n\n# Doc\n\nSee [g].\n\n[g]: ./b.md\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/fc8ee664e7399a39",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "292d4a19727a",
+   "tests": [
+    "a front-matter block holding a reference defined in the body is read as Markdown (bug 0566) > the reference is examined and its broken target reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "def243b951610c21"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "def243b951610c21"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone.md",
+     "file": "/__eess_text_corpus__/815a0027a436d20d/docs/a.md",
+     "line": 10,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo (the definition of [g])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     7 | \n     8 | [ok](./b.md)\n     9 | \n  > 10 | [g]: ./gone.md\n    11 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "3f56234b4ca3",
+   "tests": [
+    "a front-matter block holding a reference defined in the body is read as Markdown (bug 0566) > a block whose reference is to an external definition stays front matter"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ac34079a235b2263"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ac34079a235b2263"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "503fb0fceb36",
+   "tests": [
+    "a front-matter block holding a reference defined in the body is read as Markdown (bug 0566) > a block whose reference is to an external definition stays front matter"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "62c3e28386f67a68"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "62c3e28386f67a68"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "713c1382858a",
+   "tests": [
+    "a front-matter block holding a reference defined in the body is read as Markdown (bug 0566) > front matter with a list beside an internal link in the body stays front matter"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bea8a068b2d7605c"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "bea8a068b2d7605c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "8138b2d3c96e",
+   "tests": [
+    "a title finding names why the front matter was read as Markdown (bug 0410) > a duplicate key: the YAML error and its line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "24d320eb6897156a"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "24d320eb6897156a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a title",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md",
+     "file": "/__eess_text_corpus__/1c5d74eb57b2849b/docs/a.md",
+     "line": 2,
+     "kind": "violation",
+     "message": "no title: the first heading, \"title: a\ntitle: b\" at line 2, is at depth 2; it is in the line-1 `---` block, read as Markdown, not as front matter, because its YAML does not parse (DUPLICATE_KEY at line 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | ---\n  > 2 | title: a\n    3 | title: b\n    4 | ---\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "1bc0a9b89638",
+   "tests": [
+    "a title finding names why the front matter was read as Markdown (bug 0410) > a task box on a continuation line makes no phantom title, so nothing needs naming"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "da6361f7ea8be74c"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "da6361f7ea8be74c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "4ebcd2721059",
+   "tests": [
+    "a title finding names why the front matter was read as Markdown (bug 0410) > a YAML list shaped like a reference defined in the body: the link and its line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9147fa788bd1045c"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9147fa788bd1045c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a title",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md",
+     "file": "/__eess_text_corpus__/45314a045089fd2f/docs/a.md",
+     "line": 2,
+     "kind": "violation",
+     "message": "no title: the first heading, \"tags: adr\" at line 2, is at depth 2; it is in the line-1 `---` block, read as Markdown, not as front matter, because it holds a link into the repository at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | ---\n  > 2 | tags: [adr]\n    3 | ---\n    4 | \n    5 | # Doc",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "e580bf7e3d18",
+   "tests": [
+    "a title finding names why the front matter was read as Markdown (bug 0410) > a task box past a blank line in the block: the box and its line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "52a07c11ac29615d"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "52a07c11ac29615d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a title",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md",
+     "file": "/__eess_text_corpus__/8c1eb0a1362defe1/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "no title: the first heading, \"b: c\" at line 5, is at depth 2; it is in the line-1 `---` block, read as Markdown, not as front matter, because it holds a task box at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | a: |\n    3 |   - [ ] open\n    4 | \n  > 5 | b: c\n    6 | ---\n    7 | \n    8 | # Doc",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "f88dea3fa719",
+   "tests": [
+    "a title finding names why the front matter was read as Markdown (bug 0410) > a block that is not a mapping, or holds no key, says so"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d4ad8e05ee39edd8"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d4ad8e05ee39edd8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a title",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md",
+     "file": "/__eess_text_corpus__/f59f7a572587b783/docs/a.md",
+     "line": 2,
+     "kind": "violation",
+     "message": "no title: the first heading, \"just text\" at line 2, is at depth 2; it is in the line-1 `---` block, read as Markdown, not as front matter, because it is not a YAML mapping",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | ---\n  > 2 | just text\n    3 | ---\n    4 | \n    5 | # Doc",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "ce2d4cfefebe",
+   "tests": [
+    "a title finding names why the front matter was read as Markdown (bug 0410) > a block that is not a mapping, or holds no key, says so"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b46331ac0d96c1a7"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b46331ac0d96c1a7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a title",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md",
+     "file": "/__eess_text_corpus__/5ba53cd52ad3136f/docs/a.md",
+     "line": 2,
+     "kind": "violation",
+     "message": "no title: the first heading, \"{}\" at line 2, is at depth 2; it is in the line-1 `---` block, read as Markdown, not as front matter, because it holds no key",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | ---\n  > 2 | {}\n    3 | ---\n    4 | \n    5 | # Doc",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "1ca0ab28e662",
+   "tests": [
+    "a title finding names why the front matter was read as Markdown (bug 0410) > a document opening with a byte-order mark names why too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fe5cae05318b61b4"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fe5cae05318b61b4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a title",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md",
+     "file": "/__eess_text_corpus__/c5886b9ab6ff17a0/docs/a.md",
+     "line": 2,
+     "kind": "violation",
+     "message": "no title: the first heading, \"title: a\ntitle: b\" at line 2, is at depth 2; it is in the line-1 `---` block, read as Markdown, not as front matter, because its YAML does not parse (DUPLICATE_KEY at line 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | ﻿---\n  > 2 | title: a\n    3 | title: b\n    4 | ---\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "c55e78a28917",
+   "tests": [
+    "a title finding names why the front matter was read as Markdown (bug 0410) > a heading below the block gets no reason, though the block was read as Markdown"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "65da625f388b1fb1"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "65da625f388b1fb1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a title",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md",
+     "file": "/__eess_text_corpus__/4ddb1a31680cc965/docs/a.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "no title: the first heading, \"Sub\" at line 6, is at depth 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 |   - [ ] open\n    4 | ---\n    5 | \n  > 6 | ## Sub\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "6a4444a7766e",
+   "tests": [
+    "a title finding names why the front matter was read as Markdown (bug 0410) > a heading further into the block, past a blank line, names why too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4689d70d61e92a7d"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4689d70d61e92a7d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a title",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md",
+     "file": "/__eess_text_corpus__/a09db4330ed0fac7/docs/a.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "no title: the first heading, \"tags: adr\" at line 4, is at depth 2; it is in the line-1 `---` block, read as Markdown, not as front matter, because it holds a link into the repository at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | ---\n    2 | title: Doc\n    3 | \n  > 4 | tags: [adr]\n    5 | ---\n    6 | \n    7 | # Doc",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "36d7214fb9fb",
+   "tests": [
+    "a title finding names why the front matter was read as Markdown (bug 0410) > a YAML comment read as the title names why when the title does not match"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6ddf031e8098b94b"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       "Doc"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6ddf031e8098b94b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have the title \"Doc\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md",
+     "file": "/__eess_text_corpus__/cb28e6a3a2ceca41/docs/a.md",
+     "line": 2,
+     "kind": "violation",
+     "message": "the title \"page settings\" (line 2) is not \"Doc\"; it is in the line-1 `---` block, read as Markdown, not as front matter, because it holds a link into the repository at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | ---\n  > 2 | # page settings\n    3 | tags: [adr]\n    4 | ---\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "ee623359704e",
+   "tests": [
+    "a title finding names why the front matter was read as Markdown (bug 0410) > valid front matter gives no title finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cabdf35e6826fe78"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cabdf35e6826fe78"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "de67b06e1027",
+   "tests": [
+    "a definition in a front-matter block, as main reads it (bug 0572) > a label the body also defines: the body’s broken target is reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5d7e368cc6ae53d1"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5d7e368cc6ae53d1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone.md",
+     "file": "/__eess_text_corpus__/ffe6846d9a31c0e6/docs/a.md",
+     "line": 14,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo (the definition of [g])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    11 | \n    12 | See [g].\n    13 | \n  > 14 | [g]: ./gone.md\n    15 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:12",
+     "file": "/__eess_text_corpus__/ffe6846d9a31c0e6/docs/a.md",
+     "line": 12,
+     "kind": "configuration",
+     "message": "the link to \"./b.md\" (the definition of [g] at line 4) is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Move the definition of [g] (line 4) out of the line-1 `---` block, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "78600e74eb3c",
+   "tests": [
+    "a definition in a front-matter block, as main reads it (bug 0572) > a second label the body also defines: the body’s broken target is reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7c3796a501368a3c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "7c3796a501368a3c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone.md",
+     "file": "/__eess_text_corpus__/fb5cfbcd4215cb70/docs/a.md",
+     "line": 16,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo (the definition of [y])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    13 | \n    14 | See [x] and [y].\n    15 | \n  > 16 | [y]: ./gone.md\n    17 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:14",
+     "file": "/__eess_text_corpus__/fb5cfbcd4215cb70/docs/a.md",
+     "line": 14,
+     "kind": "configuration",
+     "message": "the link to \"./b.md\" (the definition of [x] at line 4) is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Move the definition of [x] (line 4) out of the line-1 `---` block, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "34c14e593a8c",
+   "tests": [
+    "a definition in a front-matter block, as main reads it (bug 0572) > a fence opened in the block does not swallow a broken body link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "45567589c8aa90c9"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "45567589c8aa90c9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone.md",
+     "file": "/__eess_text_corpus__/16a4045e786ba635/docs/a.md",
+     "line": 12,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     9 | \n    10 | # A\n    11 | \n  > 12 | [bad](./gone.md)\n    13 | \n    14 | ```\n    15 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:16",
+     "file": "/__eess_text_corpus__/16a4045e786ba635/docs/a.md",
+     "line": 16,
+     "kind": "configuration",
+     "message": "the link to \"./b.md\" (the definition of [x] at line 4) is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Move the definition of [x] (line 4) out of the line-1 `---` block, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "588c365f2cdf",
+   "tests": [
+    "a definition in a front-matter block, as main reads it (bug 0572) > a link whose text holds a block-defined label is still a link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b66089270e38c573"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b66089270e38c573"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./gone.md",
+     "file": "/__eess_text_corpus__/479c9f80418c2c7d/docs/a.md",
+     "line": 12,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     9 | \n    10 | [ok](./b.md)\n    11 | \n  > 12 | [see [x]](./gone.md)\n    13 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:12",
+     "file": "/__eess_text_corpus__/479c9f80418c2c7d/docs/a.md",
+     "line": 12,
+     "kind": "configuration",
+     "message": "the link to \"./b.md\" (the definition of [x] at line 4) is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Move the definition of [x] (line 4) out of the line-1 `---` block, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "ea5a8804e493",
+   "tests": [
+    "a definition in a front-matter block, as main reads it (bug 0572) > ordinary front matter beside a body reference and its body definition stays front matter"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c364d73bdad5913f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c364d73bdad5913f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "17f7dd58d713",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > the 0572 case: a definition in the block that a body reference uses"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4c7e6e0dd92f6e25"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4c7e6e0dd92f6e25"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:12",
+     "file": "/__eess_text_corpus__/f2aed08925725679/docs/a.md",
+     "line": 12,
+     "kind": "configuration",
+     "message": "the link to \"./gone.md\" (the definition of [x] at line 4) is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Move the definition of [x] (line 4) out of the line-1 `---` block, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "7a80d4fa49a3",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > the 0572 case: the definition written as a YAML key"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "43418d6522972e3c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "43418d6522972e3c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:7",
+     "file": "/__eess_text_corpus__/563995b4ea7a780e/docs/a.md",
+     "line": 7,
+     "kind": "configuration",
+     "message": "the link to \"./gone.md\" (the definition of [x] at line 2) is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Move the definition of [x] (line 2) out of the line-1 `---` block, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "cb06cc7f9f95",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > the 0572 case: the block’s definition behind an external body one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6189124336707067"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6189124336707067"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:10",
+     "file": "/__eess_text_corpus__/80fea5684129a2f2/docs/a.md",
+     "line": 10,
+     "kind": "configuration",
+     "message": "the link to \"./gone.md\" (the definition of [g] at line 4) is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Move the definition of [g] (line 4) out of the line-1 `---` block, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "40f13fa200e6",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > the 0610 case: a block read as Markdown for another reason, its body definition shadowed",
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > a shadowed body definition is told which two definitions to choose between"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "19f5838f18fde457"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "19f5838f18fde457"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:14",
+     "file": "/__eess_text_corpus__/3cb6576741dadabc/docs/a.md",
+     "line": 14,
+     "kind": "configuration",
+     "message": "the link to \"./gone.md\" (the definition of [g] at line 16) is a link only where the line-1 `---` block is front matter: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Remove one of the two definitions of [g], the one in the line-1 `---` block (line 6) or the one at line 16, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "647dba2bbb3b",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > the 0610 case: a block read as Markdown for another reason, its body definition shadowed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "17e6263ae6821592"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "17e6263ae6821592"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:12",
+     "file": "/__eess_text_corpus__/119d6c31b2401b9c/docs/a.md",
+     "line": 12,
+     "kind": "configuration",
+     "message": "the link to \"./gone.md\" (the definition of [g] at line 14) is a link only where the line-1 `---` block is front matter: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Remove one of the two definitions of [g], the one in the line-1 `---` block (line 5) or the one at line 14, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "aeec3ac8a63b",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > the 0610 case: a block read as Markdown for another reason, its body definition shadowed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "16aed5e5eadb0a04"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "16aed5e5eadb0a04"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:14",
+     "file": "/__eess_text_corpus__/9555dce131e7ef51/docs/a.md",
+     "line": 14,
+     "kind": "configuration",
+     "message": "the link to \"./gone.md\" (the definition of [g] at line 16) is a link only where the line-1 `---` block is front matter: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Remove one of the two definitions of [g], the one in the line-1 `---` block (line 6) or the one at line 16, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "b09d7c87ae5f",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > the 0611 case: an <a href> in a YAML value; an external one adds nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8d5f5c8bac09bfca"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "8d5f5c8bac09bfca"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:2",
+     "file": "/__eess_text_corpus__/50f340ff86c644eb/docs/a.md",
+     "line": 2,
+     "kind": "configuration",
+     "message": "the link to \"./gone.md\" is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Move the link out of the line-1 `---` block, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "5a313f721730",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > the 0611 case: an <a href> in a YAML value; an external one adds nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b0c8bb7d9686bf53"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b0c8bb7d9686bf53"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "01a06e2d8ff1",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > the 0612 case: a fence, a comment or a <pre> opened in the block does not hide a body link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b098bf035e2a48c1"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b098bf035e2a48c1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:12",
+     "file": "/__eess_text_corpus__/414d8e7234ee3546/docs/a.md",
+     "line": 12,
+     "kind": "configuration",
+     "message": "the link to \"./gone.md\" is a link only where the line-1 `---` block is front matter: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Close in the line-1 `---` block what it opens (a fence, a comment, an HTML element), so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "4cf2d3fc6a1e",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > the 0612 case: a fence, a comment or a <pre> opened in the block does not hide a body link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f1ac2e8ffb47b283"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f1ac2e8ffb47b283"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:12",
+     "file": "/__eess_text_corpus__/adffe0cc7ce31200/docs/a.md",
+     "line": 12,
+     "kind": "configuration",
+     "message": "the link to \"./gone.md\" is a link only where the line-1 `---` block is front matter: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Close in the line-1 `---` block what it opens (a fence, a comment, an HTML element), so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "ed3437def992",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > the 0612 case: a fence, a comment or a <pre> opened in the block does not hide a body link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "33ad0ffac0ff540e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "33ad0ffac0ff540e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:12",
+     "file": "/__eess_text_corpus__/007bef7c0b33bbe1/docs/a.md",
+     "line": 12,
+     "kind": "configuration",
+     "message": "the link to \"./gone.md\" is a link only where the line-1 `---` block is front matter: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Close in the line-1 `---` block what it opens (a fence, a comment, an HTML element), so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "88f6ca6434c8",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > a link one reading holds is no element: a condition cannot pass on it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d6eca3390acc6883"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "link somewhere to b.md"
+        },
+        "sources": {
+         "evaluate": "(ls) => ls.some((l) => l.url === \"./b.md\") ? [] : [{\n\t\t\t\trule: \"x\",\n\t\t\t\telement: \"x\",\n\t\t\t\tfile: \"\",\n\t\t\t\tline: 0,\n\t\t\t\tmessage: \"no link to b.md\"\n\t\t\t}]"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d6eca3390acc6883"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "x",
+     "ruleId": null,
+     "severity": null,
+     "element": "x",
+     "file": null,
+     "line": null,
+     "kind": "violation",
+     "message": "no link to b.md",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:2",
+     "file": "/__eess_text_corpus__/380ba5f0e2d512e0/docs/a.md",
+     "line": 2,
+     "kind": "configuration",
+     "message": "the link to \"./b.md\" is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Move the link out of the line-1 `---` block, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "0777e5a10280",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > it is unsuppressable, and its remedy says how to make the readers agree"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cf991d5d8cbfa60b"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cf991d5d8cbfa60b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:7",
+     "file": "/__eess_text_corpus__/4cf3e2d9631cc690/docs/a.md",
+     "line": 7,
+     "kind": "configuration",
+     "message": "the link to \"./b.md\" (the definition of [x] at line 2) is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Move the definition of [x] (line 2) out of the line-1 `---` block, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "5bf380426f23",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > each remedy, applied, clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b8f5236d9b1e1e1a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b8f5236d9b1e1e1a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:10",
+     "file": "/__eess_text_corpus__/63cc8f4e562773e3/docs/a.md",
+     "line": 10,
+     "kind": "configuration",
+     "message": "the link to \"./b.md\" (the definition of [x] at line 4) is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Move the definition of [x] (line 4) out of the line-1 `---` block, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "8f572367c640",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > each remedy, applied, clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "97c0671c57780131"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "97c0671c57780131"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "43c948532613",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > each remedy, applied, clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9fb47695901e81a9"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9fb47695901e81a9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:2",
+     "file": "/__eess_text_corpus__/dbf70cf925c352b9/docs/a.md",
+     "line": 2,
+     "kind": "configuration",
+     "message": "the link to \"./b.md\" is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Move the link out of the line-1 `---` block, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "9fcd0f38c700",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > each remedy, applied, clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "46723fafc7e18813"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "46723fafc7e18813"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "43eac91dd13e",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > each remedy, applied, clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "615c3ff7cefd5d1b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "615c3ff7cefd5d1b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:12",
+     "file": "/__eess_text_corpus__/c685b20e4a72b644/docs/a.md",
+     "line": 12,
+     "kind": "configuration",
+     "message": "the link to \"./c.md\" (the definition of [g] at line 14) is a link only where the line-1 `---` block is front matter: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Remove one of the two definitions of [g], the one in the line-1 `---` block (line 6) or the one at line 14, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c06389eb9b31",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > each remedy, applied, clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bc28a41cbc85e5a2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "bc28a41cbc85e5a2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "c8c5027b6be6",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > each remedy, applied, clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0d429c390c2e62d5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0d429c390c2e62d5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:12",
+     "file": "/__eess_text_corpus__/ec90b16ce795c026/docs/a.md",
+     "line": 12,
+     "kind": "configuration",
+     "message": "the link to \"./b.md\" (the definition of [g] at line 14) is a link only where the line-1 `---` block is front matter: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Close in the line-1 `---` block what it opens (a fence, a comment, an HTML element), so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "c36ba8d70624",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > each remedy, applied, clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "47c3a095fef57b86"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "47c3a095fef57b86"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "4d7289427333",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > each remedy, applied, clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bbbd4fa8b985a109"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "bbbd4fa8b985a109"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:12",
+     "file": "/__eess_text_corpus__/3f4c740cfa48cb3b/docs/a.md",
+     "line": 12,
+     "kind": "configuration",
+     "message": "the link to \"./b.md\" is a link only where the line-1 `---` block is front matter: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Close in the line-1 `---` block what it opens (a fence, a comment, an HTML element), so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1b4cfa71d643",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > each remedy, applied, clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c472c51b44f5bab6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c472c51b44f5bab6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "0bd967be3f69",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > a swallowed reference is told to close what the block opens, not to remove a definition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "63744a2fdca94cd4"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "63744a2fdca94cd4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:12",
+     "file": "/__eess_text_corpus__/8d411673965f25a3/docs/a.md",
+     "line": 12,
+     "kind": "configuration",
+     "message": "the link to \"./b.md\" (the definition of [g] at line 14) is a link only where the line-1 `---` block is front matter: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Close in the line-1 `---` block what it opens (a fence, a comment, an HTML element), so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "245e6e568da7",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > two links on one line to one URL are one finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "93a4832605b8458b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "93a4832605b8458b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/link-one-reading-holds",
+     "ruleId": "md/link-one-reading-holds",
+     "severity": null,
+     "element": "docs/a.md:2",
+     "file": "/__eess_text_corpus__/b4ddac36c93abe73/docs/a.md",
+     "line": 2,
+     "kind": "configuration",
+     "message": "the link to \"./b.md\" is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) and a reader of the whole document disagree whether it is there, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Move the link out of the line-1 `---` block, so both readers agree.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "8d0a6b214956",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > a URL in a YAML value is no link: a rule over all links still examines nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bc459ec2f0604f1d"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "bc459ec2f0604f1d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "53cec47ad3f2",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > an unread HTML link in a YAML value, or in a swallowed body, is reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1e8193ff02418032"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1e8193ff02418032"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/a.md:2",
+     "file": "/__eess_text_corpus__/5d9d13d6ee87bfda/docs/a.md",
+     "line": 2,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "bec46edfe983",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > an unread HTML link in a YAML value, or in a swallowed body, is reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "076f7d1884e3a5a7"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "076f7d1884e3a5a7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/a.md:12",
+     "file": "/__eess_text_corpus__/68b0cf2577661b12/docs/a.md",
+     "line": 12,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "452d34ac6b34",
+   "tests": [
+    "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > ordinary front matter adds nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "86924e9fe62e8cd8"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "86924e9fe62e8cd8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  }
+ ]
+}

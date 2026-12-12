@@ -1,0 +1,119 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__security-functions.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "ed4e6e530487",
+      "rulesFile": "// eess-ts rule case integration__security-functions#ed4e6e530487, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoEval } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/security-functions.ts\")\n    .should()\n    .satisfy(functionNoEval()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/security-functions.ts\\\" should not contain call to 'eval'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"evaluateCode\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts\",\n      \"line\": 6,\n      \"kind\": \"violation\",\n      \"message\": \"evaluateCode contains call to 'eval' at line 7\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1011a58c3103",
+      "rulesFile": "// eess-ts rule case integration__security-functions#1011a58c3103, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoEval } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/security-functions.ts\")\n    .and()\n    .haveNameMatching(new RegExp(\"^cleanFunction$\", \"\"))\n    .should()\n    .satisfy(functionNoEval()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a3299d53c6da",
+      "rulesFile": "// eess-ts rule case integration__security-functions#a3299d53c6da, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoFunctionConstructor } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/security-functions.ts\")\n    .should()\n    .satisfy(functionNoFunctionConstructor()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/security-functions.ts\\\" should not contain Function constructor\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"createDynamic\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts\",\n      \"line\": 10,\n      \"kind\": \"violation\",\n      \"message\": \"createDynamic contains Function constructor at line 11\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "63b9fee5c77b",
+      "rulesFile": "// eess-ts rule case integration__security-functions#63b9fee5c77b, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoProcessEnv } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/security-functions.ts\")\n    .should()\n    .satisfy(functionNoProcessEnv()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/security-functions.ts\\\" should not contain access to 'process.env'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"readEnv\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts\",\n      \"line\": 14,\n      \"kind\": \"violation\",\n      \"message\": \"readEnv contains access to 'process.env' at line 15\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1f81fa3b91a0",
+      "rulesFile": "// eess-ts rule case integration__security-functions#1f81fa3b91a0, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoProcessEnv } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/security-functions.ts\")\n    .and()\n    .haveNameMatching(new RegExp(\"^cleanFunction$\", \"\"))\n    .should()\n    .satisfy(functionNoProcessEnv()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e29d0bc13f8c",
+      "rulesFile": "// eess-ts rule case integration__security-functions#e29d0bc13f8c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoConsoleLog } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/security-functions.ts\")\n    .should()\n    .satisfy(functionNoConsoleLog()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/security-functions.ts\\\" should not contain call to 'console.log'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"logMessage\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts\",\n      \"line\": 18,\n      \"kind\": \"violation\",\n      \"message\": \"logMessage contains call to 'console.log' at line 19\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "8894b8364e8f",
+      "rulesFile": "// eess-ts rule case integration__security-functions#8894b8364e8f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoConsole } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/security-functions.ts\")\n    .and()\n    .haveNameMatching(new RegExp(\"^(warnUser|debugInfo)$\", \"\"))\n    .should()\n    .satisfy(functionNoConsole()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/security-functions.ts\\\" and have name matching /^(warnUser|debugInfo)$/ should not contain access matching /^console\\\\./\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"warnUser\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts\",\n      \"line\": 22,\n      \"kind\": \"violation\",\n      \"message\": \"warnUser contains access matching /^console\\\\./ at line 23\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that reside in file matching \\\"**/security-functions.ts\\\" and have name matching /^(warnUser|debugInfo)$/ should not contain access matching /^console\\\\./\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"debugInfo\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts\",\n      \"line\": 26,\n      \"kind\": \"violation\",\n      \"message\": \"debugInfo contains access matching /^console\\\\./ at line 27\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "71faa860c93c",
+      "rulesFile": "// eess-ts rule case integration__security-functions#71faa860c93c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoConsole } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/security-functions.ts\")\n    .and()\n    .haveNameMatching(new RegExp(\"^cleanFunction$\", \"\"))\n    .should()\n    .satisfy(functionNoConsole()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "af8c09ee0ff9",
+      "rulesFile": "// eess-ts rule case integration__security-functions#af8c09ee0ff9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoJsonParse } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/security-functions.ts\")\n    .should()\n    .satisfy(functionNoJsonParse()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/security-functions.ts\\\" should not contain call to 'JSON.parse'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parsePayload\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/rules/src/security-functions.ts\",\n      \"line\": 30,\n      \"kind\": \"violation\",\n      \"message\": \"parsePayload contains call to 'JSON.parse' at line 31\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "8c0568375735",
+      "rulesFile": "// eess-ts rule case integration__security-functions#8c0568375735, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoJsonParse } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/security-functions.ts\")\n    .and()\n    .haveNameMatching(new RegExp(\"^cleanFunction$\", \"\"))\n    .should()\n    .satisfy(functionNoJsonParse()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

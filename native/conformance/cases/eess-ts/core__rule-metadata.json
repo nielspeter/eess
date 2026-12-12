@@ -1,0 +1,969 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/rule-metadata.test.ts",
+ "projects": {
+  "5f08b29e5f2ae498": {
+   "tsconfigPath": "/stub/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./a.ts",
+     "./b.ts"
+    ]
+   },
+   "files": {
+    "/stub/a.ts": "export const a = 1\n",
+    "/stub/b.ts": "export const b = 2\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/stub/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "b3e861d94d37",
+   "tests": [
+    "RuleMetadata > .rule() attaches metadata and passes it to violations"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "test/rule-id",
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `violation in ${el.name}`,\n\t\t\tbecause: context.because,\n\t\t\tsuggestion: context.suggestion,\n\t\t\tdocs: context.docs\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/rule-id",
+        "because": "test reason",
+        "suggestion": "do something else",
+        "docs": "https://example.com/docs"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails",
+     "ruleId": "test/rule-id",
+     "severity": "error",
+     "element": "ServiceA",
+     "file": "<EESS>/packages/ts/src/a.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violation in ServiceA",
+     "because": "test reason",
+     "suggestion": "do something else",
+     "docs": "https://example.com/docs",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails",
+     "ruleId": "test/rule-id",
+     "severity": "error",
+     "element": "ServiceB",
+     "file": "<EESS>/packages/ts/src/b.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "violation in ServiceB",
+     "because": "test reason",
+     "suggestion": "do something else",
+     "docs": "https://example.com/docs",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: test/rule-id — should always fails\n\n  violation in ServiceA\n  src/a.ts:5 — ServiceA\n  Why: test reason\n  Fix: do something else\n  Docs: https://example.com/docs\n\nArchitecture Violation [2 of 2]\n\n  Rule: test/rule-id — should always fails\n\n  violation in ServiceB\n  src/b.ts:10 — ServiceB\n  Why: test reason\n  Fix: do something else\n  Docs: https://example.com/docs\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: test/rule-id — should always fails\n\n  violation in ServiceA\n  src/a.ts:5 — ServiceA\n  Why: test reason\n  Fix: do something else\n  Docs: https://example.com/docs\n\nArchitecture Violation [2 of 2]\n\n  Rule: test/rule-id — should always fails\n\n  violation in ServiceB\n  src/b.ts:10 — ServiceB\n  Why: test reason\n  Fix: do something else\n  Docs: https://example.com/docs\n"
+     ],
+     "tests": [
+      "RuleMetadata > .rule() attaches metadata and passes it to violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleMetadata > .rule() attaches metadata and passes it to violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "59ca40ca7408",
+   "tests": [
+    "RuleMetadata > .rule({ because }) sets the reason (same as .because())"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `violation in ${el.name}`,\n\t\t\tbecause: context.because,\n\t\t\tsuggestion: context.suggestion,\n\t\t\tdocs: context.docs\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "because": "typed errors required"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceA",
+     "file": "<EESS>/packages/ts/src/a.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violation in ServiceA",
+     "because": "typed errors required",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceB",
+     "file": "<EESS>/packages/ts/src/b.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "violation in ServiceB",
+     "because": "typed errors required",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: should always fails\n\n  violation in ServiceA\n  src/a.ts:5 — ServiceA\n  Why: typed errors required\n\nArchitecture Violation [2 of 2]\n\n  Rule: should always fails\n\n  violation in ServiceB\n  src/b.ts:10 — ServiceB\n  Why: typed errors required\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: should always fails\n\n  violation in ServiceA\n  src/a.ts:5 — ServiceA\n  Why: typed errors required\n\nArchitecture Violation [2 of 2]\n\n  Rule: should always fails\n\n  violation in ServiceB\n  src/b.ts:10 — ServiceB\n  Why: typed errors required\n"
+     ],
+     "tests": [
+      "RuleMetadata > .rule({ because }) sets the reason (same as .because())"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleMetadata > .rule({ because }) sets the reason (same as .because())": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "917285af02eb",
+   "tests": [
+    "RuleMetadata > .because() still works alone without .rule()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `violation in ${el.name}`,\n\t\t\tbecause: context.because,\n\t\t\tsuggestion: context.suggestion,\n\t\t\tdocs: context.docs\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "legacy reason"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceA",
+     "file": "<EESS>/packages/ts/src/a.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violation in ServiceA",
+     "because": "legacy reason",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceB",
+     "file": "<EESS>/packages/ts/src/b.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "violation in ServiceB",
+     "because": "legacy reason",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: should always fails\n\n  violation in ServiceA\n  src/a.ts:5 — ServiceA\n  Why: legacy reason\n\nArchitecture Violation [2 of 2]\n\n  Rule: should always fails\n\n  violation in ServiceB\n  src/b.ts:10 — ServiceB\n  Why: legacy reason\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: should always fails\n\n  violation in ServiceA\n  src/a.ts:5 — ServiceA\n  Why: legacy reason\n\nArchitecture Violation [2 of 2]\n\n  Rule: should always fails\n\n  violation in ServiceB\n  src/b.ts:10 — ServiceB\n  Why: legacy reason\n"
+     ],
+     "tests": [
+      "RuleMetadata > .because() still works alone without .rule()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleMetadata > .because() still works alone without .rule()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d7e5d87e1427",
+   "tests": [
+    "RuleMetadata > ArchViolation has ruleId and docs populated from context"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "ctx/rule",
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `violation in ${el.name}`,\n\t\t\tbecause: context.because,\n\t\t\tsuggestion: context.suggestion,\n\t\t\tdocs: context.docs\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "ctx/rule",
+        "docs": "https://example.com/rule"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails",
+     "ruleId": "ctx/rule",
+     "severity": "error",
+     "element": "ServiceA",
+     "file": "<EESS>/packages/ts/src/a.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violation in ServiceA",
+     "because": null,
+     "suggestion": null,
+     "docs": "https://example.com/rule",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails",
+     "ruleId": "ctx/rule",
+     "severity": "error",
+     "element": "ServiceB",
+     "file": "<EESS>/packages/ts/src/b.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "violation in ServiceB",
+     "because": null,
+     "suggestion": null,
+     "docs": "https://example.com/rule",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: ctx/rule — should always fails\n\n  violation in ServiceA\n  src/a.ts:5 — ServiceA\n  Docs: https://example.com/rule\n\nArchitecture Violation [2 of 2]\n\n  Rule: ctx/rule — should always fails\n\n  violation in ServiceB\n  src/b.ts:10 — ServiceB\n  Docs: https://example.com/rule\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: ctx/rule — should always fails\n\n  violation in ServiceA\n  src/a.ts:5 — ServiceA\n  Docs: https://example.com/rule\n\nArchitecture Violation [2 of 2]\n\n  Rule: ctx/rule — should always fails\n\n  violation in ServiceB\n  src/b.ts:10 — ServiceB\n  Docs: https://example.com/rule\n"
+     ],
+     "tests": [
+      "RuleMetadata > ArchViolation has ruleId and docs populated from context"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleMetadata > ArchViolation has ruleId and docs populated from context": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a52229faa667",
+   "tests": [
+    "RuleMetadata > named selections preserve metadata via fork()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "fork/test",
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "fork/test",
+        "because": "fork reason",
+        "suggestion": "fork suggestion",
+        "docs": "https://example.com/fork"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `violation in ${el.name}`,\n\t\t\tbecause: context.because,\n\t\t\tsuggestion: context.suggestion,\n\t\t\tdocs: context.docs\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /Service/ should always fails",
+     "ruleId": "fork/test",
+     "severity": "error",
+     "element": "ServiceA",
+     "file": "<EESS>/packages/ts/src/a.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violation in ServiceA",
+     "because": "fork reason",
+     "suggestion": "fork suggestion",
+     "docs": "https://example.com/fork",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that name matches /Service/ should always fails",
+     "ruleId": "fork/test",
+     "severity": "error",
+     "element": "ServiceB",
+     "file": "<EESS>/packages/ts/src/b.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "violation in ServiceB",
+     "because": "fork reason",
+     "suggestion": "fork suggestion",
+     "docs": "https://example.com/fork",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: fork/test — that name matches /Service/ should always fails\n\n  violation in ServiceA\n  src/a.ts:5 — ServiceA\n  Why: fork reason\n  Fix: fork suggestion\n  Docs: https://example.com/fork\n\nArchitecture Violation [2 of 2]\n\n  Rule: fork/test — that name matches /Service/ should always fails\n\n  violation in ServiceB\n  src/b.ts:10 — ServiceB\n  Why: fork reason\n  Fix: fork suggestion\n  Docs: https://example.com/fork\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: fork/test — that name matches /Service/ should always fails\n\n  violation in ServiceA\n  src/a.ts:5 — ServiceA\n  Why: fork reason\n  Fix: fork suggestion\n  Docs: https://example.com/fork\n\nArchitecture Violation [2 of 2]\n\n  Rule: fork/test — that name matches /Service/ should always fails\n\n  violation in ServiceB\n  src/b.ts:10 — ServiceB\n  Why: fork reason\n  Fix: fork suggestion\n  Docs: https://example.com/fork\n"
+     ],
+     "tests": [
+      "RuleMetadata > named selections preserve metadata via fork()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleMetadata > named selections preserve metadata via fork()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6f9ee1f392e6",
+   "tests": [
+    "RuleMetadata > named selections preserve metadata via fork()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "fork/test",
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "fork/test",
+        "because": "fork reason",
+        "suggestion": "fork suggestion",
+        "docs": "https://example.com/fork"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always passes",
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "RuleMetadata > named selections preserve metadata via fork()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleMetadata > named selections preserve metadata via fork()": 1
+     }
+    }
+   ]
+  }
+ ]
+}

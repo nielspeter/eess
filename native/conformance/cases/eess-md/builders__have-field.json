@@ -1,0 +1,2518 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/have-field.test.ts",
+ "corpora": {
+  "00219324e241c632": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-FswVJl",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-FswVJl",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\nStatus: open\n\n**Status:** fixed\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "b5bf1b242311120b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-yPmwJ5",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-yPmwJ5",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** open\n\n## Status: fixed\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "ed8c4ce1d2e4cd04": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Vs8AQ5",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Vs8AQ5",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** open\n**Status:** open\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "aeb0de557f729135": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-woy859",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-woy859",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\nStatus: open\n\nStatus: shut\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "edabcedad2e8647c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-LL9ZIR",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-LL9ZIR",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**State:** open\n**Severity:** High\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "f34d80cc1ed6bad3": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-gO3daB",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-gO3daB",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** ✅\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "e2604a613338df77": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-lMGq9c",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-lMGq9c",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# Plan\n\n**Status:** open\n\n## Feedback\n\n- **Status:** open.\n- **Status:** fixed.\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "096d718e8da329d5": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-OMKpg4",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-OMKpg4",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n## Notes\n\n## Status: fixed\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "2b9622268bbbf038": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Pox6PW",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Pox6PW",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** Shipped\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "300a3d1032987f48": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Vcmnt1",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Vcmnt1",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status: open**\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "fc98b54abd0a169a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-fflVIY",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-fflVIY",
+   "documents": [
+    {
+     "relPath": "README.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/fixed.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/open.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/twice.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/unread.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "README.md": "# R\n\n**Status:** a\n**Status:** b\n",
+    "bugs/fixed.md": "# A\n\n**Status:** fixed\n",
+    "bugs/open.md": "# B\n\n**Status:** open\n",
+    "bugs/twice.md": "# C\n\n**Status:** fixed\n**Status:** open\n",
+    "bugs/unread.md": "# D\n\n**Status: fixed**\n"
+   },
+   "fileIndex": [
+    "README.md",
+    "bugs/fixed.md",
+    "bugs/open.md",
+    "bugs/twice.md",
+    "bugs/unread.md"
+   ]
+  },
+  "d7548dadf9a34a05": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-QM7neN",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-QM7neN",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** a\n**Status:** b\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "f0c8f0f1ad58fd63": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-sMWBLW",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-sMWBLW",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** open\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "c8701ba6bae365fc": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Wd1g14",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Wd1g14",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n```\n**Status:** fixed\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "7aef29351f7cebbb": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-cGguCh",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-cGguCh",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\nStatus: open\n\n**Status:** fixed\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "f8e3e93047edd14a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-e4U7WS",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-e4U7WS",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\nStatus: open\n\n**Status:** fixed\n\n**Status: shut**\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "a3d83ef628973546": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-pdq1NI",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-pdq1NI",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** fixed\n**State:** a\n**State:** b\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "a2737a5b030c44eb": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-NkC3EC",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-NkC3EC",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** fixed, open\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "66b9755d9a5a58df": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-DElfUW",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-DElfUW",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\nStatus: fixed\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "3b2d09f4309fb033": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-KuNCxp",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-KuNCxp",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n```\n**Status: fixed**\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "06a3b7740497c9b4": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-nnaqvH",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-nnaqvH",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\nSome prose.\n\n    **Status:** fixed\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "30cbd8b70a15",
+   "tests": [
+    "the resolver (plan 0469) > a structured field beats an earlier plain one, and the disagreeing prose is reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "00219324e241c632"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "plain"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "00219324e241c632"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-FswVJl/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "prose says Status 'open', but the field at line 5 says 'fixed'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "6bcb27ab6476",
+   "tests": [
+    "the resolver (plan 0469) > two structured occurrences conflict, agreeing or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b5bf1b242311120b"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b5bf1b242311120b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3,5",
+     "file": "/tmp/eess-md-tree-yPmwJ5/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "Status is given twice (line 3 'open', line 5 'fixed'); keep one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "553f2047b61a",
+   "tests": [
+    "the resolver (plan 0469) > two structured occurrences conflict, agreeing or not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ed8c4ce1d2e4cd04"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ed8c4ce1d2e4cd04"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3,4",
+     "file": "/tmp/eess-md-tree-Vs8AQ5/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "Status is given twice (line 3 'open', line 4 'open'); keep one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "9362cdaed2f6",
+   "tests": [
+    "the resolver (plan 0469) > several agreeing plain occurrences resolve; disagreeing ones conflict"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "aeb0de557f729135"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "plain"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "aeb0de557f729135"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3,5",
+     "file": "/tmp/eess-md-tree-woy859/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "Status is given twice (line 3 'open', line 5 'shut'); keep one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "9983f47e1e80",
+   "tests": [
+    "the resolver (plan 0469) > no occurrence: no field, naming the labels the document does carry"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "edabcedad2e8647c"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "edabcedad2e8647c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md",
+     "file": "/tmp/eess-md-tree-LL9ZIR/bugs/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no Status field (read as bold, heading); its labels: State, Severity",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "9ab26ef46e8e",
+   "tests": [
+    "the resolver (plan 0469) > an empty value is unreadable, not present"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f34d80cc1ed6bad3"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f34d80cc1ed6bad3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-gO3daB/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "Status at line 3 has no value this rule can read",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "cdff20f5ba32",
+   "tests": [
+    "the header region (plan 0469) > without the region the register is a conflict"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e2604a613338df77"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e2604a613338df77"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3,7,8",
+     "file": "/tmp/eess-md-tree-lMGq9c/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "Status is given 3 times (line 3 'open', line 7 'open.', line 8 'fixed.'); keep one",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "ca3375b9e744",
+   "tests": [
+    "the header region (plan 0469) > a value only below the header is reported as outside the region, in either position"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "096d718e8da329d5"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "096d718e8da329d5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:5",
+     "file": "/tmp/eess-md-tree-OMKpg4/bugs/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "Status at line 5 is outside the header (region: 'header'); move it into the header, or drop the region",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1c4c1e1de091",
+   "tests": [
+    "the header region (plan 0469) > a value only below the header is reported as outside the region, in either position"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "096d718e8da329d5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Notes"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "096d718e8da329d5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a Status field should have section \"Notes\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:5",
+     "file": "/tmp/eess-md-tree-OMKpg4/bugs/b.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "Status at line 5 is outside the header (region: 'header'); move it into the header, or drop the region",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "d33ef770106f",
+   "tests": [
+    "the condition reports each cause word for word, one per document (plan 0469) > a value outside oneOf"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2b9622268bbbf038"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ],
+        "oneOf": {
+         "regex": "open|fixed",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "2b9622268bbbf038"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field matching /open|fixed/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-Pox6PW/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "'Shipped' (Status, line 3) does not match /open|fixed/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "f59c242c34e8",
+   "tests": [
+    "the condition reports each cause word for word, one per document (plan 0469) > a label in a form the rule does not read replaces \"no field\""
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "300a3d1032987f48"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "300a3d1032987f48"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-Vcmnt1/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "found `**Status: open**` at line 3, in a form this rule does not read (bold-line); add 'bold-line' to forms, or rewrite the line",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "d83b51593a09",
+   "tests": [
+    "the predicate (plan 0469) > selects only the allowed documents; reports the unreadable ones; is silent on an open bug and on a README"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fc98b54abd0a169a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in bugs"
+        },
+        "sources": {
+         "test": "(d) => d.relPath.startsWith(\"bugs/\")"
+        }
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ],
+        "oneOf": {
+         "regex": "fixed",
+         "flags": "i"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Verification"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fc98b54abd0a169a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in bugs and have a Status field matching /fixed/i should have section \"Verification\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/fixed.md",
+     "file": "/tmp/eess-md-tree-fflVIY/bugs/fixed.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Verification\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # A\n    2 | \n    3 | **Status:** fixed\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that in bugs and have a Status field matching /fixed/i should have section \"Verification\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/twice.md:3,4",
+     "file": "/tmp/eess-md-tree-fflVIY/bugs/twice.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'fixed', line 4 'open'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that in bugs and have a Status field matching /fixed/i should have section \"Verification\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/unread.md:3",
+     "file": "/tmp/eess-md-tree-fflVIY/bugs/unread.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "found `**Status: fixed**` at line 3, in a form this rule does not read (bold-line); add 'bold-line' to forms, or rewrite the line",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "5e2dffb86b0f",
+   "tests": [
+    "the predicate (plan 0469) > the same spec in both positions gives one finding per cause"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d7548dadf9a34a05"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d7548dadf9a34a05"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a Status field should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3,4",
+     "file": "/tmp/eess-md-tree-QM7neN/bugs/b.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'a', line 4 'b'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "fbee7f11b876",
+   "tests": [
+    "the predicate (plan 0469) > a selector that keeps nothing gives the kernel its zero-examined finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f0c8f0f1ad58fd63"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ],
+        "oneOf": {
+         "regex": "fixed",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "X"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f0c8f0f1ad58fd63"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a Status field matching /fixed/ should have section \"X\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "that have a Status field matching /fixed/ should have section \"X\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "2031681364f8",
+   "tests": [
+    "the review round (plan 0469) > a value after a code fence that never closes is reported, in either position, not taken as absent"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c8701ba6bae365fc"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c8701ba6bae365fc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:4",
+     "file": "/tmp/eess-md-tree-Wd1g14/bugs/b.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "Status at line 4 follows a code fence that never closes; close the fence",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "7b40380af6b9",
+   "tests": [
+    "the review round (plan 0469) > a value after a code fence that never closes is reported, in either position, not taken as absent"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c8701ba6bae365fc"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "X"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c8701ba6bae365fc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a Status field should have section \"X\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:4",
+     "file": "/tmp/eess-md-tree-Wd1g14/bugs/b.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "Status at line 4 follows a code fence that never closes; close the fence",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "18e7f23c24ce",
+   "tests": [
+    "the review round (plan 0469) > the same spec in both positions gives one finding for a selected document with disagreeing prose"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7aef29351f7cebbb"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "plain"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "plain"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7aef29351f7cebbb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a Status field should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-cGguCh/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "prose says Status 'open', but the field at line 5 says 'fixed'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "2aeded2ee1c7",
+   "tests": [
+    "the review round (plan 0469) > a resolved value beside disagreeing prose is decided: kept by the selector, reported by the condition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f8e3e93047edd14a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "plain"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "X"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f8e3e93047edd14a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a Status field should have section \"X\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md",
+     "file": "/tmp/eess-md-tree-e4U7WS/bugs/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"X\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # B\n    2 | \n    3 | Status: open\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "37bb50c38e77",
+   "tests": [
+    "the review round (plan 0469) > a resolved value beside disagreeing prose is decided: kept by the selector, reported by the condition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f8e3e93047edd14a"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "plain"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f8e3e93047edd14a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-e4U7WS/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "prose says Status 'open', but the field at line 5 says 'fixed'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:7",
+     "file": "/tmp/eess-md-tree-e4U7WS/bugs/b.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "found `**Status: shut**` at line 7, in a form this rule does not read (bold-line); add 'bold-line' to forms, or rewrite the line",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "836e717dc190",
+   "tests": [
+    "the review round (plan 0469) > two rules forked from one base do not share their haveField specs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a3d83ef628973546"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "X"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a3d83ef628973546"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a Status field should have section \"X\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md",
+     "file": "/tmp/eess-md-tree-pdq1NI/bugs/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"X\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # B\n    2 | \n    3 | **Status:** fixed\n    4 | **State:** a",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "7d5f57d6cf7f",
+   "tests": [
+    "the review round (plan 0469) > two rules forked from one base do not share their haveField specs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a3d83ef628973546"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "State",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "X"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a3d83ef628973546"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a State field should have section \"X\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:4,5",
+     "file": "/tmp/eess-md-tree-pdq1NI/bugs/b.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "State is given twice (line 4 'a', line 5 'b'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "c5068b35913b",
+   "tests": [
+    "the review round (plan 0469) > with split and oneOf, a field is allowed only when every value is"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a2737a5b030c44eb"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "split"
+        ],
+        "data": {
+         "label": "Status",
+         "forms": [
+          "bold",
+          "heading"
+         ],
+         "oneOf": {
+          "regex": "fixed",
+          "flags": ""
+         }
+        },
+        "sources": {
+         "split": "(v) => v.split(\",\").map((x) => x.trim())"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a2737a5b030c44eb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field matching /fixed/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-NkC3EC/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "'open' (Status, line 3) does not match /fixed/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "2ccd2bcfca54",
+   "tests": [
+    "the review round (plan 0469) > a plain line the rule does not read is named in the no-field finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "66b9755d9a5a58df"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "66b9755d9a5a58df"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md",
+     "file": "/tmp/eess-md-tree-DElfUW/bugs/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no Status field (read as bold); line 3 has `Status: fixed`, a plain line this rule does not read: add 'plain' to forms, or write it as `**Status:** v`",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "4d335f790694",
+   "tests": [
+    "the review round (plan 0469) > a label in an unread form after an unclosed fence is reported, not dropped"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3b2d09f4309fb033"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "X"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3b2d09f4309fb033"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a Status field should have section \"X\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:4",
+     "file": "/tmp/eess-md-tree-KuNCxp/bugs/b.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "Status at line 4 follows a code fence that never closes; close the fence",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "dd73f4d9c460",
+   "tests": [
+    "the review round (plan 0469) > a value in an indented code block names the indented block, not a fence"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "06a3b7740497c9b4"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveField",
+      "args": [
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "06a3b7740497c9b4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a Status field",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:5",
+     "file": "/tmp/eess-md-tree-nnaqvH/bugs/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "Status at line 5 sits in an indented code block (four spaces or a tab); unindent it",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  }
+ ]
+}

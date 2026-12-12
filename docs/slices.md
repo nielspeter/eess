@@ -54,6 +54,8 @@ slices(p)
   .check()
 ```
 
+A file belongs to one slice: the first whose glob matches it. Globs that overlap (`all: 'src/**'` beside `inner: 'src/a/b/**'`) would hide the shared files from every later slice, so a rule over those slices fails with a configuration finding naming each pair of slices, their globs and a file both match, whatever the order of the keys. Make the globs disjoint: narrow the broader one (`src/!(a)/**` leaves a folder out) or merge the two slices.
+
 ## Conditions
 
 ### `beFreeOfCycles()`

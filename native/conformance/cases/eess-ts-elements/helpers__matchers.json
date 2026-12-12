@@ -1,0 +1,665 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/helpers/matchers.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "ea6a57921742",
+   "tests": [
+    "ExpressionMatcher helpers > call() > matches parseInt CallExpression with exact string"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "call",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "parseInt"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "CallExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 279,
+      "end": 305,
+      "line": 7
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "06b2b3dd06ee",
+   "tests": [
+    "ExpressionMatcher helpers > call() > rejects non-matching call name"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "call",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "parseFloat"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "CallExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 279,
+      "end": 305,
+      "line": 7
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "aae02e6ee956",
+   "tests": [
+    "ExpressionMatcher helpers > call() > matches this.normalizeCount with exact string"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "call",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "this.normalizeCount"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "CallExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 194,
+      "end": 221,
+      "line": 6
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "fb8b9dd56317",
+   "tests": [
+    "ExpressionMatcher helpers > call() > normalizes optional chaining: this?.normalizeCount matches this.normalizeCount"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "call",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "this.normalizeCount"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "CallExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "start": 265,
+      "end": 293,
+      "line": 7
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "df74998ff17d",
+   "tests": [
+    "ExpressionMatcher helpers > call() > matches with regex"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "call",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "CallExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 279,
+      "end": 305,
+      "line": 7
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "8c6b3a43454e",
+   "tests": [
+    "ExpressionMatcher helpers > call() > regex does not match unrelated call"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "call",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "CallExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 194,
+      "end": 221,
+      "line": 6
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "a0da7ad4986d",
+   "tests": [
+    "ExpressionMatcher helpers > call() > does not match NewExpression nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "call",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Error"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "NewExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 470,
+      "end": 508,
+      "line": 14
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "f699bc38f553",
+   "tests": [
+    "ExpressionMatcher helpers > newExpr() > matches new Error with exact string"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "newExpr",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Error"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "NewExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 470,
+      "end": 508,
+      "line": 14
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "d73589a44923",
+   "tests": [
+    "ExpressionMatcher helpers > newExpr() > distinguishes Error from DomainError"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "newExpr",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Error"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "NewExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 320,
+      "end": 362,
+      "line": 12
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "a7c249ebbd40",
+   "tests": [
+    "ExpressionMatcher helpers > newExpr() > distinguishes Error from DomainError"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "newExpr",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "DomainError"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "NewExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 320,
+      "end": 362,
+      "line": 12
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "3f551713b1b5",
+   "tests": [
+    "ExpressionMatcher helpers > newExpr() > matches with regex"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "newExpr",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "Error$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "NewExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 320,
+      "end": 362,
+      "line": 12
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "289c415ebd50",
+   "tests": [
+    "ExpressionMatcher helpers > newExpr() > does not match CallExpression nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "newExpr",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "parseInt"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "CallExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 279,
+      "end": 305,
+      "line": 7
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  }
+ ]
+}

@@ -12,7 +12,12 @@
 
 ## Symptom
 
-`citedItTitles` (`packages/crossvalidate/src/it-title.ts:117`) extracts a title only between
+At the native cutover citations are extracted by eess-crossvalidate-native
+(crates/eess-crossvalidate-native/src/it_title.rs `cited_it_titles`, about line 57), only between
+matching delimiters as stock 8595143's citedItTitles did; packages/crossvalidate/src/it-title.ts is
+gone. The unconsumed-it( report goes there.
+
+`citedItTitles` (`packages/crossvalidate/src/it-title.ts` line 117 at 8595143) extracts a title only between
 matching delimiters, so `` `it('foo")` `` and an unterminated `` `it('foo` `` yield no
 citation at all. Until
 [0111](./fixed/0111-md-adr-citations-resolve-by-prefix.md), `eess-md`'s extractor closed a

@@ -1,0 +1,24 @@
+{
+ "schema": "eess-kernel-retired/1",
+ "note": "Functions whose recorded calls are no longer replayed one by one, with why and what replays them instead. A case is retired when its function is listed here and every test that made it is in `testFile`; it is counted, not judged and not declined. Recorded answers stay as recorded.",
+ "functions": {
+  "combineGlobs": {
+   "reason": "the calls are the enumerated pool of packages/ts/tests/core/glob-evaluator-soundness.test.ts, recorded call by call: they pin how the JavaScript builder is called, not behaviour",
+   "replacedBy": "cases/eess-ts/pools/glob-evaluator-soundness.json, replayed by crates/eess-ts-native/tests/glob_soundness.rs: the native construction rule against eess's tree, soundness and completeness of the native evaluator over the same pool",
+   "finding": "work/findings/closed/0021-glob-soundness-not-proven-natively.md",
+   "testFile": "packages/ts/tests/core/glob-evaluator-soundness.test.ts"
+  },
+  "negateGlobs": {
+   "reason": "the calls are the enumerated pool of packages/ts/tests/core/glob-evaluator-soundness.test.ts, recorded call by call: they pin how the JavaScript builder is called, not behaviour",
+   "replacedBy": "cases/eess-ts/pools/glob-evaluator-soundness.json, replayed by crates/eess-ts-native/tests/glob_soundness.rs",
+   "finding": "work/findings/closed/0021-glob-soundness-not-proven-natively.md",
+   "testFile": "packages/ts/tests/core/glob-evaluator-soundness.test.ts"
+  },
+  "globNode": {
+   "reason": "the calls are the leaves of the enumerated pool of packages/ts/tests/core/glob-evaluator-soundness.test.ts",
+   "replacedBy": "cases/eess-ts/pools/glob-evaluator-soundness.json, replayed by crates/eess-ts-native/tests/glob_soundness.rs",
+   "finding": "work/findings/closed/0021-glob-soundness-not-proven-natively.md",
+   "testFile": "packages/ts/tests/core/glob-evaluator-soundness.test.ts"
+  }
+ }
+}

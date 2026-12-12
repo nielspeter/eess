@@ -42,7 +42,9 @@ the eight above rather than merely one more:
 
 - it is **adopter-visible and shipped as a breaking change**, so it is part of the tool's glob language
   rather than an internal reading rule;
-- **13 files under `packages/ts/src/` cite `0339`** for that rule (26 mentions, measured 2026-09-26), and the only statement of it is in
+- **at the native cutover 3 files under `packages/ts/src/` cite `0339`** for that rule
+  (predicates/identity.ts, presets/boundaries.ts, core/project-relative.ts), because the glob
+  views are applied by eess-ts-native, and the only statement of it is in
   `work/bugs/fixed/`, which `scripts/check-corpus.mjs:159` freezes — the residual at the bottom of this
   record, now with live code depending on it;
 - the rule had already been extended five times before anyone wrote it down, and 0339's own headline

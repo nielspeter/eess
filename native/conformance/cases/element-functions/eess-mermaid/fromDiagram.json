@@ -1,0 +1,1229 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-mermaid",
+ "function": "fromDiagram",
+ "projects": {},
+ "cases": [
+  {
+   "key": "2531e923d5af",
+   "function": "fromDiagram",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/bridge/from-diagram.test.ts",
+     "test": "fromDiagram > emits an allowed-edge rule for each dependency relationship"
+    },
+    {
+     "file": "packages/mermaid/tests/bridge/from-diagram.test.ts",
+     "test": "fromDiagram > emits forbidden-edge rules for unmapped pairs"
+    },
+    {
+     "file": "packages/mermaid/tests/bridge/from-diagram.test.ts",
+     "test": "fromDiagram > reports allowed pairs in the layers + allowed summary"
+    }
+   ],
+   "calls": 3,
+   "from": "internal:eess-mermaid/bridge/from-diagram",
+   "module": "mermaid:bridge/from-diagram",
+   "args": [
+    {
+     "source": "classDiagram\nclass Route\n<<route>> Route\nclass Service\n<<service>> Service\nclass Repository\n<<repository>> Repository\nRoute --> Service\nService --> Repository",
+     "ast": {
+      "$type": "Diagram",
+      "classes": [
+       {
+        "$type": "ClassDef",
+        "name": "Route",
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "members": [],
+        "stereotypes": [],
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "classes",
+        "$containerIndex": 0
+       },
+       {
+        "$type": "ClassDef",
+        "name": "Service",
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "members": [],
+        "stereotypes": [],
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "classes",
+        "$containerIndex": 1
+       },
+       {
+        "$type": "ClassDef",
+        "name": "Repository",
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "members": [],
+        "stereotypes": [],
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "classes",
+        "$containerIndex": 2
+       }
+      ],
+      "stereotypeAssignments": [
+       {
+        "$type": "StereotypeAssignment",
+        "stereotype": {
+         "$type": "StereotypeMarker",
+         "name": "route",
+         "$cstNode": {
+          "opaque": "instance of CompositeCstNodeImpl"
+         },
+         "$container": {
+          "opaque": "cycle"
+         },
+         "$containerProperty": "stereotype"
+        },
+        "classRef": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "stereotypeAssignments",
+        "$containerIndex": 0
+       },
+       {
+        "$type": "StereotypeAssignment",
+        "stereotype": {
+         "$type": "StereotypeMarker",
+         "name": "service",
+         "$cstNode": {
+          "opaque": "instance of CompositeCstNodeImpl"
+         },
+         "$container": {
+          "opaque": "cycle"
+         },
+         "$containerProperty": "stereotype"
+        },
+        "classRef": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "stereotypeAssignments",
+        "$containerIndex": 1
+       },
+       {
+        "$type": "StereotypeAssignment",
+        "stereotype": {
+         "$type": "StereotypeMarker",
+         "name": "repository",
+         "$cstNode": {
+          "opaque": "instance of CompositeCstNodeImpl"
+         },
+         "$container": {
+          "opaque": "cycle"
+         },
+         "$containerProperty": "stereotype"
+        },
+        "classRef": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "stereotypeAssignments",
+        "$containerIndex": 2
+       }
+      ],
+      "relationships": [
+       {
+        "$type": "Relationship",
+        "lhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "arrow": "-->",
+        "rhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "relationships",
+        "$containerIndex": 0
+       },
+       {
+        "$type": "Relationship",
+        "lhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "arrow": "-->",
+        "rhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "relationships",
+        "$containerIndex": 1
+       }
+      ],
+      "$cstNode": {
+       "opaque": "instance of RootCstNodeImpl"
+      },
+      "directives": [],
+      "notes": []
+     }
+    },
+    {
+     "stereotypeToFolder": {
+      "route": "src/routes/**",
+      "service": "src/services/**",
+      "repository": "src/repositories/**"
+     }
+    }
+   ],
+   "output": {
+    "version": 1,
+    "layers": {
+     "route": "src/routes/**",
+     "service": "src/services/**",
+     "repository": "src/repositories/**"
+    },
+    "allowed": [
+     [
+      "route",
+      "service"
+     ],
+     [
+      "service",
+      "repository"
+     ]
+    ],
+    "rules": [
+     {
+      "id": "diagram/edge/Route--->-Service",
+      "kind": "allowed-edge",
+      "source": {
+       "class": "Route",
+       "folder": "src/routes/**",
+       "stereotype": "route"
+      },
+      "target": {
+       "class": "Service",
+       "folder": "src/services/**",
+       "stereotype": "service"
+      },
+      "arrow": "-->",
+      "because": "Diagram declares Route --> Service"
+     },
+     {
+      "id": "diagram/edge/Service--->-Repository",
+      "kind": "allowed-edge",
+      "source": {
+       "class": "Service",
+       "folder": "src/services/**",
+       "stereotype": "service"
+      },
+      "target": {
+       "class": "Repository",
+       "folder": "src/repositories/**",
+       "stereotype": "repository"
+      },
+      "arrow": "-->",
+      "because": "Diagram declares Service --> Repository"
+     },
+     {
+      "id": "diagram/forbid/route-repository",
+      "kind": "forbidden-edge",
+      "source": {
+       "folder": "src/routes/**",
+       "stereotype": "route"
+      },
+      "target": {
+       "folder": "src/repositories/**",
+       "stereotype": "repository"
+      },
+      "because": "Diagram does not declare any edge from route to repository"
+     },
+     {
+      "id": "diagram/forbid/service-route",
+      "kind": "forbidden-edge",
+      "source": {
+       "folder": "src/services/**",
+       "stereotype": "service"
+      },
+      "target": {
+       "folder": "src/routes/**",
+       "stereotype": "route"
+      },
+      "because": "Diagram does not declare any edge from service to route"
+     },
+     {
+      "id": "diagram/forbid/repository-route",
+      "kind": "forbidden-edge",
+      "source": {
+       "folder": "src/repositories/**",
+       "stereotype": "repository"
+      },
+      "target": {
+       "folder": "src/routes/**",
+       "stereotype": "route"
+      },
+      "because": "Diagram does not declare any edge from repository to route"
+     },
+     {
+      "id": "diagram/forbid/repository-service",
+      "kind": "forbidden-edge",
+      "source": {
+       "folder": "src/repositories/**",
+       "stereotype": "repository"
+      },
+      "target": {
+       "folder": "src/services/**",
+       "stereotype": "service"
+      },
+      "because": "Diagram does not declare any edge from repository to service"
+     }
+    ]
+   },
+   "cwd": "<EESS>/packages/mermaid",
+   "projects": [],
+   "notData": [
+    "instance of CompositeCstNodeImpl",
+    "cycle",
+    "instance of DefaultReferenceImpl",
+    "instance of RootCstNodeImpl"
+   ]
+  },
+  {
+   "key": "bbb3a6435aa8",
+   "function": "fromDiagram",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/bridge/from-diagram.test.ts",
+     "test": "fromDiagram > skips edges where either side has no folder mapping"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-mermaid/bridge/from-diagram",
+   "module": "mermaid:bridge/from-diagram",
+   "args": [
+    {
+     "source": "classDiagram\nclass A\n<<service>> A\nclass Mystery\nA --> Mystery",
+     "ast": {
+      "$type": "Diagram",
+      "classes": [
+       {
+        "$type": "ClassDef",
+        "name": "A",
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "members": [],
+        "stereotypes": [],
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "classes",
+        "$containerIndex": 0
+       },
+       {
+        "$type": "ClassDef",
+        "name": "Mystery",
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "members": [],
+        "stereotypes": [],
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "classes",
+        "$containerIndex": 1
+       }
+      ],
+      "stereotypeAssignments": [
+       {
+        "$type": "StereotypeAssignment",
+        "stereotype": {
+         "$type": "StereotypeMarker",
+         "name": "service",
+         "$cstNode": {
+          "opaque": "instance of CompositeCstNodeImpl"
+         },
+         "$container": {
+          "opaque": "cycle"
+         },
+         "$containerProperty": "stereotype"
+        },
+        "classRef": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "stereotypeAssignments",
+        "$containerIndex": 0
+       }
+      ],
+      "relationships": [
+       {
+        "$type": "Relationship",
+        "lhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "arrow": "-->",
+        "rhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "relationships",
+        "$containerIndex": 0
+       }
+      ],
+      "$cstNode": {
+       "opaque": "instance of RootCstNodeImpl"
+      },
+      "directives": [],
+      "notes": []
+     }
+    },
+    {
+     "stereotypeToFolder": {
+      "service": "src/services/**"
+     }
+    }
+   ],
+   "output": {
+    "version": 1,
+    "layers": {
+     "service": "src/services/**"
+    },
+    "allowed": [],
+    "rules": []
+   },
+   "cwd": "<EESS>/packages/mermaid",
+   "projects": [],
+   "notData": [
+    "instance of CompositeCstNodeImpl",
+    "cycle",
+    "instance of DefaultReferenceImpl",
+    "instance of RootCstNodeImpl"
+   ]
+  },
+  {
+   "key": "e71de97b0255",
+   "function": "fromDiagram",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/integration/class-entry-point.test.ts",
+     "test": "fromDiagram bridge — file fixture integration > emits eess-ts-shaped layered config"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-mermaid/bridge/from-diagram",
+   "module": "mermaid:bridge/from-diagram",
+   "args": [
+    {
+     "source": "classDiagram\n\n%% @schema ./layered.schema.ts\n%% @stereotype service { allowedDeps: [repository] }\n%% @stereotype repository { forbiddenDeps: [service] }\n\nclass BaseService {\n  <<abstract>>\n  #logger: Logger\n  +execute()*\n}\n\nclass OrderService {\n  <<service>>\n  -repo: OrderRepository\n  +execute()\n  +findById(id: string) Order\n}\n\nclass OrderRepository {\n  <<repository>>\n  +findById(id: string) Order\n  +save(order: Order)\n}\n\nclass PaymentService {\n  <<service>>\n  +charge(amount: int)\n}\n\nBaseService <|-- OrderService\nBaseService <|-- PaymentService\nOrderService \"1\" --> \"many\" OrderRepository : owns\n\nnote for OrderService \"see ADR-042 for ordering invariants\"\n",
+     "filePath": "<EESS>/packages/mermaid/tests/fixtures/classes/layered.mmd",
+     "ast": {
+      "$type": "Diagram",
+      "directives": [
+       {
+        "$type": "Directive",
+        "text": "%% @schema ./layered.schema.ts",
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "directives",
+        "$containerIndex": 0
+       },
+       {
+        "$type": "Directive",
+        "text": "%% @stereotype service { allowedDeps: [repository] }",
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "directives",
+        "$containerIndex": 1
+       },
+       {
+        "$type": "Directive",
+        "text": "%% @stereotype repository { forbiddenDeps: [service] }",
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "directives",
+        "$containerIndex": 2
+       }
+      ],
+      "classes": [
+       {
+        "$type": "ClassDef",
+        "name": "BaseService",
+        "stereotypes": [
+         {
+          "$type": "StereotypeMarker",
+          "name": "abstract",
+          "$cstNode": {
+           "opaque": "instance of CompositeCstNodeImpl"
+          },
+          "$container": {
+           "opaque": "cycle"
+          },
+          "$containerProperty": "stereotypes",
+          "$containerIndex": 0
+         }
+        ],
+        "members": [
+         {
+          "$type": "ClassMember",
+          "visibility": "#",
+          "name": "logger",
+          "type": "Logger",
+          "$cstNode": {
+           "opaque": "instance of CompositeCstNodeImpl"
+          },
+          "abstract": false,
+          "method": false,
+          "params": [],
+          "static": false,
+          "$container": {
+           "opaque": "cycle"
+          },
+          "$containerProperty": "members",
+          "$containerIndex": 0
+         },
+         {
+          "$type": "ClassMember",
+          "visibility": "+",
+          "name": "execute",
+          "method": true,
+          "abstract": true,
+          "$cstNode": {
+           "opaque": "instance of CompositeCstNodeImpl"
+          },
+          "params": [],
+          "static": false,
+          "$container": {
+           "opaque": "cycle"
+          },
+          "$containerProperty": "members",
+          "$containerIndex": 1
+         }
+        ],
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "classes",
+        "$containerIndex": 0
+       },
+       {
+        "$type": "ClassDef",
+        "name": "OrderService",
+        "stereotypes": [
+         {
+          "$type": "StereotypeMarker",
+          "name": "service",
+          "$cstNode": {
+           "opaque": "instance of CompositeCstNodeImpl"
+          },
+          "$container": {
+           "opaque": "cycle"
+          },
+          "$containerProperty": "stereotypes",
+          "$containerIndex": 0
+         }
+        ],
+        "members": [
+         {
+          "$type": "ClassMember",
+          "visibility": "-",
+          "name": "repo",
+          "type": "OrderRepository",
+          "$cstNode": {
+           "opaque": "instance of CompositeCstNodeImpl"
+          },
+          "abstract": false,
+          "method": false,
+          "params": [],
+          "static": false,
+          "$container": {
+           "opaque": "cycle"
+          },
+          "$containerProperty": "members",
+          "$containerIndex": 0
+         },
+         {
+          "$type": "ClassMember",
+          "visibility": "+",
+          "name": "execute",
+          "method": true,
+          "$cstNode": {
+           "opaque": "instance of CompositeCstNodeImpl"
+          },
+          "abstract": false,
+          "params": [],
+          "static": false,
+          "$container": {
+           "opaque": "cycle"
+          },
+          "$containerProperty": "members",
+          "$containerIndex": 1
+         },
+         {
+          "$type": "ClassMember",
+          "visibility": "+",
+          "name": "findById",
+          "method": true,
+          "params": [
+           {
+            "$type": "Param",
+            "name": "id",
+            "type": "string",
+            "$cstNode": {
+             "opaque": "instance of CompositeCstNodeImpl"
+            },
+            "$container": {
+             "opaque": "cycle"
+            },
+            "$containerProperty": "params",
+            "$containerIndex": 0
+           }
+          ],
+          "returnType": "Order",
+          "$cstNode": {
+           "opaque": "instance of CompositeCstNodeImpl"
+          },
+          "abstract": false,
+          "static": false,
+          "$container": {
+           "opaque": "cycle"
+          },
+          "$containerProperty": "members",
+          "$containerIndex": 2
+         }
+        ],
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "classes",
+        "$containerIndex": 1
+       },
+       {
+        "$type": "ClassDef",
+        "name": "OrderRepository",
+        "stereotypes": [
+         {
+          "$type": "StereotypeMarker",
+          "name": "repository",
+          "$cstNode": {
+           "opaque": "instance of CompositeCstNodeImpl"
+          },
+          "$container": {
+           "opaque": "cycle"
+          },
+          "$containerProperty": "stereotypes",
+          "$containerIndex": 0
+         }
+        ],
+        "members": [
+         {
+          "$type": "ClassMember",
+          "visibility": "+",
+          "name": "findById",
+          "method": true,
+          "params": [
+           {
+            "$type": "Param",
+            "name": "id",
+            "type": "string",
+            "$cstNode": {
+             "opaque": "instance of CompositeCstNodeImpl"
+            },
+            "$container": {
+             "opaque": "cycle"
+            },
+            "$containerProperty": "params",
+            "$containerIndex": 0
+           }
+          ],
+          "returnType": "Order",
+          "$cstNode": {
+           "opaque": "instance of CompositeCstNodeImpl"
+          },
+          "abstract": false,
+          "static": false,
+          "$container": {
+           "opaque": "cycle"
+          },
+          "$containerProperty": "members",
+          "$containerIndex": 0
+         },
+         {
+          "$type": "ClassMember",
+          "visibility": "+",
+          "name": "save",
+          "method": true,
+          "params": [
+           {
+            "$type": "Param",
+            "name": "order",
+            "type": "Order",
+            "$cstNode": {
+             "opaque": "instance of CompositeCstNodeImpl"
+            },
+            "$container": {
+             "opaque": "cycle"
+            },
+            "$containerProperty": "params",
+            "$containerIndex": 0
+           }
+          ],
+          "$cstNode": {
+           "opaque": "instance of CompositeCstNodeImpl"
+          },
+          "abstract": false,
+          "static": false,
+          "$container": {
+           "opaque": "cycle"
+          },
+          "$containerProperty": "members",
+          "$containerIndex": 1
+         }
+        ],
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "classes",
+        "$containerIndex": 2
+       },
+       {
+        "$type": "ClassDef",
+        "name": "PaymentService",
+        "stereotypes": [
+         {
+          "$type": "StereotypeMarker",
+          "name": "service",
+          "$cstNode": {
+           "opaque": "instance of CompositeCstNodeImpl"
+          },
+          "$container": {
+           "opaque": "cycle"
+          },
+          "$containerProperty": "stereotypes",
+          "$containerIndex": 0
+         }
+        ],
+        "members": [
+         {
+          "$type": "ClassMember",
+          "visibility": "+",
+          "name": "charge",
+          "method": true,
+          "params": [
+           {
+            "$type": "Param",
+            "name": "amount",
+            "type": "int",
+            "$cstNode": {
+             "opaque": "instance of CompositeCstNodeImpl"
+            },
+            "$container": {
+             "opaque": "cycle"
+            },
+            "$containerProperty": "params",
+            "$containerIndex": 0
+           }
+          ],
+          "$cstNode": {
+           "opaque": "instance of CompositeCstNodeImpl"
+          },
+          "abstract": false,
+          "static": false,
+          "$container": {
+           "opaque": "cycle"
+          },
+          "$containerProperty": "members",
+          "$containerIndex": 0
+         }
+        ],
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "classes",
+        "$containerIndex": 3
+       }
+      ],
+      "relationships": [
+       {
+        "$type": "Relationship",
+        "lhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "arrow": "<|--",
+        "rhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "relationships",
+        "$containerIndex": 0
+       },
+       {
+        "$type": "Relationship",
+        "lhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "arrow": "<|--",
+        "rhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "relationships",
+        "$containerIndex": 1
+       },
+       {
+        "$type": "Relationship",
+        "lhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "lhsCard": "1",
+        "arrow": "-->",
+        "rhsCard": "many",
+        "rhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "label": "owns",
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "relationships",
+        "$containerIndex": 2
+       }
+      ],
+      "notes": [
+       {
+        "$type": "Note",
+        "target": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "text": "see ADR-042 for ordering invariants",
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "notes",
+        "$containerIndex": 0
+       }
+      ],
+      "$cstNode": {
+       "opaque": "instance of RootCstNodeImpl"
+      },
+      "stereotypeAssignments": []
+     }
+    },
+    {
+     "stereotypeToFolder": {
+      "abstract": "src/abstract/**",
+      "service": "src/services/**",
+      "repository": "src/repositories/**"
+     }
+    }
+   ],
+   "output": {
+    "version": 1,
+    "layers": {
+     "abstract": "src/abstract/**",
+     "service": "src/services/**",
+     "repository": "src/repositories/**"
+    },
+    "allowed": [
+     [
+      "service",
+      "repository"
+     ]
+    ],
+    "rules": [
+     {
+      "id": "diagram/inherit/OrderService-extends-BaseService",
+      "kind": "inheritance",
+      "sub": {
+       "class": "OrderService",
+       "folder": "src/services/**",
+       "stereotype": "service"
+      },
+      "sup": {
+       "class": "BaseService",
+       "folder": "src/abstract/**",
+       "stereotype": "abstract"
+      },
+      "because": "Diagram declares OrderService extends BaseService"
+     },
+     {
+      "id": "diagram/inherit/PaymentService-extends-BaseService",
+      "kind": "inheritance",
+      "sub": {
+       "class": "PaymentService",
+       "folder": "src/services/**",
+       "stereotype": "service"
+      },
+      "sup": {
+       "class": "BaseService",
+       "folder": "src/abstract/**",
+       "stereotype": "abstract"
+      },
+      "because": "Diagram declares PaymentService extends BaseService"
+     },
+     {
+      "id": "diagram/edge/OrderService--->-OrderRepository",
+      "kind": "allowed-edge",
+      "source": {
+       "class": "OrderService",
+       "folder": "src/services/**",
+       "stereotype": "service"
+      },
+      "target": {
+       "class": "OrderRepository",
+       "folder": "src/repositories/**",
+       "stereotype": "repository"
+      },
+      "arrow": "-->",
+      "because": "Diagram declares OrderService --> OrderRepository"
+     },
+     {
+      "id": "diagram/forbid/abstract-service",
+      "kind": "forbidden-edge",
+      "source": {
+       "folder": "src/abstract/**",
+       "stereotype": "abstract"
+      },
+      "target": {
+       "folder": "src/services/**",
+       "stereotype": "service"
+      },
+      "because": "Diagram does not declare any edge from abstract to service"
+     },
+     {
+      "id": "diagram/forbid/abstract-repository",
+      "kind": "forbidden-edge",
+      "source": {
+       "folder": "src/abstract/**",
+       "stereotype": "abstract"
+      },
+      "target": {
+       "folder": "src/repositories/**",
+       "stereotype": "repository"
+      },
+      "because": "Diagram does not declare any edge from abstract to repository"
+     },
+     {
+      "id": "diagram/forbid/service-abstract",
+      "kind": "forbidden-edge",
+      "source": {
+       "folder": "src/services/**",
+       "stereotype": "service"
+      },
+      "target": {
+       "folder": "src/abstract/**",
+       "stereotype": "abstract"
+      },
+      "because": "Diagram does not declare any edge from service to abstract"
+     },
+     {
+      "id": "diagram/forbid/repository-abstract",
+      "kind": "forbidden-edge",
+      "source": {
+       "folder": "src/repositories/**",
+       "stereotype": "repository"
+      },
+      "target": {
+       "folder": "src/abstract/**",
+       "stereotype": "abstract"
+      },
+      "because": "Diagram does not declare any edge from repository to abstract"
+     },
+     {
+      "id": "diagram/forbid/repository-service",
+      "kind": "forbidden-edge",
+      "source": {
+       "folder": "src/repositories/**",
+       "stereotype": "repository"
+      },
+      "target": {
+       "folder": "src/services/**",
+       "stereotype": "service"
+      },
+      "because": "Diagram does not declare any edge from repository to service"
+     }
+    ]
+   },
+   "cwd": "<EESS>/packages/mermaid",
+   "projects": [],
+   "notData": [
+    "instance of CompositeCstNodeImpl",
+    "cycle",
+    "instance of DefaultReferenceImpl",
+    "instance of RootCstNodeImpl"
+   ]
+  },
+  {
+   "key": "e7a95d3b9ee8",
+   "function": "fromDiagram",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/bridge/from-diagram.test.ts",
+     "test": "fromDiagram > emits an inheritance rule for each <|-- relationship"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-mermaid/bridge/from-diagram",
+   "module": "mermaid:bridge/from-diagram",
+   "args": [
+    {
+     "source": "classDiagram\nclass BaseService\n<<base>> BaseService\nclass OrderService\n<<service>> OrderService\nBaseService <|-- OrderService",
+     "ast": {
+      "$type": "Diagram",
+      "classes": [
+       {
+        "$type": "ClassDef",
+        "name": "BaseService",
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "members": [],
+        "stereotypes": [],
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "classes",
+        "$containerIndex": 0
+       },
+       {
+        "$type": "ClassDef",
+        "name": "OrderService",
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "members": [],
+        "stereotypes": [],
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "classes",
+        "$containerIndex": 1
+       }
+      ],
+      "stereotypeAssignments": [
+       {
+        "$type": "StereotypeAssignment",
+        "stereotype": {
+         "$type": "StereotypeMarker",
+         "name": "base",
+         "$cstNode": {
+          "opaque": "instance of CompositeCstNodeImpl"
+         },
+         "$container": {
+          "opaque": "cycle"
+         },
+         "$containerProperty": "stereotype"
+        },
+        "classRef": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "stereotypeAssignments",
+        "$containerIndex": 0
+       },
+       {
+        "$type": "StereotypeAssignment",
+        "stereotype": {
+         "$type": "StereotypeMarker",
+         "name": "service",
+         "$cstNode": {
+          "opaque": "instance of CompositeCstNodeImpl"
+         },
+         "$container": {
+          "opaque": "cycle"
+         },
+         "$containerProperty": "stereotype"
+        },
+        "classRef": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "stereotypeAssignments",
+        "$containerIndex": 1
+       }
+      ],
+      "relationships": [
+       {
+        "$type": "Relationship",
+        "lhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "arrow": "<|--",
+        "rhs": {
+         "opaque": "instance of DefaultReferenceImpl"
+        },
+        "$cstNode": {
+         "opaque": "instance of CompositeCstNodeImpl"
+        },
+        "$container": {
+         "opaque": "cycle"
+        },
+        "$containerProperty": "relationships",
+        "$containerIndex": 0
+       }
+      ],
+      "$cstNode": {
+       "opaque": "instance of RootCstNodeImpl"
+      },
+      "directives": [],
+      "notes": []
+     }
+    },
+    {
+     "stereotypeToFolder": {
+      "base": "src/base/**",
+      "service": "src/services/**"
+     }
+    }
+   ],
+   "output": {
+    "version": 1,
+    "layers": {
+     "base": "src/base/**",
+     "service": "src/services/**"
+    },
+    "allowed": [],
+    "rules": [
+     {
+      "id": "diagram/inherit/OrderService-extends-BaseService",
+      "kind": "inheritance",
+      "sub": {
+       "class": "OrderService",
+       "folder": "src/services/**",
+       "stereotype": "service"
+      },
+      "sup": {
+       "class": "BaseService",
+       "folder": "src/base/**",
+       "stereotype": "base"
+      },
+      "because": "Diagram declares OrderService extends BaseService"
+     },
+     {
+      "id": "diagram/forbid/base-service",
+      "kind": "forbidden-edge",
+      "source": {
+       "folder": "src/base/**",
+       "stereotype": "base"
+      },
+      "target": {
+       "folder": "src/services/**",
+       "stereotype": "service"
+      },
+      "because": "Diagram does not declare any edge from base to service"
+     },
+     {
+      "id": "diagram/forbid/service-base",
+      "kind": "forbidden-edge",
+      "source": {
+       "folder": "src/services/**",
+       "stereotype": "service"
+      },
+      "target": {
+       "folder": "src/base/**",
+       "stereotype": "base"
+      },
+      "because": "Diagram does not declare any edge from service to base"
+     }
+    ]
+   },
+   "cwd": "<EESS>/packages/mermaid",
+   "projects": [],
+   "notData": [
+    "instance of CompositeCstNodeImpl",
+    "cycle",
+    "instance of DefaultReferenceImpl",
+    "instance of RootCstNodeImpl"
+   ]
+  }
+ ]
+}

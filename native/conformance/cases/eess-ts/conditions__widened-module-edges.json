@@ -1,0 +1,4187 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/widened-module-edges.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "24127ca2cddb",
+   "tests": [
+    "notImportFrom sees every kind (the widening itself) > reports the four runtime kinds and not the erased ones",
+    "notImportFrom sees every kind (the widening itself) > reports the erased kinds only when they are not exempted",
+    "item 16b — `require` is classified and enforced by nothing > reports nothing for require() in .js or `import x = require()`",
+    "item 16b — `require` is classified and enforced by nothing > never emits the string `undefined` in a message",
+    "item 12 — each kind names itself, so no finding is absorbed > names each new kind distinctly"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 5,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-dynamic.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-dynamic.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-dynamic.ts dynamically imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-import.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-reexport-type.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport-type.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-reexport-type.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-reexport.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "consumer-reexport.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-star.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-star.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-star.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-type-expr.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-type-expr.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-type-expr.ts references the type from \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "imports-twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "imports-twice.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "imports-twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "imports-twice.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "mixed.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "mixed.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "mixed.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "twice.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "twice.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 15,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-dynamic.ts::dynamic::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport-type.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SecretShape",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-star.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-type-expr.ts::type-expression::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SecretShape",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Reexported",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET#1",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Again"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "notImportFrom sees every kind (the widening itself) > reports the four runtime kinds and not the erased ones",
+      "notImportFrom sees every kind (the widening itself) > reports the erased kinds only when they are not exempted",
+      "item 16b — `require` is classified and enforced by nothing > reports nothing for require() in .js or `import x = require()`",
+      "item 16b — `require` is classified and enforced by nothing > never emits the string `undefined` in a message",
+      "item 12 — each kind names itself, so no finding is absorbed > names each new kind distinctly"
+     ],
+     "executions": 5,
+     "byTest": {
+      "notImportFrom sees every kind (the widening itself) > reports the four runtime kinds and not the erased ones": 1,
+      "notImportFrom sees every kind (the widening itself) > reports the erased kinds only when they are not exempted": 1,
+      "item 16b — `require` is classified and enforced by nothing > reports nothing for require() in .js or `import x = require()`": 1,
+      "item 16b — `require` is classified and enforced by nothing > never emits the string `undefined` in a message": 1,
+      "item 12 — each kind names itself, so no finding is absorbed > names each new kind distinctly": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e8cae159cfd1",
+   "tests": [
+    "notImportFrom sees every kind (the widening itself) > reports the erased kinds only when they are not exempted"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "**/banned/**"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-dynamic.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-dynamic.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-dynamic.ts dynamically imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-import.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-reexport.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "consumer-reexport.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-star.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-star.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-star.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "imports-twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "imports-twice.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "mixed.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "mixed.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "mixed.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "twice.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "twice.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 15,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-dynamic.ts::dynamic::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-star.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Reexported",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET#1",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Again"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "notImportFrom sees every kind (the widening itself) > reports the erased kinds only when they are not exempted"
+     ],
+     "executions": 1,
+     "byTest": {
+      "notImportFrom sees every kind (the widening itself) > reports the erased kinds only when they are not exempted": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f1e2b105f536",
+   "tests": [
+    "item 19b — onlyHaveTypeImportsFrom excludes dynamic > reports the runtime import and re-export but never the dynamic import",
+    "item 19b — onlyHaveTypeImportsFrom excludes dynamic > gives a re-export a remedy that names its consequence",
+    "item 19b — onlyHaveTypeImportsFrom excludes dynamic > gives a STAR re-export a remedy it can actually follow",
+    "item 19b — onlyHaveTypeImportsFrom excludes dynamic > makes the sentence agree with itself, per kind"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyHaveTypeImportsFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should only have type imports from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-import.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only import",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only have type imports from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-reexport.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "consumer-reexport.ts has a runtime re-export of \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only re-export",
+     "because": null,
+     "suggestion": "Change it to `export type { … } from …`, which erases the dependency but also removes a runtime export — check no consumer imports it as a value. If one does, re-export it from a module this rule permits, or stop re-exporting it here.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only have type imports from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-star.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-star.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-star.ts has a runtime re-export of \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only re-export",
+     "because": null,
+     "suggestion": "Change it to `export type * from …`, which erases the dependency. Note this removes the runtime re-exports too — check no consumer imports any of them as a value.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only have type imports from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "imports-twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "imports-twice.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only import",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only have type imports from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "mixed.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only import",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only have type imports from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "mixed.ts has a runtime re-export of \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only re-export",
+     "because": null,
+     "suggestion": "Change it to `export type { … } from …`, which erases the dependency but also removes a runtime export — check no consumer imports it as a value. If one does, re-export it from a module this rule permits, or stop re-exporting it here.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only have type imports from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "mixed.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only import",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only have type imports from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "twice.ts has a runtime re-export of \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only re-export",
+     "because": null,
+     "suggestion": "Change it to `export type { … } from …`, which erases the dependency but also removes a runtime export — check no consumer imports it as a value. If one does, re-export it from a module this rule permits, or stop re-exporting it here.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only have type imports from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "twice.ts has a runtime re-export of \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only re-export",
+     "because": null,
+     "suggestion": "Change it to `export type { … } from …`, which erases the dependency but also removes a runtime export — check no consumer imports it as a value. If one does, re-export it from a module this rule permits, or stop re-exporting it here.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 15,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-star.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Reexported",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET#1",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Again"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "suggestion",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "suggestion",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "suggestion",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "suggestion",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "suggestion",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > reports the runtime import and re-export but never the dynamic import",
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > gives a re-export a remedy that names its consequence",
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > gives a STAR re-export a remedy it can actually follow",
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > makes the sentence agree with itself, per kind"
+     ],
+     "executions": 4,
+     "byTest": {
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > reports the runtime import and re-export but never the dynamic import": 1,
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > gives a re-export a remedy that names its consequence": 1,
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > gives a STAR re-export a remedy it can actually follow": 1,
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > makes the sentence agree with itself, per kind": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e02077998779",
+   "tests": [
+    "item 19b — onlyHaveTypeImportsFrom excludes dynamic > does not override the rule author`s remedy for a plain import"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "authored",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/consumer-import.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyHaveTypeImportsFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "authored",
+        "suggestion": "MY OWN REMEDY — move the value into a permitted module."
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/consumer-import.ts\" should only have type imports from \"**/banned/**\"",
+     "ruleId": "authored",
+     "severity": "error",
+     "element": "consumer-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-import.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only import",
+     "because": null,
+     "suggestion": "MY OWN REMEDY — move the value into a permitted module.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > does not override the rule author`s remedy for a plain import"
+     ],
+     "executions": 1,
+     "byTest": {
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > does not override the rule author`s remedy for a plain import": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2fc84d3313a9",
+   "tests": [
+    "item 19b — onlyHaveTypeImportsFrom excludes dynamic > does not override the rule author`s remedy for a plain import",
+    "onlyHaveTypeImportsFrom names each kind too > keeps the `import` sentence byte-identical, so existing baselines survive"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/consumer-import.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyHaveTypeImportsFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/consumer-import.ts\" should only have type imports from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-import.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only import",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > does not override the rule author`s remedy for a plain import",
+      "onlyHaveTypeImportsFrom names each kind too > keeps the `import` sentence byte-identical, so existing baselines survive"
+     ],
+     "executions": 2,
+     "byTest": {
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > does not override the rule author`s remedy for a plain import": 1,
+      "onlyHaveTypeImportsFrom names each kind too > keeps the `import` sentence byte-identical, so existing baselines survive": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "581ad05ecf5c",
+   "tests": [
+    "item 19b — onlyHaveTypeImportsFrom excludes dynamic > does not override the rule author`s remedy for a plain import"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "authored-2",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/consumer-reexport.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyHaveTypeImportsFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "authored-2",
+        "suggestion": "MY OWN REMEDY — move the value into a permitted module."
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/consumer-reexport.ts\" should only have type imports from \"**/banned/**\"",
+     "ruleId": "authored-2",
+     "severity": "error",
+     "element": "consumer-reexport.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "consumer-reexport.ts has a runtime re-export of \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only re-export",
+     "because": null,
+     "suggestion": "Change it to `export type { … } from …`, which erases the dependency but also removes a runtime export — check no consumer imports it as a value. If one does, re-export it from a module this rule permits, or stop re-exporting it here.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "suggestion",
+      "ruleId",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > does not override the rule author`s remedy for a plain import"
+     ],
+     "executions": 1,
+     "byTest": {
+      "item 19b — onlyHaveTypeImportsFrom excludes dynamic > does not override the rule author`s remedy for a plain import": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "29ff8ff90723",
+   "tests": [
+    "item 10 — dependOn, stated so it fails on the un-widened build > a runtime re-export satisfies dependOn (red -> green)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/consumer-reexport.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "dependOn",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/banned/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 10 — dependOn, stated so it fails on the un-widened build > a runtime re-export satisfies dependOn (red -> green)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "item 10 — dependOn, stated so it fails on the un-widened build > a runtime re-export satisfies dependOn (red -> green)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f0af40a3f085",
+   "tests": [
+    "item 10 — dependOn, stated so it fails on the un-widened build > a runtime dynamic import satisfies dependOn (red -> green)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/consumer-dynamic.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "dependOn",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/banned/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 10 — dependOn, stated so it fails on the un-widened build > a runtime dynamic import satisfies dependOn (red -> green)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "item 10 — dependOn, stated so it fails on the un-widened build > a runtime dynamic import satisfies dependOn (red -> green)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8e743aefb9de",
+   "tests": [
+    "item 10 — dependOn, stated so it fails on the un-widened build > a type-only re-export does NOT satisfy dependOn"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/consumer-reexport-type.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "dependOn",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/banned/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/consumer-reexport-type.ts\" should depend on \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-reexport-type.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport-type.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-reexport-type.ts does not import from any path matching [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport-type.ts::depends-on::**/banned/**"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 10 — dependOn, stated so it fails on the un-widened build > a type-only re-export does NOT satisfy dependOn"
+     ],
+     "executions": 1,
+     "byTest": {
+      "item 10 — dependOn, stated so it fails on the un-widened build > a type-only re-export does NOT satisfy dependOn": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "96226928627e",
+   "tests": [
+    "item 10 — dependOn, stated so it fails on the un-widened build > a type expression does NOT satisfy dependOn"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/consumer-type-expr.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "dependOn",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/banned/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/consumer-type-expr.ts\" should depend on \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-type-expr.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-type-expr.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-type-expr.ts does not import from any path matching [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-type-expr.ts::depends-on::**/banned/**"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 10 — dependOn, stated so it fails on the un-widened build > a type expression does NOT satisfy dependOn"
+     ],
+     "executions": 1,
+     "byTest": {
+      "item 10 — dependOn, stated so it fails on the un-widened build > a type expression does NOT satisfy dependOn": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "044d05b6d45f",
+   "tests": [
+    "item 10 — dependOn, stated so it fails on the un-widened build > a plain `import type` still satisfies dependOn, unchanged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/consumer-import.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "dependOn",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/banned/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 10 — dependOn, stated so it fails on the un-widened build > a plain `import type` still satisfies dependOn, unchanged"
+     ],
+     "executions": 1,
+     "byTest": {
+      "item 10 — dependOn, stated so it fails on the un-widened build > a plain `import type` still satisfies dependOn, unchanged": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "df399e2ded97",
+   "tests": [
+    "item 12 — each kind names itself, so no finding is absorbed > gives the import and the re-export of one module distinct identities"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/mixed.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/mixed.ts\" should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "mixed.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/mixed.ts\" should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "mixed.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/mixed.ts\" should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "mixed.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Reexported",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 12 — each kind names itself, so no finding is absorbed > gives the import and the re-export of one module distinct identities"
+     ],
+     "executions": 1,
+     "byTest": {
+      "item 12 — each kind names itself, so no finding is absorbed > gives the import and the re-export of one module distinct identities": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6afde6c79c68",
+   "tests": [
+    "item 12 — each kind names itself, so no finding is absorbed > keeps the `import` message byte-identical, so existing baselines survive",
+    "onlyHaveTypeImportsFrom names each kind too > gives type-expression its own verb, distinct from an import of the same target"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/consumer-import.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/consumer-import.ts\" should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-import.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 12 — each kind names itself, so no finding is absorbed > keeps the `import` message byte-identical, so existing baselines survive",
+      "onlyHaveTypeImportsFrom names each kind too > gives type-expression its own verb, distinct from an import of the same target"
+     ],
+     "executions": 2,
+     "byTest": {
+      "item 12 — each kind names itself, so no finding is absorbed > keeps the `import` message byte-identical, so existing baselines survive": 1,
+      "onlyHaveTypeImportsFrom names each kind too > gives type-expression its own verb, distinct from an import of the same target": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d675ca9ca51c",
+   "tests": [
+    "item 12 — each kind names itself, so no finding is absorbed > gives two re-exports of one module distinct identities (bug 0028, now fixed)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/twice.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/twice.ts\" should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "twice.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/twice.ts\" should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "twice.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Again"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 12 — each kind names itself, so no finding is absorbed > gives two re-exports of one module distinct identities (bug 0028, now fixed)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "item 12 — each kind names itself, so no finding is absorbed > gives two re-exports of one module distinct identities (bug 0028, now fixed)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e24a4b8650b9",
+   "tests": [
+    "item 9 — notHaveAliasedImports is deliberately NOT widened > flags the aliased import and not the aliased re-export"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/mixed.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/mixed.ts\" should not have aliased imports",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "mixed.ts aliases \"SECRET\" as \"Hidden\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::aliased::SECRET::Hidden"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 9 — notHaveAliasedImports is deliberately NOT widened > flags the aliased import and not the aliased re-export"
+     ],
+     "executions": 1,
+     "byTest": {
+      "item 9 — notHaveAliasedImports is deliberately NOT widened > flags the aliased import and not the aliased re-export": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "af6922390063",
+   "tests": [
+    "item 9 — notHaveAliasedImports is deliberately NOT widened > flags the aliased import and not the aliased re-export"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/clean.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 9 — notHaveAliasedImports is deliberately NOT widened > flags the aliased import and not the aliased re-export"
+     ],
+     "executions": 1,
+     "byTest": {
+      "item 9 — notHaveAliasedImports is deliberately NOT widened > flags the aliased import and not the aliased re-export": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cd423c7f7afe",
+   "tests": [
+    "onlyImportFrom sees every kind (the release`s headline condition) > reports every kind that is not on the allowlist",
+    "onlyImportFrom sees every kind (the release`s headline condition) > names each kind with its own verb, so no finding is absorbed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFrom",
+      "args": [
+       "**/module-edge-conditions/src/allowed/*"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "bare-dynamic.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/bare-dynamic.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "bare-dynamic.ts dynamically imports \"node:path\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-dynamic.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-dynamic.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-dynamic.ts dynamically imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-import.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-reexport-type.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport-type.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-reexport-type.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-reexport.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "consumer-reexport.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-star.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-star.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-star.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-type-expr.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-type-expr.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-type-expr.ts references the type from \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "imports-twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "imports-twice.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "imports-twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "imports-twice.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "mixed.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "mixed.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "mixed.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "twice.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "twice.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 15,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/bare-dynamic.ts::dynamic::node:path::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-dynamic.ts::dynamic::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport-type.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SecretShape",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-star.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-type-expr.ts::type-expression::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SecretShape",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Reexported",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET#1",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Again"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "onlyImportFrom sees every kind (the release`s headline condition) > reports every kind that is not on the allowlist",
+      "onlyImportFrom sees every kind (the release`s headline condition) > names each kind with its own verb, so no finding is absorbed"
+     ],
+     "executions": 2,
+     "byTest": {
+      "onlyImportFrom sees every kind (the release`s headline condition) > reports every kind that is not on the allowlist": 1,
+      "onlyImportFrom sees every kind (the release`s headline condition) > names each kind with its own verb, so no finding is absorbed": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "36ca1fe0eb49",
+   "tests": [
+    "onlyImportFrom sees every kind (the release`s headline condition) > keeps the `import` sentence byte-identical, so existing baselines survive"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/consumer-import.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFrom",
+      "args": [
+       "**/module-edge-conditions/src/allowed/*"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/consumer-import.ts\" should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-import.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "onlyImportFrom sees every kind (the release`s headline condition) > keeps the `import` sentence byte-identical, so existing baselines survive"
+     ],
+     "executions": 1,
+     "byTest": {
+      "onlyImportFrom sees every kind (the release`s headline condition) > keeps the `import` sentence byte-identical, so existing baselines survive": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ed2be0bfafad",
+   "tests": [
+    "onlyImportFrom sees every kind (the release`s headline condition) > item 17 — reports a bare unresolved dynamic import by its specifier"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/bare-dynamic.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFrom",
+      "args": [
+       "**/module-edge-conditions/src/allowed/*"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/bare-dynamic.ts\" should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "bare-dynamic.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/bare-dynamic.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "bare-dynamic.ts dynamically imports \"node:path\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/bare-dynamic.ts::dynamic::node:path::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "onlyImportFrom sees every kind (the release`s headline condition) > item 17 — reports a bare unresolved dynamic import by its specifier"
+     ],
+     "executions": 1,
+     "byTest": {
+      "onlyImportFrom sees every kind (the release`s headline condition) > item 17 — reports a bare unresolved dynamic import by its specifier": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e04a7503ee22",
+   "tests": [
+    "onlyImportFrom sees every kind (the release`s headline condition) > item 17 — reports a bare unresolved dynamic import by its specifier"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/bare-dynamic.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "**/module-edge-conditions/src/allowed/*"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/bare-dynamic.ts\" should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "bare-dynamic.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/bare-dynamic.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "bare-dynamic.ts dynamically imports \"node:path\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/bare-dynamic.ts::dynamic::node:path::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "onlyImportFrom sees every kind (the release`s headline condition) > item 17 — reports a bare unresolved dynamic import by its specifier"
+     ],
+     "executions": 1,
+     "byTest": {
+      "onlyImportFrom sees every kind (the release`s headline condition) > item 17 — reports a bare unresolved dynamic import by its specifier": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fbe695d50a3a",
+   "tests": [
+    "onlyImportFrom sees every kind (the release`s headline condition) > the erased kinds drop out under ignoreTypeImports, and the runtime ones do not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "**/module-edge-conditions/src/allowed/*"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "bare-dynamic.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/bare-dynamic.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "bare-dynamic.ts dynamically imports \"node:path\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-dynamic.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-dynamic.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-dynamic.ts dynamically imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-import.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "consumer-import.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-reexport.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "consumer-reexport.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-star.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-star.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-star.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "imports-twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "imports-twice.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "mixed.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "mixed.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "mixed.ts imports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "twice.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should only import from \"**/module-edge-conditions/src/allowed/*\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "twice.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "twice.ts re-exports \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which does not match any of [**/module-edge-conditions/src/allowed/*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 15,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/bare-dynamic.ts::dynamic::node:path::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-dynamic.ts::dynamic::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-import.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-reexport.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-star.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/imports-twice.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Reexported",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET#1",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/twice.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Again"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "onlyImportFrom sees every kind (the release`s headline condition) > the erased kinds drop out under ignoreTypeImports, and the runtime ones do not"
+     ],
+     "executions": 1,
+     "byTest": {
+      "onlyImportFrom sees every kind (the release`s headline condition) > the erased kinds drop out under ignoreTypeImports, and the runtime ones do not": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "39ae873a586f",
+   "tests": [
+    "onlyHaveTypeImportsFrom names each kind too > keeps the re-export distinct from the imports of the same module"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/mixed.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyHaveTypeImportsFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/mixed.ts\" should only have type imports from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "mixed.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only import",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/mixed.ts\" should only have type imports from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "mixed.ts has a runtime re-export of \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only re-export",
+     "because": null,
+     "suggestion": "Change it to `export type { … } from …`, which erases the dependency but also removes a runtime export — check no consumer imports it as a value. If one does, re-export it from a module this rule permits, or stop re-exporting it here.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/mixed.ts\" should only have type imports from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "mixed.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "mixed.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which should be a type-only import",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::reexport::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::Reexported",
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/mixed.ts::import::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::SECRET#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "suggestion",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "onlyHaveTypeImportsFrom names each kind too > keeps the re-export distinct from the imports of the same module"
+     ],
+     "executions": 1,
+     "byTest": {
+      "onlyHaveTypeImportsFrom names each kind too > keeps the re-export distinct from the imports of the same module": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2281ccbf8c23",
+   "tests": [
+    "onlyHaveTypeImportsFrom names each kind too > gives type-expression its own verb, distinct from an import of the same target"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/consumer-type-expr.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/consumer-type-expr.ts\" should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "consumer-type-expr.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-type-expr.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "consumer-type-expr.ts references the type from \"<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts\" which matches forbidden [**/banned/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/consumer-type-expr.ts::type-expression::<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "onlyHaveTypeImportsFrom names each kind too > gives type-expression its own verb, distinct from an import of the same target"
+     ],
+     "executions": 1,
+     "byTest": {
+      "onlyHaveTypeImportsFrom names each kind too > gives type-expression its own verb, distinct from an import of the same target": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "item 16b — `require` is classified and enforced by nothing > reports nothing for require() in .js or `import x = require()`": [
+   "fn ts:core/module-edges.ts#edgesOf"
+  ],
+  "item 12 — each kind names itself, so no finding is absorbed > gives the import and the re-export of one module distinct identities": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "item 12 — each kind names itself, so no finding is absorbed > gives two re-exports of one module distinct identities (bug 0028, now fixed)": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "onlyHaveTypeImportsFrom names each kind too > keeps the re-export distinct from the imports of the same module": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ]
+ }
+}

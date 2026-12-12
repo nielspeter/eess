@@ -1,0 +1,351 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/cli/explain.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "3005555e2a4f",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/explain.test.ts",
+     "test": ".describeRule() method > returns rule description with metadata (RuleBuilder)"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/services/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "layer/no-routes-in-services",
+        "because": "services must not depend on routes",
+        "suggestion": "move route logic to a controller",
+        "docs": "https://example.com/adr/layers"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "that reside in folder matching \"**/services/**\" should not import from \"**/routes/**\"",
+    "id": "layer/no-routes-in-services",
+    "because": "services must not depend on routes",
+    "suggestion": "move route logic to a controller",
+    "docs": "https://example.com/adr/layers",
+    "imperative": "Do NOT import from \"**/routes/**\" (in code that reside in folder matching \"**/services/**\")"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ]
+  },
+  {
+   "key": "fb023a503c69",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/explain.test.ts",
+     "test": ".describeRule() method > returns rule description without metadata (RuleBuilder)"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/services/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/routes/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "that reside in folder matching \"**/services/**\" should not import from \"**/routes/**\"",
+    "id": {
+     "$undefined": true
+    },
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT import from \"**/routes/**\" (in code that reside in folder matching \"**/services/**\")"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ]
+  },
+  {
+   "key": "d84e4cc62c3f",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/explain.test.ts",
+     "test": ".describeRule() method > returns rule description with metadata (TerminalBuilder)"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "services": "**/services/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "layer/no-cycles",
+        "because": "cycles break modularity"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "layer/no-cycles",
+    "id": "layer/no-cycles",
+    "because": "cycles break modularity",
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "cycles break modularity"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ]
+  },
+  {
+   "key": "a0f102a97ace",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/explain.test.ts",
+     "test": ".describeRule() method > does not execute the rule"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "repositories": "**/repositories/**",
+        "services": "**/services/**",
+        "routes": "**/routes/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       "repositories",
+       "services",
+       "routes"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/would-fail"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "test/would-fail",
+    "id": "test/would-fail",
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": {
+     "$undefined": true
+    }
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ]
+  }
+ ]
+}

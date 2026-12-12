@@ -1,0 +1,66 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "haveParameterCount",
+ "modules": [
+  "predicates/function"
+ ],
+ "cases": [
+  {
+   "key": "74123f3ff989",
+   "function": "haveParameterCount",
+   "module": "predicates/function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/predicates/function.test.ts",
+     "test": "function predicates > haveParameterCount > singular description for count of 1"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    1
+   ],
+   "output": {
+    "$members": {
+     "description": "have 1 parameter",
+     "test": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a50201d6f2b5",
+   "function": "haveParameterCount",
+   "module": "predicates/function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/predicates/function.test.ts",
+     "test": "function predicates > haveParameterCount > plural description for count != 1"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    3
+   ],
+   "output": {
+    "$members": {
+     "description": "have 3 parameters",
+     "test": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

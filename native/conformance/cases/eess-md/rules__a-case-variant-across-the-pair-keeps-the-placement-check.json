@@ -1,0 +1,606 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/rules/a-case-variant-across-the-pair-keeps-the-placement-check.test.ts",
+ "corpora": {
+  "95de5b22afe934d0": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0379-8hNClC"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0379-8hNClC",
+   "documents": [
+    {
+     "relPath": "work/plans/0001-a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/plans/0001-a.md": "# 0001\n\n- **State:** Done — closed\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "work/plans/0001-a.md"
+   ]
+  },
+  "3d38f348c9732afa": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0379-Wco2YE"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0379-Wco2YE",
+   "documents": [
+    {
+     "relPath": "work/plans/0001-a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/plans/0001-a.md": "# 0001\n\n- **State:** Done — closed\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "work/plans/0001-a.md"
+   ]
+  },
+  "d124e684dffa991d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0379-SSKP26"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0379-SSKP26",
+   "documents": [
+    {
+     "relPath": "work/plans/completed/0001-a.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "work/plans/completed/0001-a.md": "# 0001\n\n- **State:** Done — closed\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "work/plans/completed/0001-a.md"
+   ]
+  },
+  "47d43abe153bf96b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0379-FMYRRx"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0379-FMYRRx",
+   "documents": [
+    {
+     "relPath": "work/plans/completed/0001-a.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "work/plans/completed/0001-a.md": "# 0001\n\n- **State:** Done — closed\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "work/plans/completed/0001-a.md"
+   ]
+  },
+  "3a81452a66590b38": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0379-multi-uHSofE"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0379-multi-uHSofE",
+   "documents": [
+    {
+     "relPath": "work/plans/completed/0001-a.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "work/plans/completed/0001-a.md": "# 0001\n\n- **State:** Done pending review — open\n\n- [ ] still to do\n"
+   },
+   "fileIndex": [
+    "work/plans/completed/0001-a.md"
+   ]
+  },
+  "defe1b7683c33f46": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "work/**/*.md"
+      ],
+      "cwd": "/tmp/ledger-0379-multi-9bImKd"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-0379-multi-9bImKd",
+   "documents": [
+    {
+     "relPath": "work/plans/0001-a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "work/plans/0001-a.md": "# 0001\n\n- **State:** Done pending review — open\n\n- [ ] still to do\n"
+   },
+   "fileIndex": [
+    "work/plans/0001-a.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "0de65a29c1bb",
+   "tests": [
+    "bug 0379: a case variant across the vocabulary pair keeps the placement check > a closed record outside a done-folder is reported, whichever list spells it in lower case"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "95de5b22afe934d0"
+       },
+       {
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "95de5b22afe934d0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0001-a.md",
+     "file": "/tmp/ledger-0379-8hNClC/work/plans/0001-a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "2be15fc70c95",
+   "tests": [
+    "bug 0379: a case variant across the vocabulary pair keeps the placement check > a closed record outside a done-folder is reported, whichever list spells it in lower case"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "3d38f348c9732afa"
+       },
+       {
+        "states": [
+         "Draft",
+         "done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3d38f348c9732afa"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0001-a.md",
+     "file": "/tmp/ledger-0379-Wco2YE/work/plans/0001-a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "77814b09053c",
+   "tests": [
+    "bug 0379: a case variant across the vocabulary pair keeps the placement check > a closed record inside a done-folder is not a false red under the variant"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "d124e684dffa991d"
+       },
+       {
+        "states": [
+         "Draft",
+         "Done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d124e684dffa991d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "27c9af68ae47",
+   "tests": [
+    "bug 0379: a case variant across the vocabulary pair keeps the placement check > a closed record inside a done-folder is not a false red under the variant"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "47d43abe153bf96b"
+       },
+       {
+        "states": [
+         "Draft",
+         "done"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "47d43abe153bf96b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "b62aeeb1261c",
+   "tests": [
+    "bug 0379: a case variant across the vocabulary pair keeps the placement check > a declared multi-word state that begins with a terminal token is not read as that token"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "3a81452a66590b38"
+       },
+       {
+        "states": [
+         "Draft",
+         "Done pending review"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "closeInPlace": false,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3a81452a66590b38"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/completed/0001-a.md",
+     "file": "/tmp/ledger-0379-multi-uHSofE/work/plans/completed/0001-a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done pending review but filed in a done-folder — move it back to the active lane or close it out.",
+     "because": "a done-folder item marked as not-done is a silent placement corruption",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/completed/0001-a.md",
+     "file": "/tmp/ledger-0379-multi-uHSofE/work/plans/completed/0001-a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "35106b1f62c5",
+   "tests": [
+    "bug 0379: a case variant across the vocabulary pair keeps the placement check > a declared multi-word state that begins with a terminal token is not read as that token"
+   ],
+   "terminals": [
+    "ledgerStats"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "3a81452a66590b38"
+       },
+       {
+        "states": [
+         "Draft",
+         "Done pending review"
+        ],
+        "terminalStates": [
+         "Done"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3a81452a66590b38"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "output": {
+    "scanned": 1,
+    "withReadableState": 1,
+    "unreadableState": 0,
+    "doneItems": 1
+   },
+   "innerTerminals": 0
+  },
+  {
+   "key": "84076fb33f22",
+   "tests": [
+    "bug 0379: a case variant across the vocabulary pair keeps the placement check > a declared multi-word state that begins with a terminal token is not read as that token"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "defe1b7683c33f46"
+       },
+       {
+        "states": [
+         "Draft",
+         "Done pending review"
+        ],
+        "terminalStates": [
+         "Done"
+        ],
+        "closeInPlace": false,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "defe1b7683c33f46"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "de850cc2cc3a",
+   "tests": [
+    "bug 0379: a case variant across the vocabulary pair keeps the placement check > a declared multi-word state that begins with a terminal token is not read as that token"
+   ],
+   "terminals": [
+    "ledgerStats"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "defe1b7683c33f46"
+       },
+       {
+        "states": [
+         "Draft",
+         "Done pending review"
+        ],
+        "terminalStates": [
+         "Done"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "defe1b7683c33f46"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "output": {
+    "scanned": 1,
+    "withReadableState": 1,
+    "unreadableState": 0,
+    "doneItems": 0
+   },
+   "innerTerminals": 0
+  }
+ ]
+}

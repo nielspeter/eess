@@ -1,0 +1,3157 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/linked-back.test.ts",
+ "corpora": {
+  "19203f1133f0e90c": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/oneway"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/oneway",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "b2078d58bab7d2eaeb61ad9a3f36ab9055f61f55"
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false,
+     "sha1": "3836e5b058c066b077b27e8263d47dd605b233b3"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "a69d1488120533f9": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "/tmp/eess-linked-back-8a6Qcc"
+     }
+    ]
+   },
+   "root": "/tmp/eess-linked-back-8a6Qcc",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Related to:** [b](b.md) · [k](k.md)\n",
+    "b.md": "# B\n\nSee [a](a.md).\n",
+    "k.md": "# K\n\nSee [a](a.md).\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md",
+    "k.md"
+   ]
+  },
+  "1a6cc78407d52720": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/frozen"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/frozen",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "353f4f95e04f91dc6c5d4f119199ce89188a96fc"
+    },
+    {
+     "relPath": "archived/f.md",
+     "frozen": true,
+     "sha1": "29994163b3997b9c9729e5acafc30db18c0101c9"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "ecc47a96b0ab5c5e": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "in/**"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/outside"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/outside",
+   "documents": [
+    {
+     "relPath": "in/a.md",
+     "frozen": false,
+     "sha1": "3d2e78be32717b45dfeec60e1d4e9b449dc06bf2"
+    },
+    {
+     "relPath": "in/k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "5dd2aeb439da2b1c": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "in/**",
+       "out/**"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/outside"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/outside",
+   "documents": [
+    {
+     "relPath": "in/a.md",
+     "frozen": false,
+     "sha1": "3d2e78be32717b45dfeec60e1d4e9b449dc06bf2"
+    },
+    {
+     "relPath": "in/k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    },
+    {
+     "relPath": "out/o.md",
+     "frozen": false,
+     "sha1": "45bf9d09fbbfb581d23691724bf4ca57c77b6c77"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "429f2c7508eead62": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/not-markdown"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/not-markdown",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "94d8121df6658e1e886d669daefafdfed36edf7a"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    },
+    {
+     "relPath": "r.md",
+     "frozen": false,
+     "sha1": "d16efbbb96b03d859991624f8a9ee54436d775c4"
+    }
+   ],
+   "fileIndexSize": 4
+  },
+  "f5ef85aaa75f2dc2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "/tmp/eess-linked-back-bZnoWt"
+     }
+    ]
+   },
+   "root": "/tmp/eess-linked-back-bZnoWt",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false
+    },
+    {
+     "relPath": "r.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Related to:** [r](r.md) · [k](k.md)\n",
+    "k.md": "# K\n\nSee [a](a.md).\n",
+    "r.md": "# R\n\nSee [a](a.md).\n",
+    "p.png": "png\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "k.md",
+    "p.png",
+    "r.md"
+   ]
+  },
+  "0a38f8205b583a57": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/ignored",
+      "ignore": [
+       "ig/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/ignored",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "967de351438ff7b6b2c977ee6c2a0d3aa390d26b"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "a7455826261c1dfc": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/ignored"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/ignored",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "967de351438ff7b6b2c977ee6c2a0d3aa390d26b"
+    },
+    {
+     "relPath": "ig/x.md",
+     "frozen": false,
+     "sha1": "f7b9f8da7366d40e688590aa95f7a5729b551835"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "82894930bd4c46dd": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/missing"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/missing",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "22c41e0ff70204145c0257e18698a8a3fb15d03f"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    },
+    {
+     "relPath": "m.md",
+     "frozen": false,
+     "sha1": "096a0e8661acd100b31cae4172e356e275aed6ff"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "d778641d7129397d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "/tmp/eess-linked-back-C8srg7"
+     }
+    ]
+   },
+   "root": "/tmp/eess-linked-back-C8srg7",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false
+    },
+    {
+     "relPath": "m.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Related to:** [g](m.md) · [k](k.md)\n",
+    "k.md": "# K\n\nSee [a](a.md).\n",
+    "m.md": "# M\n\nSee [a](a.md).\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "k.md",
+    "m.md"
+   ]
+  },
+  "ff438c91c5b7d2e2": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/directory"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/directory",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "31e578bc503e84f01ab28b730c2fecd1dec09881"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    },
+    {
+     "relPath": "sub/s.md",
+     "frozen": false,
+     "sha1": "90c0d53edfa3234e426e37c1113e498e7f2cf79c"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "f851ba75d590bd4a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "/tmp/eess-linked-back-EwCyuz"
+     }
+    ]
+   },
+   "root": "/tmp/eess-linked-back-EwCyuz",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false
+    },
+    {
+     "relPath": "sub/s.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Related to:** [s](sub/s.md) · [k](k.md)\n",
+    "k.md": "# K\n\nSee [a](a.md).\n",
+    "sub/s.md": "# S\n\nSee [a](../a.md).\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "k.md",
+    "sub/s.md"
+   ]
+  },
+  "2572d67519599f66": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/self"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/self",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "15b4d76ef37d8c57a6063209e62e43d6229ea0d5"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    }
+   ],
+   "fileIndexSize": 2
+  },
+  "ec8882b8d72bdea1": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "/tmp/eess-linked-back-5Pkttn"
+     }
+    ]
+   },
+   "root": "/tmp/eess-linked-back-5Pkttn",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Related to:** [k](k.md)\n",
+    "k.md": "# K\n\nSee [a](a.md).\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "k.md"
+   ]
+  },
+  "19bf54d3f1462cf2": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/external"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/external",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "746e26697de8b392ba9dcb399375f6f55be31570"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    },
+    {
+     "relPath": "r.md",
+     "frozen": false,
+     "sha1": "d16efbbb96b03d859991624f8a9ee54436d775c4"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "27837cf1c332c7e4": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "/tmp/eess-linked-back-bSqNgg"
+     }
+    ]
+   },
+   "root": "/tmp/eess-linked-back-bSqNgg",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false
+    },
+    {
+     "relPath": "r.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n**Related to:** [r](r.md) · [k](k.md)\n",
+    "k.md": "# K\n\nSee [a](a.md).\n",
+    "r.md": "# R\n\nSee [a](a.md).\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "k.md",
+    "r.md"
+   ]
+  },
+  "04cfe1c7ffdc842f": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/frozen-ext"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/frozen-ext",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "e3d01c60cfce8b083806a04dea71a713615e8ad3"
+    },
+    {
+     "relPath": "archived/f.md",
+     "frozen": true,
+     "sha1": "29994163b3997b9c9729e5acafc30db18c0101c9"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "2540b0667501c79692f1d3e6112acd7152ea031a"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "79fa758b32d5de78": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/moved"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/moved",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "373c9592864138d6182a1540a5d3d10a45ee9978"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    },
+    {
+     "relPath": "new/m.md",
+     "frozen": false,
+     "sha1": "785adb7b256e1830844abd07f3831c5fcc55bdd1"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "ec386030c36e1435": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/ignored-png",
+      "ignore": [
+       "ig/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/ignored-png",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "f6183a920b920dc188e43b0fd49514f1193e3ba8"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "b5086e25ce281fd6": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/spellings"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/spellings",
+   "documents": [
+    {
+     "relPath": "x/a b.md",
+     "frozen": false,
+     "sha1": "265db9662e3c3862115b9a72efadcd7022d41f40"
+    },
+    {
+     "relPath": "x/a.md",
+     "frozen": false,
+     "sha1": "aee30083d185eadb155ec3d01e93aef0f29ac20d"
+    },
+    {
+     "relPath": "x/t1.md",
+     "frozen": false,
+     "sha1": "810f56f3b7ce64424f18f545f8b13a83ba9d62e8"
+    },
+    {
+     "relPath": "x/t2.md",
+     "frozen": false,
+     "sha1": "5ebbad2b92f0b2c8c7b494c897bd3a4abcd8d917"
+    },
+    {
+     "relPath": "x/t5.md",
+     "frozen": false,
+     "sha1": "6fec0c29e03985b2cbbca2b332fed6d4fafcbdc1"
+    },
+    {
+     "relPath": "x/t6.md",
+     "frozen": false,
+     "sha1": "173f371a456677cb4fbeb211f8ad4aaf22b3b92f"
+    },
+    {
+     "relPath": "y/t3.md",
+     "frozen": false,
+     "sha1": "668c4b0e1a8be70c59cb6411d01c9dea1b68a939"
+    },
+    {
+     "relPath": "y/t4.md",
+     "frozen": false,
+     "sha1": "9d3faaa3eb9b66a51baf99bfee7758970a1175d6"
+    }
+   ],
+   "fileIndexSize": 8
+  },
+  "800af41f930415aa": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/fence"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/fence",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "b2078d58bab7d2eaeb61ad9a3f36ab9055f61f55"
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false,
+     "sha1": "338ace729c2e84f47adde1c535fc1326c8fb7497"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "c64b48f7c55b4900": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/frozen-answers"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/frozen-answers",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "aa0ed18439fcd6ea0b84db44b9e13955c81b1ab6"
+    },
+    {
+     "relPath": "archived/f.md",
+     "frozen": true,
+     "sha1": "bdebf3f5681091348a2f8be9945c474556a4a21e"
+    }
+   ],
+   "fileIndexSize": 2
+  },
+  "e4f847442fd6deca": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/all-frozen"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/all-frozen",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "aa0ed18439fcd6ea0b84db44b9e13955c81b1ab6"
+    },
+    {
+     "relPath": "archived/f.md",
+     "frozen": true,
+     "sha1": "29994163b3997b9c9729e5acafc30db18c0101c9"
+    }
+   ],
+   "fileIndexSize": 2
+  },
+  "4ca204701a4f25a7": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "**/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/linked-back/empty"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/linked-back/empty",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false,
+     "sha1": "195111b0bc9469db920f65a5daddc16f841c1779"
+    },
+    {
+     "relPath": "k.md",
+     "frozen": false,
+     "sha1": "232bb27d7f408b829d53c9e4b6a71b3ac8a2d38a"
+    }
+   ],
+   "fileIndexSize": 2
+  }
+ },
+ "cases": [
+  {
+   "key": "f27eefcd0285",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a live target that does not link back"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "19203f1133f0e90c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "19203f1133f0e90c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → b.md",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/oneway/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "a.md declares b.md, and b.md does not link back",
+     "because": null,
+     "suggestion": "add a link to a.md in b.md, or remove b.md from the declaration",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [b](b.md) · [k](k.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "fd8ccb789b0f",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a live target that does not link back"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a69d1488120533f9"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a69d1488120533f9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "68f8df387f38",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a frozen target, without the selector"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1a6cc78407d52720"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1a6cc78407d52720"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → archived/f.md",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/frozen/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "archived/f.md is frozen and cannot answer",
+     "because": null,
+     "suggestion": "add .haveLiveTargets() to the rule, passing it the options you pass beLinkedBack(), or remove archived/f.md from the declaration",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [f](archived/f.md) · [k](k.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "72bc5a0d47c3",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a frozen target, without the selector"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1a6cc78407d52720"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveLiveTargets",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1a6cc78407d52720"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "2bc0c4b7f2fb",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a target outside the corpus roots"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ecc47a96b0ab5c5e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ecc47a96b0ab5c5e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "in/a.md → out/o.md",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/outside/in/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "out/o.md is outside the corpus, so its links are not read",
+     "because": null,
+     "suggestion": "add its folder to the corpus roots, or correct the link",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [o](../out/o.md) · [k](k.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "1059b0329c88",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a target outside the corpus roots"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5dd2aeb439da2b1c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5dd2aeb439da2b1c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "780168c86ff1",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a target that is not Markdown"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "429f2c7508eead62"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "429f2c7508eead62"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → p.png",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/not-markdown/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "p.png is not a Markdown record",
+     "because": null,
+     "suggestion": "declare a record, not a file",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [p](p.png) · [k](k.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "ab80bcbfb4e1",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a target that is not Markdown"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f5ef85aaa75f2dc2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f5ef85aaa75f2dc2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "3fd6cb1708fd",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a target the corpus ignores"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0a38f8205b583a57"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0a38f8205b583a57"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → ig/x.md",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/ignored/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "ig/x.md matches the corpus ignore option, so its links are not read",
+     "because": null,
+     "suggestion": "correct the link, or stop ignoring the path",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [x](ig/x.md) · [k](k.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "0093ab015db2",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a target the corpus ignores"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a7455826261c1dfc"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a7455826261c1dfc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "e1a68540fe79",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a missing target — the same fix clears resolve() too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "82894930bd4c46dd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "82894930bd4c46dd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → gone.md",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/missing/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "gone.md does not exist",
+     "because": null,
+     "suggestion": "correct the link to the record it means — the same fix clears resolve()",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [g](gone.md) · [k](k.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "24c3dc4ed504",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a missing target — the same fix clears resolve() too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d778641d7129397d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d778641d7129397d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "af7515ab3cc1",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a missing target — the same fix clears resolve() too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/resolve",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d778641d7129397d"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/resolve"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d778641d7129397d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "1164b21c778a",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a directory target"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ff438c91c5b7d2e2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ff438c91c5b7d2e2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → sub",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/directory/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the link names a directory, sub, not a record",
+     "because": null,
+     "suggestion": "link the record's file",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [s](sub/) · [k](k.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "ce29adfbe7e1",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a directory target"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f851ba75d590bd4a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f851ba75d590bd4a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "cc189c5e613a",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a declaration of the record itself, spelt as a path"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2572d67519599f66"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "2572d67519599f66"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → a.md",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/self/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the link points at this record",
+     "because": null,
+     "suggestion": "remove it; a record does not relate to itself",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [me](./a.md) · [k](k.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "4448b4eec845",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > a declaration of the record itself, spelt as a path"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ec8882b8d72bdea1"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ec8882b8d72bdea1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "3aff61857527",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > an external target"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "19bf54d3f1462cf2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "19bf54d3f1462cf2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → https://example.com/e",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/external/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the declaration links outside the repository, to https://example.com/e",
+     "because": null,
+     "suggestion": "declare a record in the corpus",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [e](https://example.com/e) · [k](k.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "c0a4b1bdbf02",
+   "tests": [
+    "beLinkedBack() — one finding per cause, and its remedy clears it (plan 0406) > an external target"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "27837cf1c332c7e4"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "27837cf1c332c7e4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "28abde6a64d1",
+   "tests": [
+    "the remedies a review found unproven (plan 0406) > a frozen finding under mismatched options names the fix that clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "04cfe1c7ffdc842f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveLiveTargets",
+      "args": [
+       {}
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       {
+        "tryExtensions": [
+         ".md"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "04cfe1c7ffdc842f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" and have live targets (not in a frozen folder) should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → archived/f.md",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/frozen-ext/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "archived/f.md is frozen and cannot answer",
+     "because": null,
+     "suggestion": "add .haveLiveTargets() to the rule, passing it the options you pass beLinkedBack(), or remove archived/f.md from the declaration",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [f](archived/f) · [k](k)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "fd1238cc6327",
+   "tests": [
+    "the remedies a review found unproven (plan 0406) > a frozen finding under mismatched options names the fix that clears it",
+    "haveLiveTargets() and an empty selection (plan 0406) > an extensionless declaration into a frozen target, both given the options: green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "04cfe1c7ffdc842f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveLiveTargets",
+      "args": [
+       {
+        "tryExtensions": [
+         ".md"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       {
+        "tryExtensions": [
+         ".md"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "04cfe1c7ffdc842f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "192fe1d5af3a",
+   "tests": [
+    "the remedies a review found unproven (plan 0406) > a missing target whose file moved carries the autofix resolve() carries"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "79fa758b32d5de78"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "79fa758b32d5de78"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → old/m.md",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/moved/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "old/m.md does not exist",
+     "because": null,
+     "suggestion": "correct the link to the record it means — the same fix clears resolve()",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [m](old/m.md) · [k](k.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "<EESS>/packages/md/tests/fixtures/linked-back/moved/a.md",
+      "start": 25,
+      "end": 33,
+      "replacement": "./new/m.md",
+      "describe": "rewrite link \"old/m.md\" → \"./new/m.md\""
+     }
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "e09c9074589c",
+   "tests": [
+    "the remedies a review found unproven (plan 0406) > a missing target whose file moved carries the autofix resolve() carries"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/resolve",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "79fa758b32d5de78"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/resolve"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "79fa758b32d5de78"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve to an existing file",
+     "ruleId": "test/resolve",
+     "severity": null,
+     "element": "a.md → old/m.md",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/moved/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"old/m.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [m](old/m.md) · [k](k.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "<EESS>/packages/md/tests/fixtures/linked-back/moved/a.md",
+      "start": 25,
+      "end": 33,
+      "replacement": "./new/m.md",
+      "describe": "rewrite link \"old/m.md\" → \"./new/m.md\""
+     }
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "37564781603e",
+   "tests": [
+    "the remedies a review found unproven (plan 0406) > a non-Markdown file the corpus also ignores is told to declare a record"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ec386030c36e1435"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ec386030c36e1435"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → ig/p.png",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/ignored-png/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "ig/p.png is not a Markdown record",
+     "because": null,
+     "suggestion": "declare a record, not a file",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [p](ig/p.png) · [k](k.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "e65ae30b3449",
+   "tests": [
+    "what answers (plan 0406) > any link back answers, in every spelling, once or twice"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b5086e25ce281fd6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       {
+        "tryExtensions": [
+         ".md"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b5086e25ce281fd6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 6
+  },
+  {
+   "key": "0e26e80f3c59",
+   "tests": [
+    "what answers (plan 0406) > an extensionless back-link needs the options, so beLinkedBack reads them"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b5086e25ce281fd6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b5086e25ce281fd6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "x/a.md → x/t6.md",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/spellings/x/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "x/a.md declares x/t6.md, and x/t6.md does not link back",
+     "because": null,
+     "suggestion": "add a link to x/a.md in x/t6.md, or remove x/t6.md from the declaration",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [t1](t1.md) · [t2](t2.md) · [t3](../y/t3.md) · [t4](../y/t4.md) · [t6](t6.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 6
+  },
+  {
+   "key": "5d4d42988936",
+   "tests": [
+    "what answers (plan 0406) > a back-link only inside a code fence or an HTML comment does not answer"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "800af41f930415aa"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "800af41f930415aa"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → b.md",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/fence/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "a.md declares b.md, and b.md does not link back",
+     "because": null,
+     "suggestion": "add a link to a.md in b.md, or remove b.md from the declaration",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [b](b.md) · [k](k.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "af0b941b503c",
+   "tests": [
+    "what answers (plan 0406) > a frozen target that links back answers, without the selector"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c64b48f7c55b4900"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c64b48f7c55b4900"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "946bd89d7c87",
+   "tests": [
+    "haveLiveTargets() and an empty selection (plan 0406) > an all-frozen selection with the selector fails with the zero-examined finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e4f847442fd6deca"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveLiveTargets",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e4f847442fd6deca"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" and have live targets (not in a frozen folder) should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "test/linked-back",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "b3bd9830dd95",
+   "tests": [
+    "haveLiveTargets() and an empty selection (plan 0406) > without the options, both read an extensionless link as missing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "04cfe1c7ffdc842f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveLiveTargets",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "04cfe1c7ffdc842f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" and have live targets (not in a frozen folder) should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → archived/f",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/frozen-ext/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "archived/f does not exist",
+     "because": null,
+     "suggestion": "correct the link to the record it means — the same fix clears resolve()",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [f](archived/f) · [k](k)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" and have live targets (not in a frozen folder) should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "a.md → k",
+     "file": "<EESS>/packages/md/tests/fixtures/linked-back/frozen-ext/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "k does not exist",
+     "because": null,
+     "suggestion": "correct the link to the record it means — the same fix clears resolve()",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [f](archived/f) · [k](k)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "0ad01cf37a12",
+   "tests": [
+    "haveLiveTargets() and an empty selection (plan 0406) > a record with no declaration fails with the zero-examined finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/linked-back",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4ca204701a4f25a7"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/linked-back"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4ca204701a4f25a7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": "test/linked-back",
+     "severity": null,
+     "element": "test/linked-back",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  }
+ ]
+}

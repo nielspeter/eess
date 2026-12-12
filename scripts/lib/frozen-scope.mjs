@@ -83,3 +83,20 @@ export function frozenScopeRefusal(offenders) {
     `scripts/lib/frozen-scope.mjs and say so there.`
   )
 }
+
+/**
+ * The refusal as a finding under {@link FROZEN_SCOPE_RULE} (bug 0675): the id a reader of
+ * `--format json` filters on, and the one the non-vacuity row names. Unsuppressable, as every
+ * finding about the gate's own instrument is.
+ */
+export function frozenScopeViolation(offenders) {
+  return {
+    rule: FROZEN_SCOPE_RULE,
+    ruleId: FROZEN_SCOPE_RULE,
+    element: offenders.join(', '),
+    file: 'scripts/check-corpus.mjs',
+    line: 0,
+    message: frozenScopeRefusal(offenders),
+    bypassFilters: true,
+  }
+}

@@ -1,0 +1,59 @@
+{
+ "schema": "eess-ts-no-any-properties/1",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "files": {
+  "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true }, \"include\": [\"src\"] }\n",
+  "src/types.ts": "export type Loose = any\nexport type Tight = string\n",
+  "src/a.ts": "import type { Loose, Tight } from './types'\ntype Local = any\nexport class Store {\n  loose!: Loose\n  tight!: Tight\n  local!: Local\n  when!: Date\n  plain!: number\n}\nexport class Clean {\n  tight!: Tight\n  peer!: Store\n}\n",
+  "src/b.ts": "export class Lost {\n  // @ts-ignore\n  missing!: Nowhere\n  ok!: string\n}\n"
+ },
+ "types": {
+  "<root>/src/a.ts": [
+   [
+    "any",
+    "string",
+    "any",
+    "Date",
+    "number"
+   ],
+   [
+    "string",
+    "import(\"/tmp/eess-no-any-4NeMIp/src/a\").Store"
+   ]
+  ],
+  "<root>/src/b.ts": [
+   [
+    "Nowhere",
+    "string"
+   ]
+  ]
+ },
+ "receipt": {
+  "examined": 3,
+  "violations": [
+   {
+    "rule": "should have no properties typed as any",
+    "ruleId": "ts/no-any",
+    "element": "loose",
+    "file": "<root>/src/a.ts",
+    "line": 4,
+    "message": "Store.loose is typed as 'any' — use a specific type or 'unknown'",
+    "codeFrame": "    1 | import type { Loose, Tight } from './types'\n    2 | type Local = any\n    3 | export class Store {\n  > 4 |   loose!: Loose\n    5 |   tight!: Tight\n    6 |   local!: Local\n    7 |   when!: Date",
+    "severity": "error"
+   },
+   {
+    "rule": "should have no properties typed as any",
+    "ruleId": "ts/no-any",
+    "element": "local",
+    "file": "<root>/src/a.ts",
+    "line": 6,
+    "message": "Store.local is typed as 'any' — use a specific type or 'unknown'",
+    "codeFrame": "    3 | export class Store {\n    4 |   loose!: Loose\n    5 |   tight!: Tight\n  > 6 |   local!: Local\n    7 |   when!: Date\n    8 |   plain!: number\n    9 | }",
+    "severity": "error"
+   }
+  ]
+ }
+}

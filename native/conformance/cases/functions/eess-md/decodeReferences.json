@@ -1,0 +1,31 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "decodeReferences",
+ "modules": [
+  "model/html-attributes"
+ ],
+ "cases": [
+  {
+   "key": "66c343669ed6",
+   "function": "decodeReferences",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > decodes a value after tokenizing: ./R&amp;D.md is ./R&D.md, and &lt;a href…&gt; is no tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "a&#38;b&#x26;c&amp;d&amp e&bogus;"
+   ],
+   "output": "a&b&c&d&amp e&bogus;",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

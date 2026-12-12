@@ -40,9 +40,9 @@ console.log(
 
 ## Root cause
 
-The hint (`packages/md/src/model/field-verdict.ts:339-344`) lists the labels `labelsOf` finds
-(`:190-197`), which reads each prose line through `wrappedLabelOf` (`packages/md/src/model/label.ts:95`).
-Its pattern opens with `PREFIX` (`packages/md/src/model/label.ts:29`), which accepts an indent and a list
+The hint (`packages/md/src/model/field-verdict.ts` lines 339-344 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/field_reading.rs`)) lists the labels `labelsOf` finds
+(lines 190-197), which reads each prose line through `wrappedLabelOf` (`packages/md/src/model/label.ts` line 95 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/fields.rs`)).
+Its pattern opens with `PREFIX` (`packages/md/src/model/label.ts` line 29 at 8595143), which accepts an indent and a list
 marker only, so a line opening with `>`, `#` or a table's `|` never yields a label, and the hint falls
 through to "carries no wrapped label".
 

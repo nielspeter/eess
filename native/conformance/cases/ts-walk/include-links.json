@@ -1,0 +1,176 @@
+{
+ "schema": "eess-ts-include-links/1",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "typescript": "5.9.3",
+ "fixtures": [
+  {
+   "name": "self-loop",
+   "files": {
+    "tsconfig.json": "{ \"include\": [\"src\"] }\n",
+    "src/a.ts": "export const a = 1\n"
+   },
+   "links": {
+    "src/loop": "."
+   },
+   "fileNames": [
+    "<root>/src/a.ts"
+   ],
+   "morphFileNames": [
+    "<root>/src/a.ts"
+   ],
+   "sourceFiles": [
+    "<root>/src/a.ts"
+   ],
+   "directories": [
+    "<root>/src"
+   ]
+  },
+  {
+   "name": "two-links-up",
+   "files": {
+    "tsconfig.json": "{ \"include\": [\"src\"] }\n",
+    "src/a.ts": "export const a = 1\n",
+    "src/x/b.ts": "export const b = 1\n"
+   },
+   "links": {
+    "src/x/up1": "..",
+    "src/x/up2": ".."
+   },
+   "fileNames": [
+    "<root>/src/a.ts",
+    "<root>/src/x/b.ts"
+   ],
+   "morphFileNames": [
+    "<root>/src/a.ts",
+    "<root>/src/x/b.ts"
+   ],
+   "sourceFiles": [
+    "<root>/src/a.ts",
+    "<root>/src/x/b.ts"
+   ],
+   "directories": [
+    "<root>/src",
+    "<root>/src/x"
+   ]
+  },
+  {
+   "name": "link-to-walked",
+   "files": {
+    "tsconfig.json": "{ \"include\": [\"src\", \"lib\"] }\n",
+    "src/a.ts": "export const a = 1\n",
+    "lib/c.ts": "export const c = 1\n",
+    "lib/deep/d.ts": "export const d = 1\n"
+   },
+   "links": {
+    "src/alias": "../lib",
+    "lib/back": "../src"
+   },
+   "fileNames": [
+    "<root>/lib/c.ts",
+    "<root>/lib/back/a.ts",
+    "<root>/lib/deep/d.ts"
+   ],
+   "morphFileNames": [
+    "<root>/lib/c.ts",
+    "<root>/lib/back/a.ts",
+    "<root>/lib/deep/d.ts"
+   ],
+   "sourceFiles": [
+    "<root>/lib/c.ts",
+    "<root>/lib/back/a.ts",
+    "<root>/lib/deep/d.ts"
+   ],
+   "directories": [
+    "<root>/lib",
+    "<root>/lib/back",
+    "<root>/lib/deep"
+   ]
+  },
+  {
+   "name": "case-folders",
+   "files": {
+    "tsconfig.json": "{ \"include\": [\"src\"] }\n",
+    "src/api/one0.ts": "export const one0 = 1\n",
+    "src/Api/one1.ts": "export const one1 = 1\n",
+    "src/x/a.ts": "export const a = 1\n",
+    "src/x/A.ts": "export const A = 1\n",
+    "src/x/B.ts": "export const B = 1\n"
+   },
+   "links": {},
+   "fileNames": [
+    "<root>/src/Api/one1.ts",
+    "<root>/src/api/one0.ts",
+    "<root>/src/x/A.ts",
+    "<root>/src/x/B.ts",
+    "<root>/src/x/a.ts"
+   ],
+   "morphFileNames": [
+    "<root>/src/Api/one1.ts",
+    "<root>/src/x/A.ts",
+    "<root>/src/x/B.ts"
+   ],
+   "sourceFiles": [
+    "<root>/src/Api/one1.ts",
+    "<root>/src/x/A.ts",
+    "<root>/src/x/B.ts"
+   ],
+   "directories": [
+    "<root>/src",
+    "<root>/src/Api",
+    "<root>/src/x"
+   ]
+  },
+  {
+   "name": "case-specs",
+   "files": {
+    "tsconfig.json": "{ \"include\": [\"Lib/**/*\", \"SRC\"], \"exclude\": [\"src/SKIP\"] }\n",
+    "src/a.ts": "export const a = 1\n",
+    "src/skip/b.ts": "export const b = 1\n",
+    "lib/c.ts": "export const c = 1\n"
+   },
+   "links": {},
+   "fileNames": [],
+   "morphFileNames": [
+    "<root>/lib/c.ts",
+    "<root>/src/a.ts"
+   ],
+   "sourceFiles": [
+    "<root>/lib/c.ts",
+    "<root>/src/a.ts"
+   ],
+   "directories": [
+    "<root>/lib",
+    "<root>/src"
+   ]
+  },
+  {
+   "name": "case-listed",
+   "files": {
+    "tsconfig.json": "{ \"files\": [\"src/X.ts\"], \"include\": [\"src\"] }\n",
+    "src/x.ts": "export const x = 1\n",
+    "src/X.ts": "export const X = 1\n",
+    "src/y.ts": "export const y = 1\n"
+   },
+   "links": {},
+   "fileNames": [
+    "<root>/src/X.ts",
+    "<root>/src/x.ts",
+    "<root>/src/y.ts"
+   ],
+   "morphFileNames": [
+    "<root>/src/X.ts",
+    "<root>/src/y.ts"
+   ],
+   "sourceFiles": [
+    "<root>/src/X.ts",
+    "<root>/src/y.ts"
+   ],
+   "directories": [
+    "<root>/src"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,378 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "createParseMemo",
+ "modules": [
+  "model/parse-memo"
+ ],
+ "cases": [
+  {
+   "key": "08bc4b12d042",
+   "function": "createParseMemo",
+   "module": "model/parse-memo",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo, over a corpus larger than its bound (bug 0666) > without a reservation, a second pass at 1.01 times the bound parses every text again"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    100000,
+    {
+     "$notData": "function",
+     "source": "() => {\n\t\t\t\tn++;\n\t\t\t\tconst root = {\n\t\t\t\t\ttype: \"root\",\n\t\t\t\t\tchildren: []\n\t\t\t\t};\n\t\t\t\treturn root;\n\t\t\t}"
+    }
+   ],
+   "output": {
+    "master": {
+     "$notData": "function",
+     "source": "master(text) {\n\t\t\tconst key = keyOf(text);\n\t\t\tconst entry = entries.get(key);\n\t\t\tif (entry?.text === text) {\n\t\t\t\tentries.delete(key);\n\t\t\t\tentries.set(key, entry);\n\t\t\t\tcounts.hits++;\n\t\t\t\treturn entry.tree;\n\t\t\t};\n\t\t\tconst tree = parse(text);\n\t\t\tcounts.parses++;\n\t\t\tdeepFreeze(tree);\n\t\t\tif (text.length > bound) return tree;\n\t\t\tif (overBound && entries.get(key) === undefined && held + text.length > bound) {\n\t\t\t\tcounts.refused++;\n\t\t\t\treturn tree;\n\t\t\t};\n\t\t\tif (entries.has(key)) {\n\t\t\t\tdrop(key);\n\t\t\t\tcounts.evictions--;\n\t\t\t};\n\t\t\tfor (const oldest of entries.keys()) {\n\t\t\t\tif (held + text.length <= bound) break;\n\t\t\t\tdrop(oldest);\n\t\t\t};\n\t\t\tentries.set(key, {\n\t\t\t\ttext,\n\t\t\t\ttree\n\t\t\t});\n\t\t\theld += text.length;\n\t\t\treturn tree;\n\t\t}"
+    },
+    "reserve": {
+     "$notData": "function",
+     "source": "reserve(chars) {\n\t\t\treserved = chars;\n\t\t\tlargestReserved = Math.max(largestReserved, chars);\n\t\t\t// 5% over the corpus, so a few texts parsed beside it (another, small corpus) still fit. A\n\t\t\t// margin, not a guarantee: more than 5% of other texts beside a corpus at the bound evicts it.\n\t\t\tbound = Math.max(bound, Math.min(cap, Math.ceil(chars * 1.05)));\n\t\t\toverBound = chars > bound;\n\t\t}"
+    },
+    "stats": {
+     "$notData": "function",
+     "source": "stats() {\n\t\t\treturn {\n\t\t\t\t...counts,\n\t\t\t\theld,\n\t\t\t\tbound,\n\t\t\t\treserved,\n\t\t\t\tlargestReserved\n\t\t\t};\n\t\t}"
+    },
+    "reset": {
+     "$notData": "function",
+     "source": "reset() {\n\t\t\tentries = new Map();\n\t\t\theld = 0;\n\t\t\tbound = limit;\n\t\t\treserved = 0;\n\t\t\tlargestReserved = 0;\n\t\t\toverBound = false;\n\t\t\tcounts.parses = 0;\n\t\t\tcounts.hits = 0;\n\t\t\tcounts.evictions = 0;\n\t\t\tcounts.refused = 0;\n\t\t}"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7a0490a56afc",
+   "function": "createParseMemo",
+   "module": "model/parse-memo",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo > parses a text longer than its bound whole, and does not keep it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    8,
+    {
+     "$notData": "function",
+     "source": "function () { [native code] }"
+    }
+   ],
+   "output": {
+    "master": {
+     "$notData": "function",
+     "source": "master(text) {\n\t\t\tconst key = keyOf(text);\n\t\t\tconst entry = entries.get(key);\n\t\t\tif (entry?.text === text) {\n\t\t\t\tentries.delete(key);\n\t\t\t\tentries.set(key, entry);\n\t\t\t\tcounts.hits++;\n\t\t\t\treturn entry.tree;\n\t\t\t};\n\t\t\tconst tree = parse(text);\n\t\t\tcounts.parses++;\n\t\t\tdeepFreeze(tree);\n\t\t\tif (text.length > bound) return tree;\n\t\t\tif (overBound && entries.get(key) === undefined && held + text.length > bound) {\n\t\t\t\tcounts.refused++;\n\t\t\t\treturn tree;\n\t\t\t};\n\t\t\tif (entries.has(key)) {\n\t\t\t\tdrop(key);\n\t\t\t\tcounts.evictions--;\n\t\t\t};\n\t\t\tfor (const oldest of entries.keys()) {\n\t\t\t\tif (held + text.length <= bound) break;\n\t\t\t\tdrop(oldest);\n\t\t\t};\n\t\t\tentries.set(key, {\n\t\t\t\ttext,\n\t\t\t\ttree\n\t\t\t});\n\t\t\theld += text.length;\n\t\t\treturn tree;\n\t\t}"
+    },
+    "reserve": {
+     "$notData": "function",
+     "source": "reserve(chars) {\n\t\t\treserved = chars;\n\t\t\tlargestReserved = Math.max(largestReserved, chars);\n\t\t\t// 5% over the corpus, so a few texts parsed beside it (another, small corpus) still fit. A\n\t\t\t// margin, not a guarantee: more than 5% of other texts beside a corpus at the bound evicts it.\n\t\t\tbound = Math.max(bound, Math.min(cap, Math.ceil(chars * 1.05)));\n\t\t\toverBound = chars > bound;\n\t\t}"
+    },
+    "stats": {
+     "$notData": "function",
+     "source": "stats() {\n\t\t\treturn {\n\t\t\t\t...counts,\n\t\t\t\theld,\n\t\t\t\tbound,\n\t\t\t\treserved,\n\t\t\t\tlargestReserved\n\t\t\t};\n\t\t}"
+    },
+    "reset": {
+     "$notData": "function",
+     "source": "reset() {\n\t\t\tentries = new Map();\n\t\t\theld = 0;\n\t\t\tbound = limit;\n\t\t\treserved = 0;\n\t\t\tlargestReserved = 0;\n\t\t\toverBound = false;\n\t\t\tcounts.parses = 0;\n\t\t\tcounts.hits = 0;\n\t\t\tcounts.evictions = 0;\n\t\t\tcounts.refused = 0;\n\t\t}"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7db5f6ed4c7b",
+   "function": "createParseMemo",
+   "module": "model/parse-memo",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo > a key two texts share gives each text its own tree"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    1000,
+    {
+     "$notData": "function",
+     "source": "function () { [native code] }"
+    },
+    {
+     "$notData": "function",
+     "source": "() => \"one key\""
+    }
+   ],
+   "output": {
+    "master": {
+     "$notData": "function",
+     "source": "master(text) {\n\t\t\tconst key = keyOf(text);\n\t\t\tconst entry = entries.get(key);\n\t\t\tif (entry?.text === text) {\n\t\t\t\tentries.delete(key);\n\t\t\t\tentries.set(key, entry);\n\t\t\t\tcounts.hits++;\n\t\t\t\treturn entry.tree;\n\t\t\t};\n\t\t\tconst tree = parse(text);\n\t\t\tcounts.parses++;\n\t\t\tdeepFreeze(tree);\n\t\t\tif (text.length > bound) return tree;\n\t\t\tif (overBound && entries.get(key) === undefined && held + text.length > bound) {\n\t\t\t\tcounts.refused++;\n\t\t\t\treturn tree;\n\t\t\t};\n\t\t\tif (entries.has(key)) {\n\t\t\t\tdrop(key);\n\t\t\t\tcounts.evictions--;\n\t\t\t};\n\t\t\tfor (const oldest of entries.keys()) {\n\t\t\t\tif (held + text.length <= bound) break;\n\t\t\t\tdrop(oldest);\n\t\t\t};\n\t\t\tentries.set(key, {\n\t\t\t\ttext,\n\t\t\t\ttree\n\t\t\t});\n\t\t\theld += text.length;\n\t\t\treturn tree;\n\t\t}"
+    },
+    "reserve": {
+     "$notData": "function",
+     "source": "reserve(chars) {\n\t\t\treserved = chars;\n\t\t\tlargestReserved = Math.max(largestReserved, chars);\n\t\t\t// 5% over the corpus, so a few texts parsed beside it (another, small corpus) still fit. A\n\t\t\t// margin, not a guarantee: more than 5% of other texts beside a corpus at the bound evicts it.\n\t\t\tbound = Math.max(bound, Math.min(cap, Math.ceil(chars * 1.05)));\n\t\t\toverBound = chars > bound;\n\t\t}"
+    },
+    "stats": {
+     "$notData": "function",
+     "source": "stats() {\n\t\t\treturn {\n\t\t\t\t...counts,\n\t\t\t\theld,\n\t\t\t\tbound,\n\t\t\t\treserved,\n\t\t\t\tlargestReserved\n\t\t\t};\n\t\t}"
+    },
+    "reset": {
+     "$notData": "function",
+     "source": "reset() {\n\t\t\tentries = new Map();\n\t\t\theld = 0;\n\t\t\tbound = limit;\n\t\t\treserved = 0;\n\t\t\tlargestReserved = 0;\n\t\t\toverBound = false;\n\t\t\tcounts.parses = 0;\n\t\t\tcounts.hits = 0;\n\t\t\tcounts.evictions = 0;\n\t\t\tcounts.refused = 0;\n\t\t}"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a01ef68c45e2",
+   "function": "createParseMemo",
+   "module": "model/parse-memo",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo, over a corpus larger than its bound (bug 0666) > a corpus whose size is reserved is held whole, so a second pass parses nothing"
+    },
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo, over a corpus larger than its bound (bug 0666) > a reset returns the bound to its limit and forgets the reservation"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    100000,
+    {
+     "$notData": "function",
+     "source": "() => {\n\t\t\t\tn++;\n\t\t\t\tconst root = {\n\t\t\t\t\ttype: \"root\",\n\t\t\t\t\tchildren: []\n\t\t\t\t};\n\t\t\t\treturn root;\n\t\t\t}"
+    },
+    {
+     "$undefined": true
+    },
+    {
+     "cap": 400000
+    }
+   ],
+   "output": {
+    "master": {
+     "$notData": "function",
+     "source": "master(text) {\n\t\t\tconst key = keyOf(text);\n\t\t\tconst entry = entries.get(key);\n\t\t\tif (entry?.text === text) {\n\t\t\t\tentries.delete(key);\n\t\t\t\tentries.set(key, entry);\n\t\t\t\tcounts.hits++;\n\t\t\t\treturn entry.tree;\n\t\t\t};\n\t\t\tconst tree = parse(text);\n\t\t\tcounts.parses++;\n\t\t\tdeepFreeze(tree);\n\t\t\tif (text.length > bound) return tree;\n\t\t\tif (overBound && entries.get(key) === undefined && held + text.length > bound) {\n\t\t\t\tcounts.refused++;\n\t\t\t\treturn tree;\n\t\t\t};\n\t\t\tif (entries.has(key)) {\n\t\t\t\tdrop(key);\n\t\t\t\tcounts.evictions--;\n\t\t\t};\n\t\t\tfor (const oldest of entries.keys()) {\n\t\t\t\tif (held + text.length <= bound) break;\n\t\t\t\tdrop(oldest);\n\t\t\t};\n\t\t\tentries.set(key, {\n\t\t\t\ttext,\n\t\t\t\ttree\n\t\t\t});\n\t\t\theld += text.length;\n\t\t\treturn tree;\n\t\t}"
+    },
+    "reserve": {
+     "$notData": "function",
+     "source": "reserve(chars) {\n\t\t\treserved = chars;\n\t\t\tlargestReserved = Math.max(largestReserved, chars);\n\t\t\t// 5% over the corpus, so a few texts parsed beside it (another, small corpus) still fit. A\n\t\t\t// margin, not a guarantee: more than 5% of other texts beside a corpus at the bound evicts it.\n\t\t\tbound = Math.max(bound, Math.min(cap, Math.ceil(chars * 1.05)));\n\t\t\toverBound = chars > bound;\n\t\t}"
+    },
+    "stats": {
+     "$notData": "function",
+     "source": "stats() {\n\t\t\treturn {\n\t\t\t\t...counts,\n\t\t\t\theld,\n\t\t\t\tbound,\n\t\t\t\treserved,\n\t\t\t\tlargestReserved\n\t\t\t};\n\t\t}"
+    },
+    "reset": {
+     "$notData": "function",
+     "source": "reset() {\n\t\t\tentries = new Map();\n\t\t\theld = 0;\n\t\t\tbound = limit;\n\t\t\treserved = 0;\n\t\t\tlargestReserved = 0;\n\t\t\toverBound = false;\n\t\t\tcounts.parses = 0;\n\t\t\tcounts.hits = 0;\n\t\t\tcounts.evictions = 0;\n\t\t\tcounts.refused = 0;\n\t\t}"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a91944e5c4a2",
+   "function": "createParseMemo",
+   "module": "model/parse-memo",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo > holds texts up to its bound exactly, and evicts the least recently used, not the oldest"
+    },
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo > a reset memo forgets every text and holds a full bound again"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    20,
+    {
+     "$notData": "function",
+     "source": "function () { [native code] }"
+    }
+   ],
+   "output": {
+    "master": {
+     "$notData": "function",
+     "source": "master(text) {\n\t\t\tconst key = keyOf(text);\n\t\t\tconst entry = entries.get(key);\n\t\t\tif (entry?.text === text) {\n\t\t\t\tentries.delete(key);\n\t\t\t\tentries.set(key, entry);\n\t\t\t\tcounts.hits++;\n\t\t\t\treturn entry.tree;\n\t\t\t};\n\t\t\tconst tree = parse(text);\n\t\t\tcounts.parses++;\n\t\t\tdeepFreeze(tree);\n\t\t\tif (text.length > bound) return tree;\n\t\t\tif (overBound && entries.get(key) === undefined && held + text.length > bound) {\n\t\t\t\tcounts.refused++;\n\t\t\t\treturn tree;\n\t\t\t};\n\t\t\tif (entries.has(key)) {\n\t\t\t\tdrop(key);\n\t\t\t\tcounts.evictions--;\n\t\t\t};\n\t\t\tfor (const oldest of entries.keys()) {\n\t\t\t\tif (held + text.length <= bound) break;\n\t\t\t\tdrop(oldest);\n\t\t\t};\n\t\t\tentries.set(key, {\n\t\t\t\ttext,\n\t\t\t\ttree\n\t\t\t});\n\t\t\theld += text.length;\n\t\t\treturn tree;\n\t\t}"
+    },
+    "reserve": {
+     "$notData": "function",
+     "source": "reserve(chars) {\n\t\t\treserved = chars;\n\t\t\tlargestReserved = Math.max(largestReserved, chars);\n\t\t\t// 5% over the corpus, so a few texts parsed beside it (another, small corpus) still fit. A\n\t\t\t// margin, not a guarantee: more than 5% of other texts beside a corpus at the bound evicts it.\n\t\t\tbound = Math.max(bound, Math.min(cap, Math.ceil(chars * 1.05)));\n\t\t\toverBound = chars > bound;\n\t\t}"
+    },
+    "stats": {
+     "$notData": "function",
+     "source": "stats() {\n\t\t\treturn {\n\t\t\t\t...counts,\n\t\t\t\theld,\n\t\t\t\tbound,\n\t\t\t\treserved,\n\t\t\t\tlargestReserved\n\t\t\t};\n\t\t}"
+    },
+    "reset": {
+     "$notData": "function",
+     "source": "reset() {\n\t\t\tentries = new Map();\n\t\t\theld = 0;\n\t\t\tbound = limit;\n\t\t\treserved = 0;\n\t\t\tlargestReserved = 0;\n\t\t\toverBound = false;\n\t\t\tcounts.parses = 0;\n\t\t\tcounts.hits = 0;\n\t\t\tcounts.evictions = 0;\n\t\t\tcounts.refused = 0;\n\t\t}"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c0a924073bfc",
+   "function": "createParseMemo",
+   "module": "model/parse-memo",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo > hands the same master back for a text it holds, frozen to its leaves"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    1000,
+    {
+     "$notData": "function",
+     "source": "function () { [native code] }"
+    }
+   ],
+   "output": {
+    "master": {
+     "$notData": "function",
+     "source": "master(text) {\n\t\t\tconst key = keyOf(text);\n\t\t\tconst entry = entries.get(key);\n\t\t\tif (entry?.text === text) {\n\t\t\t\tentries.delete(key);\n\t\t\t\tentries.set(key, entry);\n\t\t\t\tcounts.hits++;\n\t\t\t\treturn entry.tree;\n\t\t\t};\n\t\t\tconst tree = parse(text);\n\t\t\tcounts.parses++;\n\t\t\tdeepFreeze(tree);\n\t\t\tif (text.length > bound) return tree;\n\t\t\tif (overBound && entries.get(key) === undefined && held + text.length > bound) {\n\t\t\t\tcounts.refused++;\n\t\t\t\treturn tree;\n\t\t\t};\n\t\t\tif (entries.has(key)) {\n\t\t\t\tdrop(key);\n\t\t\t\tcounts.evictions--;\n\t\t\t};\n\t\t\tfor (const oldest of entries.keys()) {\n\t\t\t\tif (held + text.length <= bound) break;\n\t\t\t\tdrop(oldest);\n\t\t\t};\n\t\t\tentries.set(key, {\n\t\t\t\ttext,\n\t\t\t\ttree\n\t\t\t});\n\t\t\theld += text.length;\n\t\t\treturn tree;\n\t\t}"
+    },
+    "reserve": {
+     "$notData": "function",
+     "source": "reserve(chars) {\n\t\t\treserved = chars;\n\t\t\tlargestReserved = Math.max(largestReserved, chars);\n\t\t\t// 5% over the corpus, so a few texts parsed beside it (another, small corpus) still fit. A\n\t\t\t// margin, not a guarantee: more than 5% of other texts beside a corpus at the bound evicts it.\n\t\t\tbound = Math.max(bound, Math.min(cap, Math.ceil(chars * 1.05)));\n\t\t\toverBound = chars > bound;\n\t\t}"
+    },
+    "stats": {
+     "$notData": "function",
+     "source": "stats() {\n\t\t\treturn {\n\t\t\t\t...counts,\n\t\t\t\theld,\n\t\t\t\tbound,\n\t\t\t\treserved,\n\t\t\t\tlargestReserved\n\t\t\t};\n\t\t}"
+    },
+    "reset": {
+     "$notData": "function",
+     "source": "reset() {\n\t\t\tentries = new Map();\n\t\t\theld = 0;\n\t\t\tbound = limit;\n\t\t\treserved = 0;\n\t\t\tlargestReserved = 0;\n\t\t\toverBound = false;\n\t\t\tcounts.parses = 0;\n\t\t\tcounts.hits = 0;\n\t\t\tcounts.evictions = 0;\n\t\t\tcounts.refused = 0;\n\t\t}"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e5c93e40bba5",
+   "function": "createParseMemo",
+   "module": "model/parse-memo",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo, over a corpus larger than its bound (bug 0666) > past the cap, the memo keeps what it holds, so a second pass parses only what did not fit"
+    },
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo, over a corpus larger than its bound (bug 0666) > a corpus that fits still replaces the one before it, least recently used first"
+    },
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "the memo, over a corpus larger than its bound (bug 0666) > identical texts within one pass are parsed once, over the bound as under it"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    100000,
+    {
+     "$notData": "function",
+     "source": "() => {\n\t\t\t\tn++;\n\t\t\t\tconst root = {\n\t\t\t\t\ttype: \"root\",\n\t\t\t\t\tchildren: []\n\t\t\t\t};\n\t\t\t\treturn root;\n\t\t\t}"
+    },
+    {
+     "$undefined": true
+    },
+    {
+     "cap": 100000
+    }
+   ],
+   "output": {
+    "master": {
+     "$notData": "function",
+     "source": "master(text) {\n\t\t\tconst key = keyOf(text);\n\t\t\tconst entry = entries.get(key);\n\t\t\tif (entry?.text === text) {\n\t\t\t\tentries.delete(key);\n\t\t\t\tentries.set(key, entry);\n\t\t\t\tcounts.hits++;\n\t\t\t\treturn entry.tree;\n\t\t\t};\n\t\t\tconst tree = parse(text);\n\t\t\tcounts.parses++;\n\t\t\tdeepFreeze(tree);\n\t\t\tif (text.length > bound) return tree;\n\t\t\tif (overBound && entries.get(key) === undefined && held + text.length > bound) {\n\t\t\t\tcounts.refused++;\n\t\t\t\treturn tree;\n\t\t\t};\n\t\t\tif (entries.has(key)) {\n\t\t\t\tdrop(key);\n\t\t\t\tcounts.evictions--;\n\t\t\t};\n\t\t\tfor (const oldest of entries.keys()) {\n\t\t\t\tif (held + text.length <= bound) break;\n\t\t\t\tdrop(oldest);\n\t\t\t};\n\t\t\tentries.set(key, {\n\t\t\t\ttext,\n\t\t\t\ttree\n\t\t\t});\n\t\t\theld += text.length;\n\t\t\treturn tree;\n\t\t}"
+    },
+    "reserve": {
+     "$notData": "function",
+     "source": "reserve(chars) {\n\t\t\treserved = chars;\n\t\t\tlargestReserved = Math.max(largestReserved, chars);\n\t\t\t// 5% over the corpus, so a few texts parsed beside it (another, small corpus) still fit. A\n\t\t\t// margin, not a guarantee: more than 5% of other texts beside a corpus at the bound evicts it.\n\t\t\tbound = Math.max(bound, Math.min(cap, Math.ceil(chars * 1.05)));\n\t\t\toverBound = chars > bound;\n\t\t}"
+    },
+    "stats": {
+     "$notData": "function",
+     "source": "stats() {\n\t\t\treturn {\n\t\t\t\t...counts,\n\t\t\t\theld,\n\t\t\t\tbound,\n\t\t\t\treserved,\n\t\t\t\tlargestReserved\n\t\t\t};\n\t\t}"
+    },
+    "reset": {
+     "$notData": "function",
+     "source": "reset() {\n\t\t\tentries = new Map();\n\t\t\theld = 0;\n\t\t\tbound = limit;\n\t\t\treserved = 0;\n\t\t\tlargestReserved = 0;\n\t\t\toverBound = false;\n\t\t\tcounts.parses = 0;\n\t\t\tcounts.hits = 0;\n\t\t\tcounts.evictions = 0;\n\t\t\tcounts.refused = 0;\n\t\t}"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

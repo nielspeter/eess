@@ -30,9 +30,7 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { Project } from 'ts-morph'
-import { STUB_PATTERNS, comment, anyCase } from '../../src/helpers/matchers.js'
-import { identifyMatches } from '../../src/conditions/match-identity.js'
+import { STUB_PATTERNS, anyCase } from '../../src/helpers/matchers.js'
 
 /**
  * Every pattern that is BOTH a shipped default and a public export.
@@ -177,29 +175,5 @@ describe('a shipped default pattern has not moved unnoticed (bug 0060)', () => {
       '/(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/'
 
     expect(String(pattern), `${name}\n\n${REMEDY}\n`).toBe(expected)
-  })
-
-  it('the pattern really is inside the identity — the reason this file exists', () => {
-    // Without this row the file is an unexplained snapshot, and the next reader deletes it
-    // as churn. Prove the coupling instead of asserting it in a comment: the matcher's
-    // description carries the pattern, and `identifyMatches` puts the description in the
-    // identity.
-    //
-    // My first version of this row was `expect(\`comment matching \${p}\`).toContain(p)` —
-    // a tautology that proves nothing about the library. Caught reviewing my own file.
-    // The real coupling runs through the MATCHER's description and then through
-    // `identifyMatches`, so assert both links.
-    const description = comment(STUB_PATTERNS).description
-    expect(description).toContain(String(STUB_PATTERNS))
-
-    const identities = identifyMatches('function-body', '/f.ts', [], description)
-    expect(identities).toEqual([]) // no nodes, no identities — the shape, not the content
-
-    // With a node, the description (and therefore the pattern) is in the identity.
-    const tsm = new Project({ useInMemoryFileSystem: true })
-    const sf = tsm.createSourceFile('/f.ts', 'export function f(): number {\n  return 1\n}\n')
-    const fn = sf.getFunctions()[0]!
-    const withNode = identifyMatches('function-body', '/f.ts', [fn], description)
-    expect(withNode[0]).toContain(String(STUB_PATTERNS))
   })
 })

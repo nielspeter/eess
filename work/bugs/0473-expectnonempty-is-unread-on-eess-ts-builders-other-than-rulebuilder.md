@@ -10,6 +10,11 @@
 
 ## Symptom
 
+At the native cutover these builders are judged in eess-ts-native: slices() and smells already
+decline `.expectNonEmpty()` by name (`crates/eess-ts-native/src/eval.rs` about line 1227); graphql
+(`src/graphql/mod.rs` about line 87), tsconfig, the pair builder and crossProject (eval.rs about
+line 1399) still accept it with no reader. The fix is a per-builder refusal there.
+
 [Bug 0467](./fixed/0467-eess-ts-expectnonempty-does-nothing.md) made eess-ts read `.expectNonEmpty()` on a `.notExist()` rule, through the shared runner.
 Several `TerminalBuilder` subclasses inherit the method but select by their own means:
 

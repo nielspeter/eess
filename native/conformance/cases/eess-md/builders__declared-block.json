@@ -1,0 +1,3273 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/declared-block.test.ts",
+ "corpora": {
+  "63ac9a7c4f0c392f": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/forms.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/forms.md",
+     "frozen": false,
+     "sha1": "20e0f97144b903443501843a8d6bc1c235b647d6"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "1fef62003bb0c4d1": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/section-near-miss.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/section-near-miss.md",
+     "frozen": false,
+     "sha1": "f050af27fccb6cf9f53230aa3b50cbb8d1e5bdb6"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "14f8c9282d570580": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/refs.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/refs.md",
+     "frozen": false,
+     "sha1": "13039d53677cee4b3cfdc515ed417741b06aa60a"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "6968958faa75dffa": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/mixed-refs.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/mixed-refs.md",
+     "frozen": false,
+     "sha1": "1482fc3579edfc049ae1f00a3b5fd46fa900c833"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "acfa8ee702ea951a": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/empty.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/empty.md",
+     "frozen": false,
+     "sha1": "255c9150be2028b8803c832d435f9fb62e767723"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "7c090c0968858500": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/intervening.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/intervening.md",
+     "frozen": false,
+     "sha1": "676abcd757c237552f0c9ffb3eb0b431370a575b"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "27c221ad5a786e77": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/text-only.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/text-only.md",
+     "frozen": false,
+     "sha1": "d3d3ae8a04ead8985712250ad4f95655a8e33462"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "e17a25b2d8a39e36": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/plain-empty.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/plain-empty.md",
+     "frozen": false,
+     "sha1": "252e3fc386e2f377f125d0df44b01bea4dfcdef8"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "b039091a7286011e": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/nested.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/nested.md",
+     "frozen": false,
+     "sha1": "9c2a16a4fb0750d313ccb8772c41ffd03a16f4a3"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "f1a55dfb3c301330": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/prefixes.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/prefixes.md",
+     "frozen": false,
+     "sha1": "859b0e2470fea9563e187a5013502785dd57935d"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "fcebc40cb2d11815": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/mid-block.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/mid-block.md",
+     "frozen": false,
+     "sha1": "b5f5c6ca997de1bdefd1ad3434ade62b7670d46c"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "3e7462e76338692d": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/text-only.md",
+       "docs/unread.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/text-only.md",
+     "frozen": false,
+     "sha1": "d3d3ae8a04ead8985712250ad4f95655a8e33462"
+    },
+    {
+     "relPath": "docs/unread.md",
+     "frozen": false,
+     "sha1": "52eca2ea91a4203fbb731e7f5c2bba8143ab7d27"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "2dada6cfbb4ab1b6": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/annotated.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/annotated.md",
+     "frozen": false,
+     "sha1": "8f787e7684a2db630a588a2f27ae5002d69b2929"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "1ba515ae04213c37": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/inner-label.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/inner-label.md",
+     "frozen": false,
+     "sha1": "04b4f31e4275425d86e7efc1764ad321adf808df"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "471c8c83ecdb0fa7": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/unread.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/unread.md",
+     "frozen": false,
+     "sha1": "52eca2ea91a4203fbb731e7f5c2bba8143ab7d27"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "a70c3acc6b9d5ed3": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/formatted.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "docs/formatted.md",
+     "frozen": false,
+     "sha1": "8416262bc62a07b99d60ee228d2113aa1777c588"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "33bfcba2931dabc6": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "misspelt/**"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "misspelt/only.md",
+     "frozen": false,
+     "sha1": "88b9fdf6dd32ab403003171f04dfcc11bb95d378"
+    }
+   ],
+   "fileIndexSize": 27
+  },
+  "bba9c68aa92941ab": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "control/**"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/declared-block"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/declared-block",
+   "documents": [
+    {
+     "relPath": "control/a.md",
+     "frozen": false,
+     "sha1": "d47d375f0624af1fa017ea94785b3343f234b447"
+    },
+    {
+     "relPath": "control/b.md",
+     "frozen": false,
+     "sha1": "aed8dee6cec9114592d2d6e279ff8b4828da22fa"
+    }
+   ],
+   "fileIndexSize": 27
+  }
+ },
+ "cases": [
+  {
+   "key": "9476c7f5daa0",
+   "tests": [
+    "areLabelled() — label forms (plan 0405) > reports a wrapped near-miss by case or spacing, and never a plain-form or colon-less line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "63ac9a7c4f0c392f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "63ac9a7c4f0c392f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/forms.md → a1.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"a1.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Forms\n    2 | \n  > 3 | **Related to:** [a1](a1.md)\n    4 | \n    5 | **Related to**: [a2](a2.md)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/forms.md → a2.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"a2.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | **Related to:** [a1](a1.md)\n    4 | \n  > 5 | **Related to**: [a2](a2.md)\n    6 | \n    7 | __Related to__: [a3](a3.md)\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/forms.md → a3.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "broken link: \"a3.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 | \n     5 | **Related to**: [a2](a2.md)\n     6 | \n  >  7 | __Related to__: [a3](a3.md)\n     8 | \n     9 | Related to: [a4](a4.md)\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/forms.md → a4.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "broken link: \"a4.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 | \n     7 | __Related to__: [a3](a3.md)\n     8 | \n  >  9 | Related to: [a4](a4.md)\n    10 | \n    11 | **Related To:** [nm1](nm1.md)\n    12 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/forms.md → label \"Related To\" (near miss)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "the label \"Related To\" is not the declared \"Related to\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"Related to\"",
+     "docs": null,
+     "codeFrame": "     8 | \n     9 | Related to: [a4](a4.md)\n    10 | \n  > 11 | **Related To:** [nm1](nm1.md)\n    12 | \n    13 | **Related  to:** [nm2](nm2.md)\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/forms.md → label \"Related  to\" (near miss)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 13,
+     "kind": "violation",
+     "message": "the label \"Related  to\" is not the declared \"Related to\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"Related to\"",
+     "docs": null,
+     "codeFrame": "    10 | \n    11 | **Related To:** [nm1](nm1.md)\n    12 | \n  > 13 | **Related  to:** [nm2](nm2.md)\n    14 | \n    15 | related to: [plain-lower](pl.md)\n    16 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "408e15aa74fb",
+   "tests": [
+    "areInSection() (plan 0405) > a RegExp declaration selects by pattern and produces no near-miss"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1fef62003bb0c4d1"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       {
+        "regex": "^see\\s+also$",
+        "flags": "i"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1fef62003bb0c4d1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in section \"/^see\\s+also$/i\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/section-near-miss.md → sa.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/section-near-miss.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"sa.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## See Also\n    4 | \n  > 5 | [sa](sa.md)\n    6 | \n    7 | ## See  also\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are in section \"/^see\\s+also$/i\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/section-near-miss.md → sb.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/section-near-miss.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "broken link: \"sb.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 | \n     7 | ## See  also\n     8 | \n  >  9 | [sb](sb.md)\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "4dad0acca4e6",
+   "tests": [
+    "areInSection() (plan 0405) > a heading that misses a string declaration by case or spacing is reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1fef62003bb0c4d1"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "See also"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1fef62003bb0c4d1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in section \"See also\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/section-near-miss.md → section \"See Also\" (near miss)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/section-near-miss.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the heading \"See Also\" is not the declared section \"See also\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"See also\"",
+     "docs": null,
+     "codeFrame": "    1 | # Near-miss sections\n    2 | \n  > 3 | ## See Also\n    4 | \n    5 | [sa](sa.md)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are in section \"See also\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/section-near-miss.md → section \"See  also\" (near miss)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/section-near-miss.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "the heading \"See  also\" is not the declared section \"See also\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"See also\"",
+     "docs": null,
+     "codeFrame": "     4 | \n     5 | [sa](sa.md)\n     6 | \n  >  7 | ## See  also\n     8 | \n     9 | [sb](sb.md)\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are in section \"See also\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "test/declared",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "caefefbd9843",
+   "tests": [
+    "declarations nothing can read (plan 0405) > a wrapped declaration of reference-style links selects them, and reports nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "14f8c9282d570580"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "14f8c9282d570580"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/refs.md → a.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/refs.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"a.md\" does not resolve to a file in the repo (the definition of [ref])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | **Related to:** [a][ref]\n    4 | \n  > 5 | [ref]: a.md\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/refs.md",
+      "start": 47,
+      "end": 51,
+      "replacement": "../control/a.md",
+      "describe": "rewrite link \"a.md\" → \"../control/a.md\""
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "43ceb61b729a",
+   "tests": [
+    "declarations nothing can read (plan 0405) > a declaration mixing inline and reference-style links selects both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6968958faa75dffa"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6968958faa75dffa"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/mixed-refs.md → c.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/mixed-refs.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"c.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Mixed\n    2 | \n  > 3 | **Related to:** [c](c.md) and [d][d]\n    4 | \n    5 | [d]: d.md\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/mixed-refs.md → d.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/mixed-refs.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"d.md\" does not resolve to a file in the repo (the definition of [d])",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | **Related to:** [c](c.md) and [d][d]\n    4 | \n  > 5 | [d]: d.md\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "4f00c7e61280",
+   "tests": [
+    "declarations nothing can read (plan 0405) > a wrapped label alone with nothing under it says no list follows it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "acfa8ee702ea951a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "acfa8ee702ea951a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/empty.md → label \"Related to\" (empty)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/empty.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the \"Related to\" label stands alone with no list directly under it, so it declares nothing",
+     "because": null,
+     "suggestion": "put its list right after it, or its links on its line",
+     "docs": null,
+     "codeFrame": "    1 | # Empty declaration\n    2 | \n  > 3 | **Related to:**\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "test/declared",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "b6d8ca632ac8",
+   "tests": [
+    "declarations nothing can read (plan 0405) > a label alone with a paragraph before its list names the cause, not a missing link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7c090c0968858500"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7c090c0968858500"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/intervening.md → label \"Related to\" (empty)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/intervening.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the \"Related to\" label stands alone with no list directly under it, so it declares nothing",
+     "because": null,
+     "suggestion": "put its list right after it, or its links on its line",
+     "docs": null,
+     "codeFrame": "    1 | # Intervening paragraph\n    2 | \n  > 3 | **Related to:**\n    4 | \n    5 | An intervening paragraph with [p](p.md).\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "test/declared",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "cf7f554a1dd7",
+   "tests": [
+    "declarations nothing can read (plan 0405) > a wrapped declaration of text with no link is reported as naming no record"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "27c221ad5a786e77"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "27c221ad5a786e77"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/text-only.md → label \"Related to\" (empty)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/text-only.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the \"Related to\" declaration names no record",
+     "because": null,
+     "suggestion": "add the links it declares, or remove the label",
+     "docs": null,
+     "codeFrame": "    1 | # Text only\n    2 | \n  > 3 | **Related to:** bug 0253\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "test/declared",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "d82f328eb170",
+   "tests": [
+    "declarations nothing can read (plan 0405) > a plain-form label with no link is not a finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e17a25b2d8a39e36"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e17a25b2d8a39e36"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "test/declared",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "b6a3344df363",
+   "tests": [
+    "a label is read wherever a block can hold it (plan 0405 review) > a label nested under a colon-bearing parent, a link or a URL is its own block"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b039091a7286011e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b039091a7286011e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/nested.md → c1.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/nested.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"c1.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | The records this one touches:\n    4 | \n  > 5 | - **Related to:** [c1](c1.md)\n    6 | \n    7 | - Note: see below\n    8 |   - **Related to:** [c2](c2.md)",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/nested.md → c2.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/nested.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "broken link: \"c2.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 | - **Related to:** [c1](c1.md)\n     6 | \n     7 | - Note: see below\n  >  8 |   - **Related to:** [c2](c2.md)\n     9 | \n    10 | - See [site](https://example.com)\n    11 |   - **Related to:** [c3](c3.md)",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/nested.md → c3.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/nested.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "broken link: \"c3.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     8 |   - **Related to:** [c2](c2.md)\n     9 | \n    10 | - See [site](https://example.com)\n  > 11 |   - **Related to:** [c3](c3.md)\n    12 | \n    13 | - See [b](b.md): the parent\n    14 |   - **Related to:** [c4](c4.md)",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/nested.md → c4.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/nested.md",
+     "line": 14,
+     "kind": "violation",
+     "message": "broken link: \"c4.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    11 |   - **Related to:** [c3](c3.md)\n    12 | \n    13 | - See [b](b.md): the parent\n  > 14 |   - **Related to:** [c4](c4.md)\n    15 | \n    16 | Metadata:\n    17 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/nested.md → label \"Related To\" (near miss)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/nested.md",
+     "line": 18,
+     "kind": "violation",
+     "message": "the label \"Related To\" is not the declared \"Related to\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"Related to\"",
+     "docs": null,
+     "codeFrame": "    15 | \n    16 | Metadata:\n    17 | \n  > 18 | - **Related To:** [c5](c5.md)\n    19 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "1750d7d9169b",
+   "tests": [
+    "a label is read wherever a block can hold it (plan 0405 review) > a label after an ordered-list marker, a task box or a blockquote marker is read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f1a55dfb3c301330"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f1a55dfb3c301330"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/prefixes.md → o1.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/prefixes.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"o1.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Prefixes\n    2 | \n  > 3 | 1. **Related to:** [o1](o1.md)\n    4 | \n    5 | - [ ] **Related to:** [t1](t1.md)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/prefixes.md → t1.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/prefixes.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"t1.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | 1. **Related to:** [o1](o1.md)\n    4 | \n  > 5 | - [ ] **Related to:** [t1](t1.md)\n    6 | \n    7 | > **Related to:** [q1](q1.md)\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/prefixes.md → q1.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/prefixes.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "broken link: \"q1.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 | \n     5 | - [ ] **Related to:** [t1](t1.md)\n     6 | \n  >  7 | > **Related to:** [q1](q1.md)\n     8 | \n     9 | 2. **Related To:** [o2](o2.md)\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/prefixes.md → label \"Related To\" (near miss)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/prefixes.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "the label \"Related To\" is not the declared \"Related to\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"Related to\"",
+     "docs": null,
+     "codeFrame": "     6 | \n     7 | > **Related to:** [q1](q1.md)\n     8 | \n  >  9 | 2. **Related To:** [o2](o2.md)\n    10 | \n    11 | > **Related To:** [q2](q2.md)\n    12 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/prefixes.md → label \"Related To\" (near miss)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/prefixes.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "the label \"Related To\" is not the declared \"Related to\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"Related to\"",
+     "docs": null,
+     "codeFrame": "     8 | \n     9 | 2. **Related To:** [o2](o2.md)\n    10 | \n  > 11 | > **Related To:** [q2](q2.md)\n    12 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "b4f766d53e7f",
+   "tests": [
+    "a label is read wherever a block can hold it (plan 0405 review) > a wrapped label inside a paragraph is reported, in either colon form, exact or near"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fcebc40cb2d11815"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fcebc40cb2d11815"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/mid-block.md → m4.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/mid-block.md",
+     "line": 12,
+     "kind": "violation",
+     "message": "broken link: \"m4.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     9 | An aside.\n    10 | **Related to**: [m3](m3.md)\n    11 | \n  > 12 | **Related to:** [m4](m4.md)\n    13 | **Related to:** [m5](m5.md)\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/mid-block.md → m5.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/mid-block.md",
+     "line": 13,
+     "kind": "violation",
+     "message": "broken link: \"m5.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    10 | **Related to**: [m3](m3.md)\n    11 | \n    12 | **Related to:** [m4](m4.md)\n  > 13 | **Related to:** [m5](m5.md)\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/mid-block.md → label \"Related to\" (not at a block start)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/mid-block.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "the label \"Related to\" is not at the start of a paragraph or list item, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "start a paragraph or list item with it",
+     "docs": null,
+     "codeFrame": "    1 | # Mid-block\n    2 | \n    3 | An intro sentence.\n  > 4 | **Related to:** [m1](m1.md)\n    5 | \n    6 | Another intro.\n    7 | **Related To:** [m2](m2.md)",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/mid-block.md → label \"Related To\" (not at a block start)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/mid-block.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "the label \"Related To\" is not at the start of a paragraph or list item, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "start a paragraph or list item with it",
+     "docs": null,
+     "codeFrame": "     4 | **Related to:** [m1](m1.md)\n     5 | \n     6 | Another intro.\n  >  7 | **Related To:** [m2](m2.md)\n     8 | \n     9 | An aside.\n    10 | **Related to**: [m3](m3.md)",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/mid-block.md → label \"Related to\" (not at a block start)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/mid-block.md",
+     "line": 10,
+     "kind": "violation",
+     "message": "the label \"Related to\" is not at the start of a paragraph or list item, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "start a paragraph or list item with it",
+     "docs": null,
+     "codeFrame": "     7 | **Related To:** [m2](m2.md)\n     8 | \n     9 | An aside.\n  > 10 | **Related to**: [m3](m3.md)\n    11 | \n    12 | **Related to:** [m4](m4.md)\n    13 | **Related to:** [m5](m5.md)",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/mid-block.md → label \"Related to\" (not at a block start)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/mid-block.md",
+     "line": 13,
+     "kind": "violation",
+     "message": "the label \"Related to\" is not at the start of a paragraph or list item, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "start a paragraph or list item with it",
+     "docs": null,
+     "codeFrame": "    10 | **Related to**: [m3](m3.md)\n    11 | \n    12 | **Related to:** [m4](m4.md)\n  > 13 | **Related to:** [m5](m5.md)\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "aac3c34e6eac",
+   "tests": [
+    "a finding names its kind (plan 0405, final review) > each kind has its own element, so one exclusion sanctions one kind"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3e7462e76338692d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3e7462e76338692d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/text-only.md → label \"Related to\" (empty)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/text-only.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the \"Related to\" declaration names no record",
+     "because": null,
+     "suggestion": "add the links it declares, or remove the label",
+     "docs": null,
+     "codeFrame": "    1 | # Text only\n    2 | \n  > 3 | **Related to:** bug 0253\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/unread.md → label \"Related to\" (not at a block start)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/unread.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "the label \"Related to\" is not at the start of a paragraph or list item, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "start a paragraph or list item with it",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | | Field | Value |\n    4 | | --- | --- |\n  > 5 | | **Related to:** [ur1](ur1.md) | x |\n    6 | \n    7 | ## **Related to:** [ur2](ur2.md)\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/unread.md → label \"Related to\" (not at a block start)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/unread.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "the label \"Related to\" is not at the start of a paragraph or list item, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "start a paragraph or list item with it",
+     "docs": null,
+     "codeFrame": "     4 | | --- | --- |\n     5 | | **Related to:** [ur1](ur1.md) | x |\n     6 | \n  >  7 | ## **Related to:** [ur2](ur2.md)\n     8 | \n     9 | - See also, **Related To:** [ur3](ur3.md)\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/unread.md → label \"Related To\" (not at a block start)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/unread.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "the label \"Related To\" is not at the start of a paragraph or list item, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "start a paragraph or list item with it",
+     "docs": null,
+     "codeFrame": "     6 | \n     7 | ## **Related to:** [ur2](ur2.md)\n     8 | \n  >  9 | - See also, **Related To:** [ur3](ur3.md)\n    10 | \n    11 | Use `**Related to:**` in a record.\n    12 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "test/declared",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "c55caf5335cd",
+   "tests": [
+    "a finding names its kind (plan 0405, final review) > each kind has its own element, so one exclusion sanctions one kind"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/kinds",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3e7462e76338692d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/kinds"
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": "\\(empty\\)$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3e7462e76338692d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/kinds",
+     "severity": null,
+     "element": "docs/unread.md → label \"Related to\" (not at a block start)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/unread.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "the label \"Related to\" is not at the start of a paragraph or list item, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "start a paragraph or list item with it",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | | Field | Value |\n    4 | | --- | --- |\n  > 5 | | **Related to:** [ur1](ur1.md) | x |\n    6 | \n    7 | ## **Related to:** [ur2](ur2.md)\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/kinds",
+     "severity": null,
+     "element": "docs/unread.md → label \"Related to\" (not at a block start)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/unread.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "the label \"Related to\" is not at the start of a paragraph or list item, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "start a paragraph or list item with it",
+     "docs": null,
+     "codeFrame": "     4 | | --- | --- |\n     5 | | **Related to:** [ur1](ur1.md) | x |\n     6 | \n  >  7 | ## **Related to:** [ur2](ur2.md)\n     8 | \n     9 | - See also, **Related To:** [ur3](ur3.md)\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/kinds",
+     "severity": null,
+     "element": "docs/unread.md → label \"Related To\" (not at a block start)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/unread.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "the label \"Related To\" is not at the start of a paragraph or list item, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "start a paragraph or list item with it",
+     "docs": null,
+     "codeFrame": "     6 | \n     7 | ## **Related to:** [ur2](ur2.md)\n     8 | \n  >  9 | - See also, **Related To:** [ur3](ur3.md)\n    10 | \n    11 | Use `**Related to:**` in a record.\n    12 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/kinds",
+     "severity": null,
+     "element": "test/kinds",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "09b216d869db",
+   "tests": [
+    "a declaration keeps what is under it (plan 0405, second review) > an item annotated with a colon, a URL or a plain label stays in its declaration"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2dada6cfbb4ab1b6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "2dada6cfbb4ab1b6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/annotated.md → an1.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/annotated.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken link: \"an1.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Annotated children\n    2 | \n    3 | - **Related to:**\n  > 4 |   - bug 0402: [an1](an1.md)\n    5 |   - [an2](an2.md): why it matters\n    6 |   - [an3](https://example.com/an3)\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/annotated.md → an2.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/annotated.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"an2.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | - **Related to:**\n    4 |   - bug 0402: [an1](an1.md)\n  > 5 |   - [an2](an2.md): why it matters\n    6 |   - [an3](https://example.com/an3)\n    7 | \n    8 | **Related to:**",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/annotated.md → an4.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/annotated.md",
+     "line": 10,
+     "kind": "violation",
+     "message": "broken link: \"an4.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     7 | \n     8 | **Related to:**\n     9 | \n  > 10 | - plan 0406: [an4](an4.md)\n    11 | - [an5](an5.md): the parent record\n    12 | \n    13 | - **Related to:** [an6](an6.md)",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/annotated.md → an5.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/annotated.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "broken link: \"an5.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     8 | **Related to:**\n     9 | \n    10 | - plan 0406: [an4](an4.md)\n  > 11 | - [an5](an5.md): the parent record\n    12 | \n    13 | - **Related to:** [an6](an6.md)\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/annotated.md → an6.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/annotated.md",
+     "line": 13,
+     "kind": "violation",
+     "message": "broken link: \"an6.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    10 | - plan 0406: [an4](an4.md)\n    11 | - [an5](an5.md): the parent record\n    12 | \n  > 13 | - **Related to:** [an6](an6.md)\n    14 | \n    15 |   Notes:\n    16 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/annotated.md → an7.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/annotated.md",
+     "line": 17,
+     "kind": "violation",
+     "message": "broken link: \"an7.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    14 | \n    15 |   Notes:\n    16 | \n  > 17 |   - [an7](an7.md)\n    18 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 7
+  },
+  {
+   "key": "efd0eca549bf",
+   "tests": [
+    "a declaration keeps what is under it (plan 0405, second review) > a different wrapped label inside a declaration keeps its links, and is reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1ba515ae04213c37"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1ba515ae04213c37"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/inner-label.md → il2.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/inner-label.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"il2.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | - **Related to:**\n    4 |   - **plan 0406:** [il1](il1.md)\n  > 5 |   - [il2](il2.md)\n    6 | \n    7 | **Related to:**\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/inner-label.md → label \"Related To\" (near miss)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/inner-label.md",
+     "line": 12,
+     "kind": "violation",
+     "message": "the label \"Related To\" is not the declared \"Related to\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"Related to\"",
+     "docs": null,
+     "codeFrame": "     9 | - **Supersedes:** [il3](il3.md)\n    10 | \n    11 | - **Related to:**\n  > 12 |   - **Related To:** [il4](il4.md)\n    13 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/inner-label.md → label \"plan 0406\" (inside \"Related to\")",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/inner-label.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "the label \"plan 0406\" sits inside the \"Related to\" declaration and takes the links under it out of it",
+     "because": null,
+     "suggestion": "drop the label, or move it out of the \"Related to\" list",
+     "docs": null,
+     "codeFrame": "    1 | # A different label inside a declaration\n    2 | \n    3 | - **Related to:**\n  > 4 |   - **plan 0406:** [il1](il1.md)\n    5 |   - [il2](il2.md)\n    6 | \n    7 | **Related to:**",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/inner-label.md → label \"Supersedes\" (inside \"Related to\")",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/inner-label.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "the label \"Supersedes\" sits inside the \"Related to\" declaration and takes the links under it out of it",
+     "because": null,
+     "suggestion": "drop the label, or move it out of the \"Related to\" list",
+     "docs": null,
+     "codeFrame": "     6 | \n     7 | **Related to:**\n     8 | \n  >  9 | - **Supersedes:** [il3](il3.md)\n    10 | \n    11 | - **Related to:**\n    12 |   - **Related To:** [il4](il4.md)",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "e3d879f0bce0",
+   "tests": [
+    "a declaration keeps what is under it (plan 0405, second review) > a label in a table cell, a heading or mid-line is reported; one in code is not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "471c8c83ecdb0fa7"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "471c8c83ecdb0fa7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/unread.md → label \"Related to\" (not at a block start)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/unread.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "the label \"Related to\" is not at the start of a paragraph or list item, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "start a paragraph or list item with it",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | | Field | Value |\n    4 | | --- | --- |\n  > 5 | | **Related to:** [ur1](ur1.md) | x |\n    6 | \n    7 | ## **Related to:** [ur2](ur2.md)\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/unread.md → label \"Related to\" (not at a block start)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/unread.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "the label \"Related to\" is not at the start of a paragraph or list item, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "start a paragraph or list item with it",
+     "docs": null,
+     "codeFrame": "     4 | | --- | --- |\n     5 | | **Related to:** [ur1](ur1.md) | x |\n     6 | \n  >  7 | ## **Related to:** [ur2](ur2.md)\n     8 | \n     9 | - See also, **Related To:** [ur3](ur3.md)\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/unread.md → label \"Related To\" (not at a block start)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/unread.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "the label \"Related To\" is not at the start of a paragraph or list item, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "start a paragraph or list item with it",
+     "docs": null,
+     "codeFrame": "     6 | \n     7 | ## **Related to:** [ur2](ur2.md)\n     8 | \n  >  9 | - See also, **Related To:** [ur3](ur3.md)\n    10 | \n    11 | Use `**Related to:**` in a record.\n    12 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "test/declared",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "a1078e68f81b",
+   "tests": [
+    "a label at a block start in a form the grammar does not read (plan 0405, third review) > is reported with its cause, and bold prose is not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a70c3acc6b9d5ed3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a70c3acc6b9d5ed3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/formatted.md → fm5.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/formatted.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "broken link: \"fm5.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     8 | \n     9 | ***Related to:*** [fm4](fm4.md)\n    10 | \n  > 11 | **Related to:** [fm5](fm5.md)\n    12 | \n    13 | **Important: read this** [fm6](fm6.md)\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/formatted.md → label \"Related to\" (formatting)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/formatted.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the label \"Related to\" is written with formatting eess-md does not read, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "write it **Related to:**",
+     "docs": null,
+     "codeFrame": "    1 | # Formatted labels\n    2 | \n  > 3 | **_Related to:_** [fm1](fm1.md)\n    4 | \n    5 | **Related _to_:** [fm2](fm2.md)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/formatted.md → label \"Related to\" (formatting)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/formatted.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "the label \"Related to\" is written with formatting eess-md does not read, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "write it **Related to:**",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | **_Related to:_** [fm1](fm1.md)\n    4 | \n  > 5 | **Related _to_:** [fm2](fm2.md)\n    6 | \n    7 | **Related to: [fm3](fm3.md)**\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/formatted.md → label \"Related to\" (formatting)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/formatted.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "the label \"Related to\" is written with formatting eess-md does not read, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "write it **Related to:**",
+     "docs": null,
+     "codeFrame": "     4 | \n     5 | **Related _to_:** [fm2](fm2.md)\n     6 | \n  >  7 | **Related to: [fm3](fm3.md)**\n     8 | \n     9 | ***Related to:*** [fm4](fm4.md)\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/formatted.md → label \"Related to\" (formatting)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/formatted.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "the label \"Related to\" is written with formatting eess-md does not read, so the links after it are not read as a declaration",
+     "because": null,
+     "suggestion": "write it **Related to:**",
+     "docs": null,
+     "codeFrame": "     6 | \n     7 | **Related to: [fm3](fm3.md)**\n     8 | \n  >  9 | ***Related to:*** [fm4](fm4.md)\n    10 | \n    11 | **Related to:** [fm5](fm5.md)\n    12 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "9b76ac324ff1",
+   "tests": [
+    "the declaration record (plan 0405 review) > a label declared twice is scanned once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "63ac9a7c4f0c392f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "63ac9a7c4f0c392f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" and are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/forms.md → a1.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"a1.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Forms\n    2 | \n  > 3 | **Related to:** [a1](a1.md)\n    4 | \n    5 | **Related to**: [a2](a2.md)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" and are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/forms.md → a2.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"a2.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | **Related to:** [a1](a1.md)\n    4 | \n  > 5 | **Related to**: [a2](a2.md)\n    6 | \n    7 | __Related to__: [a3](a3.md)\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" and are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/forms.md → a3.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "broken link: \"a3.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 | \n     5 | **Related to**: [a2](a2.md)\n     6 | \n  >  7 | __Related to__: [a3](a3.md)\n     8 | \n     9 | Related to: [a4](a4.md)\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" and are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/forms.md → a4.md",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "broken link: \"a4.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 | \n     7 | __Related to__: [a3](a3.md)\n     8 | \n  >  9 | Related to: [a4](a4.md)\n    10 | \n    11 | **Related To:** [nm1](nm1.md)\n    12 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" and are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/forms.md → label \"Related To\" (near miss)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "the label \"Related To\" is not the declared \"Related to\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"Related to\"",
+     "docs": null,
+     "codeFrame": "     8 | \n     9 | Related to: [a4](a4.md)\n    10 | \n  > 11 | **Related To:** [nm1](nm1.md)\n    12 | \n    13 | **Related  to:** [nm2](nm2.md)\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" and are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "docs/forms.md → label \"Related  to\" (near miss)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 13,
+     "kind": "violation",
+     "message": "the label \"Related  to\" is not the declared \"Related to\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"Related to\"",
+     "docs": null,
+     "codeFrame": "    10 | \n    11 | **Related To:** [nm1](nm1.md)\n    12 | \n  > 13 | **Related  to:** [nm2](nm2.md)\n    14 | \n    15 | related to: [plain-lower](pl.md)\n    16 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "6ac0b159ee50",
+   "tests": [
+    "the declaration record (plan 0405 review) > a fork keeps its own declarations"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/fork",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "63ac9a7c4f0c392f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Something else"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/fork"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "63ac9a7c4f0c392f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Something else\" should resolve to an existing file",
+     "ruleId": "test/fork",
+     "severity": null,
+     "element": "test/fork",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "7d665d5fdf64",
+   "tests": [
+    "the declaration record (plan 0405 review) > a declaration on a rule with no condition keeps the missing-condition finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/no-condition",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "63ac9a7c4f0c392f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-condition"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "63ac9a7c4f0c392f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "test/no-condition",
+     "ruleId": "test/no-condition",
+     "severity": null,
+     "element": "test/no-condition",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "Rule 'test/no-condition' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+     "because": null,
+     "suggestion": "This rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\"",
+     "ruleId": "test/no-condition",
+     "severity": null,
+     "element": "docs/forms.md → label \"Related To\" (near miss)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "the label \"Related To\" is not the declared \"Related to\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"Related to\"",
+     "docs": null,
+     "codeFrame": "     8 | \n     9 | Related to: [a4](a4.md)\n    10 | \n  > 11 | **Related To:** [nm1](nm1.md)\n    12 | \n    13 | **Related  to:** [nm2](nm2.md)\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\"",
+     "ruleId": "test/no-condition",
+     "severity": null,
+     "element": "docs/forms.md → label \"Related  to\" (near miss)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/docs/forms.md",
+     "line": 13,
+     "kind": "violation",
+     "message": "the label \"Related  to\" is not the declared \"Related to\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"Related to\"",
+     "docs": null,
+     "codeFrame": "    10 | \n    11 | **Related To:** [nm1](nm1.md)\n    12 | \n  > 13 | **Related  to:** [nm2](nm2.md)\n    14 | \n    15 | related to: [plain-lower](pl.md)\n    16 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "266a957c7ef1",
+   "tests": [
+    "the builder override keeps the base evidence (plan 0405) > a corpus whose every declaration is misspelt reports the near-miss AND the zero-examined finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "33bfcba2931dabc6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "33bfcba2931dabc6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "misspelt/only.md → label \"Related To\" (near miss)",
+     "file": "<EESS>/packages/md/tests/fixtures/declared-block/misspelt/only.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the label \"Related To\" is not the declared \"Related to\", so the links under it are not checked",
+     "because": null,
+     "suggestion": "write it \"Related to\"",
+     "docs": null,
+     "codeFrame": "    1 | # Only a misspelt declaration\n    2 | \n  > 3 | **Related To:** [x](x.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should resolve to an existing file",
+     "ruleId": "test/declared",
+     "severity": null,
+     "element": "test/declared",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "6822c430db53",
+   "tests": [
+    "the builder override keeps the base evidence (plan 0405) > a correctly declared corpus reports nothing, a different label outside any declaration included (the green control)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/declared",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bba9c68aa92941ab"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/declared"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "bba9c68aa92941ab"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  }
+ ]
+}

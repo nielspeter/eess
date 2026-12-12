@@ -9,7 +9,9 @@
 
 ## Symptom
 
-CommonMark treats an HTML block's content as raw HTML, not markdown. The ledger's State reader strips fenced code with a regex (`packages/md/src/rules/ledger.ts:153` on 0.6.0; since PR #144 it sets aside code blocks through the markdown parser, `packages/md/src/model/prose.ts`) and reads the rest of the text, HTML blocks included. It takes the first `State:` line it finds, so an example placed above the real line wins. The proposal gate's Ruling reader (`operativeRuling` in `scripts/lib/proposal-ruling.mjs`) takes the **last** `**Ruling:**` line, so there an example placed below the real line wins.
+The State half is fixed before 8595143 (commit 52ba2d4, [bug 0623](./fixed/0623-the-ledger-reads-the-first-of-two-states.md)): a State line inside an HTML block now gives ledger/states-disagree, on stock and natively (repro/0293). What this record still holds is the Ruling half: scripts/lib/proposal-ruling.mjs `operativeRuling` (last wins) is eess's own script, unchanged by the strip, and was not re-measured.
+
+CommonMark treats an HTML block's content as raw HTML, not markdown. The ledger's State reader strips fenced code with a regex (`packages/md/src/rules/ledger.ts` line 153 at 8595143 on 0.6.0; since PR #144 it sets aside code blocks through the markdown parser, `packages/md/src/model/prose.ts`) and reads the rest of the text, HTML blocks included. It takes the first `State:` line it finds, so an example placed above the real line wins. The proposal gate's Ruling reader (`operativeRuling` in `scripts/lib/proposal-ruling.mjs`) takes the **last** `**Ruling:**` line, so there an example placed below the real line wins.
 
 ## Reproduce
 

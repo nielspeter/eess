@@ -1,0 +1,484 @@
+{
+ "about": "eess-md's host callback (decision 4200 item 3) over the seam: each case judged on one handle after the corpus request, by Engine.judgeWith from Node with the host in host-callback.mjs, and by Engine::judge_with from Rust with the same host as a closure (tests/seam/host_callback.rs). `calls` are the texts the engine sent the host; `answer` is what the seam answered, timings blanked. Recorded from Node: node proto/binding-spike/bench/host-callback.mjs --record.",
+ "host": {
+  "1": "test: true for an element whose path starts with notes/",
+  "2": "evaluate: a finding per element whose path contains b: {rule: context.rule, element, file: element, line: 1, message: '<element> names b'}",
+  "3": "either call: {threw: 'fn 3 always throws'}",
+  "4": "either call: the text 'nonsense', which is not JSON"
+ },
+ "corpus": {
+  "version": "eess-plan/1",
+  "dialect": "eess-md",
+  "op": "corpus",
+  "id": "hc",
+  "root": "/__eess_text_corpus__/hc",
+  "documents": [
+   [
+    "a.md",
+    false,
+    "# A\n\n## Status\n\nDone.\n"
+   ],
+   [
+    "b.md",
+    false,
+    "# B\n\nNo status here.\n"
+   ],
+   [
+    "notes/c.md",
+    false,
+    "# C\n\n## Status\n\nOpen.\n"
+   ],
+   [
+    "notes/b-draft.md",
+    false,
+    "# B draft\n\nNothing yet.\n"
+   ]
+  ],
+  "fileIndex": [
+   "a.md",
+   "b.md",
+   "notes/c.md",
+   "notes/b-draft.md"
+  ],
+  "roots": [
+   "a.md",
+   "b.md",
+   "notes/c.md",
+   "notes/b-draft.md"
+  ],
+  "ignore": [],
+  "texts": {
+   "a.md": "# A\n\n## Status\n\nDone.\n",
+   "b.md": "# B\n\nNo status here.\n",
+   "notes/c.md": "# C\n\n## Status\n\nOpen.\n",
+   "notes/b-draft.md": "# B draft\n\nNothing yet.\n"
+  }
+ },
+ "cases": [
+  {
+   "name": "a hand-written predicate selects the notes, a built-in condition judges them",
+   "request": {
+    "version": "eess-plan/1",
+    "dialect": "eess-md",
+    "op": "judge",
+    "kind": "rule",
+    "plan": {
+     "chain": [
+      {
+       "name": "docs",
+       "args": [
+        {
+         "corpus": "hc"
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "host": 1,
+         "description": "are notes"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "haveSection",
+       "args": [
+        "Status"
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "t/notes-have-status"
+        }
+       ]
+      },
+      {
+       "name": "because",
+       "args": [
+        "t"
+       ]
+      }
+     ]
+    }
+   },
+   "calls": [
+    {
+     "call": "test",
+     "fn": 1,
+     "elements": [
+      "a.md",
+      "b.md",
+      "notes/c.md",
+      "notes/b-draft.md"
+     ],
+     "read": "two"
+    }
+   ],
+   "answer": "{\"stdout\":\"{\\\"judged\\\":true,\\\"findings\\\":[{\\\"rule\\\":\\\"that are notes should have section \\\\\\\"Status\\\\\\\"\\\",\\\"ruleId\\\":\\\"t/notes-have-status\\\",\\\"severity\\\":null,\\\"element\\\":\\\"notes/b-draft.md\\\",\\\"file\\\":\\\"/__eess_text_corpus__/hc/notes/b-draft.md\\\",\\\"line\\\":1,\\\"kind\\\":\\\"violation\\\",\\\"message\\\":\\\"missing section \\\\\\\"Status\\\\\\\"\\\",\\\"because\\\":\\\"t\\\",\\\"suggestion\\\":null,\\\"docs\\\":null,\\\"codeFrame\\\":\\\"  > 1 | # B draft\\\\n    2 | \\\\n    3 | Nothing yet.\\\\n    4 | \\\",\\\"measured\\\":null,\\\"measuredUnit\\\":null,\\\"relatedFiles\\\":null,\\\"identity\\\":null,\\\"fix\\\":null,\\\"bypassFilters\\\":false}],\\\"examined\\\":2,\\\"sourceEmpty\\\":false,\\\"declaredEmpty\\\":false,\\\"deadGlob\\\":null,\\\"undecided\\\":0,\\\"threw\\\":null,\\\"ms\\\":0}\\n\",\"stderr\":\"\",\"exit\":0}"
+  },
+  {
+   "name": "a hand-written condition judges every document",
+   "request": {
+    "version": "eess-plan/1",
+    "dialect": "eess-md",
+    "op": "judge",
+    "kind": "rule",
+    "plan": {
+     "chain": [
+      {
+       "name": "docs",
+       "args": [
+        {
+         "corpus": "hc"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "host": 2,
+         "description": "do not name b"
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "t/no-b"
+        }
+       ]
+      },
+      {
+       "name": "because",
+       "args": [
+        "t"
+       ]
+      }
+     ]
+    }
+   },
+   "calls": [
+    {
+     "call": "evaluate",
+     "fn": 2,
+     "elements": [
+      "a.md",
+      "b.md",
+      "notes/c.md",
+      "notes/b-draft.md"
+     ],
+     "context": {
+      "rule": "should do not name b",
+      "because": "t",
+      "ruleId": "t/no-b"
+     }
+    }
+   ],
+   "answer": "{\"stdout\":\"{\\\"judged\\\":true,\\\"findings\\\":[{\\\"rule\\\":\\\"should do not name b\\\",\\\"element\\\":\\\"b.md\\\",\\\"file\\\":\\\"b.md\\\",\\\"line\\\":1,\\\"message\\\":\\\"b.md names b\\\",\\\"ruleId\\\":\\\"t/no-b\\\",\\\"because\\\":\\\"t\\\",\\\"keys\\\":[\\\"rule\\\",\\\"element\\\",\\\"file\\\",\\\"line\\\",\\\"message\\\",\\\"ruleId\\\",\\\"because\\\"],\\\"bypassFilters\\\":false},{\\\"rule\\\":\\\"should do not name b\\\",\\\"element\\\":\\\"notes/b-draft.md\\\",\\\"file\\\":\\\"notes/b-draft.md\\\",\\\"line\\\":1,\\\"message\\\":\\\"notes/b-draft.md names b\\\",\\\"ruleId\\\":\\\"t/no-b\\\",\\\"because\\\":\\\"t\\\",\\\"keys\\\":[\\\"rule\\\",\\\"element\\\",\\\"file\\\",\\\"line\\\",\\\"message\\\",\\\"ruleId\\\",\\\"because\\\"],\\\"bypassFilters\\\":false}],\\\"examined\\\":4,\\\"sourceEmpty\\\":false,\\\"declaredEmpty\\\":false,\\\"deadGlob\\\":null,\\\"undecided\\\":0,\\\"threw\\\":null,\\\"ms\\\":0}\\n\",\"stderr\":\"\",\"exit\":0}"
+  },
+  {
+   "name": "both: a hand-written predicate, then a hand-written condition",
+   "request": {
+    "version": "eess-plan/1",
+    "dialect": "eess-md",
+    "op": "judge",
+    "kind": "rule",
+    "plan": {
+     "chain": [
+      {
+       "name": "docs",
+       "args": [
+        {
+         "corpus": "hc"
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "host": 1,
+         "description": "are notes"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "host": 2,
+         "description": "do not name b"
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "t/notes-no-b"
+        }
+       ]
+      },
+      {
+       "name": "because",
+       "args": [
+        "t"
+       ]
+      }
+     ]
+    }
+   },
+   "calls": [
+    {
+     "call": "test",
+     "fn": 1,
+     "elements": [
+      "a.md",
+      "b.md",
+      "notes/c.md",
+      "notes/b-draft.md"
+     ],
+     "read": "two"
+    },
+    {
+     "call": "evaluate",
+     "fn": 2,
+     "elements": [
+      "notes/c.md",
+      "notes/b-draft.md"
+     ],
+     "context": {
+      "rule": "that are notes should do not name b",
+      "because": "t",
+      "ruleId": "t/notes-no-b"
+     }
+    }
+   ],
+   "answer": "{\"stdout\":\"{\\\"judged\\\":true,\\\"findings\\\":[{\\\"rule\\\":\\\"that are notes should do not name b\\\",\\\"element\\\":\\\"notes/b-draft.md\\\",\\\"file\\\":\\\"notes/b-draft.md\\\",\\\"line\\\":1,\\\"message\\\":\\\"notes/b-draft.md names b\\\",\\\"ruleId\\\":\\\"t/notes-no-b\\\",\\\"because\\\":\\\"t\\\",\\\"keys\\\":[\\\"rule\\\",\\\"element\\\",\\\"file\\\",\\\"line\\\",\\\"message\\\",\\\"ruleId\\\",\\\"because\\\"],\\\"bypassFilters\\\":false}],\\\"examined\\\":2,\\\"sourceEmpty\\\":false,\\\"declaredEmpty\\\":false,\\\"deadGlob\\\":null,\\\"undecided\\\":0,\\\"threw\\\":null,\\\"ms\\\":0}\\n\",\"stderr\":\"\",\"exit\":0}"
+  },
+  {
+   "name": "the hand-written condition throws",
+   "request": {
+    "version": "eess-plan/1",
+    "dialect": "eess-md",
+    "op": "judge",
+    "kind": "rule",
+    "plan": {
+     "chain": [
+      {
+       "name": "docs",
+       "args": [
+        {
+         "corpus": "hc"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "host": 3,
+         "description": "throws"
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "t/throws"
+        }
+       ]
+      },
+      {
+       "name": "because",
+       "args": [
+        "t"
+       ]
+      }
+     ]
+    }
+   },
+   "calls": [
+    {
+     "call": "evaluate",
+     "fn": 3,
+     "elements": [
+      "a.md",
+      "b.md",
+      "notes/c.md",
+      "notes/b-draft.md"
+     ],
+     "context": {
+      "rule": "should throws",
+      "because": "t",
+      "ruleId": "t/throws"
+     }
+    }
+   ],
+   "answer": "{\"stdout\":\"{\\\"judged\\\":false,\\\"reason\\\":\\\"docs(): the hand-written function threw: fn 3 always throws\\\",\\\"ms\\\":0}\\n\",\"stderr\":\"\",\"exit\":0}"
+  },
+  {
+   "name": "the host answers text that is not JSON",
+   "request": {
+    "version": "eess-plan/1",
+    "dialect": "eess-md",
+    "op": "judge",
+    "kind": "rule",
+    "plan": {
+     "chain": [
+      {
+       "name": "docs",
+       "args": [
+        {
+         "corpus": "hc"
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "host": 4,
+         "description": "answers nonsense"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "haveSection",
+       "args": [
+        "Status"
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "t/not-json"
+        }
+       ]
+      },
+      {
+       "name": "because",
+       "args": [
+        "t"
+       ]
+      }
+     ]
+    }
+   },
+   "calls": [
+    {
+     "call": "test",
+     "fn": 4,
+     "elements": [
+      "a.md",
+      "b.md",
+      "notes/c.md",
+      "notes/b-draft.md"
+     ],
+     "read": "two"
+    }
+   ],
+   "answer": "{\"stdout\":\"{\\\"judged\\\":false,\\\"reason\\\":\\\"docs(): the host's answer is not JSON: expected ident at line 1 column 2\\\",\\\"ms\\\":0}\\n\",\"stderr\":\"\",\"exit\":0}"
+  },
+  {
+   "name": "a hand-written predicate, judged with no host",
+   "noHost": true,
+   "request": {
+    "version": "eess-plan/1",
+    "dialect": "eess-md",
+    "op": "judge",
+    "kind": "rule",
+    "plan": {
+     "chain": [
+      {
+       "name": "docs",
+       "args": [
+        {
+         "corpus": "hc"
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "host": 1,
+         "description": "are notes"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "haveSection",
+       "args": [
+        "Status"
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "t/notes-have-status"
+        }
+       ]
+      },
+      {
+       "name": "because",
+       "args": [
+        "t"
+       ]
+      }
+     ]
+    }
+   },
+   "calls": [],
+   "answer": "{\"stdout\":\"{\\\"judged\\\":false,\\\"reason\\\":\\\"docs(): a hand-written predicate, and no host to evaluate it\\\",\\\"ms\\\":0}\\n\",\"stderr\":\"\",\"exit\":0}"
+  }
+ ]
+}

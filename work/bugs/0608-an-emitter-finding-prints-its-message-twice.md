@@ -20,12 +20,16 @@ suggestion that starts with it.
 
 ## Root cause
 
+At the native cutover the emitter/\* finding's suggestion and its printing are in eess-kernel-native
+(`crates/eess-kernel-native/src/emitter.rs` about line 23 and `src/violation.rs` about line 471),
+which print the message twice as stock 8595143 did; `emitter-findings.ts` and `violation.ts` only
+call them. The fix goes there.
+
 Every `emitter/*` finding is built by `emitterFinding` with `suggestion: \`${message} ${UNSUPPRESSABLE}\``
-(`packages/core/src/emitter-findings.ts:142`). The formatters skip a `Fix:` line only when the
-suggestion equals the message (`remedyRepeatsMessage`, `packages/core/src/violation.ts:189-191`).
+(`packages/core/src/emitter-findings.ts`line 142 at 8595143). The formatters skip a `Fix:` line only when the
+suggestion equals the message (`remedyRepeatsMessage`, `packages/core/src/violation.ts`lines 189-191 at 8595143).
 A suggestion that starts with the message is not caught. The docstring above it
-(`packages/core/src/violation.ts:185-187`) is also out of date: it says the rich terminal format shows
-`message` only for a finding with no location, and it now shows it for every finding.
+(`packages/core/src/violation.ts`lines 185-187 at 8595143) is also out of date: it says the rich terminal format shows`message` only for a finding with no location, and it now shows it for every finding.
 
 ## Fix
 

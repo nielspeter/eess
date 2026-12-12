@@ -1,0 +1,2401 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/link-fragments.test.ts",
+ "corpora": {
+  "7810005a2fa764ca": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](#no-such-heading)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/fb6d2fcec470649b",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "26591a6fdbf15db4": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./b.md#no-such-heading)\n",
+      "docs/b.md": "# B\n\n## Real Heading\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e98f907dc1b769a2",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4da21a36ce5c87a4": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./b.md#close-out-2026-07-19) [y](./b.md#when-is-a-bug-fixed)\n",
+      "docs/b.md": "# B\n\n## Close-out (2026-07-19)\n\n### When is a bug fixed?\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/bcb83bbb85565854",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a95b6fcac2c36a97": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./b.md#größe-der-datei) [y](./b.md#gr%C3%B6%C3%9Fe-der-datei) [z](./b.md#grosse-der-datei)\n",
+      "docs/b.md": "# B\n\n## Größe der Datei\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/54be5bdb1d9ec75b",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b0e59162a034c5d9": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./b.md#gr%E0)\n",
+      "docs/b.md": "# B\n\n## Real Heading\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b0397e58beb72c5b",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "7c9fd63ce973b4bf": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./b.md#note) [y](./b.md#manual)\n",
+      "docs/b.md": "# B\n\n> ## Note\n\n<a id=\"manual\"></a>\n\nText.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b6a699ece1fec984",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1bb6f4345bc90e25": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./b.md#user-content-real-heading)\n",
+      "docs/b.md": "# B\n\n## Real Heading\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/59717351c8e67486",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d947203aceb2dd1d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n## Foo\n\n[x](#Foo)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/56dd648c4a8b26cd",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "78e42ad8269a05fb": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n## Going\n\n[x](#gone)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/2075186d1d3756e6",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "7e92e6244f6a4501": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n## Goner\n\n[x](#gone)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/dfdddc55f2acb09d",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "523738c85e3bf103": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n## Real\n\n<p><a href=\"#gone\">x</a> <a href=\"#real\">y</a></p>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/27462ac081c360c6",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "e3dc6a59251e6070": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./b.md?plain=1#L2) [y](./b.md?plain=1#L1-L2) [z](./b.md#L2)\n",
+      "docs/b.md": "# B\n\n## Real Heading\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/98d9af377147c655",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f21dd9f0a76a70e6": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<span id=\"here\">x</span>\n\n[x](#here)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/beeafbee47e4e54f",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "59941d00900131f1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n## Install\n\n[x](#user-content-instal)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/57ed286a6108691f",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2ffa14488c970752": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./b.md#dup-1) [y](./b.md#dup-2)\n",
+      "docs/b.md": "# B\n\n> ## Dup\n\n## Dup\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ad24aefecbf4b76f",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "09f8959247e665e4": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./b.md#install-install) [y](./b.md#install)\n",
+      "docs/b.md": "# B\n\n## Install {#install}\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4372de599de4fa46",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1eb4d3fe20402fe7": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./a.md#gone) [y](/b#gone) [z][r]\n\n[r]: ./b.md#gone\n",
+      "docs/b.md": "# B\n\n## Real Heading\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b9de50ef9402c830",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "5c848b0b6f8d9851": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./b.md#use-run-) [y](./b.md#setup-)\n",
+      "docs/b.md": "# B\n\n## Use `run()` ![logo](./l.png)\n\n## Setup <Badge/>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8f44a6d4362bcb1c",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9bf26c6d7460e1da": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[a](./b.md#fenced) [b](./b.md#commented) [c](./b.md#meta) [d](./b.md#box)\n",
+      "docs/b.md": "# B\n\n```html\n<a id=\"fenced\"></a>\n```\n\n<!-- <a id=\"commented\"></a> -->\n\n<meta name=\"meta\">\n\n<div id=\"box\"></div>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/07fd9199f331b78d",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "c6546c55b90f95ef": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](#top) [y](#TOP) [z](#) [w](./b.md#top)\n",
+      "docs/b.md": "# B\n\n## Real Heading\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/331a68f09e877970",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "81bbfb3521ba77c5": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n## Real Heading\n\n[x](#REAL_HEADING) [y](#real-heading)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d1bc21bd36225d50",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b6464715ec822288": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](#a)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/27cd3afd41b1abb1",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1a45de2e6569cf7f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./b.md#gone)\n",
+      "docs/b.md": "# B\n\n## Real Heading\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7669e5c49c89a1b1",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "8880262685dca6e0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<a name=\"here\"></a>\n\n[x](#here)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/95f63fd9546fe885",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "430436cf70b60b16": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](#gr%E0)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a37a3d77b8e2bf95",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "369a4f8803dc",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > a same-document fragment that names no heading is reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7810005a2fa764ca"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7810005a2fa764ca"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → #no-such-heading",
+     "file": "/__eess_text_corpus__/fb6d2fcec470649b/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"#no-such-heading\" is no heading or anchor in this document under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](#no-such-heading)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "76db66a60c10",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > a fragment on an existing document names the fragment, not the file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "26591a6fdbf15db4"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "26591a6fdbf15db4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./b.md#no-such-heading",
+     "file": "/__eess_text_corpus__/e98f907dc1b769a2/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./b.md#no-such-heading\" — \"#no-such-heading\" is no heading or anchor in docs/b.md under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./b.md#no-such-heading)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "d59192d1bfa4",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > punctuation and a question mark are slugged away, as GitHub does"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4da21a36ce5c87a4"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4da21a36ce5c87a4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "f4acbbc39a74",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > a heading with letters outside ASCII is reached plain and percent-encoded, and a near miss is red"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a95b6fcac2c36a97"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a95b6fcac2c36a97"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./b.md#grosse-der-datei",
+     "file": "/__eess_text_corpus__/54be5bdb1d9ec75b/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./b.md#grosse-der-datei\" — \"#grosse-der-datei\" is no heading or anchor in docs/b.md under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "The nearest: #größe-der-datei. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./b.md#größe-der-datei) [y](./b.md#gr%C3%B6%C3%9Fe-der-datei) [z](./b.md#grosse-der-datei)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "da1af90d99e7",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > a malformed percent-escape is a finding, not a thrown error"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b0e59162a034c5d9"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b0e59162a034c5d9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./b.md#gr%E0",
+     "file": "/__eess_text_corpus__/b0397e58beb72c5b/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./b.md#gr%E0\" — \"#gr%E0\" is not valid percent-encoding",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./b.md#gr%E0)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "119055a2dd91",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > a heading inside a blockquote and an <a id> anchor are reached"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7c9fd63ce973b4bf"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7c9fd63ce973b4bf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "1159b82eb7fe",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > a user-content- fragment reaches its heading under GitHub’s rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1bb6f4345bc90e25"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1bb6f4345bc90e25"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "287fea7b6cc5",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > letter case counts, and the finding names the anchor that differs only in case"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d947203aceb2dd1d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d947203aceb2dd1d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → #Foo",
+     "file": "/__eess_text_corpus__/56dd648c4a8b26cd/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken fragment: \"#Foo\" is no heading or anchor in this document under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "The nearest: #foo (#foo differs only in letter case). If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Foo\n    4 | \n  > 5 | [x](#Foo)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "7d019de2f975",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > the message names no other heading, so a baseline entry holds when the target’s headings change"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "78e42ad8269a05fb"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "78e42ad8269a05fb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → #gone",
+     "file": "/__eess_text_corpus__/2075186d1d3756e6/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken fragment: \"#gone\" is no heading or anchor in this document under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "The nearest: #going. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Going\n    4 | \n  > 5 | [x](#gone)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "780f81feccd2",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > the message names no other heading, so a baseline entry holds when the target’s headings change"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7e92e6244f6a4501"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7e92e6244f6a4501"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → #gone",
+     "file": "/__eess_text_corpus__/dfdddc55f2acb09d/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken fragment: \"#gone\" is no heading or anchor in this document under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "The nearest: #goner. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Goner\n    4 | \n  > 5 | [x](#gone)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c5ce3b4b65e6",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > a fragment in a raw HTML link is checked too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "523738c85e3bf103"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "523738c85e3bf103"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → #gone",
+     "file": "/__eess_text_corpus__/27462ac081c360c6/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken fragment: \"#gone\" is no heading or anchor in this document under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Real\n    4 | \n  > 5 | <p><a href=\"#gone\">x</a> <a href=\"#real\">y</a></p>\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "3676252f3f49",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > a line fragment after ?plain=1 names a line of the source, not an anchor"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e3dc6a59251e6070"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e3dc6a59251e6070"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./b.md#L2",
+     "file": "/__eess_text_corpus__/98d9af377147c655/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./b.md#L2\" — \"#L2\" is no heading or anchor in docs/b.md under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./b.md?plain=1#L2) [y](./b.md?plain=1#L1-L2) [z](./b.md#L2)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "3601d107ed24",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > a fragment naming an id the rule does not count says so"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f21dd9f0a76a70e6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f21dd9f0a76a70e6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → #here",
+     "file": "/__eess_text_corpus__/beeafbee47e4e54f/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken fragment: \"#here\" names the id of a <span> in this document, which the GitHub anchor rule does not count as an anchor",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or an anchor the GitHub rule counts. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | <span id=\"here\">x</span>\n    4 | \n  > 5 | [x](#here)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c871e215444b",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > a near miss of a user-content- fragment names the anchor it nearly is"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "59941d00900131f1"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "59941d00900131f1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → #user-content-instal",
+     "file": "/__eess_text_corpus__/57ed286a6108691f/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken fragment: \"#user-content-instal\" is no heading or anchor in this document under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "The nearest: #install. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Install\n    4 | \n  > 5 | [x](#user-content-instal)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "f167ad3ac49e",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > a repeated heading is numbered across containers"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2ffa14488c970752"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "2ffa14488c970752"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./b.md#dup-2",
+     "file": "/__eess_text_corpus__/ad24aefecbf4b76f/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./b.md#dup-2\" — \"#dup-2\" is no heading or anchor in docs/b.md under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "The nearest: #dup-1, #dup. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./b.md#dup-1) [y](./b.md#dup-2)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "217c1e15d2bf",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > an explicit {#id} is heading text under GitHub’s rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "09f8959247e665e4"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "09f8959247e665e4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./b.md#install",
+     "file": "/__eess_text_corpus__/4372de599de4fa46/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./b.md#install\" — \"#install\" is no heading or anchor in docs/b.md under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./b.md#install-install) [y](./b.md#install)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "59bca28ae75e",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > a path back to the same document, a site-absolute link and a reference-style link are each checked"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1eb4d3fe20402fe7"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "rootDir": "docs",
+        "tryExtensions": [
+         ".md"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1eb4d3fe20402fe7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./a.md#gone",
+     "file": "/__eess_text_corpus__/b9de50ef9402c830/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./a.md#gone\" — \"#gone\" is no heading or anchor in this document under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./a.md#gone) [y](/b#gone) [z][r]\n    4 | \n    5 | [r]: ./b.md#gone\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → /b#gone",
+     "file": "/__eess_text_corpus__/b9de50ef9402c830/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"/b#gone\" — \"#gone\" is no heading or anchor in docs/b.md under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./a.md#gone) [y](/b#gone) [z][r]\n    4 | \n    5 | [r]: ./b.md#gone\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./b.md#gone",
+     "file": "/__eess_text_corpus__/b9de50ef9402c830/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken fragment: \"./b.md#gone\" — \"#gone\" is no heading or anchor in docs/b.md under the GitHub anchor rule (the definition of [r])",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | [x](./a.md#gone) [y](/b#gone) [z][r]\n    4 | \n  > 5 | [r]: ./b.md#gone\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "4d727f5e278e",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > inline code is heading text; an image’s alt and inline HTML are not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5c848b0b6f8d9851"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5c848b0b6f8d9851"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "eeb43d53093f",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > an <a id> in a fence, one in an HTML comment, a <meta name> and a <div id> are no anchors under GitHub’s rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9bf26c6d7460e1da"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9bf26c6d7460e1da"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./b.md#fenced",
+     "file": "/__eess_text_corpus__/07fd9199f331b78d/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./b.md#fenced\" — \"#fenced\" is no heading or anchor in docs/b.md under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [a](./b.md#fenced) [b](./b.md#commented) [c](./b.md#meta) [d](./b.md#box)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./b.md#commented",
+     "file": "/__eess_text_corpus__/07fd9199f331b78d/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./b.md#commented\" — \"#commented\" is no heading or anchor in docs/b.md under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [a](./b.md#fenced) [b](./b.md#commented) [c](./b.md#meta) [d](./b.md#box)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./b.md#meta",
+     "file": "/__eess_text_corpus__/07fd9199f331b78d/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./b.md#meta\" — \"#meta\" names the name of a <meta> in docs/b.md, which the GitHub anchor rule does not count as an anchor",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or an anchor the GitHub rule counts. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [a](./b.md#fenced) [b](./b.md#commented) [c](./b.md#meta) [d](./b.md#box)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./b.md#box",
+     "file": "/__eess_text_corpus__/07fd9199f331b78d/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./b.md#box\" — \"#box\" names the id of a <div> in docs/b.md, which the GitHub anchor rule does not count as an anchor",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or an anchor the GitHub rule counts. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [a](./b.md#fenced) [b](./b.md#commented) [c](./b.md#meta) [d](./b.md#box)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "b2eaaae37e45",
+   "tests": [
+    "a fragment names an anchor in its target (bug 0136) > #top in any letter case and an empty # name the top of the page"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c6546c55b90f95ef"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c6546c55b90f95ef"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "0b5b1a2903e9",
+   "tests": [
+    "the anchor rule is the caller’s to pass (spike 0574 decision 1) > one corpus judged under two rules gives each its own answer"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "81bbfb3521ba77c5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "anchorRule": {
+         "opaque": "object with functions",
+         "members": [
+          "ids",
+          "keepsHtmlAnchor"
+         ],
+         "data": {
+          "name": "Upper"
+         },
+         "sources": {
+          "ids": "(headings) => headings.map((h) => h.toUpperCase().replace(/ /g, \"_\"))",
+          "keepsHtmlAnchor": "() => false"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "81bbfb3521ba77c5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → #real-heading",
+     "file": "/__eess_text_corpus__/d1bc21bd36225d50/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken fragment: \"#real-heading\" is no heading or anchor in this document under the Upper anchor rule",
+     "because": null,
+     "suggestion": "The nearest: #REAL_HEADING. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Real Heading\n    4 | \n  > 5 | [x](#REAL_HEADING) [y](#real-heading)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "7ae3ebaef18d",
+   "tests": [
+    "the anchor rule is the caller’s to pass (spike 0574 decision 1) > one corpus judged under two rules gives each its own answer"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "81bbfb3521ba77c5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "anchorRule": {
+         "opaque": "object with functions",
+         "members": [
+          "ids",
+          "aliases",
+          "keepsHtmlAnchor"
+         ],
+         "data": {
+          "name": "GitHub",
+          "directoryPages": [
+           "README.md"
+          ]
+         },
+         "sources": {
+          "ids": "(headings) => {\n\t\tconst slugger = new __vite_ssr_import_0__.default();\n\t\treturn headings.map((h) => slugger.slug(h));\n\t}",
+          "aliases": "(id) => [`user-content-${id}`]",
+          "keepsHtmlAnchor": "(element, attribute) => element === \"a\" && (attribute === \"id\" || attribute === \"name\")"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "81bbfb3521ba77c5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → #REAL_HEADING",
+     "file": "/__eess_text_corpus__/d1bc21bd36225d50/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken fragment: \"#REAL_HEADING\" is no heading or anchor in this document under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "The nearest: #real-heading. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Real Heading\n    4 | \n  > 5 | [x](#REAL_HEADING) [y](#real-heading)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "dde586a3834c",
+   "tests": [
+    "the anchor rule is the caller’s to pass (spike 0574 decision 1) > a rule that gives another number of ids than headings is a configuration error"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b6464715ec822288"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "anchorRule": {
+         "opaque": "object with functions",
+         "members": [
+          "ids",
+          "keepsHtmlAnchor"
+         ],
+         "data": {
+          "name": "Short"
+         },
+         "sources": {
+          "ids": "() => []",
+          "keepsHtmlAnchor": "() => false"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b6464715ec822288"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "anchors: the Short rule gave 0 ids for the 1 headings of docs/a.md; it must give one id per heading, in order."
+  },
+  {
+   "key": "711a31ca8d23",
+   "tests": [
+    "only resolve() judges a fragment (spike 0574 decision 3) > haveLiveTargets() asks about the target, so a dead fragment on a live document is selected"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1a45de2e6569cf7f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveLiveTargets",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "list"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1a45de2e6569cf7f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "59a960c1f849",
+   "tests": [
+    "what a fragment finding says about the rule (bug 0136 review) > a name the rule does not count names the attribute and the element"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8880262685dca6e0"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "anchorRule": {
+         "opaque": "object with functions",
+         "members": [
+          "ids",
+          "keepsHtmlAnchor"
+         ],
+         "data": {
+          "name": "Ids"
+         },
+         "sources": {
+          "ids": "(headings) => headings.map((h) => h.toLowerCase())",
+          "keepsHtmlAnchor": "(_element, attribute) => attribute === \"id\""
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8880262685dca6e0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → #here",
+     "file": "/__eess_text_corpus__/95f63fd9546fe885/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken fragment: \"#here\" names the name of an <a> in this document, which the Ids anchor rule does not count as an anchor",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or an anchor the Ids rule counts. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | <a name=\"here\"></a>\n    4 | \n  > 5 | [x](#here)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "6965e6805953",
+   "tests": [
+    "what a fragment finding says about the rule (bug 0136 review) > a malformed fragment with no remedy carries no suggestion"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "430436cf70b60b16"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "430436cf70b60b16"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → #gr%E0",
+     "file": "/__eess_text_corpus__/a37a3d77b8e2bf95/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"#gr%E0\" is not valid percent-encoding",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](#gr%E0)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  }
+ ]
+}

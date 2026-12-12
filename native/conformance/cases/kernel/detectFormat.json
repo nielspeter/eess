@@ -1,0 +1,44 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "detectFormat",
+ "module": "environment",
+ "cases": [
+  {
+   "key": "704af6cb266f",
+   "function": "detectFormat",
+   "module": "environment",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/environment.test.ts",
+     "test": "detectFormat > returns \"terminal\" by default"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": "terminal",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f9c716175cf0",
+   "function": "detectFormat",
+   "module": "environment",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/environment.test.ts",
+     "test": "detectFormat > returns \"github\" when GITHUB_ACTIONS=true"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": "github",
+   "env": {
+    "TERM": "xterm-256color",
+    "GITHUB_ACTIONS": "true"
+   }
+  }
+ ]
+}

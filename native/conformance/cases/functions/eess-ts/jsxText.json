@@ -1,0 +1,40 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "jsxText",
+ "modules": [
+  "helpers/matchers"
+ ],
+ "cases": [
+  {
+   "key": "914d0d708891",
+   "function": "jsxText",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-jsx.test.ts",
+     "test": "jsxText() matcher > has correct syntaxKinds for efficient traversal"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "JSX text content",
+     "syntaxKinds": [
+      12,
+      295
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,246 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/rule-builder-format.test.ts",
+ "projects": {
+  "5f08b29e5f2ae498": {
+   "tsconfigPath": "/stub/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./a.ts",
+     "./b.ts"
+    ]
+   },
+   "files": {
+    "/stub/a.ts": "export const a = 1\n",
+    "/stub/b.ts": "export const b = 2\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/stub/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "30d778f177d0",
+   "tests": [
+    "RuleBuilder with format option > check({ format: \"github\" }) prints annotations and throws",
+    "RuleBuilder with format option > warn({ format: \"json\" }) prints JSON to stderr",
+    "RuleBuilder with format option > warn({ format: \"github\" }) prints ::warning annotations",
+    "RuleBuilder with format option > check() without format uses terminal (backward compatible)"
+   ],
+   "terminals": [
+    "check",
+    "warn"
+   ],
+   "executions": 4,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceA",
+     "file": "<EESS>/packages/ts/src/a.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violated: ServiceA",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceB",
+     "file": "<EESS>/packages/ts/src/b.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "violated: ServiceB",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "format": "github"
+      }
+     ],
+     "stdout": "::error file=src/a.ts,line=5,title=Architecture Violation%3A should always fails with \"violated\"::violated: ServiceA\n::error file=src/b.ts,line=10,title=Architecture Violation%3A should always fails with \"violated\"::violated: ServiceB\n",
+     "stderr": "",
+     "stdoutWrites": [
+      "::error file=src/a.ts,line=5,title=Architecture Violation%3A should always fails with \"violated\"::violated: ServiceA\n::error file=src/b.ts,line=10,title=Architecture Violation%3A should always fails with \"violated\"::violated: ServiceB\n"
+     ],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder with format option > check({ format: \"github\" }) prints annotations and throws"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder with format option > check({ format: \"github\" }) prints annotations and throws": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [
+      {
+       "format": "json"
+      }
+     ],
+     "stdout": "",
+     "stderr": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 0,\n    \"warnings\": 2,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should always fails with \\\"violated\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"warn\",\n      \"element\": \"ServiceA\",\n      \"file\": \"<EESS>/packages/ts/src/a.ts\",\n      \"line\": 5,\n      \"kind\": \"violation\",\n      \"message\": \"violated: ServiceA\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should always fails with \\\"violated\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"warn\",\n      \"element\": \"ServiceB\",\n      \"file\": \"<EESS>/packages/ts/src/b.ts\",\n      \"line\": 10,\n      \"kind\": \"violation\",\n      \"message\": \"violated: ServiceB\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 0,\n    \"warnings\": 2,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should always fails with \\\"violated\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"warn\",\n      \"element\": \"ServiceA\",\n      \"file\": \"<EESS>/packages/ts/src/a.ts\",\n      \"line\": 5,\n      \"kind\": \"violation\",\n      \"message\": \"violated: ServiceA\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should always fails with \\\"violated\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"warn\",\n      \"element\": \"ServiceB\",\n      \"file\": \"<EESS>/packages/ts/src/b.ts\",\n      \"line\": 10,\n      \"kind\": \"violation\",\n      \"message\": \"violated: ServiceB\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n"
+     ],
+     "tests": [
+      "RuleBuilder with format option > warn({ format: \"json\" }) prints JSON to stderr"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder with format option > warn({ format: \"json\" }) prints JSON to stderr": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [
+      {
+       "format": "github"
+      }
+     ],
+     "stdout": "::warning file=src/a.ts,line=5,title=Architecture Violation%3A should always fails with \"violated\"::violated: ServiceA\n::warning file=src/b.ts,line=10,title=Architecture Violation%3A should always fails with \"violated\"::violated: ServiceB\n",
+     "stderr": "",
+     "stdoutWrites": [
+      "::warning file=src/a.ts,line=5,title=Architecture Violation%3A should always fails with \"violated\"::violated: ServiceA\n::warning file=src/b.ts,line=10,title=Architecture Violation%3A should always fails with \"violated\"::violated: ServiceB\n"
+     ],
+     "stderrWrites": [],
+     "tests": [
+      "RuleBuilder with format option > warn({ format: \"github\" }) prints ::warning annotations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder with format option > warn({ format: \"github\" }) prints ::warning annotations": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceA\n  src/a.ts:5 — ServiceA\n\nArchitecture Violation [2 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceB\n  src/b.ts:10 — ServiceB\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceA\n  src/a.ts:5 — ServiceA\n\nArchitecture Violation [2 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: ServiceB\n  src/b.ts:10 — ServiceB\n"
+     ],
+     "tests": [
+      "RuleBuilder with format option > check() without format uses terminal (backward compatible)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "RuleBuilder with format option > check() without format uses terminal (backward compatible)": 1
+     }
+    }
+   ]
+  }
+ ]
+}

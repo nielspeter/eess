@@ -1,0 +1,256 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "isRecord",
+ "module": "type-guards",
+ "cases": [
+  {
+   "key": "01670e9e9928",
+   "function": "isRecord",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isRecord > rejects an array — load-bearing, not incidental"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    []
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "152f9926ba23",
+   "function": "isRecord",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isRecord > rejects primitives"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    1
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "30e39374ea35",
+   "function": "isRecord",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isRecord > rejects null"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    null
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3eebdba46a5f",
+   "function": "isRecord",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isRecord > rejects an array — load-bearing, not incidental"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5545fcc4a004",
+   "function": "isRecord",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isRecord > accepts a plain object"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "a": 1
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6e48c0282f9f",
+   "function": "isRecord",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isRecord > rejects primitives"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    true
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "82ee5128b06b",
+   "function": "isRecord",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/jsx-on-disk.test.ts",
+     "test": "jsxElements() reaches .tsx files on disk (bug 0051) > the fixture's tsconfig really configures JSX, which is what makes it a fixture"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "compilerOptions": {
+      "target": "ES2022",
+      "module": "Node16",
+      "moduleResolution": "Node16",
+      "strict": true,
+      "jsx": "preserve",
+      "noEmit": true,
+      "skipLibCheck": true
+     },
+     "include": [
+      "src"
+     ]
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8bb4eb4eaf15",
+   "function": "isRecord",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isRecord > rejects primitives"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "x"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9559e3dc8e96",
+   "function": "isRecord",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/jsx-on-disk.test.ts",
+     "test": "jsxElements() reaches .tsx files on disk (bug 0051) > the fixture's tsconfig really configures JSX, which is what makes it a fixture"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "target": "ES2022",
+     "module": "Node16",
+     "moduleResolution": "Node16",
+     "strict": true,
+     "jsx": "preserve",
+     "noEmit": true,
+     "skipLibCheck": true
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "baf07aeebadb",
+   "function": "isRecord",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isRecord > accepts a plain object"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {}
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fabf3b4a88d5",
+   "function": "isRecord",
+   "module": "type-guards",
+   "tests": [
+    {
+     "file": "packages/core/tests/type-guards.test.ts",
+     "test": "isRecord > rejects primitives"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$undefined": true
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

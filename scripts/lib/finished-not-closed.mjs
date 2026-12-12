@@ -145,7 +145,9 @@ export function findFinishedNotClosed(lanes) {
     for (const doc of docs) {
       // A record in a done-folder is closed by placement, whatever its header
       // says — `honestyAtClose`'s `state-folder-mismatch` owns that disagreement.
-      const inDoneFolder = (lane.doneFolders ?? []).some((f) => doc.relPath.includes(`/${f}/`))
+      // The lanes write a done folder slash-wrapped (`'/completed/'`), as `honestyAtClose`
+      // reads it, so this is its test (bug 0670: wrapping it again searched `//completed//`).
+      const inDoneFolder = (lane.doneFolders ?? []).some((f) => `/${doc.relPath}`.includes(f))
       if (inDoneFolder) continue
 
       const found = findState(doc.text, vocabulary, doc.root)

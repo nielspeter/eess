@@ -1,0 +1,2018 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/fields.test.ts",
+ "corpora": {
+  "035e803ee43c7206": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-U2C5Pv",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-U2C5Pv",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status: open**\n\n**Status:** **closed**\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "1b25d38a99452081": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Q0uEb8",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Q0uEb8",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\nStatus: open\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "4d6074535e76c23f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-hiHL4C",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-hiHL4C",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Owner:** team\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "6f704d0508436b3c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-z73jIc",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-z73jIc",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** open\n***\nafter the break\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "74605c521ae1246b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-71G6d2",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-71G6d2",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n## Status: open\n### Severity: High\n\n**Status:** in the body\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "766dae90690a27dc": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-iQb5Nh",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-iQb5Nh",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n- Status\n    - **Status:** open\n\t**Status:** closed\n1. **Status:** open\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "8370fd15dbf0f1c1": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-boXnMO",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-boXnMO",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n- **Status:** open\n\n   **Status:** closed\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "8a2595ff2f850bee": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-gghCvk",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-gghCvk",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** open\nand waiting\n\n**Owner:** team\nstill team\n**Status:** parked\nfor now\n## Next\n- **Status:** done\n- next item\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "98a11a8a1f9de64b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-rlPBhc",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-rlPBhc",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n## Status: open\nnot part of it\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "a86b1bec013480e7": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-iHJfsr",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-iHJfsr",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** open\n**Status**: closed\n__Status__: parked\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "aba051e1263e57ec": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-DSyz2F",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-DSyz2F",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\r\n\r\n**Status:** open\r\n## Status: closed\r\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "b6814c846bded60b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-aQYyzV",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-aQYyzV",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n## Status\n\n- **State:** Done\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "c30437015795b436": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-YEAcec",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-YEAcec",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**status:** open\n**Bug  State:** closed\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "c45f65fa4d547e2e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-mIK7ih",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-mIK7ih",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** a, b\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "cd7845ec36f064c8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-G33lgr",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-G33lgr",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n## Status: open\n\n#### Status: closed\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "ce02caea954a9805": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-YaYOfC",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-YaYOfC",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** open\nand waiting\n\nProse that is not part of it.\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "d68444068f7b7fe6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-LdTlns",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-LdTlns",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n```md\n**Status:** fenced\n```\n\nThe **Status:** here is mid-sentence.\n\n## Status at a glance\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "f60abef3a5c23053": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-HHEpOc",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-HHEpOc",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n## Status: open\n## Severity: High\n\n## Notes\n\n**Status:** phase one done\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "c12ab44ac787",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "each form is read, with its line (plan 0468) > bold in all three spellings"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a86b1bec013480e7"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open",
+      "raw": " open",
+      "line": 3,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-iHJfsr/bugs/b.md",
+       "frozen": false
+      }
+     },
+     {
+      "value": "closed",
+      "raw": " closed",
+      "line": 4,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-iHJfsr/bugs/b.md",
+       "frozen": false
+      }
+     },
+     {
+      "value": "parked",
+      "raw": " parked",
+      "line": 5,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-iHJfsr/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "a86b1bec013480e7"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "3fc33185de1a",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "each form is read, with its line (plan 0468) > bold after a list marker, and behind three spaces of indent"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8370fd15dbf0f1c1"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open",
+      "raw": " open",
+      "line": 3,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-boXnMO/bugs/b.md",
+       "frozen": false
+      }
+     },
+     {
+      "value": "closed",
+      "raw": " closed",
+      "line": 5,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-boXnMO/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "8370fd15dbf0f1c1"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "abf24ae5b217",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "each form is read, with its line (plan 0468) > heading at depths 2 and 4"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cd7845ec36f064c8"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "heading"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open",
+      "raw": "open",
+      "line": 3,
+      "label": "Status",
+      "form": "heading",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-G33lgr/bugs/b.md",
+       "frozen": false
+      }
+     },
+     {
+      "value": "closed",
+      "raw": "closed",
+      "line": 5,
+      "label": "Status",
+      "form": "heading",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-G33lgr/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "cd7845ec36f064c8"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "8fbcbbe338a4",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "each form is read, with its line (plan 0468) > bold-line, and a bold label with a bold value stays bold"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "035e803ee43c7206"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold-line",
+         "bold"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open",
+      "raw": "open",
+      "line": 3,
+      "label": "Status",
+      "form": "bold-line",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-U2C5Pv/bugs/b.md",
+       "frozen": false
+      }
+     },
+     {
+      "value": "closed",
+      "raw": " **closed**",
+      "line": 5,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-U2C5Pv/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "035e803ee43c7206"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "147b5c0fd017",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "each form is read, with its line (plan 0468) > plain"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1b25d38a99452081"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "plain"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open",
+      "raw": " open",
+      "line": 3,
+      "label": "Status",
+      "form": "plain",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-Q0uEb8/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "1b25d38a99452081"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "e9cf87ba1b00",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "each form is read, with its line (plan 0468) > the label ignores ASCII case and runs of whitespace; an alias keeps its own label"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c30437015795b436"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ],
+        "aliases": [
+         "Bug State"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open",
+      "raw": " open",
+      "line": 3,
+      "label": "status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-YEAcec/bugs/b.md",
+       "frozen": false
+      }
+     },
+     {
+      "value": "closed",
+      "raw": " closed",
+      "line": 4,
+      "label": "Bug State",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-YEAcec/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "c30437015795b436"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "ba5fb3017a55",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "the header region (plan 0468) > label headings stay one header; a plain section heading ends it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f60abef3a5c23053"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "heading",
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open",
+      "raw": "open",
+      "line": 3,
+      "label": "Status",
+      "form": "heading",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-HHEpOc/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "f60abef3a5c23053"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "66d79e2cdc8e",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "the header region (plan 0468) > a Status section with a bold State under it is outside the header"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b6814c846bded60b"
+       },
+       {
+        "label": "State",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "b6814c846bded60b"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "8d2d26455f29",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "the header region (plan 0468) > a Status section with a bold State under it is outside the header"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b6814c846bded60b"
+       },
+       {
+        "label": "State",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "Done",
+      "raw": " Done",
+      "line": 5,
+      "label": "State",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-aQYyzV/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "b6814c846bded60b"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "9dd817281154",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "what is not read (plan 0468) > a fenced example, a label mid-paragraph, and a heading with no colon"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d68444068f7b7fe6"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading",
+         "plain"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "d68444068f7b7fe6"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "97c5b11791a3",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "multi-line values (plan 0468) > a value continues until a blank line, a heading, another label, or the end of its item"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8a2595ff2f850bee"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open and waiting",
+      "raw": " open\nand waiting",
+      "line": 3,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-gghCvk/bugs/b.md",
+       "frozen": false
+      }
+     },
+     {
+      "value": "parked for now",
+      "raw": " parked\nfor now",
+      "line": 8,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-gghCvk/bugs/b.md",
+       "frozen": false
+      }
+     },
+     {
+      "value": "done",
+      "raw": " done",
+      "line": 11,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-gghCvk/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "8a2595ff2f850bee"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "705ddeb8674e",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "multi-line values (plan 0468) > a blank line ends a value even when prose follows it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ce02caea954a9805"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open and waiting",
+      "raw": " open\nand waiting",
+      "line": 3,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-YaYOfC/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "ce02caea954a9805"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "fc103da66ce6",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "multi-line values (plan 0468) > a heading value is one line"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "98a11a8a1f9de64b"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "heading"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open",
+      "raw": "open",
+      "line": 3,
+      "label": "Status",
+      "form": "heading",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-rlPBhc/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "98a11a8a1f9de64b"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "e89813b0aa8b",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "cleanValue and the helpers (plan 0468) > split yields one element per value, each on the label line"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c45f65fa4d547e2e"
+       },
+       {
+        "opaque": "object with functions",
+        "members": [
+         "split"
+        ],
+        "data": {
+         "label": "Status",
+         "forms": [
+          "bold"
+         ]
+        },
+        "sources": {
+         "split": "(v) => v.split(\",\").map((s) => s.trim())"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "a",
+      "raw": " a, b",
+      "line": 3,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-mIK7ih/bugs/b.md",
+       "frozen": false
+      }
+     },
+     {
+      "value": "b",
+      "raw": " a, b",
+      "line": 3,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-mIK7ih/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "c45f65fa4d547e2e"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "de7dc5512b52",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "terms() is unchanged (plan 0468) > a terms() element has form pattern and a label without the colon"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4d6074535e76c23f"
+       },
+       {
+        "label": {
+         "regex": "\\*\\*Owner:\\*\\*",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "term"
+     },
+     "sources": {
+      "identify": "(e) => ({ name: e.value })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "team",
+      "raw": " team",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-hiHL4C/bugs/b.md",
+       "frozen": false
+      },
+      "line": 3,
+      "label": "Owner",
+      "form": "pattern"
+     }
+    ],
+    "label": "term",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "4d6074535e76c23f"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "2455ceacddb3",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "the review round: what was skipped is read or reported (plan 0468) > a CRLF file is read as an LF one, in every form"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "aba051e1263e57ec"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open",
+      "raw": " open",
+      "line": 3,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-DSyz2F/bugs/b.md",
+       "frozen": false
+      }
+     },
+     {
+      "value": "closed",
+      "raw": "closed",
+      "line": 4,
+      "label": "Status",
+      "form": "heading",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-DSyz2F/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "aba051e1263e57ec"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "013462729930",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "the review round: what was skipped is read or reported (plan 0468) > a nested, a tab-indented and a numbered label are read, as the ledger reads them"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "766dae90690a27dc"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open",
+      "raw": " open",
+      "line": 4,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-iQb5Nh/bugs/b.md",
+       "frozen": false
+      }
+     },
+     {
+      "value": "closed",
+      "raw": " closed",
+      "line": 5,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-iQb5Nh/bugs/b.md",
+       "frozen": false
+      }
+     },
+     {
+      "value": "open",
+      "raw": " open",
+      "line": 6,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-iQb5Nh/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "766dae90690a27dc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "a8f0b3f47b4f",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "the review round: what was skipped is read or reported (plan 0468) > a thematic break ends a value"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6f704d0508436b3c"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open",
+      "raw": " open",
+      "line": 3,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-z73jIc/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "6f704d0508436b3c"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "472755176411",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "the review verification (plan 0468) > a deeper label heading continues the header, as the shared rule reads it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "74605c521ae1246b"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "heading",
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "open",
+      "raw": "open",
+      "line": 3,
+      "label": "Status",
+      "form": "heading",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-71G6d2/bugs/b.md",
+       "frozen": false
+      }
+     },
+     {
+      "value": "in the body",
+      "raw": " in the body",
+      "line": 6,
+      "label": "Status",
+      "form": "bold",
+      "doc": {
+       "$document": "bugs/b.md",
+       "file": "/tmp/eess-md-tree-71G6d2/bugs/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "74605c521ae1246b"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

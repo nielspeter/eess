@@ -1,0 +1,42 @@
+{
+  "name": "@nielspeter/eess-binding",
+  "version": "0.1.0",
+  "description": "eess's native engines for Node: one prebuilt library per platform, which every eess package judges through.",
+  "main": "src/load.cjs",
+  "types": "src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/load.cjs"
+    }
+  },
+  "files": [
+    "src",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "napi": {
+    "binaryName": "eess-binding",
+    "packageName": "@nielspeter/eess-binding",
+    "targets": [
+      "x86_64-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu",
+      "aarch64-apple-darwin"
+    ]
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nielspeter/eess.git",
+    "directory": "packages/binding"
+  },
+  "author": "Niels Peter",
+  "license": "MIT",
+  "keywords": [
+    "eess",
+    "napi",
+    "native"
+  ]
+}

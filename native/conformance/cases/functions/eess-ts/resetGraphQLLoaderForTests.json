@@ -1,0 +1,45 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "resetGraphQLLoaderForTests",
+ "modules": [
+  "graphql/schema-loader"
+ ],
+ "cases": [
+  {
+   "key": "25798e7de263",
+   "function": "resetGraphQLLoaderForTests",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader-require-errors.test.ts",
+     "test": "requireGraphQL() error branching > resetGraphQLLoaderForTests() restores the real loader"
+    },
+    {
+     "file": "packages/ts/tests/graphql/schema-loader-require-errors.test.ts",
+     "test": "requireGraphQL() error branching > reports \"not installed\" when graphql itself cannot be found"
+    },
+    {
+     "file": "packages/ts/tests/graphql/schema-loader-require-errors.test.ts",
+     "test": "requireGraphQL() error branching > reports the underlying cause for a corrupt install (MODULE_NOT_FOUND naming an internal file, not graphql itself)"
+    },
+    {
+     "file": "packages/ts/tests/graphql/schema-loader-require-errors.test.ts",
+     "test": "requireGraphQL() error branching > reports the underlying cause when graphql throws during its own module init"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$undefined": true
+   },
+   "self": "bound",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

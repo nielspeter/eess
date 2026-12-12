@@ -8,7 +8,7 @@
   already names for `diagnose()` (resolved incidentally by unrelated [plan 0147](./completed/0147-copy-the-eess-ts-bound-delta-from-ts-archunit.md), "untracked back to this finding until now"). Verified directly
   against the current code, not assumed from the plan's own prose:
   - **Finding 2 (`CorrespondenceBuilder.assertsCardinality()` class-wide)
-    — already fixed.** `packages/core/src/correspondence.ts:155-158`
+    — already fixed.** `packages/core/src/correspondence.ts` lines 155-158 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/host_rule.rs`)
     (not `correspondence-builder.ts` — that file doesn't exist; the plan's
     original citation was stale, corrected here) scopes it per-check exactly
     as asked: `this._checks.length === 0 ? false : this._checks.every(check
@@ -18,7 +18,7 @@
     `packages/core/tests/contract/extension-surface.test.ts`'s own docstring
     (below) dating that phase.
   - **Finding 3 (`.expectNonEmpty()` behavioral no-op) — already fixed.**
-    `packages/core/src/terminal-builder.ts:254`:
+    `packages/core/src/terminal-builder.ts:237`:
     `if (this._expectEmpty === false) return [...violations,
 this.unmetExpectNonEmptyViolation()]` — a real, distinct assertion, not
     silent nothing. `unmetExpectNonEmptyViolation()` (line 329) is a genuine

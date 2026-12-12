@@ -1,0 +1,1214 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "linesOfCode",
+ "projects": {
+  "a10544b574f9baad": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+  },
+  "4a93696cab5e3af1": {
+   "kind": "morph",
+   "files": {
+    "/src/case.ts": "export class Case {\n  a(): void {\n    return\n  }\n}\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "0c7dc1a4388428bf": {
+   "kind": "morph",
+   "files": {
+    "/src/documented.ts": "export function documented() {\n  // a leading comment\n  const x = 1\n\n  /* a block\n     comment */\n  return x // trailing\n}\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "6446b342d24a894c": {
+   "kind": "morph",
+   "files": {
+    "/src/truth.ts": "export class Grow {\n  a(): void {\n    return\n  }\n\n    b() {\n        const x = 1\n        const y = 2\n        return\n    }\n}\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "fa5cc680f935e46d": {
+   "kind": "morph",
+   "files": {
+    "/src/case.ts": "export class Case {\n  a(): void {\n    const x = 1\n    const y = 2\n    const z = 3\n    return\n  }\n}\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "7b979c401f5576ce": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "export class Case {\n  a(): void {\n    const x = 1\n    const y = 2\n    const z = 3\n    return\n  }\n}\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "d0c2b031a9e7b798": {
+   "kind": "morph",
+   "files": {
+    "/src/grow.ts": "export class Grow {\n  a(): void {\n    return\n  }\n\n    b() {\n        const x = 1\n        const y = 2\n        return\n    }\n}\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "3319444bde3a56fb": {
+   "kind": "morph",
+   "files": {
+    "/src/documented-class.ts": "export class Documented {\n  /**\n   * Does a thing.\n   * @returns nothing\n   */\n  act(): void {\n    return\n  }\n}\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "f84dca9a244971fd": {
+   "kind": "morph",
+   "files": {
+    "/src/documented.ts": "export function documented() {\n  // a leading comment\n  const x = 1\n\n  /* a block\n     comment */\n  return x // trailing\n}\n",
+    "/src/jsdoc.ts": "/**\n * Documented.\n * @returns nothing useful\n */\nexport function jsdoc() {\n  return 1\n}\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "7169d9219b5526b3": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "export class Case {\n  a(): void {\n    return\n  }\n}\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "737cb19cc9365f0c": {
+   "kind": "morph",
+   "files": {
+    "/src/grow.ts": "export class Grow {\n  a(): void {\n    return\n  }\n}\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "06d0e50117c7",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+     "start": 422,
+     "end": 503,
+     "line": 19,
+     "name": "update"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "0a8b6e23ad95",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 512,
+     "end": 545,
+     "line": 38,
+     "name": "method12"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "15f545d7412e",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > re-measures when the same path is overwritten — the fixture pattern"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/src/case.ts",
+     "start": 0,
+     "end": 50,
+     "line": 1,
+     "name": "Case"
+    }
+   ],
+   "output": 5,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "4a93696cab5e3af1"
+   ]
+  },
+  {
+   "key": "17b672e82ab2",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 300,
+     "end": 332,
+     "line": 20,
+     "name": "method6"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "339acf6197d2",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+     "start": 130,
+     "end": 386,
+     "line": 5,
+     "name": "create"
+    }
+   ],
+   "output": 12,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "38d89e80a818",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > counts code lines for a function"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "FunctionDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+     "start": 113,
+     "end": 440,
+     "line": 4,
+     "name": "processItems"
+    }
+   ],
+   "output": 12,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "408e6ccf0f36",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > counts code lines for a class"
+    },
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "start": 95,
+     "end": 520,
+     "line": 4,
+     "name": "ComplexService"
+    }
+   ],
+   "output": 16,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "45d497a36f58",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "start": 522,
+     "end": 714,
+     "line": 24,
+     "name": "SimpleService"
+    }
+   ],
+   "output": 8,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "4e784e585fc3",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "start": 572,
+     "end": 633,
+     "line": 26,
+     "name": "greet"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "557da5c4530c",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > counts neither comment lines nor blank lines"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "FunctionDeclaration",
+     "file": "/src/documented.ts",
+     "start": 0,
+     "end": 122,
+     "line": 1,
+     "name": "documented"
+    }
+   ],
+   "output": 4,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "0c7dc1a4388428bf"
+   ]
+  },
+  {
+   "key": "57c46f254068",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 95,
+     "end": 547,
+     "line": 4,
+     "name": "LargeService"
+    }
+   ],
+   "output": 38,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "627e6b20490a",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "GetAccessor",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "start": 633,
+     "end": 796,
+     "line": 21,
+     "name": "value"
+    }
+   ],
+   "output": 6,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "63b61e165e84",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 230,
+     "end": 262,
+     "line": 14,
+     "name": "method4"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "66a0bbb9314b",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 125,
+     "end": 157,
+     "line": 5,
+     "name": "method1"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "66b097976990",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > re-measures after a node is added to the file"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/src/truth.ts",
+     "start": 0,
+     "end": 122,
+     "line": 1,
+     "name": "Grow"
+    }
+   ],
+   "output": 10,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "6446b342d24a894c"
+   ]
+  },
+  {
+   "key": "6bb8d71103ca",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 335,
+     "end": 367,
+     "line": 23,
+     "name": "method7"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "6c82c629aa3e",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "start": 656,
+     "end": 712,
+     "line": 31,
+     "name": "add"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "7200721efc76",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > re-measures when the same path is overwritten — the fixture pattern"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/src/case.ts",
+     "start": 0,
+     "end": 98,
+     "line": 1,
+     "name": "Case"
+    }
+   ],
+   "output": 8,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "fa5cc680f935e46d"
+   ]
+  },
+  {
+   "key": "77c291c7d8ac",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 370,
+     "end": 402,
+     "line": 26,
+     "name": "method8"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "7b1706bdd83c",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > re-measures when the same path is overwritten — the fixture pattern"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/t.ts",
+     "start": 0,
+     "end": 98,
+     "line": 1,
+     "name": "Case"
+    }
+   ],
+   "output": 8,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "7b979c401f5576ce"
+   ]
+  },
+  {
+   "key": "7e9aaacff5e3",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > re-measures after a node is added to the file"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/src/grow.ts",
+     "start": 0,
+     "end": 122,
+     "line": 1,
+     "name": "Grow"
+    }
+   ],
+   "output": 10,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "d0c2b031a9e7b798"
+   ]
+  },
+  {
+   "key": "815fad286d04",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 265,
+     "end": 297,
+     "line": 17,
+     "name": "method5"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "8162cb9f8578",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 440,
+     "end": 473,
+     "line": 32,
+     "name": "method10"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "83e6b227c0b1",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 195,
+     "end": 227,
+     "line": 11,
+     "name": "method3"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "8cd197d8e3ab",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 610,
+     "end": 638,
+     "line": 47,
+     "name": "doB"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "979c09bf6a92",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 579,
+     "end": 607,
+     "line": 44,
+     "name": "doA"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "a26b0409a5f4",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "start": 262,
+     "end": 518,
+     "line": 11,
+     "name": "complex"
+    }
+   ],
+   "output": 11,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "a31443fdbc4f",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+     "start": 50,
+     "end": 802,
+     "line": 3,
+     "name": "ParamHeavy"
+    }
+   ],
+   "output": 25,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "a589b8698151",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > does not count a JSDoc block INSIDE the element"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/src/documented-class.ts",
+     "start": 0,
+     "end": 111,
+     "line": 1,
+     "name": "Documented"
+    }
+   ],
+   "output": 5,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "3319444bde3a56fb"
+   ]
+  },
+  {
+   "key": "a60d7db0e2e8",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "start": 70,
+     "end": 884,
+     "line": 3,
+     "name": "ConfigService"
+    }
+   ],
+   "output": 23,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "a629860974d1",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 160,
+     "end": 192,
+     "line": 8,
+     "name": "method2"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "a6c398373821",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > does not count a JSDoc block above the declaration"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "FunctionDeclaration",
+     "file": "/src/jsdoc.ts",
+     "start": 50,
+     "end": 88,
+     "line": 5,
+     "name": "jsdoc"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f84dca9a244971fd"
+   ]
+  },
+  {
+   "key": "a8ebb4f558df",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > counts code lines for a method"
+    },
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "start": 167,
+     "end": 208,
+     "line": 6,
+     "name": "simple"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "b9038b9c8b8d",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 476,
+     "end": 509,
+     "line": 35,
+     "name": "method11"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "bede05d28246",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 549,
+     "end": 640,
+     "line": 43,
+     "name": "SmallService"
+    }
+   ],
+   "output": 8,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "bfd843ad61c0",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > never reports more lines than the node spans, across the real corpus"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "MethodDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "start": 405,
+     "end": 437,
+     "line": 29,
+     "name": "method9"
+    }
+   ],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a10544b574f9baad"
+   ]
+  },
+  {
+   "key": "c5da8ceff2c9",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > re-measures when the same path is overwritten — the fixture pattern"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/t.ts",
+     "start": 0,
+     "end": 50,
+     "line": 1,
+     "name": "Case"
+    }
+   ],
+   "output": 5,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "7169d9219b5526b3"
+   ]
+  },
+  {
+   "key": "fc7a125b69f9",
+   "function": "linesOfCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/complexity.test.ts",
+     "test": "linesOfCode > excludes what is not code (bug 0170) > re-measures after a node is added to the file"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/complexity",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/src/grow.ts",
+     "start": 0,
+     "end": 50,
+     "line": 1,
+     "name": "Grow"
+    }
+   ],
+   "output": 5,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "737cb19cc9365f0c"
+   ]
+  }
+ ]
+}

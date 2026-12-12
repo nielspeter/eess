@@ -1,27 +1,20 @@
+import { refusedAsJavaScriptRefuses } from '../string-pattern.js'
+import { notJudgedByTheEngine } from '../core/native-hooks.js'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
+import { nativeSteps } from '@nielspeter/eess/internal'
 import type { ArchProject } from '../core/project.js'
 import type { Condition } from '@nielspeter/eess'
 import { RuleBuilder } from '../core/rule-builder.js'
 import type { ExpressionMatcher } from '../helpers/matchers.js'
-import {
-  functionContain,
-  functionNotContain,
-  functionUseInsteadOf,
-  functionNotHaveEmptyBody,
-} from '../conditions/body-analysis-function.js'
 import type { ArchFunction } from '../models/arch-function.js'
-import { createElementCache, SOLE_POPULATION } from '../core/element-cache.js'
-import {
-  collectFunctions,
-  type FunctionCollectionOptions,
-  type FunctionKind,
-} from '../models/arch-function.js'
-import { followPattern as followPatternCondition } from '../conditions/pattern.js'
+import { type FunctionCollectionOptions, type FunctionKind } from '../models/arch-function.js'
 import type { ArchPattern } from '../helpers/pattern.js'
+import type { TypeMatcher } from '../helpers/type-matchers.js'
 import {
+  haveNameMatching as fnConditionHaveNameMatching,
   notExist as fnNotExist,
   beExported as fnBeExported,
   beAsync as fnBeAsync,
-  haveNameMatching as fnConditionHaveNameMatching,
   acceptParameterOfType as fnAcceptParameterOfType,
   notAcceptParameterOfType as fnNotAcceptParameterOfType,
   haveReturnTypeMatching as fnHaveReturnTypeMatching,
@@ -37,7 +30,6 @@ import {
   areExported as identityAreExported,
   areNotExported as identityAreNotExported,
 } from '../predicates/identity.js'
-import type { TypeMatcher } from '../helpers/type-matchers.js'
 import {
   arePublic as fnArePublic,
   areProtected as fnAreProtected,
@@ -56,25 +48,13 @@ import {
   haveParameterOfType as fnHaveParameterOfType,
   haveParameterNameMatching as fnHaveParameterNameMatching,
 } from '../predicates/function.js'
-
-/** One collection per (project, collection options), shared by every rule (plan 0075). */
-const cache = createElementCache<ArchFunction>()
-
-/**
- * A canonical key for a collection-options object.
- *
- * Derived from the object's own entries, sorted — **not** `JSON.stringify`,
- * which is key-order dependent, and not a hand-written list of the two fields,
- * which would silently drop a third field added later and serve the wrong
- * population under a colliding key.
- */
-function optionsKey(options?: FunctionCollectionOptions): string {
-  if (options === undefined) return SOLE_POPULATION
-  return Object.entries(options)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, value]) => `${name}=${String(value)}`)
-    .join('|')
-}
+import {
+  functionContain,
+  functionNotContain,
+  functionUseInsteadOf,
+  functionNotHaveEmptyBody,
+} from '../conditions/body-analysis-function.js'
+import { followPattern as followPatternCondition } from '../conditions/pattern.js'
 
 /**
  * Rule builder for function-level architecture rules.
@@ -116,16 +96,7 @@ export class FunctionRuleBuilder extends RuleBuilder<ArchFunction> {
   }
 
   protected getElements(): ArchFunction[] {
-    // _collectionOptions survives `.should()` forks via RuleBuilder.fork()'s
-    // shallowClone in TerminalBuilder.copy — verified by the named-selection test.
-    //
-    // The options are part of the cache key, not just the collection call:
-    // `functions(p)` and `functions(p, COLLECT_ALL)` are DIFFERENT populations
-    // of the same project, so a project-only key would serve one the other's
-    // elements (plan 0075).
-    return cache.get(this.project, optionsKey(this._collectionOptions), () =>
-      this.project.getSourceFiles().flatMap((sf) => collectFunctions(sf, this._collectionOptions)),
-    )
+    return notJudgedByTheEngine('FunctionRuleBuilder.getElements()')
   }
 
   // --- Identity predicates (delegated to plan 0003 generics) ---
@@ -135,6 +106,7 @@ export class FunctionRuleBuilder extends RuleBuilder<ArchFunction> {
    * After `.should()`: assert matched functions have names matching the pattern.
    */
   haveNameMatching(pattern: RegExp | string): this {
+    refusedAsJavaScriptRefuses(pattern)
     const regex = typeof pattern === 'string' ? new RegExp(pattern) : pattern
     return this.dualUse(
       fnConditionHaveNameMatching(regex),
@@ -354,6 +326,7 @@ export class FunctionRuleBuilder extends RuleBuilder<ArchFunction> {
    * rule pass having asserted nothing.
    */
   haveReturnType(pattern: RegExp | string): this {
+    refusedAsJavaScriptRefuses(pattern)
     return this.addPredicate(fnHaveReturnType(pattern))
   }
 
@@ -434,11 +407,6 @@ export class FunctionRuleBuilder extends RuleBuilder<ArchFunction> {
    */
   beAsync(): this {
     return this.addCondition(fnBeAsync())
-  }
-
-  /** @deprecated Use `haveNameMatching()` after `.should()` instead. */
-  conditionHaveNameMatching(pattern: RegExp): this {
-    return this.addCondition(fnConditionHaveNameMatching(pattern))
   }
 
   // --- Parameter type condition methods (plan 0031) ---
@@ -527,6 +495,7 @@ export class FunctionRuleBuilder extends RuleBuilder<ArchFunction> {
     return this.addCondition(followPatternCondition(pattern))
   }
 }
+nativeSteps(FunctionRuleBuilder)
 
 /**
  * Entry point for function-level architecture rules.
@@ -552,5 +521,7 @@ export function functions(
   p: ArchProject,
   options?: FunctionCollectionOptions,
 ): FunctionRuleBuilder {
-  return new FunctionRuleBuilder(p, options)
+  return nativeCalled('functions', '@nielspeter/eess-ts', nativePassed([p, options]), () => {
+    return new FunctionRuleBuilder(p, options)
+  })
 }

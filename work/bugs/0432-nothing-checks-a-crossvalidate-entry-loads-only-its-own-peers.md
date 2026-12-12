@@ -30,6 +30,11 @@ forgotten, the declared floor admits an eess-md the entry cannot load against. N
 
 ## Root cause
 
+The shared module every crossvalidate entry point now loads is
+`packages/crossvalidate/src/native/glue.ts` (shared.ts and mermaid-tag.ts were removed at the
+cutover); a runtime dialect import added there would reach all seven entries, and
+`scripts/check-workspace-integrity.mjs` still cannot see it.
+
 `check:integrity` (`scripts/check-workspace-integrity.mjs`) asks whether a package declares what its
 `src/` imports. It does not ask which declared peer each entry point needs, and the optional peers
 make that the question that matters.

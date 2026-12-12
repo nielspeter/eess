@@ -1,0 +1,65 @@
+{
+ "eess-ts.json#two-predicates-written-by-hand-the-second-throwing": {
+  "cause": "finding 5926: the host is asked one predicate written by hand of every element that reaches it before the next is asked, so where the second throws at the first element, the first was asked of every element (stock asks it of that element alone, then throws)"
+ },
+ "eess-ts.json#builder-state-the-engine-derives": {
+  "cause": "finding 5950: what stock eess-ts derives from the project onto a builder as it is built (a slice rule's `_slices`, a cross-layer rule's `layers` and `pairs`, a GraphQL builder's `selectionOf`) is the native engine's, from the rule's plan, when the rule is judged: the builder holds none of it (`_slices` is empty, the others absent)"
+ },
+ "eess-ts-unreached.json#builder-finding-held-element-excluded-by-its-text": {
+  "cause": "finding 5994: a finding a rule builder written outside eess returns whose `element`, `file` or `message` is the caller's object is declined natively (`a finding the host returned is not one`), where stock writes the object where it reads it (an exclusion's pattern, the report, the waiver scan) and answers or throws what writing it threw"
+ },
+ "eess-ts-unreached.json#builder-finding-held-element-whose-text-throws-at-an-exclusion": {
+  "cause": "finding 5994: a finding a rule builder written outside eess returns whose `element`, `file` or `message` is the caller's object is declined natively (`a finding the host returned is not one`), where stock writes the object where it reads it (an exclusion's pattern, the report, the waiver scan) and answers or throws what writing it threw"
+ },
+ "eess-ts-unreached.json#builder-finding-held-message-whose-text-throws-at-the-report": {
+  "cause": "finding 5994: a finding a rule builder written outside eess returns whose `element`, `file` or `message` is the caller's object is declined natively (`a finding the host returned is not one`), where stock writes the object where it reads it (an exclusion's pattern, the report, the waiver scan) and answers or throws what writing it threw"
+ },
+ "eess-ts-unreached.json#builder-finding-held-file-whose-text-throws-at-the-waiver-scan": {
+  "cause": "finding 5994: a finding a rule builder written outside eess returns whose `element`, `file` or `message` is the caller's object is declined natively (`a finding the host returned is not one`), where stock writes the object where it reads it (an exclusion's pattern, the report, the waiver scan) and answers or throws what writing it threw"
+ },
+ "eess-ts.json#frozen-resolvers-across-an-edit": {
+  "cause": "finding 6018: a resolvers(p, glob) builder made before the caller adds a resolver file and first asked after it reads the project at its first ask, where stock's constructor took the project's files when it was made"
+ },
+ "eess-ts.json#preset-configuration-findings-of-a-call-that-is-not-data": {
+  "cause": "finding 6020: a preset call that is not data has no expansion, and since step 7c-2 of finding 5956 its configuration findings take their text from the expansion: reading one declines the call by value-not-data, where stock reports it"
+ },
+ "eess-ts.json#preset-options-a-getter-answers-differently": {
+  "cause": "finding 6020: options a getter answers differently from one read to the next: the expansion is of the options as the plan reads them after the preset did, its configuration findings differ from the ones eess-ts made, and the call is declined by that, where stock reports what it read"
+ },
+ "eess-md.json#combinator-name-no-test-links-selection": {
+  "cause": "finding 6047: eess-md declines a rule whose satisfy() is handed a hand-written object whose test is missing or not a function (a predicate that is not one recorded call), where stock throws what asking it throws (condition.evaluate, p.test or predicate.test is not a function)"
+ },
+ "eess-md.json#combinator-name-no-test-docs-selection-three-valued": {
+  "cause": "finding 6047: eess-md declines a rule whose satisfy() is handed a hand-written object whose test is missing or not a function (a predicate that is not one recorded call), where stock throws what asking it throws (condition.evaluate, p.test or predicate.test is not a function)"
+ },
+ "eess-md.json#combinator-name-test-number-links-selection": {
+  "cause": "finding 6047: eess-md declines a rule whose satisfy() is handed a hand-written object whose test is missing or not a function (a predicate that is not one recorded call), where stock throws what asking it throws (condition.evaluate, p.test or predicate.test is not a function)"
+ },
+ "eess-md.json#combinator-name-test-number-docs-selection-three-valued": {
+  "cause": "finding 6047: eess-md declines a rule whose satisfy() is handed a hand-written object whose test is missing or not a function (a predicate that is not one recorded call), where stock throws what asking it throws (condition.evaluate, p.test or predicate.test is not a function)"
+ },
+ "eess-md.json#combinator-name-test-null-links-selection": {
+  "cause": "finding 6047: eess-md declines a rule whose satisfy() is handed a hand-written object whose test is missing or not a function (a predicate that is not one recorded call), where stock throws what asking it throws (condition.evaluate, p.test or predicate.test is not a function)"
+ },
+ "eess-md.json#combinator-name-test-null-docs-selection-three-valued": {
+  "cause": "finding 6047: eess-md declines a rule whose satisfy() is handed a hand-written object whose test is missing or not a function (a predicate that is not one recorded call), where stock throws what asking it throws (condition.evaluate, p.test or predicate.test is not a function)"
+ },
+ "eess-md.json#combinator-name-undecided-without-test-links-selection": {
+  "cause": "finding 6047: eess-md declines a rule whose satisfy() is handed a hand-written object whose test is missing or not a function (a predicate that is not one recorded call), where stock throws what asking it throws (condition.evaluate, p.test or predicate.test is not a function)"
+ },
+ "eess-md.json#combinator-name-undecided-without-test-docs-selection-three-valued": {
+  "cause": "finding 6047: eess-md declines a rule whose satisfy() is handed a hand-written object whose test is missing or not a function (a predicate that is not one recorded call), where stock throws what asking it throws (condition.evaluate, p.test or predicate.test is not a function)"
+ },
+ "eess-md.json#combinator-name-null-partition-two-valued": {
+  "cause": "finding 6048: core's two-valued partition reads a null or undefined predicate's undecided without throwing and then throws reading its test, where stock's predicates.some((p) => p.undecided) throws reading undecided"
+ },
+ "eess-md.json#combinator-name-undefined-partition-two-valued": {
+  "cause": "finding 6048: core's two-valued partition reads a null or undefined predicate's undecided without throwing and then throws reading its test, where stock's predicates.some((p) => p.undecided) throws reading undecided"
+ },
+ "eess-ts-doctor.json#doctor-a-rule-file-whose-syntax-error-comes-before-its-runner-import": {
+  "cause": "finding 6049: a rule file oxc stops parsing at a syntax error before its test runner's import is declined by the engine (whether it imports one is TypeScript's recovery, which it does not mirror), so doctor throws the decline where stock writes the load failure with the test-runner sentence"
+ },
+ "eess-md.json#sections-tab-after-the-marker-fence-then-a-heading": {
+  "cause": "finding 6084: eess-md-native's parser gives a list item opened by a marker and a tab (`-\\t`) a content indent of 2 where micromark's is 4: a fence indented 2 on the next line opens an empty code block in the item natively and the heading after it is a heading, where micromark ends the item, opens the fence at the root and reads the heading as its code"
+ }
+}

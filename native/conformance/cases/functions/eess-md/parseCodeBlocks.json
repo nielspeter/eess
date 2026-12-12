@@ -1,0 +1,1339 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "parseCodeBlocks",
+ "modules": [
+  "model/code-block-parse"
+ ],
+ "cases": [
+  {
+   "key": "0ed649e7124b",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > freezes each verdict and the failure, so neither can be edited into a pass"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "() => {\n\t\t\t\t\tthrow new Error(\"boom\");\n\t\t\t\t}"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1597bec9fae9",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > hands the parser the default budget: ten seconds plus a quarter second a text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts, { budgetMs }) => {\n\t\t\t\tseen = budgetMs;\n\t\t\t\treturn texts.map(judge);\n\t\t\t}"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1c705ec3d833",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > refuses a canary the parser is allowed to accept, before anything is selected"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "BROKEN"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2686ba6ccd2e",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > says in the summary that nothing was checked when the parser failed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "() => {\n\t\t\t\tthrow new Error(\"boom\");\n\t\t\t}"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "28d991e6df44",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > caps a budget past the longest timer and hands the parser the cap"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts, { budgetMs }) => {\n\t\t\t\tseen = budgetMs;\n\t\t\t\treturn texts.map(judge);\n\t\t\t}"
+      }
+     },
+     "budget": {
+      "startUpMs": 2147483647,
+      "perBlockMs": 1
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3948f81cd73c",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > configuration errors throw before anything is selected > throws for a parser with no canaries, even over a corpus with no block of the language"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "63c4ffc30302",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > refuses a canary the parser is allowed to accept, before anything is selected"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "BROKEN",
+        "expect": "valid"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "683f1dbc1cba",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the language tag > does not read a block tagged mmd as mermaid"
+    },
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > freezes each verdict and the failure, so neither can be edited into a pass"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "68e3a8464210",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > refuses a budget a timer cannot hold"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     },
+     "budget": {
+      "startUpMs": -1
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "71809c703723",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > refuses a budget a timer cannot hold"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     },
+     "budget": {
+      "startUpMs": 1.5
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7917d831222e",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the language tag > folds the caller's language too, and keeps the caller's spelling in messages"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "MERMAID",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7d95e444d1cf",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the language tag > does not read a block tagged json5 as json"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "json",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8187e22d07c7",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > hands the parser the caller's budget, start-up plus each text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts, { budgetMs }) => {\n\t\t\t\tseen = budgetMs;\n\t\t\t\treturn texts.map(judge);\n\t\t\t}"
+      }
+     },
+     "budget": {
+      "startUpMs": 100,
+      "perBlockMs": 7
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "84fcccf8bfd3",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > refuses a canary the parser is allowed to accept, before anything is selected"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "",
+        "expect": "invalid"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9328aa4316db",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > refuses a budget a timer cannot hold"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     },
+     "budget": {
+      "perBlockMs": {
+       "$number": "Infinity"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "956c1de61835",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > configuration errors throw before anything is selected > throws for a parser with no version, even over a corpus with no block of the language"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9f6568e3c000",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > refuses a budget a timer cannot hold"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     },
+     "budget": {
+      "startUpMs": {
+       "$number": "NaN"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bec5f56710f5",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > refuses an empty language"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d3929e4aaf97",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > refuses a budget a timer cannot hold"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "stub",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     },
+     "budget": {
+      "startUpMs": 2147483648
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e6eb2cf87df4",
+   "function": "parseCodeBlocks",
+   "module": "model/code-block-parse",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/code-block-parse.test.ts",
+     "test": "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > configuration errors throw before anything is selected > throws for a parser with no name, even over a corpus with no block of the language"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+     "fileIndex": {
+      "$set": [
+       "broken/c.md",
+       "capitalised/two.md",
+       "nested-invalid/d.md",
+       "other-lang/n.md",
+       "valid/a.md",
+       "valid/b.md"
+      ]
+     }
+    },
+    {
+     "language": "mermaid",
+     "parser": {
+      "name": "",
+      "version": "1.0.0",
+      "canaries": [
+       {
+        "text": "%%canary-invalid",
+        "expect": "invalid"
+       },
+       {
+        "text": "%%canary-unrecognised",
+        "expect": "unrecognised"
+       }
+      ],
+      "parse": {
+       "$notData": "function",
+       "source": "(texts) => texts.map(judge)"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of Promise"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of Promise"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

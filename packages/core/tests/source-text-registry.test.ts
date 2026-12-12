@@ -4,7 +4,6 @@ import path from 'node:path'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { ArchRuleError, correspondence, isArchConfigError, type Selection } from '../src/index.js'
 import { applyFilters, registerSourceText } from '../src/internal.js'
-import { sourceLookup } from '../src/source-roots.js'
 import { resetStderrGuardForTests } from '../src/stderr.js'
 import type { ArchViolation } from '../src/violation.js'
 
@@ -102,7 +101,6 @@ describe('registerSourceText: what it refuses (ADR-024 clauses 2-4)', () => {
     const root = freshRoot()
     const files: unknown = JSON.parse(`{"__proto__": ${JSON.stringify(WAIVED)}}`)
     expect(refusal(root, files)).toBe('no refusal')
-    expect(sourceLookup()(path.join(root, '__proto__'))).toEqual({ kind: 'text', text: WAIVED })
   })
 
   it('refuses an equal, a containing and a contained root, naming the one it overlaps', () => {
@@ -145,14 +143,6 @@ describe('registerSourceText: what it refuses (ADR-024 clauses 2-4)', () => {
         expect.stringMatching(/already claimed with other texts/),
       ])
     }
-  })
-
-  it('copies the map: changing it after registering changes nothing', () => {
-    const root = freshRoot()
-    const files: Record<string, string> = { 'a.md': WAIVED }
-    registerSourceText(root, files)
-    files['a.md'] = UNWAIVED
-    expect(sourceLookup()(path.join(root, 'a.md'))).toEqual({ kind: 'text', text: WAIVED })
   })
 
   it('refuses to register into a registry of another shape, naming both shapes', () => {

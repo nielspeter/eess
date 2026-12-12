@@ -1,10 +1,15 @@
+import type { CallExpression, SourceFile, Node, Node as NodeUtils } from 'ts-morph'
+import { nativeDecline } from '@nielspeter/eess/internal'
+import { loadedTsMorph } from '../ts-morph-lazy.js'
 import {
-  type CallExpression,
-  type SourceFile,
-  type Node,
-  Node as NodeUtils,
-  SyntaxKind,
-} from 'ts-morph'
+  askedOfFile,
+  askedOfProjectFile,
+  heldNodesOf,
+  placeFor,
+  placesIn,
+  type WidthOf,
+} from '../native-call.js'
+import { list, rec, str } from '../native-read.js'
 
 /**
  * Options for {@link ArchCall.getName}.
@@ -81,82 +86,133 @@ export interface ArchCall {
 }
 
 /**
- * Build the argument-enriched suffix for `ArchCall.getName`.
- *
- * Returns the raw source text of `expr.getArguments()[index]` iff that
- * argument is a `StringLiteral` or `NoSubstitutionTemplateLiteral`.
- * Otherwise returns undefined → caller falls back to the bare name.
- *
- * Degrade cases (all return undefined):
- * - Out-of-bounds index
- * - `AsExpression` (e.g. `'/foo' as const`)
- * - `ParenthesizedExpression` (e.g. `('/foo')`)
- * - `TemplateExpression` with substitutions (e.g. `` `/foo/${x}` ``)
- * - Tagged templates (e.g. `` sql`SELECT ...` ``)
- * - Identifiers and member expressions
- * - Spread elements
- * - Non-string literals (numeric, boolean, etc.)
+ * What the engine answers of a call (finding 5630): `getObjectName()` (`null` for none),
+ * `getMethodName()`, and for each argument what `getName({ withArgument })` folds in, as written
+ * and elided, or `null` where it is not a plain string (a `StringLiteral` or a
+ * `NoSubstitutionTemplateLiteral`).
  */
-function buildEnrichedSuffix(
-  expr: CallExpression,
-  index: number,
-  elide: boolean,
-): string | undefined {
-  const args = expr.getArguments()
-  const arg = args[index]
-  if (!arg) return undefined
-  if (!NodeUtils.isStringLiteral(arg) && !NodeUtils.isNoSubstitutionTemplateLiteral(arg)) {
-    return undefined
+interface CallFacts {
+  object: string | undefined
+  method: string | undefined
+  args: ReadonlyArray<readonly [string, string] | undefined>
+}
+
+/** A call's facts as the engine answers them with a rule's view (`CallFact::handed`): `{object, method, args}`. */
+function callFactsOf(v: unknown): CallFacts {
+  const e = rec(v)
+  return { object: str(e['object']), method: str(e['method']), args: list(e['args']).map(foldedOf) }
+}
+
+/** What `getName({ withArgument })` folds in of an argument: `[written, elided]`, a text that is both, or none. */
+function foldedOf(a: unknown): readonly [string, string] | undefined {
+  if (typeof a === 'string') return [a, a]
+  const pair = list(a)
+  const raw = str(pair[0])
+  const elided = str(pair[1])
+  if (raw === undefined || elided === undefined) return undefined
+  return [raw, elided]
+}
+
+/**
+ * The calls of a file as `collectCallsOfFiles` answers them (finding 5725): one flat list, each
+ * call `start, end, object, method, n` and its `n` arguments ({@link foldedOf}).
+ */
+const callWidth: WidthOf = (answer, at) => {
+  const n = answer[at + 4]
+  return typeof n === 'number' && Number.isInteger(n) && n >= 0 ? 5 + n : 0
+}
+
+/** The facts of the call at `at` of a file's flat list of calls. */
+function callFactsAt(answer: readonly unknown[], at: number): CallFacts {
+  const args: Array<readonly [string, string] | undefined> = []
+  for (let k = 0, n = callWidth(answer, at) - 5; k < n; k++) args.push(foldedOf(answer[at + 5 + k]))
+  return { object: str(answer[at + 2]), method: str(answer[at + 3]), args }
+}
+
+/**
+ * The caller's call expression wrapped as an `ArchCall`, in what the engine answered of it
+ * (`facts`, read when first asked): its object and method names and the arguments
+ * `getName({ withArgument })` folds in. `fromCallExpression`, `collectCalls` and a rule's view of
+ * a call all wrap a node this way; nothing is read off the node in JavaScript (finding 5630).
+ */
+export function archCallOf(expr: CallExpression, facts: () => unknown): ArchCall {
+  return archCallRead(expr, () => callFactsOf(facts()))
+}
+
+/**
+ * The places of the calls of a flat list as `collectCallsOfFiles` answers them (finding 5725), as a
+ * call back hands the calls of a project the caller holds by file (finding 5767).
+ */
+export function callPlacesOf(flat: readonly unknown[]): number[] {
+  return placesIn(flat, callWidth)
+}
+
+/** The caller's call expression wrapped as an `ArchCall` in the facts of the call at `at` of a flat list ({@link callPlacesOf}). */
+export function archCallAt(expr: CallExpression, flat: readonly unknown[], at: number): ArchCall {
+  return archCallRead(expr, () => callFactsAt(flat, at))
+}
+
+/** {@link archCallOf}, its facts read by `facts` when first asked. */
+function archCallRead(expr: CallExpression, facts: () => CallFacts): ArchCall {
+  let read: CallFacts | undefined
+  const known = (): CallFacts => (read ??= facts())
+  const fullName = (): string | undefined => {
+    const { object, method } = known()
+    return object !== undefined ? `${object}.${String(method)}` : method
   }
-  const raw = arg.getText()
-  if (elide && raw.length > 80) {
-    return `${raw.slice(0, 38)}…${raw.slice(-38)}`
+  return {
+    getName: (options?: GetNameOptions): string | undefined => {
+      if (options?.withArgument === undefined) return fullName()
+      const folded = known().args[options.withArgument]
+      if (folded === undefined) return fullName()
+      return `${String(fullName())}(${options.elide === true ? folded[1] : folded[0]})`
+    },
+    getSourceFile: () => expr.getSourceFile(),
+    getObjectName: () => known().object,
+    getMethodName: () => known().method,
+    getArguments: () => expr.getArguments(),
+    getNode: () => expr,
+    getStartLineNumber: () => expr.getStartLineNumber(),
   }
-  return raw
+}
+
+/**
+ * The engine's answer for the calls of `sourceFile`, one flat list ({@link callWidth},
+ * `collectCallsOfFiles`), kept per file and text: asked with the caller's project's next files
+ * (finding 5705); a file the engine did not read so is asked alone (`collectCalls`), its entries
+ * laid out the same.
+ */
+function callsOfFile(sourceFile: SourceFile): unknown[] {
+  const batched = askedOfProjectFile(sourceFile, 'collectCallsOfFiles')
+  if (Array.isArray(batched)) return batched
+  return list(askedOfFile(sourceFile, 'collectCalls', '')).flatMap((v) => {
+    const e = rec(v)
+    const args = list(e['args'])
+    return [e['start'], e['end'], e['object'], e['method'], args.length, ...args]
+  })
 }
 
 /**
  * Create an ArchCall from a CallExpression.
  *
- * Precomputes object name and method name from the call expression.
  * For `app.get(...)`, objectName is "app" and methodName is "get".
  * For `handleError(...)`, objectName is undefined and methodName is "handleError".
+ * Both are the engine's reading of the call's file, asked once per file and its text, the call
+ * found by its span (finding 5630). Its call is not recorded: an `ArchCall` is never a plan's
+ * data, as `collectCalls()`' are not, and recording each cost a quarter of a pass (finding 5705).
  */
 export function fromCallExpression(expr: CallExpression): ArchCall {
-  const callExpr = expr.getExpression()
-
-  let objectName: string | undefined
-  let methodName: string | undefined
-
-  if (NodeUtils.isPropertyAccessExpression(callExpr)) {
-    // app.get(...) => object="app", method="get"
-    // router.route.get(...) => object="router.route", method="get"
-    methodName = callExpr.getName()
-    objectName = callExpr.getExpression().getText()
-  } else if (NodeUtils.isIdentifier(callExpr)) {
-    // handleError(...) => object=undefined, method="handleError"
-    methodName = callExpr.getText()
-  } else {
-    // Computed or other expression, e.g. getHandler()()
-    methodName = callExpr.getText()
-  }
-
-  const fullName = objectName !== undefined ? `${objectName}.${methodName}` : methodName
-
-  return {
-    getName: (options?: GetNameOptions): string | undefined => {
-      if (options?.withArgument === undefined) return fullName
-      const suffix = buildEnrichedSuffix(expr, options.withArgument, options.elide ?? false)
-      if (suffix === undefined) return fullName
-      return `${fullName}(${suffix})`
-    },
-    getSourceFile: () => expr.getSourceFile(),
-    getObjectName: () => objectName,
-    getMethodName: () => methodName,
-    getArguments: () => expr.getArguments(),
-    getNode: () => expr,
-    getStartLineNumber: () => expr.getStartLineNumber(),
-  }
+  return archCallRead(expr, () => {
+    const calls = callsOfFile(expr.getSourceFile())
+    const at = placeFor(calls, expr, callWidth)
+    if (at !== undefined) return callFactsAt(calls, at)
+    return nativeDecline(
+      'eess-ts',
+      'fromCallExpression()',
+      'rule-kind-not-ported',
+      `a call the caller's file ${expr.getSourceFile().getFilePath()} holds at ${String(expr.getStart())}:${String(expr.getEnd())} that the engine did not read`,
+    )
+  })
 }
 
 /**
@@ -165,11 +221,27 @@ export function fromCallExpression(expr: CallExpression): ArchCall {
  * Walks all descendants of kind CallExpression. This includes
  * nested calls (e.g., calls inside callbacks), which is intentional ---
  * users filter with predicates to select the calls they care about.
+ *
+ * Which calls, and what each is, is the engine's reading of the file (findings 5320, 5630); each
+ * node is the caller's own, found by its span.
  */
+// eess-exclude eess/no-unused-exports: consumed by the test suite; the build tsconfig this gate reads excludes tests, so `src` is the only usage it can see
 export function collectCalls(sourceFile: SourceFile): ArchCall[] {
-  const calls: ArchCall[] = []
-  for (const callExpr of sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression)) {
-    calls.push(fromCallExpression(callExpr))
-  }
-  return calls
+  const answered = callsOfFile(sourceFile)
+  const held =
+    answered.length === 0
+      ? new Map<string, NodeUtils>()
+      : heldNodesOf(sourceFile, [loadedTsMorph().SyntaxKind.CallExpression])
+  return placesIn(answered, callWidth).map((at) => {
+    const found = held.get(`${String(answered[at])}:${String(answered[at + 1])}`)
+    const call = loadedTsMorph().Node.isCallExpression(found)
+      ? found
+      : nativeDecline(
+          'eess-ts',
+          'collectCalls()',
+          'rule-kind-not-ported',
+          `a call the engine found that the caller's file ${sourceFile.getFilePath()} does not hold (at ${String(answered[at])})`,
+        )
+    return archCallRead(call, () => callFactsAt(answered, at))
+  })
 }

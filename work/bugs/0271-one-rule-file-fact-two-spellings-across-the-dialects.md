@@ -32,6 +32,12 @@ sharing it.
 
 ## Root cause
 
+At the native cutover eess-ts's finding is built in eess-kernel-native
+(`crates/eess-kernel-native/src/cli.rs` `rule_file_contributed_no_rules`, about line 33, no rule
+id), and mermaid's in `crates/eess-mermaid-native/src/cli.rs` (about line 223) with
+`cli/rule-file-contributed-no-rules`; `packages/ts/src/cli/rule-file-findings.ts` is a 58-line
+remnant and the shared home would be the kernel crate.
+
 Neither finding is TypeScript- or Mermaid-specific, and neither lives anywhere
 shared. `packages/core/src/emitter-findings.ts` already holds dialect-neutral
 findings with stable hardcoded ids for exactly this reason; these two were

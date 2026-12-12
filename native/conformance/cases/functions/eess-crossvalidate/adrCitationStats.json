@@ -1,0 +1,181 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "adrCitationStats",
+ "modules": [
+  "md-ts"
+ ],
+ "cases": [
+  {
+   "key": "01d58a768ca7",
+   "function": "adrCitationStats",
+   "module": "md-ts",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — a g- or y-flagged section matcher > finds the table in every ADR, whatever flags the section matcher carries"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/adr/**"
+        ],
+        "cwd": "/tmp/eess-0506-eboDS2"
+       }
+      ],
+      "trees": [
+       {
+        "root": "/tmp/eess-0506-eboDS2",
+        "files": {
+         "/tmp/eess-0506-eboDS2/docs/adr/0001.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-1')` | gated |\n",
+         "/tmp/eess-0506-eboDS2/docs/adr/0002.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-2')` | gated |\n",
+         "/tmp/eess-0506-eboDS2/docs/adr/0003.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-3')` | gated |\n",
+         "/tmp/eess-0506-eboDS2/docs/adr/0004.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-4')` | gated |\n"
+        },
+        "dirs": [],
+        "links": {}
+       }
+      ]
+     }
+    },
+    {
+     "dir": "docs/adr/**",
+     "section": {
+      "$regex": "^enforcement$",
+      "flags": "gi"
+     }
+    }
+   ],
+   "output": {
+    "citations": 4,
+    "adrs": 4
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5c979fbc4860",
+   "function": "adrCitationStats",
+   "module": "md-ts",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — a g- or y-flagged section matcher > finds the table in every ADR, whatever flags the section matcher carries"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/adr/**"
+        ],
+        "cwd": "/tmp/eess-0506-eboDS2"
+       }
+      ],
+      "trees": [
+       {
+        "root": "/tmp/eess-0506-eboDS2",
+        "files": {
+         "/tmp/eess-0506-eboDS2/docs/adr/0001.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-1')` | gated |\n",
+         "/tmp/eess-0506-eboDS2/docs/adr/0002.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-2')` | gated |\n",
+         "/tmp/eess-0506-eboDS2/docs/adr/0003.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-3')` | gated |\n",
+         "/tmp/eess-0506-eboDS2/docs/adr/0004.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-4')` | gated |\n"
+        },
+        "dirs": [],
+        "links": {}
+       }
+      ]
+     }
+    },
+    {
+     "dir": "docs/adr/**",
+     "section": {
+      "$regex": "^enforcement$",
+      "flags": "iy"
+     }
+    }
+   ],
+   "output": {
+    "citations": 4,
+    "adrs": 4
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6e432a0a524d",
+   "function": "adrCitationStats",
+   "module": "md-ts",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-ts.test.ts",
+     "test": "adrCitationsResolve() — a g- or y-flagged section matcher > finds the table in every ADR, whatever flags the section matcher carries"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/adr/**"
+        ],
+        "cwd": "/tmp/eess-0506-eboDS2"
+       }
+      ],
+      "trees": [
+       {
+        "root": "/tmp/eess-0506-eboDS2",
+        "files": {
+         "/tmp/eess-0506-eboDS2/docs/adr/0001.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-1')` | gated |\n",
+         "/tmp/eess-0506-eboDS2/docs/adr/0002.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-2')` | gated |\n",
+         "/tmp/eess-0506-eboDS2/docs/adr/0003.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-3')` | gated |\n",
+         "/tmp/eess-0506-eboDS2/docs/adr/0004.md": "## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a rule | 1 | vitest · `it('gone-4')` | gated |\n"
+        },
+        "dirs": [],
+        "links": {}
+       }
+      ]
+     }
+    },
+    {
+     "dir": "docs/adr/**",
+     "section": {
+      "$regex": "^enforcement$",
+      "flags": "i"
+     }
+    }
+   ],
+   "output": {
+    "citations": 4,
+    "adrs": 4
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

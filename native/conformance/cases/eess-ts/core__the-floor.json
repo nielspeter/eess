@@ -1,0 +1,3070 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/the-floor.test.ts",
+ "projects": {
+  "66c0773446ec66cc": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "1a63a32ab6742710": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/types-only.ts"
+    ]
+   },
+   "files": {
+    "/src/types-only.ts": "export type A = { n: number }\nexport const a = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "6a8a150598fa4093": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export function f() { eval(\"1\") }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "c2c5f0b041316eb3": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/types-only.ts"
+    ]
+   },
+   "files": {
+    "/src/types-only.ts": "export type A = { n: number }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "629f51ceba88",
+   "tests": [
+    "a rule that examines zero units fails > the smell family — bug 0066, and the row the floor lives or dies by",
+    "a rule that examines zero units fails > through check() — the floor must not live in one terminal only",
+    "a rule that examines zero units fails > through .warn() too — bypassFilters refuses the downgrade",
+    "diagnose() and check() agree — the row that keeps the preview honest > the preview reports the same input the gate fails on",
+    "diagnose() and check() agree — the row that keeps the preview honest > and it reports the SAME SENTENCE, by construction rather than by luck"
+   ],
+   "terminals": [
+    "violations",
+    "check",
+    "warn"
+   ],
+   "executions": 5,
+   "id": "x/no-dup",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       500
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/no-dup",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "66c0773446ec66cc",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "x/no-dup",
+     "ruleId": "x/no-dup",
+     "severity": "error",
+     "element": "x/no-dup",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 function bodies (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": "b",
+     "suggestion": "This rule examined 0 function bodies (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ],
+    "warn": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a rule that examines zero units fails > the smell family — bug 0066, and the row the floor lives or dies by",
+      "diagnose() and check() agree — the row that keeps the preview honest > the preview reports the same input the gate fails on",
+      "diagnose() and check() agree — the row that keeps the preview honest > and it reports the SAME SENTENCE, by construction rather than by luck"
+     ],
+     "executions": 3,
+     "byTest": {
+      "a rule that examines zero units fails > the smell family — bug 0066, and the row the floor lives or dies by": 1,
+      "diagnose() and check() agree — the row that keeps the preview honest > the preview reports the same input the gate fails on": 1,
+      "diagnose() and check() agree — the row that keeps the preview honest > and it reports the SAME SENTENCE, by construction rather than by luck": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: x/no-dup\n\n  This rule examined 0 function bodies (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n  Why: b\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: x/no-dup\n\n  This rule examined 0 function bodies (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n  Why: b\n"
+     ],
+     "tests": [
+      "a rule that examines zero units fails > through check() — the floor must not live in one terminal only"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a rule that examines zero units fails > through check() — the floor must not live in one terminal only": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: x/no-dup\n\n  This rule examined 0 function bodies (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n  Why: b\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: x/no-dup\n\n  This rule examined 0 function bodies (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n  Why: b\n"
+     ],
+     "tests": [
+      "a rule that examines zero units fails > through .warn() too — bypassFilters refuses the downgrade"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a rule that examines zero units fails > through .warn() too — bypassFilters refuses the downgrade": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ce2cecfed81e",
+   "tests": [
+    "a rule that examines zero units fails > the graphql family — the second family with no block of its own"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "x/gql",
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "type Query { a: String }"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       {
+        "regex": "^ZZZNoSuchType$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/gql",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "x/gql",
+     "ruleId": "x/gql",
+     "severity": "error",
+     "element": "x/gql",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 schema types, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": "b",
+     "suggestion": "This rule examined 0 schema types, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a rule that examines zero units fails > the graphql family — the second family with no block of its own"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a rule that examines zero units fails > the graphql family — the second family with no block of its own": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fe69094ff233",
+   "tests": [
+    "a rule that examines zero units fails > the rule-builder family gets the SHARED text (not floor coverage — see above)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "x/no-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/no-eval",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1a63a32ab6742710",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/types-only.ts\" should not contain call to 'eval'",
+     "ruleId": "x/no-eval",
+     "severity": "error",
+     "element": "x/no-eval",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": "b",
+     "suggestion": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a rule that examines zero units fails > the rule-builder family gets the SHARED text (not floor coverage — see above)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a rule that examines zero units fails > the rule-builder family gets the SHARED text (not floor coverage — see above)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "633ec545b9bf",
+   "tests": [
+    "what the floor does NOT fire on > a rule that produced a finding passes through untouched",
+    "the expiry half is the root’s alone > the remedy REMEDIATES: removing the declaration clears the finding",
+    "diagnose() and check() agree — the row that keeps the preview honest > CONTROL: a rule that examines something is silent on BOTH surfaces"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "x/no-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/no-eval",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6a8a150598fa4093",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "x/no-eval",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "f contains call to 'eval' at line 1",
+     "because": "b",
+     "suggestion": "s",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/a.ts::f::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "what the floor does NOT fire on > a rule that produced a finding passes through untouched",
+      "the expiry half is the root’s alone > the remedy REMEDIATES: removing the declaration clears the finding",
+      "diagnose() and check() agree — the row that keeps the preview honest > CONTROL: a rule that examines something is silent on BOTH surfaces"
+     ],
+     "executions": 3,
+     "byTest": {
+      "what the floor does NOT fire on > a rule that produced a finding passes through untouched": 1,
+      "the expiry half is the root’s alone > the remedy REMEDIATES: removing the declaration clears the finding": 1,
+      "diagnose() and check() agree — the row that keeps the preview honest > CONTROL: a rule that examines something is silent on BOTH surfaces": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f0053263c7fd",
+   "tests": [
+    "what the floor does NOT fire on > a cardinality assertion — .notExist() examines zero BECAUSE that is the assertion"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^Nope$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1a63a32ab6742710",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "what the floor does NOT fire on > a cardinality assertion — .notExist() examines zero BECAUSE that is the assertion"
+     ],
+     "executions": 1,
+     "byTest": {
+      "what the floor does NOT fire on > a cardinality assertion — .notExist() examines zero BECAUSE that is the assertion": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "242ea5182d9e",
+   "tests": [
+    "what the floor does NOT fire on > a declared-empty rule over a genuinely empty selection"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "x/no-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/no-eval",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1a63a32ab6742710",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "what the floor does NOT fire on > a declared-empty rule over a genuinely empty selection"
+     ],
+     "executions": 1,
+     "byTest": {
+      "what the floor does NOT fire on > a declared-empty rule over a genuinely empty selection": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4f193b4b8bc2",
+   "tests": [
+    "precedence: an empty project outranks every declaration > empty project + .expectEmpty() still reports the PROJECT, never the declaration"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "x/no-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/no-eval",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "x/no-eval",
+     "ruleId": "x/no-eval",
+     "severity": "error",
+     "element": "x/no-eval",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "The project loaded 0 source files (<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "b",
+     "suggestion": "The project loaded 0 source files (<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "precedence: an empty project outranks every declaration > empty project + .expectEmpty() still reports the PROJECT, never the declaration"
+     ],
+     "executions": 1,
+     "byTest": {
+      "precedence: an empty project outranks every declaration > empty project + .expectEmpty() still reports the PROJECT, never the declaration": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a1fac6e68309",
+   "tests": [
+    "precedence: an empty project outranks every declaration > holds for a rule with NO glob — the path that bypassed the precedence"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "x/no-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^nothing$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/no-eval",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^nothing$/ should not contain call to 'eval'",
+     "ruleId": "x/no-eval",
+     "severity": "error",
+     "element": "x/no-eval",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "The project loaded 0 source files (<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "b",
+     "suggestion": "The project loaded 0 source files (<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "precedence: an empty project outranks every declaration > holds for a rule with NO glob — the path that bypassed the precedence"
+     ],
+     "executions": 1,
+     "byTest": {
+      "precedence: an empty project outranks every declaration > holds for a rule with NO glob — the path that bypassed the precedence": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3b7952b30df8",
+   "tests": [
+    "precedence: an empty project outranks every declaration > through a family that REACHES the floor — the headline ruling, guarded"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "x/no-dup",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/no-dup",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "x/no-dup",
+     "ruleId": "x/no-dup",
+     "severity": "error",
+     "element": "x/no-dup",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "The project loaded 0 source files (<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "b",
+     "suggestion": "The project loaded 0 source files (<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "precedence: an empty project outranks every declaration > through a family that REACHES the floor — the headline ruling, guarded"
+     ],
+     "executions": 1,
+     "byTest": {
+      "precedence: an empty project outranks every declaration > through a family that REACHES the floor — the headline ruling, guarded": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1a67deb168cd",
+   "tests": [
+    "precedence: an empty project outranks every declaration > the empty-project remedy NEVER offers a declaration"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "x/no-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/no-eval",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "x/no-eval",
+     "ruleId": "x/no-eval",
+     "severity": "error",
+     "element": "x/no-eval",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "The project loaded 0 source files (<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "b",
+     "suggestion": "The project loaded 0 source files (<EESS>/packages/ts/tests/matrix/fixtures/empty/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "precedence: an empty project outranks every declaration > the empty-project remedy NEVER offers a declaration"
+     ],
+     "executions": 1,
+     "byTest": {
+      "precedence: an empty project outranks every declaration > the empty-project remedy NEVER offers a declaration": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8a31b53fd7c7",
+   "tests": [
+    "the expiry half is the root’s alone > exactly ONE expiry finding — not one per implementation",
+    "the expiry half is the root’s alone > and the rule’s own violations are still reported under it",
+    "the expiry half is the root’s alone > the Fix line is distinct from the message, so format.ts does not drop it",
+    "the message names the right unit, in the right number > singular when there is one of it — the likeliest expiry case"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "x/no-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/no-eval",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6a8a150598fa4093",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "x/no-eval",
+     "ruleId": "x/no-eval",
+     "severity": "error",
+     "element": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": ".expectEmpty() asserted this rule examines nothing, and it examined 1 subject.",
+     "because": "b",
+     "suggestion": "Remove .expectEmpty() and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "x/no-eval",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "f contains call to 'eval' at line 1",
+     "because": "b",
+     "suggestion": "s",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    null,
+    "function-body::/src/a.ts::f::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the expiry half is the root’s alone > exactly ONE expiry finding — not one per implementation",
+      "the expiry half is the root’s alone > and the rule’s own violations are still reported under it",
+      "the expiry half is the root’s alone > the Fix line is distinct from the message, so format.ts does not drop it",
+      "the message names the right unit, in the right number > singular when there is one of it — the likeliest expiry case"
+     ],
+     "executions": 4,
+     "byTest": {
+      "the expiry half is the root’s alone > exactly ONE expiry finding — not one per implementation": 1,
+      "the expiry half is the root’s alone > and the rule’s own violations are still reported under it": 1,
+      "the expiry half is the root’s alone > the Fix line is distinct from the message, so format.ts does not drop it": 1,
+      "the message names the right unit, in the right number > singular when there is one of it — the likeliest expiry case": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a47383393fa6",
+   "tests": [
+    "distinct rules stay distinct through dedupe > three different smell detectors are three findings, not one",
+    "distinct rules stay distinct through dedupe > CONTROL: genuinely identical findings still collapse"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       500
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 500, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 500, minDistinctVocabulary >= 8)",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "distinct rules stay distinct through dedupe > three different smell detectors are three findings, not one",
+      "distinct rules stay distinct through dedupe > CONTROL: genuinely identical findings still collapse"
+     ],
+     "executions": 3,
+     "byTest": {
+      "distinct rules stay distinct through dedupe > three different smell detectors are three findings, not one": 1,
+      "distinct rules stay distinct through dedupe > CONTROL: genuinely identical findings still collapse": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "b91130296789",
+   "tests": [
+    "distinct rules stay distinct through dedupe > three different smell detectors are three findings, not one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       400
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 400, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 400, minDistinctVocabulary >= 8)",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(400). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(400). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "distinct rules stay distinct through dedupe > three different smell detectors are three findings, not one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "distinct rules stay distinct through dedupe > three different smell detectors are three findings, not one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "18c21cd4195b",
+   "tests": [
+    "distinct rules stay distinct through dedupe > three different smell detectors are three findings, not one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       300
+      ]
+     },
+     {
+      "name": "ignoreTests",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 300, minDistinctVocabulary >= 8, ignoring tests)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 300, minDistinctVocabulary >= 8, ignoring tests)",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(300), ignoreTests(). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(300), ignoreTests(). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "distinct rules stay distinct through dedupe > three different smell detectors are three findings, not one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "distinct rules stay distinct through dedupe > three different smell detectors are three findings, not one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "222c10391cdf",
+   "tests": [
+    "distinct rules stay distinct through dedupe > and none of them is named by the sentinel"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       500
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.9
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.9, minLines >= 500, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "No duplicate function bodies in all files (similarity >= 0.9, minLines >= 500, minDistinctVocabulary >= 8)",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "distinct rules stay distinct through dedupe > and none of them is named by the sentinel"
+     ],
+     "executions": 1,
+     "byTest": {
+      "distinct rules stay distinct through dedupe > and none of them is named by the sentinel": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "45879478c9eb",
+   "tests": [
+    "the message names the right unit, in the right number > each family names its own unit",
+    "advice is attached only to the finding it can settle > a zero-examined rule IS — it is the one kind a declaration settles"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       500
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "66c0773446ec66cc",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 500, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 500, minDistinctVocabulary >= 8)",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 function bodies (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 function bodies (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the message names the right unit, in the right number > each family names its own unit",
+      "advice is attached only to the finding it can settle > a zero-examined rule IS — it is the one kind a declaration settles"
+     ],
+     "executions": 2,
+     "byTest": {
+      "the message names the right unit, in the right number > each family names its own unit": 1,
+      "advice is attached only to the finding it can settle > a zero-examined rule IS — it is the one kind a declaration settles": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f67a8d06e23c",
+   "tests": [
+    "the message names the right unit, in the right number > each family names its own unit"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "type Query { a: String }"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       {
+        "regex": "^ZZZ$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": []
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that types named /^ZZZ$/ should have fields ",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schema that types named /^ZZZ$/ should have fields ",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 schema types, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 schema types, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the message names the right unit, in the right number > each family names its own unit"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the message names the right unit, in the right number > each family names its own unit": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "55e58753d6e6",
+   "tests": [
+    "the message names the right unit, in the right number > each family names its own unit"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.nothing"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       999
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "66c0773446ec66cc",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.nothing'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Sibling files should consistently use call to 'this.nothing'",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 sibling files (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(999). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 sibling files (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(999). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the message names the right unit, in the right number > each family names its own unit"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the message names the right unit, in the right number > each family names its own unit": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8c5160090b9a",
+   "tests": [
+    "the message names the right unit, in the right number > does not ASSERT that narrowing removed something it cannot verify"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "x/no-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/no-eval",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c2c5f0b041316eb3",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/types-only.ts\" should not contain call to 'eval'",
+     "ruleId": "x/no-eval",
+     "severity": "error",
+     "element": "x/no-eval",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": "b",
+     "suggestion": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the message names the right unit, in the right number > does not ASSERT that narrowing removed something it cannot verify"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the message names the right unit, in the right number > does not ASSERT that narrowing removed something it cannot verify": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "747c04816d06",
+   "tests": [
+    "the message names the right unit, in the right number > diagnose() carries no second copy of the advice"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "x/d",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       500
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/d",
+        "because": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "66c0773446ec66cc",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "x/d",
+     "ruleId": "x/d",
+     "severity": "error",
+     "element": "x/d",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 function bodies (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": "b",
+     "suggestion": "This rule examined 0 function bodies (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(500). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the message names the right unit, in the right number > diagnose() carries no second copy of the advice"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the message names the right unit, in the right number > diagnose() carries no second copy of the advice": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "962046c4075c",
+   "tests": [
+    "advice is attached only to the finding it can settle > a dead glob is NOT told to declare — there, off is the working exit"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "x/dead",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/nowhere-at-all/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "x/dead",
+        "because": "b",
+        "suggestion": "s"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "66c0773446ec66cc",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "x/dead",
+     "ruleId": "x/dead",
+     "severity": "error",
+     "element": "**/nowhere-at-all/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in file matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": "b",
+     "suggestion": "This rule's selector reside in file matching \"**/nowhere-at-all/**\" can never match anything in this project, so it has no subjects and cannot fail — these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \"/**\"), a path segment is misspelled, or the directory holds no source files. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "advice is attached only to the finding it can settle > a dead glob is NOT told to declare — there, off is the working exit"
+     ],
+     "executions": 1,
+     "byTest": {
+      "advice is attached only to the finding it can settle > a dead glob is NOT told to declare — there, off is the working exit": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cc07b62e5829",
+   "tests": [
+    "the guards that landed on one carrier > EVERY preset carrier states the reachable spelling, not just recommended"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/data/extend-base",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/types-only.ts",
+           "repositories"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseRepository"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/data/extend-base",
+        "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+        "suggestion": "Extend the base repository. If this one genuinely cannot, exclude it by name and record why, rather than leaving it looking conformant.",
+        "imperative": "Do NOT define a repository that does not extend the base repository",
+        "declarationSpelling": "expectEmpty: ['preset/data/extend-base'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c2c5f0b041316eb3",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/types-only.ts\" or reside in folder matching \"**/types-only.ts\" should extend \"BaseRepository\"",
+     "ruleId": "preset/data/extend-base",
+     "severity": "error",
+     "element": "preset/data/extend-base",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with expectEmpty: ['preset/data/extend-base'] in this preset's options — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": "a repository that does not extend the base class silently opts out of whatever the base guarantees — connection handling, tenancy scoping, error translation",
+     "suggestion": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with expectEmpty: ['preset/data/extend-base'] in this preset's options — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the guards that landed on one carrier > EVERY preset carrier states the reachable spelling, not just recommended"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the guards that landed on one carrier > EVERY preset carrier states the reachable spelling, not just recommended": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f149bf92b008",
+   "tests": [
+    "the guards that landed on one carrier > EVERY preset carrier states the reachable spelling, not just recommended"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/types-only.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-empty-bodies",
+        "because": "an empty function body is almost always an unfinished stub",
+        "suggestion": "implement the body — every function must have at least one statement",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c2c5f0b041316eb3",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/types-only.ts\" should not have an empty body",
+     "ruleId": "preset/agent/no-empty-bodies",
+     "severity": "error",
+     "element": "preset/agent/no-empty-bodies",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with expectEmpty: ['preset/agent/no-empty-bodies'] in this preset's options — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": "an empty function body is almost always an unfinished stub",
+     "suggestion": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with expectEmpty: ['preset/agent/no-empty-bodies'] in this preset's options — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the guards that landed on one carrier > EVERY preset carrier states the reachable spelling, not just recommended"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the guards that landed on one carrier > EVERY preset carrier states the reachable spelling, not just recommended": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4d95466adb95",
+   "tests": [
+    "the guards that landed on one carrier > the smell hint does not claim a cause on a corpus that never had bodies"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c2c5f0b041316eb3",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 8)",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 function bodies (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(5) — minLines defaults to 5, a default you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 function bodies (the project loaded 1 file), so it enforces nothing as written today. Its narrowing was: minLines(5) — minLines defaults to 5, a default you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the guards that landed on one carrier > the smell hint does not claim a cause on a corpus that never had bodies"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the guards that landed on one carrier > the smell hint does not claim a cause on a corpus that never had bodies": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "diagnose() and check() agree — the row that keeps the preview honest > the preview reports the same input the gate fails on": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "diagnose() and check() agree — the row that keeps the preview honest > and it reports the SAME SENTENCE, by construction rather than by luck": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "diagnose() and check() agree — the row that keeps the preview honest > CONTROL: a rule that examines something is silent on BOTH surfaces": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "distinct rules stay distinct through dedupe > three different smell detectors are three findings, not one": [
+   "fn core:dedupe-config-findings.js#dedupeConfigFindings"
+  ],
+  "distinct rules stay distinct through dedupe > CONTROL: genuinely identical findings still collapse": [
+   "fn core:dedupe-config-findings.js#dedupeConfigFindings"
+  ],
+  "the message names the right unit, in the right number > diagnose() carries no second copy of the advice": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "the guards that landed on one carrier > EVERY preset carrier states the reachable spelling, not just recommended": [
+   "fn ts:presets/agent-guardrails.ts#agentGuardrails",
+   "fn ts:presets/data-layer.ts#dataLayerIsolation"
+  ]
+ }
+}

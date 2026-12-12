@@ -1,5 +1,4 @@
 import type { MdDocument, MdTable } from './document.js'
-import { tableInSection } from './query.js'
 
 /**
  * A single body row of a GFM table, as a first-class element.
@@ -38,23 +37,6 @@ export interface RowMatchOptions {
   readonly columns: ColumnSpec
 }
 
-/** Does a table's header contain a column for every required role? */
-function tableHasColumns(table: MdTable, columns: ColumnSpec): boolean {
-  return Object.values(columns).every((re) => table.header.some((h) => re.test(h)))
-}
-
-/** Locate the header index for each role (−1 if absent). */
-function columnIndices(table: MdTable, columns: ColumnSpec): Map<string, number> {
-  const colIndex = new Map<string, number>()
-  for (const [role, re] of Object.entries(columns)) {
-    colIndex.set(
-      role,
-      table.header.findIndex((h) => re.test(h)),
-    )
-  }
-  return colIndex
-}
-
 /**
  * How many matching tables to draw rows from:
  * - `all` (default) — every matching table contributes rows. A correspondence
@@ -63,39 +45,3 @@ function columnIndices(table: MdTable, columns: ColumnSpec): Map<string, number>
  *   `haveTableRowsSatisfying` semantics.
  */
 export type RowMatchMode = 'all' | 'first'
-
-/**
- * Extract table rows as first-class `MdRow` elements.
- *
- * Finds the tables in the document that sit under the requested section (if
- * any) and have all the requested columns (`mode` decides all vs. first), then
- * yields one `MdRow` per body row with its real source line.
- */
-export function matchTableRows(
-  doc: MdDocument,
-  opts: RowMatchOptions,
-  mode: RowMatchMode = 'all',
-): MdRow[] {
-  const matching = doc.tables.filter(
-    (t) => tableInSection(t, opts.section) && tableHasColumns(t, opts.columns),
-  )
-  const tables = mode === 'first' ? matching.slice(0, 1) : matching
-
-  return tables.flatMap((table) => {
-    const colIndex = columnIndices(table, opts.columns)
-    return table.rows.map((cells, rowIndex) => {
-      const get = (role: string): string => {
-        const idx = colIndex.get(role)
-        return idx !== undefined && idx >= 0 ? (cells[idx] ?? '') : ''
-      }
-      return {
-        cells,
-        get,
-        rowIndex,
-        line: table.rowLines[rowIndex] ?? table.line,
-        doc,
-        table,
-      }
-    })
-  })
-}

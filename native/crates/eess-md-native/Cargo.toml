@@ -1,0 +1,46 @@
+[package]
+name = "eess-md-native"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The Markdown dialect of eess (@nielspeter/eess-md), native: the parser hand-off, the document model, links, pointers, mentions, and the check:corpus and check:ledger gates."
+# `examples/yaml_probe.rs` has never compiled (finding 0901: it needs `serde_yaml`, which the crate
+# dropped); it is kept, unbuilt, until that finding is decided.
+
+[lib]
+name = "eess_md_native"
+path = "src/lib.rs"
+
+[[bin]]
+name = "eess-md-native"
+path = "src/main.rs"
+
+# The command line's allocator (finding 1701), set in `main.rs` only. A feature, so a library build
+# (the host libraries, eess-crossvalidate-native) compiles no C unless it asks (finding 4160).
+[features]
+default = ["mimalloc"]
+mimalloc = ["dep:mimalloc"]
+# The engine mutants of eess's non-vacuity rows (`src/mutants.rs`, finding 4850): never on in a
+# library or command line that ships; `check:nonvacuity` builds a library of its own with them.
+nonvacuity-mutants = []
+
+[dependencies]
+eess-kernel-native = { workspace = true }
+# markdown 1.0.0 with ten patches: listed at the head of vendor/markdown/Cargo.toml, marked
+# `eess-md-native patch N` in its source
+markdown = { path = "vendor/markdown", features = ["serde"] }
+rayon = { workspace = true }
+serde_json = { workspace = true }
+regress = { workspace = true }
+entities = "1"
+regex = "1"
+unicode-normalization = "0.1"
+unicode-segmentation = "1.13"
+sha2 = { workspace = true }
+mimalloc = { version = "0.1", default-features = false, optional = true }
+memchr = "2"
+
+[lints]
+workspace = true

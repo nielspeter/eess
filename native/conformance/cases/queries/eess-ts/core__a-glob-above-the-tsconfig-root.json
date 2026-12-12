@@ -1,0 +1,331 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+ "projects": {
+  "b25eaa3bc0b3e3b3": {
+   "tsconfigPath": "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/api/src/thing.ts": "import { JwtService } from '../../identity/src/services/jwt.service.js'\nexport function use(): JwtService {\n  return new JwtService()\n}\n",
+    "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/identity/src/services/jwt.service.ts": "export class JwtService {\n  sign(): string {\n    return \"\"\n  }\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0348-9ibWTa/.worktrees/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0348-9ibWTa/plain/repo/apps/api/src/thing.ts": "import { JwtService } from '../../identity/src/services/jwt.service.js'\nexport function use(): JwtService {\n  return new JwtService()\n}\n",
+    "/tmp/eess-0348-9ibWTa/plain/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0348-9ibWTa/plain/repo/apps/identity/src/services/jwt.service.ts": "export class JwtService {\n  sign(): string {\n    return \"\"\n  }\n}\n",
+    "/tmp/eess-0348-9ibWTa/plain/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  },
+  "2f3ea9544d880cc4": {
+   "tsconfigPath": "/tmp/eess-0348-9ibWTa/plain/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0348-9ibWTa/plain/repo/apps/api/src/thing.ts": "import { JwtService } from '../../identity/src/services/jwt.service.js'\nexport function use(): JwtService {\n  return new JwtService()\n}\n",
+    "/tmp/eess-0348-9ibWTa/plain/repo/apps/identity/src/services/jwt.service.ts": "export class JwtService {\n  sign(): string {\n    return \"\"\n  }\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0348-9ibWTa/plain/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/api/src/thing.ts": "import { JwtService } from '../../identity/src/services/jwt.service.js'\nexport function use(): JwtService {\n  return new JwtService()\n}\n",
+    "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/identity/src/services/jwt.service.ts": "export class JwtService {\n  sign(): string {\n    return \"\"\n  }\n}\n",
+    "/tmp/eess-0348-9ibWTa/.worktrees/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0348-9ibWTa/plain/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "8f8bd23b1cb5",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > selects the same files under a dot-directory as beside one"
+    },
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > does not disagree with the filesystem fact the diagnosis states"
+    }
+   ],
+   "calls": 2,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/apps/api/src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/api/src/thing.ts",
+     "start": 0,
+     "end": 136,
+     "line": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b25eaa3bc0b3e3b3",
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "20189c1faf15",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > selects the same files under a dot-directory as beside one"
+    }
+   ],
+   "calls": 2,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-9ibWTa/plain/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/apps/api/src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "/tmp/eess-0348-9ibWTa/plain/repo/apps/api/src/thing.ts",
+     "start": 0,
+     "end": 136,
+     "line": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2f3ea9544d880cc4",
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "b2e57df16c51",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > CONTROL: a glob relative to the package root keeps meaning the package root"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/api/src/thing.ts",
+     "start": 0,
+     "end": 136,
+     "line": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b25eaa3bc0b3e3b3",
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "7fd1a8656fc0",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > CONTROL: a glob relative to the package root keeps meaning the package root"
+    }
+   ],
+   "calls": 2,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-9ibWTa/plain/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "resideInFile",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "src/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "/tmp/eess-0348-9ibWTa/plain/repo/apps/api/src/thing.ts",
+     "start": 0,
+     "end": 136,
+     "line": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2f3ea9544d880cc4",
+     "sourceFiles": 2
+    }
+   ]
+  }
+ ]
+}

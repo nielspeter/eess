@@ -1,0 +1,696 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/typescript.test.ts",
+ "projects": {
+  "91ff1fc935d31011": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        interface User { name: string }\n        export class WithCtorAssertion {\n          constructor(data: unknown) {\n            const user = data as User\n          }\n        }\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "ac21fdc0b55615ef": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        interface User { name: string }\n        export class WithGetterAssertion {\n          private data: unknown = {}\n          get user(): User {\n            return this.data as User\n          }\n        }\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "5a5ad99599c3d659": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "\n        export class WithSetterNonNull {\n          private _data?: { name: string }\n          set name(v: string) {\n            this._data!.name = v\n          }\n        }\n      "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "31689c22bac8",
+   "tests": [
+    "typescript rules > noAnyProperties() > detects any-typed properties"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noAnyProperties",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/any-class.ts",
+      "start": 140,
+      "end": 259,
+      "line": 6,
+      "name": "AnyPropertyClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "data",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/any-class.ts",
+      "line": 7,
+      "kind": "violation",
+      "message": "AnyPropertyClass.data is typed as 'any' — use a specific type or 'unknown'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     4 |  * Fixture: class with `any`-typed properties for testing noAnyProperties.\n     5 |  */\n     6 | export class AnyPropertyClass {\n  >  7 |   public data: any\n     8 |   private config: any\n     9 | \n    10 |   getData(): any {",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "config",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/any-class.ts",
+      "line": 8,
+      "kind": "violation",
+      "message": "AnyPropertyClass.config is typed as 'any' — use a specific type or 'unknown'",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     5 |  */\n     6 | export class AnyPropertyClass {\n     7 |   public data: any\n  >  8 |   private config: any\n     9 | \n    10 |   getData(): any {\n    11 |     return this.data",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "6b7df56dbbb0",
+   "tests": [
+    "typescript rules > noAnyProperties() > passes for clean class with no any properties"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noAnyProperties",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/clean-class.ts",
+      "start": 218,
+      "end": 463,
+      "line": 7,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "f122cef38187",
+   "tests": [
+    "typescript rules > noTypeAssertions() > detects as type assertions in methods",
+    "typescript rules > noTypeAssertions() > violation message uses the generic \"<Class> contains ... at line N\" format",
+    "typescript rules > noTypeAssertions() > allows as const"
+   ],
+   "executions": 3,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/assertion-class.ts",
+      "start": 82,
+      "end": 360,
+      "line": 4,
+      "name": "AssertionClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "AssertionClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/assertion-class.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "AssertionClass contains type assertion at line 6",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | /**\n    2 |  * Fixture: class with `as` type assertions for testing noTypeAssertions.\n    3 |  */\n  > 4 | export class AssertionClass {\n    5 |   process(input: unknown): string {\n    6 |     const value = input as string\n    7 |     return value.toUpperCase()",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "AssertionClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/assertion-class.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "AssertionClass contains type assertion at line 11",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | /**\n    2 |  * Fixture: class with `as` type assertions for testing noTypeAssertions.\n    3 |  */\n  > 4 | export class AssertionClass {\n    5 |   process(input: unknown): string {\n    6 |     const value = input as string\n    7 |     return value.toUpperCase()",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "cada48b75795",
+   "tests": [
+    "typescript rules > noTypeAssertions() > passes for clean class with no assertions"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/clean-class.ts",
+      "start": 218,
+      "end": 463,
+      "line": 7,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "197fbd11bf2e",
+   "tests": [
+    "typescript rules > noTypeAssertions() > scans constructor bodies (not just methods)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/test.ts",
+      "start": 49,
+      "end": 180,
+      "line": 3,
+      "name": "WithCtorAssertion"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "91ff1fc935d31011",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "WithCtorAssertion",
+      "file": "/test.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "WithCtorAssertion contains type assertion at line 5",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | \n    2 |         interface User { name: string }\n  > 3 |         export class WithCtorAssertion {\n    4 |           constructor(data: unknown) {\n    5 |             const user = data as User\n    6 |           }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "71a3440b2b6e",
+   "tests": [
+    "typescript rules > noTypeAssertions() > scans getter bodies"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noTypeAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/test.ts",
+      "start": 49,
+      "end": 208,
+      "line": 3,
+      "name": "WithGetterAssertion"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ac21fdc0b55615ef",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "WithGetterAssertion",
+      "file": "/test.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "WithGetterAssertion contains type assertion at line 6",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | \n    2 |         interface User { name: string }\n  > 3 |         export class WithGetterAssertion {\n    4 |           private data: unknown = {}\n    5 |           get user(): User {\n    6 |             return this.data as User",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "13ea1deeafd7",
+   "tests": [
+    "typescript rules > noNonNullAssertions() > detects non-null assertions in methods",
+    "typescript rules > noNonNullAssertions() > violation message uses the generic \"<Class> contains ... at line N\" format"
+   ],
+   "executions": 2,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noNonNullAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/nonnull-class.ts",
+      "start": 84,
+      "end": 311,
+      "line": 4,
+      "name": "NonNullClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "NonNullClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/nonnull-class.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "NonNullClass contains non-null assertion at line 8",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | /**\n    2 |  * Fixture: class with non-null assertions for testing noNonNullAssertions.\n    3 |  */\n  > 4 | export class NonNullClass {\n    5 |   private items: Map<string, string> = new Map()\n    6 | \n    7 |   getItem(key: string): string {",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "NonNullClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/nonnull-class.ts",
+      "line": 4,
+      "kind": "violation",
+      "message": "NonNullClass contains non-null assertion at line 12",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | /**\n    2 |  * Fixture: class with non-null assertions for testing noNonNullAssertions.\n    3 |  */\n  > 4 | export class NonNullClass {\n    5 |   private items: Map<string, string> = new Map()\n    6 | \n    7 |   getItem(key: string): string {",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "ef47666e32cb",
+   "tests": [
+    "typescript rules > noNonNullAssertions() > passes for clean class with no non-null assertions"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noNonNullAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/clean-class.ts",
+      "start": 218,
+      "end": 463,
+      "line": 7,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "05e502bc5db0",
+   "tests": [
+    "typescript rules > noNonNullAssertions() > scans setter bodies"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noNonNullAssertions",
+      "from": "@nielspeter/eess-ts/rules/typescript",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 171,
+      "line": 2,
+      "name": "WithSetterNonNull"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5a5ad99599c3d659",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "WithSetterNonNull",
+      "file": "/test.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "WithSetterNonNull contains non-null assertion at line 5",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | \n  > 2 |         export class WithSetterNonNull {\n    3 |           private _data?: { name: string }\n    4 |           set name(v: string) {\n    5 |             this._data!.name = v",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

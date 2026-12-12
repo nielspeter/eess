@@ -1,4 +1,5 @@
 import type { RuleMetadata } from './rule-metadata.js'
+import { kernelText } from './native-seam.js'
 
 /**
  * Structured description of a rule, returned by `.describe()`.
@@ -32,7 +33,7 @@ export interface RuleDescription {
  * `describeRule?` as an optional structural member of their own input type, which
  * is a different mechanism and correct where it is used.
  */
-export interface Describable {
+interface Describable {
   describeRule: () => RuleDescription
 }
 
@@ -111,10 +112,21 @@ export function ruleDescriptionOf(
   conditions: readonly { description: string }[],
   subject?: string,
 ): string {
-  const predicateDesc = predicates.map((p) => p.description).join(' and ')
-  const conditionDesc = conditions.map((c) => c.description).join(' and ')
-  const parts: string[] = subject === undefined ? [] : [subject]
-  if (predicateDesc) parts.push(`that ${predicateDesc}`)
-  if (conditionDesc) parts.push(`should ${conditionDesc}`)
-  return parts.join(' ')
+  // The sentence is the kernel's (finding 5956); each description is handed over as `join` writes it.
+  const texts = (list: readonly { description: string }[]): string[] =>
+    list.map((p) => [p.description].join(''))
+  const args = [texts(predicates), texts(conditions), subject ?? null]
+  // The kernel's sentence of the same texts is the same sentence: asked once (finding 6195; a
+  // terminal describes its rule up to five times). Every description is still read each time.
+  const key = JSON.stringify(args)
+  const known = described.get(key)
+  if (known !== undefined) return known
+  const sentence = kernelText('ruleDescriptionOf', args)
+  if (described.size >= DESCRIBED) described.clear()
+  described.set(key, sentence)
+  return sentence
 }
+
+/** The sentences the kernel made, by the texts they were made of (at most {@link DESCRIBED}). */
+const described = new Map<string, string>()
+const DESCRIBED = 1024

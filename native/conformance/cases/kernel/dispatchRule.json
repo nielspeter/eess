@@ -1,0 +1,451 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "dispatchRule",
+ "module": "preset-dispatch",
+ "cases": [
+  {
+   "key": "1a7d218166d0",
+   "function": "dispatchRule",
+   "module": "preset-dispatch",
+   "tests": [
+    {
+     "file": "packages/core/tests/preset-dispatch.test.ts",
+     "test": "dispatchRule() metadata form (plan 0071 Phase 1) > accepts a bare id (back-compat) and passes { id } to .rule()"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "seen": {
+      "$undefined": true
+     },
+     "rule": {
+      "$notData": "function",
+      "source": "rule(m) {\n\t\t\tthis.seen = m;\n\t\t\treturn { violations: () => receipt };\n\t\t}"
+     },
+     "violations": {
+      "$notData": "function",
+      "source": "() => receipt"
+     }
+    },
+    "preset/x/y",
+    "error",
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "inputAfter": [
+    {
+     "seen": {
+      "id": "preset/x/y"
+     },
+     "rule": {
+      "$notData": "function",
+      "source": "rule(m) {\n\t\t\tthis.seen = m;\n\t\t\treturn { violations: () => receipt };\n\t\t}"
+     },
+     "violations": {
+      "$notData": "function",
+      "source": "() => receipt"
+     }
+    },
+    "preset/x/y",
+    "error",
+    {
+     "$undefined": true
+    }
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2c1394cda3bd",
+   "function": "dispatchRule",
+   "module": "preset-dispatch",
+   "tests": [
+    {
+     "file": "packages/core/tests/preset-dispatch.test.ts",
+     "test": "dispatchRule() metadata form (plan 0071 Phase 1) > honours an override keyed by the metadata id"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "seen": {
+      "$undefined": true
+     },
+     "rule": {
+      "$notData": "function",
+      "source": "rule(m) {\n\t\t\tthis.seen = m;\n\t\t\treturn { violations: () => receipt };\n\t\t}"
+     },
+     "violations": {
+      "$notData": "function",
+      "source": "() => receipt"
+     }
+    },
+    {
+     "id": "preset/agent/no-eval"
+    },
+    "error",
+    {
+     "preset/agent/no-eval": "off"
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "notRun": true
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "438c7becb1d7",
+   "function": "dispatchRule",
+   "module": "preset-dispatch",
+   "tests": [
+    {
+     "file": "packages/core/tests/preset-dispatch.test.ts",
+     "test": "dispatchRule() metadata form (plan 0071 Phase 1) > separates bypassFilters from ordinary violations under a warn override — only the former aggregates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "seen": {
+      "$undefined": true
+     },
+     "rule": {
+      "$notData": "function",
+      "source": "rule(m) {\n\t\t\tthis.seen = m;\n\t\t\treturn { violations: () => receipt };\n\t\t}"
+     },
+     "violations": {
+      "$notData": "function",
+      "source": "() => receipt"
+     }
+    },
+    {
+     "id": "preset/agent/no-stubs"
+    },
+    "warn",
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "config",
+      "file": "",
+      "line": 0,
+      "message": "m",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "inputAfter": [
+    {
+     "seen": {
+      "id": "preset/agent/no-stubs"
+     },
+     "rule": {
+      "$notData": "function",
+      "source": "rule(m) {\n\t\t\tthis.seen = m;\n\t\t\treturn { violations: () => receipt };\n\t\t}"
+     },
+     "violations": {
+      "$notData": "function",
+      "source": "() => receipt"
+     }
+    },
+    {
+     "id": "preset/agent/no-stubs"
+    },
+    "warn",
+    {
+     "$undefined": true
+    }
+   ],
+   "stderr": "Architecture Violation [1 of 2]\n\n  Rule: r\n\n  m\n  f.ts:1 — ordinary\n\nArchitecture Violation [2 of 2]\n\n  Rule: r\n\n  m\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 2]\n\n  Rule: r\n\n  m\n  f.ts:1 — ordinary\n\nArchitecture Violation [2 of 2]\n\n  Rule: r\n\n  m\n"
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6e85023b461a",
+   "function": "dispatchRule",
+   "module": "preset-dispatch",
+   "tests": [
+    {
+     "file": "packages/core/tests/preset-dispatch.test.ts",
+     "test": "dispatchRule() metadata form (plan 0071 Phase 1) > warn severity reports but does not aggregate for the throw"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "seen": {
+      "$undefined": true
+     },
+     "rule": {
+      "$notData": "function",
+      "source": "rule(m) {\n\t\t\tthis.seen = m;\n\t\t\treturn { violations: () => receipt };\n\t\t}"
+     },
+     "violations": {
+      "$notData": "function",
+      "source": "() => receipt"
+     }
+    },
+    {
+     "id": "preset/agent/no-stubs"
+    },
+    "warn",
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "inputAfter": [
+    {
+     "seen": {
+      "id": "preset/agent/no-stubs"
+     },
+     "rule": {
+      "$notData": "function",
+      "source": "rule(m) {\n\t\t\tthis.seen = m;\n\t\t\treturn { violations: () => receipt };\n\t\t}"
+     },
+     "violations": {
+      "$notData": "function",
+      "source": "() => receipt"
+     }
+    },
+    {
+     "id": "preset/agent/no-stubs"
+    },
+    "warn",
+    {
+     "$undefined": true
+    }
+   ],
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: r\n\n  m\n  f.ts:1 — e\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: r\n\n  m\n  f.ts:1 — e\n"
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8a0cdd068d44",
+   "function": "dispatchRule",
+   "module": "preset-dispatch",
+   "tests": [
+    {
+     "file": "packages/core/tests/preset-dispatch.test.ts",
+     "test": "dispatchRule() metadata form (plan 0071 Phase 1) > still aggregates a bypassFilters violation for the throw, even under a warn override"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "seen": {
+      "$undefined": true
+     },
+     "rule": {
+      "$notData": "function",
+      "source": "rule(m) {\n\t\t\tthis.seen = m;\n\t\t\treturn { violations: () => receipt };\n\t\t}"
+     },
+     "violations": {
+      "$notData": "function",
+      "source": "() => receipt"
+     }
+    },
+    {
+     "id": "preset/agent/no-stubs"
+    },
+    "warn",
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "",
+      "line": 0,
+      "message": "m",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "inputAfter": [
+    {
+     "seen": {
+      "id": "preset/agent/no-stubs"
+     },
+     "rule": {
+      "$notData": "function",
+      "source": "rule(m) {\n\t\t\tthis.seen = m;\n\t\t\treturn { violations: () => receipt };\n\t\t}"
+     },
+     "violations": {
+      "$notData": "function",
+      "source": "() => receipt"
+     }
+    },
+    {
+     "id": "preset/agent/no-stubs"
+    },
+    "warn",
+    {
+     "$undefined": true
+    }
+   ],
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: r\n\n  m\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: r\n\n  m\n"
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cfd9ec0b574d",
+   "function": "dispatchRule",
+   "module": "preset-dispatch",
+   "tests": [
+    {
+     "file": "packages/core/tests/preset-dispatch.test.ts",
+     "test": "dispatchRule() metadata form (plan 0071 Phase 1) > accepts full metadata and threads it into .rule() verbatim"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "seen": {
+      "$undefined": true
+     },
+     "rule": {
+      "$notData": "function",
+      "source": "rule(m) {\n\t\t\tthis.seen = m;\n\t\t\treturn { violations: () => receipt };\n\t\t}"
+     },
+     "violations": {
+      "$notData": "function",
+      "source": "() => receipt"
+     }
+    },
+    {
+     "id": "preset/agent/no-eval",
+     "because": "eval executes arbitrary code",
+     "suggestion": "remove eval()",
+     "imperative": "Do NOT call eval()"
+    },
+    "error",
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "inputAfter": [
+    {
+     "seen": {
+      "id": "preset/agent/no-eval",
+      "because": "eval executes arbitrary code",
+      "suggestion": "remove eval()",
+      "imperative": "Do NOT call eval()"
+     },
+     "rule": {
+      "$notData": "function",
+      "source": "rule(m) {\n\t\t\tthis.seen = m;\n\t\t\treturn { violations: () => receipt };\n\t\t}"
+     },
+     "violations": {
+      "$notData": "function",
+      "source": "() => receipt"
+     }
+    },
+    {
+     "id": "preset/agent/no-eval",
+     "because": "eval executes arbitrary code",
+     "suggestion": "remove eval()",
+     "imperative": "Do NOT call eval()"
+    },
+    "error",
+    {
+     "$undefined": true
+    }
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

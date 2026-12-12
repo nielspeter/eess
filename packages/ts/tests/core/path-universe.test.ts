@@ -9,6 +9,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, it, expect } from 'vitest'
 import { Project } from 'ts-morph'
+// The package's native host glue, which each of its entry points loads first (finding 5918).
+import '../../src/native-glue.js'
 import { pathUniverse } from '../../src/core/path-universe.js'
 // `viewsFor` is the kernel's — this dialect no longer declares a second copy,
 // and ADR-011 clause 2 forbids it from forwarding one either.

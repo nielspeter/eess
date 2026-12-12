@@ -1,0 +1,551 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "diffAware",
+ "module": "diff-aware",
+ "cases": [
+  {
+   "key": "194eef19d126",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "diffAware() function > warning message includes the base branch name"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "develop"
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "stderr": "[eess] Could not run git diff against 'develop' (fatal: ambiguous argument). All violations will be reported.\n",
+   "stderrWrites": [
+    "[eess] Could not run git diff against 'develop' (fatal: ambiguous argument). All violations will be reported.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "19cd0cd1f70c",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "diffAware() function > returns DiffFilter with resolved absolute paths from git output"
+    },
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "diffAware() function > passes custom baseBranch to git diff"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "develop"
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "41ef5d784d0e",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "diffAware() function > uses default baseBranch of main"
+    },
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "diffAware() function > handles single file in git diff output"
+    },
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "diffAware() function > trims trailing whitespace from git output"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "83c61b884fd8",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "diffAware() function > returns DiffFilter with empty set when git diff returns empty output"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "main"
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "da84a730ba8a",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "diffAware() function > returns DiffFilter with null when git command fails"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "main"
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter"
+   },
+   "stderr": "[eess] Could not run git diff against 'main' (fatal: not a git repository). All violations will be reported.\n",
+   "stderrWrites": [
+    "[eess] Could not run git diff against 'main' (fatal: not a git repository). All violations will be reported.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "10e198e6e130",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > git's output is trimmed as a whole, not line by line"
+    }
+   ],
+   "calls": 1,
+   "cwd": "/tmp/eess-5209-diff-spaces-NmKE0q",
+   "reads": [
+    {
+     "op": "execFileSync",
+     "path": "/tmp/eess-5209-diff-spaces-NmKE0q",
+     "file": "git",
+     "args": [
+      "diff",
+      "--name-only",
+      "main...HEAD"
+     ],
+     "stdout": "  lead.ts\nmid .ts\ntrail.ts  \n"
+    }
+   ],
+   "input": [],
+   "output": {
+    "$kernelObject": "DiffFilter",
+    "made": {
+     "new": "DiffFilter",
+     "input": [
+      {
+       "$set": [
+        "/tmp/eess-5209-diff-spaces-NmKE0q/lead.ts",
+        "/tmp/eess-5209-diff-spaces-NmKE0q/mid .ts",
+        "/tmp/eess-5209-diff-spaces-NmKE0q/trail.ts"
+       ]
+      },
+      "main"
+     ]
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1ff9ab11494b",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > the default base branch is main, and a branch given is the one diffed against"
+    }
+   ],
+   "calls": 1,
+   "cwd": "/tmp/eess-5209-diff-branches-ph0I5Q",
+   "reads": [
+    {
+     "op": "execFileSync",
+     "path": "/tmp/eess-5209-diff-branches-ph0I5Q",
+     "file": "git",
+     "args": [
+      "diff",
+      "--name-only",
+      "develop...HEAD"
+     ],
+     "stdout": "src/y.ts\n"
+    }
+   ],
+   "input": [
+    "develop"
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter",
+    "made": {
+     "new": "DiffFilter",
+     "input": [
+      {
+       "$set": [
+        "/tmp/eess-5209-diff-branches-ph0I5Q/src/y.ts"
+       ]
+      },
+      "develop"
+     ]
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4e075868d00a",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > a base branch git does not know is named in the warning"
+    }
+   ],
+   "calls": 1,
+   "cwd": "/tmp/eess-5209-diff-unknown-base-wpE2lI",
+   "reads": [
+    {
+     "op": "execFileSync",
+     "path": "/tmp/eess-5209-diff-unknown-base-wpE2lI",
+     "file": "git",
+     "args": [
+      "diff",
+      "--name-only",
+      "develop...HEAD"
+     ],
+     "error": {
+      "message": "Command failed: git diff --name-only develop...HEAD\nfatal: ambiguous argument 'develop...HEAD': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n",
+      "status": 128,
+      "stderr": "fatal: ambiguous argument 'develop...HEAD': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n"
+     }
+    }
+   ],
+   "input": [
+    "develop"
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter",
+    "made": {
+     "new": "DiffFilter",
+     "input": [
+      null,
+      "develop"
+     ]
+    }
+   },
+   "stderr": "[eess] Could not run git diff against 'develop' (Command failed: git diff --name-only develop...HEAD). All violations will be reported.\n",
+   "stderrWrites": [
+    "[eess] Could not run git diff against 'develop' (Command failed: git diff --name-only develop...HEAD). All violations will be reported.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "63380f1d9d49",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > the changed files, resolved against the working directory"
+    }
+   ],
+   "calls": 1,
+   "cwd": "/tmp/eess-5209-diff-changed-ZKpQkE",
+   "reads": [
+    {
+     "op": "execFileSync",
+     "path": "/tmp/eess-5209-diff-changed-ZKpQkE",
+     "file": "git",
+     "args": [
+      "diff",
+      "--name-only",
+      "develop...HEAD"
+     ],
+     "stdout": "src/a.ts\nsrc/b.ts\n"
+    }
+   ],
+   "input": [
+    "develop"
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter",
+    "made": {
+     "new": "DiffFilter",
+     "input": [
+      {
+       "$set": [
+        "/tmp/eess-5209-diff-changed-ZKpQkE/src/a.ts",
+        "/tmp/eess-5209-diff-changed-ZKpQkE/src/b.ts"
+       ]
+      },
+      "develop"
+     ]
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7b35cfda495a",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > git that fails reports every violation, naming the base branch and the cause"
+    }
+   ],
+   "calls": 1,
+   "cwd": "/tmp/eess-5209-diff-no-repo-5GAIxe",
+   "reads": [
+    {
+     "op": "execFileSync",
+     "path": "/tmp/eess-5209-diff-no-repo-5GAIxe",
+     "file": "git",
+     "args": [
+      "diff",
+      "--name-only",
+      "main...HEAD"
+     ],
+     "error": {
+      "message": "Command failed: git diff --name-only main...HEAD\nwarning: Not a git repository. Use --no-index to compare two paths outside a working tree\nusage: git diff --no-index [<options>] <path> <path> [<pathspec>...]\n\nDiff output format options\n    -p, --patch           generate patch\n    -s, --no-patch        suppress diff output\n    -u                    generate patch\n    -U, --unified[=<n>]   generate diffs with <n> lines context\n    -W, --[no-]function-context\n                          generate diffs with <n> lines context\n    --raw                 generate the diff in raw format\n    --patch-with-raw      synonym for '-p --raw'\n    --patch-with-stat     synonym for '-p --stat'\n    --numstat             machine friendly --stat\n    --shortstat           output only the last line of --stat\n    -X, --dirstat[=<param1>,<param2>...]\n                          output the distribution of relative amount of changes for each sub-directory\n    --cumulative          synonym for --dirstat=cumulative\n    --dirstat-by-file[=<param1>,<param2>...]\n                          synonym for --dirstat=files,<param1>,<param2>...\n    --check               warn if changes introduce conflict markers or whitespace errors\n    --summary             condensed summary such as creations, renames and mode changes\n    --name-only           show only names of changed files\n    --name-status         show only names and status of changed files\n    --stat[=<width>[,<name-width>[,<count>]]]\n                          generate diffstat\n    --stat-width <width>  generate diffstat with a given width\n    --stat-name-width <width>\n                          generate diffstat with a given name width\n    --stat-graph-width <width>\n                          generate diffstat with a given graph width\n    --stat-count <count>  generate diffstat with limited lines\n    --[no-]compact-summary\n                          generate compact summary in diffstat\n    --binary              output a binary diff that can be applied\n    --[no-]full-index     show full pre- and post-image object names on the \"index\" lines\n    --[no-]color[=<when>] show colored diff\n    --ws-error-highlight <kind>\n                          highlight whitespace errors in the 'context', 'old' or 'new' lines in the diff\n    -z                    do not munge pathnames and use NULs as output field terminators in --raw or --numstat\n    --[no-]abbrev[=<n>]   use <n> digits to display object names\n    --src-prefix <prefix> show the given source prefix instead of \"a/\"\n    --dst-prefix <prefix> show the given destination prefix instead of \"b/\"\n    --line-prefix <prefix>\n                          prepend an additional prefix to every line of output\n    --no-prefix           do not show any source or destination prefix\n    --default-prefix      use default prefixes a/ and b/\n    --inter-hunk-context <n>\n                          show context between diff hunks up to the specified number of lines\n    --output-indicator-new <char>\n                          specify the character to indicate a new line instead of '+'\n    --output-indicator-old <char>\n                          specify the character to indicate an old line instead of '-'\n    --output-indicator-context <char>\n                          specify the character to indicate a context instead of ' '\n\nDiff rename options\n    -B, --break-rewrites[=<n>[/<m>]]\n                          break complete rewrite changes into pairs of delete and create\n    -M, --find-renames[=<n>]\n                          detect renames\n    -D, --irreversible-delete\n                          omit the preimage for deletes\n    -C, --find-copies[=<n>]\n                          detect copies\n    --[no-]find-copies-harder\n                          use unmodified files as source to find copies\n    --no-renames          disable rename detection\n    --[no-]rename-empty   use empty blobs as rename source\n    --[no-]follow         continue listing the history of a file beyond renames\n    -l <n>                prevent rename/copy detection if the number of rename/copy targets exceeds given limit\n\nDiff algorithm options\n    --minimal             produce the smallest possible diff\n    -w, --ignore-all-space\n                          ignore whitespace when comparing lines\n    -b, --ignore-space-change\n                          ignore changes in amount of whitespace\n    --ignore-space-at-eol ignore changes in whitespace at EOL\n    --ignore-cr-at-eol    ignore carrier-return at the end of line\n    --ignore-blank-lines  ignore changes whose lines are all blank\n    -I, --[no-]ignore-matching-lines <regex>\n                          ignore changes whose all lines match <regex>\n    --[no-]indent-heuristic\n                          heuristic to shift diff hunk boundaries for easy reading\n    --patience            generate diff using the \"patience diff\" algorithm\n    --histogram           generate diff using the \"histogram diff\" algorithm\n    --diff-algorithm <algorithm>\n                          choose a diff algorithm\n    --anchored <text>     generate diff using the \"anchored diff\" algorithm\n    --word-diff[=<mode>]  show word diff, using <mode> to delimit changed words\n    --word-diff-regex <regex>\n                          use <regex> to decide what a word is\n    --color-words[=<regex>]\n                          equivalent to --word-diff=color --word-diff-regex=<regex>\n    --[no-]color-moved[=<mode>]\n                          moved lines of code are colored differently\n    --[no-]color-moved-ws <mode>\n                          how white spaces are ignored in --color-moved\n\nOther diff options\n    --[no-]relative[=<prefix>]\n                          when run from subdir, exclude changes outside and show relative paths\n    -a, --[no-]text       treat all files as text\n    -R                    swap two inputs, reverse the diff\n    --[no-]exit-code      exit with 1 if there were differences, 0 otherwise\n    --[no-]quiet          disable all output of the program\n    --[no-]ext-diff       allow an external diff helper to be executed\n    --[no-]textconv       run external text conversion filters when comparing binary files\n    --ignore-submodules[=<when>]\n                          ignore changes to submodules in the diff generation\n    --submodule[=<format>]\n                          specify how differences in submodules are shown\n    --ita-invisible-in-index\n                          hide 'git add -N' entries from the index\n    --ita-visible-in-index\n                          treat 'git add -N' entries as real in the index\n    -S <string>           look for differences that change the number of occurrences of the specified string\n    -G <regex>            look for differences that change the number of occurrences of the specified regex\n    --pickaxe-all         show all changes in the changeset with -S or -G\n    --pickaxe-regex       treat <string> in -S as extended POSIX regular expression\n    -O <file>             control the order in which files appear in the output\n    --rotate-to <path>    show the change in the specified path first\n    --skip-to <path>      skip the output to the specified path\n    --find-object <object-id>\n                          look for differences that change the number of occurrences of the specified object\n    --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]\n                          select files by diff type\n    --max-depth <depth>   maximum tree depth to recurse\n    --output <file>       output to a specific file\n\n",
+      "status": 129,
+      "stderr": "warning: Not a git repository. Use --no-index to compare two paths outside a working tree\nusage: git diff --no-index [<options>] <path> <path> [<pathspec>...]\n\nDiff output format options\n    -p, --patch           generate patch\n    -s, --no-patch        suppress diff output\n    -u                    generate patch\n    -U, --unified[=<n>]   generate diffs with <n> lines context\n    -W, --[no-]function-context\n                          generate diffs with <n> lines context\n    --raw                 generate the diff in raw format\n    --patch-with-raw      synonym for '-p --raw'\n    --patch-with-stat     synonym for '-p --stat'\n    --numstat             machine friendly --stat\n    --shortstat           output only the last line of --stat\n    -X, --dirstat[=<param1>,<param2>...]\n                          output the distribution of relative amount of changes for each sub-directory\n    --cumulative          synonym for --dirstat=cumulative\n    --dirstat-by-file[=<param1>,<param2>...]\n                          synonym for --dirstat=files,<param1>,<param2>...\n    --check               warn if changes introduce conflict markers or whitespace errors\n    --summary             condensed summary such as creations, renames and mode changes\n    --name-only           show only names of changed files\n    --name-status         show only names and status of changed files\n    --stat[=<width>[,<name-width>[,<count>]]]\n                          generate diffstat\n    --stat-width <width>  generate diffstat with a given width\n    --stat-name-width <width>\n                          generate diffstat with a given name width\n    --stat-graph-width <width>\n                          generate diffstat with a given graph width\n    --stat-count <count>  generate diffstat with limited lines\n    --[no-]compact-summary\n                          generate compact summary in diffstat\n    --binary              output a binary diff that can be applied\n    --[no-]full-index     show full pre- and post-image object names on the \"index\" lines\n    --[no-]color[=<when>] show colored diff\n    --ws-error-highlight <kind>\n                          highlight whitespace errors in the 'context', 'old' or 'new' lines in the diff\n    -z                    do not munge pathnames and use NULs as output field terminators in --raw or --numstat\n    --[no-]abbrev[=<n>]   use <n> digits to display object names\n    --src-prefix <prefix> show the given source prefix instead of \"a/\"\n    --dst-prefix <prefix> show the given destination prefix instead of \"b/\"\n    --line-prefix <prefix>\n                          prepend an additional prefix to every line of output\n    --no-prefix           do not show any source or destination prefix\n    --default-prefix      use default prefixes a/ and b/\n    --inter-hunk-context <n>\n                          show context between diff hunks up to the specified number of lines\n    --output-indicator-new <char>\n                          specify the character to indicate a new line instead of '+'\n    --output-indicator-old <char>\n                          specify the character to indicate an old line instead of '-'\n    --output-indicator-context <char>\n                          specify the character to indicate a context instead of ' '\n\nDiff rename options\n    -B, --break-rewrites[=<n>[/<m>]]\n                          break complete rewrite changes into pairs of delete and create\n    -M, --find-renames[=<n>]\n                          detect renames\n    -D, --irreversible-delete\n                          omit the preimage for deletes\n    -C, --find-copies[=<n>]\n                          detect copies\n    --[no-]find-copies-harder\n                          use unmodified files as source to find copies\n    --no-renames          disable rename detection\n    --[no-]rename-empty   use empty blobs as rename source\n    --[no-]follow         continue listing the history of a file beyond renames\n    -l <n>                prevent rename/copy detection if the number of rename/copy targets exceeds given limit\n\nDiff algorithm options\n    --minimal             produce the smallest possible diff\n    -w, --ignore-all-space\n                          ignore whitespace when comparing lines\n    -b, --ignore-space-change\n                          ignore changes in amount of whitespace\n    --ignore-space-at-eol ignore changes in whitespace at EOL\n    --ignore-cr-at-eol    ignore carrier-return at the end of line\n    --ignore-blank-lines  ignore changes whose lines are all blank\n    -I, --[no-]ignore-matching-lines <regex>\n                          ignore changes whose all lines match <regex>\n    --[no-]indent-heuristic\n                          heuristic to shift diff hunk boundaries for easy reading\n    --patience            generate diff using the \"patience diff\" algorithm\n    --histogram           generate diff using the \"histogram diff\" algorithm\n    --diff-algorithm <algorithm>\n                          choose a diff algorithm\n    --anchored <text>     generate diff using the \"anchored diff\" algorithm\n    --word-diff[=<mode>]  show word diff, using <mode> to delimit changed words\n    --word-diff-regex <regex>\n                          use <regex> to decide what a word is\n    --color-words[=<regex>]\n                          equivalent to --word-diff=color --word-diff-regex=<regex>\n    --[no-]color-moved[=<mode>]\n                          moved lines of code are colored differently\n    --[no-]color-moved-ws <mode>\n                          how white spaces are ignored in --color-moved\n\nOther diff options\n    --[no-]relative[=<prefix>]\n                          when run from subdir, exclude changes outside and show relative paths\n    -a, --[no-]text       treat all files as text\n    -R                    swap two inputs, reverse the diff\n    --[no-]exit-code      exit with 1 if there were differences, 0 otherwise\n    --[no-]quiet          disable all output of the program\n    --[no-]ext-diff       allow an external diff helper to be executed\n    --[no-]textconv       run external text conversion filters when comparing binary files\n    --ignore-submodules[=<when>]\n                          ignore changes to submodules in the diff generation\n    --submodule[=<format>]\n                          specify how differences in submodules are shown\n    --ita-invisible-in-index\n                          hide 'git add -N' entries from the index\n    --ita-visible-in-index\n                          treat 'git add -N' entries as real in the index\n    -S <string>           look for differences that change the number of occurrences of the specified string\n    -G <regex>            look for differences that change the number of occurrences of the specified regex\n    --pickaxe-all         show all changes in the changeset with -S or -G\n    --pickaxe-regex       treat <string> in -S as extended POSIX regular expression\n    -O <file>             control the order in which files appear in the output\n    --rotate-to <path>    show the change in the specified path first\n    --skip-to <path>      skip the output to the specified path\n    --find-object <object-id>\n                          look for differences that change the number of occurrences of the specified object\n    --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]\n                          select files by diff type\n    --max-depth <depth>   maximum tree depth to recurse\n    --output <file>       output to a specific file\n\n"
+     }
+    }
+   ],
+   "input": [
+    "main"
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter",
+    "made": {
+     "new": "DiffFilter",
+     "input": [
+      null,
+      "main"
+     ]
+    }
+   },
+   "stderr": "[eess] Could not run git diff against 'main' (Command failed: git diff --name-only main...HEAD). All violations will be reported.\n",
+   "stderrWrites": [
+    "[eess] Could not run git diff against 'main' (Command failed: git diff --name-only main...HEAD). All violations will be reported.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "94aa71767abc",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > no change filters every violation out but a configuration finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "/tmp/eess-5209-diff-empty-tI7j4L",
+   "reads": [
+    {
+     "op": "execFileSync",
+     "path": "/tmp/eess-5209-diff-empty-tI7j4L",
+     "file": "git",
+     "args": [
+      "diff",
+      "--name-only",
+      "main...HEAD"
+     ],
+     "stdout": ""
+    }
+   ],
+   "input": [
+    "main"
+   ],
+   "output": {
+    "$kernelObject": "DiffFilter",
+    "made": {
+     "new": "DiffFilter",
+     "input": [
+      {
+       "$set": []
+      },
+      "main"
+     ]
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b04396b9eb0e",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > a single changed file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "/tmp/eess-5209-diff-single-2qF6OS",
+   "reads": [
+    {
+     "op": "execFileSync",
+     "path": "/tmp/eess-5209-diff-single-2qF6OS",
+     "file": "git",
+     "args": [
+      "diff",
+      "--name-only",
+      "main...HEAD"
+     ],
+     "stdout": "src/only-file.ts\n"
+    }
+   ],
+   "input": [],
+   "output": {
+    "$kernelObject": "DiffFilter",
+    "made": {
+     "new": "DiffFilter",
+     "input": [
+      {
+       "$set": [
+        "/tmp/eess-5209-diff-single-2qF6OS/src/only-file.ts"
+       ]
+      },
+      "main"
+     ]
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f415d4adecd5",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > from a folder below the repository's root, git's paths are read from the working directory"
+    }
+   ],
+   "calls": 1,
+   "cwd": "/tmp/eess-5209-diff-below-oCwh1Z/src",
+   "reads": [
+    {
+     "op": "execFileSync",
+     "path": "/tmp/eess-5209-diff-below-oCwh1Z/src",
+     "file": "git",
+     "args": [
+      "diff",
+      "--name-only",
+      "main...HEAD"
+     ],
+     "stdout": "src/a.ts\n"
+    }
+   ],
+   "input": [],
+   "output": {
+    "$kernelObject": "DiffFilter",
+    "made": {
+     "new": "DiffFilter",
+     "input": [
+      {
+       "$set": [
+        "/tmp/eess-5209-diff-below-oCwh1Z/src/src/a.ts"
+       ]
+      },
+      "main"
+     ]
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f73fabb83cb6",
+   "function": "diffAware",
+   "module": "diff-aware",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > the default base branch is main, and a branch given is the one diffed against"
+    }
+   ],
+   "calls": 1,
+   "cwd": "/tmp/eess-5209-diff-branches-ph0I5Q",
+   "reads": [
+    {
+     "op": "execFileSync",
+     "path": "/tmp/eess-5209-diff-branches-ph0I5Q",
+     "file": "git",
+     "args": [
+      "diff",
+      "--name-only",
+      "main...HEAD"
+     ],
+     "stdout": "src/x.ts\nsrc/y.ts\n"
+    }
+   ],
+   "input": [],
+   "output": {
+    "$kernelObject": "DiffFilter",
+    "made": {
+     "new": "DiffFilter",
+     "input": [
+      {
+       "$set": [
+        "/tmp/eess-5209-diff-branches-ph0I5Q/src/x.ts",
+        "/tmp/eess-5209-diff-branches-ph0I5Q/src/y.ts"
+       ]
+      },
+      "main"
+     ]
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

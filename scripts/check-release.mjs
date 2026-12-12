@@ -150,8 +150,27 @@ function packagesAt(ref) {
   return out
 }
 
+// A package built from files outside its directory: the binding ships the library
+// compiled from `native/`, so a change to the engine's sources, its vendored
+// crates or the files that pin its build is a change to the binding and needs a
+// changeset naming it (RELEASING.md). The cases, the ratchets and the CI scripts
+// under `native/` ship nothing.
+const BUILT_FROM = {
+  '@nielspeter/eess-binding': [
+    'native/crates/',
+    'native/vendor/',
+    'native/Cargo.toml',
+    'native/Cargo.lock',
+    'native/rust-toolchain.toml',
+  ],
+}
+
 const byName = new Map()
 for (const p of [...packagesAt(mergeBase), ...packagesInTree()]) byName.set(p.name, p)
+for (const [name, sources] of Object.entries(BUILT_FROM)) {
+  const p = byName.get(name)
+  if (p !== undefined) byName.set(name, { ...p, sources })
+}
 const workspacePackages = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name))
 
 // --- the declarations -------------------------------------------------------
@@ -459,11 +478,11 @@ line(
   stats.breakDependentEdges === 0
     ? 'no declared break has a workspace dependent — rule weighed 0 edges'
     : depsCount === 0
-      ? `${evidenceOk ? '✓' : '—'} ${String(stats.breakDependentEdges)} dependency edge(s) weighed${evidenceOk ? ', each named at minor' : ''}`
+      ? `${evidenceOk ? '✓' : '—'} ${String(stats.breakDependentEdges)} dependency edge(s) weighed${evidenceOk ? ', each named at major' : ''}`
       : `✗ ${String(depsCount)} changeset(s) leave a dependent unnamed, of ${String(stats.breakDependentEdges)} edge(s) weighed`,
 )
 
-const brokeCount = violations.filter((v) => v.ruleId === 'release/breaking-needs-minor').length
+const brokeCount = violations.filter((v) => v.ruleId === 'release/breaking-needs-major').length
 // Pending PLUS consumed: the rule reads both, so a denominator counting only the
 // pending files reports "5 of 9" while one of the 5 is not among the 9.
 const changesetsRead = changesetFiles.length + consumed.length
@@ -472,11 +491,11 @@ line(
   stats.breakingExamined === 0
     ? `no pending changeset declares a break — rule examined 0 of ${String(changesetsRead)}`
     : brokeCount === 0
-      ? `${evidenceOk ? '✓' : '—'} ${String(stats.breakingExamined)} of ${String(changesetsRead)} changeset(s) declare a break${evidenceOk ? ', each bumping past patch' : ''}` +
+      ? `${evidenceOk ? '✓' : '—'} ${String(stats.breakingExamined)} of ${String(changesetsRead)} changeset(s) declare a break${evidenceOk ? ', each bumping major' : ''}` +
         (stats.breakingLoose === 0
           ? ''
           : ` — ${String(stats.breakingLoose)} checked loosely (several packages, no owner named, so only "at least one" could be asked)`)
-      : `✗ ${String(brokeCount)} of ${String(stats.breakingExamined)} breaking changeset(s) bump only patch/none`,
+      : `✗ ${String(brokeCount)} of ${String(stats.breakingExamined)} breaking changeset(s) bump less than major`,
 )
 
 if (emitterFindings.length > 0) {

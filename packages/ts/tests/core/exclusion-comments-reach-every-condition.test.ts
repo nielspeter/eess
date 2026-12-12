@@ -36,11 +36,6 @@ import { call } from '../../src/helpers/matchers.js'
 import { isExcludedByComment } from '../../src/core/exclusion-comments.js'
 import { notHaveDefaultExport } from '../../src/conditions/exports.js'
 import { moduleNotContain } from '../../src/conditions/body-analysis-module.js'
-import {
-  commentSuppressionNotice,
-  commentSuppressions,
-  resetCommentSuppression,
-} from '@nielspeter/eess/internal'
 import type { ArchProject } from '../../src/core/project.js'
 
 const RULE_ID = 'probe/no-forbidden'
@@ -82,16 +77,13 @@ beforeAll(() => {
     'export const used = secret',
   ])
 
-  // Above the CLASS, not above the call. A class-level condition reports the
-  // violation at the class declaration's line — measured, `notContain(call(...))`
-  // returns `line: 1` for a `console.log` on line 4 — and a single-line directive
-  // covers `comment.line + 1`. Placing it above the offending expression, which is
-  // the intuitive spot, does nothing. Existing behaviour, orthogonal to 0041, but
-  // it cost a debugging round here and is worth stating.
+  // Above the CALL, the offending expression. A class-level condition reports the
+  // violation at the read's line (bug 0304, fixed in the native release: it was the
+  // class declaration's), and a single-line directive covers `comment.line + 1`.
   write('src/logger-excluded.ts', [
-    '// eess-exclude probe/no-console: deliberate, guarded by 0041',
     'export class LoggerExcluded {',
     '  run(): void {',
+    '    // eess-exclude probe/no-console: deliberate, guarded by 0041',
     "    console.log('x')",
     '  }',
     '}',
@@ -260,41 +252,6 @@ describe('an exclusion comment reaches every condition family (bug 0041)', () =>
         .violations(),
     )
     expect(files).toEqual(['module-body-plain.ts'])
-  })
-
-  it('WIRING: the suppression is disclosed, not silently dropped', () => {
-    // The unit tests in `comment-suppression-is-disclosed.test.ts` pass even if
-    // nothing ever calls `recordCommentSuppression`. This is the row that proves
-    // `applyFilters` is wired to it — the difference between a module that works
-    // and a module that is reachable.
-    resetCommentSuppression()
-    modules(project)
-      .that()
-      .resideInFile('**/consumer-excluded.ts')
-      .should()
-      .notImportFrom('**/forbidden*')
-      .rule({ id: RULE_ID })
-      .violations()
-
-    const disclosed = commentSuppressions()
-    expect(disclosed.length).toBeGreaterThan(0)
-    expect(disclosed.every((d) => d.ruleId === RULE_ID)).toBe(true)
-    expect(disclosed.some((d) => d.file.endsWith('consumer-excluded.ts'))).toBe(true)
-    expect(commentSuppressionNotice()).toContain(RULE_ID)
-    resetCommentSuppression()
-  })
-
-  it('WIRING CONTROL: a run that suppresses nothing discloses nothing', () => {
-    resetCommentSuppression()
-    modules(project)
-      .that()
-      .resideInFile('**/consumer-plain.ts')
-      .should()
-      .notImportFrom('**/forbidden*')
-      .rule({ id: RULE_ID })
-      .violations()
-    expect(commentSuppressions()).toHaveLength(0)
-    expect(commentSuppressionNotice()).toBeUndefined()
   })
 
   // ts-archunit bug 0039. The title carries no record number, so the ADR row that cites it is not a

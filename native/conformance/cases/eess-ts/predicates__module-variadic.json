@@ -1,0 +1,285 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/predicates/module-variadic.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "c63e008cc5e1",
+   "tests": [
+    "notImportFrom — variadic glob support > builder .notImportFrom() accepts multiple globs"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/infra/**",
+       "**/shared/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that not import from \"**/infra/**\", \"**/shared/**\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-type-domain.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "SourceFile should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export type { Entity } from '../domain/entity.js'\n    2 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that not import from \"**/infra/**\", \"**/shared/**\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "SourceFile should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export interface Entity {\n    2 |   id: string\n    3 | }\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that not import from \"**/infra/**\", \"**/shared/**\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/shared/logger.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "SourceFile should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export function log(message: string): void {\n    2 |   console.log(message)\n    3 | }\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that not import from \"**/infra/**\", \"**/shared/**\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/shared/utils.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "SourceFile should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export function format(value: unknown): string {\n    2 |   return String(value)\n    3 | }\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that not import from \"**/infra/**\", \"**/shared/**\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/shared/validation.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "SourceFile should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export function validate(items: unknown[]): void {\n    2 |   if (items.length === 0) {\n    3 |     throw new Error('Items cannot be empty')\n    4 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that not import from \"**/infra/**\", \"**/shared/**\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "SourceFile should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    4 | // the uniformity guard cannot tell a root-relative implementation from the\n    5 | // looser rewrite `matching()` uses — and the bug 0033 fix could have shipped\n    6 | // with the wrong mechanism and stayed green.\n  > 7 | export const nestedCopy = 1\n    8 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "identities": [
+    null,
+    "SourceFile::SourceFile should not exist#1",
+    "SourceFile::SourceFile should not exist#2",
+    "SourceFile::SourceFile should not exist#3",
+    "SourceFile::SourceFile should not exist#4",
+    "SourceFile::SourceFile should not exist#5"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 6]\n\n  Rule: that not import from \"**/infra/**\", \"**/shared/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/bad/reexport-type-domain.ts:1 — SourceFile\n\n  > 1 | export type { Entity } from '../domain/entity.js'\n    2 | \n\nArchitecture Violation [2 of 6]\n\n  Rule: that not import from \"**/infra/**\", \"**/shared/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/domain/entity.ts:1 — SourceFile\n\n  > 1 | export interface Entity {\n    2 |   id: string\n    3 | }\n    4 | \n\nArchitecture Violation [3 of 6]\n\n  Rule: that not import from \"**/infra/**\", \"**/shared/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/shared/logger.ts:1 — SourceFile\n\n  > 1 | export function log(message: string): void {\n    2 |   console.log(message)\n    3 | }\n    4 | \n\nArchitecture Violation [4 of 6]\n\n  Rule: that not import from \"**/infra/**\", \"**/shared/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/shared/utils.ts:1 — SourceFile\n\n  > 1 | export function format(value: unknown): string {\n    2 |   return String(value)\n    3 | }\n    4 | \n\nArchitecture Violation [5 of 6]\n\n  Rule: that not import from \"**/infra/**\", \"**/shared/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/shared/validation.ts:1 — SourceFile\n\n  > 1 | export function validate(items: unknown[]): void {\n    2 |   if (items.length === 0) {\n    3 |     throw new Error('Items cannot be empty')\n    4 |   }\n\nArchitecture Violation [6 of 6]\n\n  Rule: that not import from \"**/infra/**\", \"**/shared/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts:7 — SourceFile\n\n    4 | // the uniformity guard cannot tell a root-relative implementation from the\n    5 | // looser rewrite `matching()` uses — and the bug 0033 fix could have shipped\n    6 | // with the wrong mechanism and stayed green.\n  > 7 | export const nestedCopy = 1\n    8 | \n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 6]\n\n  Rule: that not import from \"**/infra/**\", \"**/shared/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/bad/reexport-type-domain.ts:1 — SourceFile\n\n  > 1 | export type { Entity } from '../domain/entity.js'\n    2 | \n\nArchitecture Violation [2 of 6]\n\n  Rule: that not import from \"**/infra/**\", \"**/shared/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/domain/entity.ts:1 — SourceFile\n\n  > 1 | export interface Entity {\n    2 |   id: string\n    3 | }\n    4 | \n\nArchitecture Violation [3 of 6]\n\n  Rule: that not import from \"**/infra/**\", \"**/shared/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/shared/logger.ts:1 — SourceFile\n\n  > 1 | export function log(message: string): void {\n    2 |   console.log(message)\n    3 | }\n    4 | \n\nArchitecture Violation [4 of 6]\n\n  Rule: that not import from \"**/infra/**\", \"**/shared/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/shared/utils.ts:1 — SourceFile\n\n  > 1 | export function format(value: unknown): string {\n    2 |   return String(value)\n    3 | }\n    4 | \n\nArchitecture Violation [5 of 6]\n\n  Rule: that not import from \"**/infra/**\", \"**/shared/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/shared/validation.ts:1 — SourceFile\n\n  > 1 | export function validate(items: unknown[]): void {\n    2 |   if (items.length === 0) {\n    3 |     throw new Error('Items cannot be empty')\n    4 |   }\n\nArchitecture Violation [6 of 6]\n\n  Rule: that not import from \"**/infra/**\", \"**/shared/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts:7 — SourceFile\n\n    4 | // the uniformity guard cannot tell a root-relative implementation from the\n    5 | // looser rewrite `matching()` uses — and the bug 0033 fix could have shipped\n    6 | // with the wrong mechanism and stayed green.\n  > 7 | export const nestedCopy = 1\n    8 | \n"
+     ],
+     "tests": [
+      "notImportFrom — variadic glob support > builder .notImportFrom() accepts multiple globs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "notImportFrom — variadic glob support > builder .notImportFrom() accepts multiple globs": 1
+     }
+    }
+   ]
+  }
+ ]
+}

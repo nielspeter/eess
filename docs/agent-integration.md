@@ -6,7 +6,8 @@ and `file:line`, in terminal, `--format json`, or `--format github` form. These
 three recipes wire that signal into the places agents actually meet it. Each
 snippet was executed against a real project before being written down.
 
-_Prerequisite for all three: Node >= 24. eess itself is ESM-only
+_Prerequisite for all three: Node >= 24, on a platform eess's native library ships for
+([The native library](./getting-started.md#the-native-library)). eess itself is ESM-only
 ([ADR-004](../adr/004-esm-only-package.md)), but your project doesn't have to
 be — the CLI loads your config and rule files via jiti, so `"type":
 "commonjs"` projects work as-is ([bug 0074](../work/bugs/fixed/0074-init-esm-type-module.md))._
@@ -71,7 +72,7 @@ the same session that introduced it. In `.claude/settings.json`:
 `--changed` filters the **report** to files touched on the current branch
 (`--base main` to change the comparison branch). Every rule still evaluates
 the whole project — cross-file rules need the graph, and the kernel's own
-docstring says so (`packages/core/src/diff-aware.ts:10`) — so the run costs
+docstring says so (`packages/core/src/diff-aware.ts:9`) — so the run costs
 the same as without the flag. What it buys the hook is a report scoped to the
 agent's own edits, not a faster run; for what does make a run cheaper on a
 large repository, see the large-projects note in the [CLI guide](./cli.md).

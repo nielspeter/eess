@@ -1,0 +1,52 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "presentExternalRoots",
+ "modules": [
+  "conditions/pointer-resolve"
+ ],
+ "cases": [
+  {
+   "key": "741da4ab5422",
+   "function": "presentExternalRoots",
+   "module": "conditions/pointer-resolve",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/external-root-pointers.test.ts",
+     "test": "pointers().resolve({ externalRoots }) — plan 0069 Phase 5 > presentExternalRoots reports which roots are actually available"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "reads": [
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/md/tests/fixtures/external-root/legacy",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 4096
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/md/tests/fixtures/external-root/not-cloned",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     "<EESS>/packages/md/tests/fixtures/external-root/legacy",
+     "<EESS>/packages/md/tests/fixtures/external-root/not-cloned"
+    ]
+   ],
+   "output": [
+    "<EESS>/packages/md/tests/fixtures/external-root/legacy"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

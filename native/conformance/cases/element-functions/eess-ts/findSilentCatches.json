@@ -1,0 +1,231 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "findSilentCatches",
+ "projects": {
+  "e8089101351471f5": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "function f() { try { x() } catch ({ message, code }) { console.log(message) } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {
+    "strict": false,
+    "useUnknownInCatchVariables": false
+   },
+   "memory": true
+  },
+  "c1199a1b72f7b0e1": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "function f() { try { x() } catch ([code, msg]) { return null } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {
+    "strict": false,
+    "useUnknownInCatchVariables": false
+   },
+   "memory": true
+  },
+  "d4c34e73e25f28a6": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "function f() { try { x() } catch ({ message }) { console.log(message) } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {
+    "strict": false,
+    "useUnknownInCatchVariables": false
+   },
+   "memory": true
+  },
+  "68a5cfcbe4df42b8": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "function f() { try { x() } catch ({ message }) { return null } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {
+    "strict": false,
+    "useUnknownInCatchVariables": false
+   },
+   "memory": true
+  },
+  "6dd37aa006327eb2": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "function f() { try { x() } catch ([code, msg]) { console.log(msg) } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {
+    "strict": false,
+    "useUnknownInCatchVariables": false
+   },
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "0bbe6174aff1",
+   "function": "findSilentCatches",
+   "tests": [
+    {
+     "file": "packages/ts/tests/rules/errors-silent-catch.test.ts",
+     "test": "findSilentCatches() — destructured catch bindings > passes when at least one destructured property is referenced"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:conditions/catch-analysis.ts",
+   "module": "ts:conditions/catch-analysis",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/t.ts",
+     "start": 13,
+     "end": 79,
+     "line": 1
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "e8089101351471f5"
+   ]
+  },
+  {
+   "key": "2a97f49027b9",
+   "function": "findSilentCatches",
+   "tests": [
+    {
+     "file": "packages/ts/tests/rules/errors-silent-catch.test.ts",
+     "test": "findSilentCatches() — destructured catch bindings > handles array destructured catch binding — unreferenced"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:conditions/catch-analysis.ts",
+   "module": "ts:conditions/catch-analysis",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/t.ts",
+     "start": 13,
+     "end": 64,
+     "line": 1
+    }
+   ],
+   "output": [
+    {
+     "node": {
+      "$node": "CatchClause",
+      "file": "/t.ts",
+      "start": 27,
+      "end": 62,
+      "line": 1
+     },
+     "message": "catch block binds '[code, msg]' but never references it — error is silently discarded"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "c1199a1b72f7b0e1"
+   ]
+  },
+  {
+   "key": "920df826c3c7",
+   "function": "findSilentCatches",
+   "tests": [
+    {
+     "file": "packages/ts/tests/rules/errors-silent-catch.test.ts",
+     "test": "findSilentCatches() — destructured catch bindings > passes when destructured property is referenced"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:conditions/catch-analysis.ts",
+   "module": "ts:conditions/catch-analysis",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/t.ts",
+     "start": 13,
+     "end": 73,
+     "line": 1
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "d4c34e73e25f28a6"
+   ]
+  },
+  {
+   "key": "92b403b15099",
+   "function": "findSilentCatches",
+   "tests": [
+    {
+     "file": "packages/ts/tests/rules/errors-silent-catch.test.ts",
+     "test": "findSilentCatches() — destructured catch bindings > catches destructured binding where no property is referenced"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:conditions/catch-analysis.ts",
+   "module": "ts:conditions/catch-analysis",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/t.ts",
+     "start": 13,
+     "end": 64,
+     "line": 1
+    }
+   ],
+   "output": [
+    {
+     "node": {
+      "$node": "CatchClause",
+      "file": "/t.ts",
+      "start": 27,
+      "end": 62,
+      "line": 1
+     },
+     "message": "catch block binds '{ message }' but never references it — error is silently discarded"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "68a5cfcbe4df42b8"
+   ]
+  },
+  {
+   "key": "fcb2edd61fc8",
+   "function": "findSilentCatches",
+   "tests": [
+    {
+     "file": "packages/ts/tests/rules/errors-silent-catch.test.ts",
+     "test": "findSilentCatches() — destructured catch bindings > handles array destructured catch binding — referenced"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:conditions/catch-analysis.ts",
+   "module": "ts:conditions/catch-analysis",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/t.ts",
+     "start": 13,
+     "end": 69,
+     "line": 1
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "6dd37aa006327eb2"
+   ]
+  }
+ ]
+}

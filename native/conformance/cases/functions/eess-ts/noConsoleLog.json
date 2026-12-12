@@ -1,0 +1,36 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "noConsoleLog",
+ "modules": [
+  "rules/security"
+ ],
+ "cases": [
+  {
+   "key": "bac974a1761c",
+   "function": "noConsoleLog",
+   "module": "rules/security",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/rules/security.test.ts",
+     "test": "security rules > noConsole() > describes itself by its matcher — the string baselines hash on"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not contain call to 'console.log'",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

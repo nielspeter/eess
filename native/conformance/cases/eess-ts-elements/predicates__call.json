@@ -1,0 +1,1305 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/predicates/call.test.ts",
+ "projects": {
+  "faf7d843de796463": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "app.get('/users', handler)"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "3f0a10c793b935f9": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "handleError(err)"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "86593e934c38fb2f": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "app?.get('/users', handler)"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "d2f0f1e1072f875c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "router.route.get('/path', handler)"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "74343e3f142d8bc4": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "app.getAll('/users')"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "13f9c5ec42dcc6e1": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "app.get('/api/users', handler)"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "b1b8f1437fdfa15c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "app.get('/api/users')"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "fa93e2e6fa5f94a0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "app.get(myPath, handler)"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "3d614ac29230a944": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "app.get('/api/users/123', handler)"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "f91c6f34671010c5": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "app.get(pathVariable, handler)"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "83bdaf6b55c50405": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "app.get(`/api/${version}/users`, handler)"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "f390fdbd6113",
+   "tests": [
+    "call predicates > onObject > matches calls on the specified object",
+    "call predicates > combined predicates > onObject(\"app\").withMethod(\"get\") narrows correctly"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "onObject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "app"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 26,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "faf7d843de796463",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "019104066cfc",
+   "tests": [
+    "call predicates > onObject > does not match calls on a different object"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "onObject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "router"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 26,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "faf7d843de796463",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "1748cde66d46",
+   "tests": [
+    "call predicates > onObject > does not match bare function calls (no object)"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "onObject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "handleError"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "handleError",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 16,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3f0a10c793b935f9",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "65cb9c80dc1d",
+   "tests": [
+    "call predicates > onObject > normalizes optional chaining: app?.get matches onObject(\"app\")"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "onObject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "app"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 27,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "86593e934c38fb2f",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "d60d2dbae923",
+   "tests": [
+    "call predicates > onObject > handles chained objects: router.route matches onObject(\"router.route\")"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "onObject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "router.route"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "router.route.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 34,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d2f0f1e1072f875c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "3641599b584b",
+   "tests": [
+    "call predicates > withMethod > string: matches exact method name",
+    "call predicates > combined predicates > onObject(\"app\").withMethod(\"get\") narrows correctly"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withMethod",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "get"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 26,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "faf7d843de796463",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "8fae40cea268",
+   "tests": [
+    "call predicates > withMethod > string: does not match different method name"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withMethod",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "post"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 26,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "faf7d843de796463",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "4b4132322416",
+   "tests": [
+    "call predicates > withMethod > regex: matches method name against pattern"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withMethod",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^(get|post)$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 26,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "faf7d843de796463",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "a675db95985a",
+   "tests": [
+    "call predicates > withMethod > regex: /^(get|post)$/ matches get and post, not getAll"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withMethod",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^(get|post)$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.getAll",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 20,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "74343e3f142d8bc4",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "8e1f489f3372",
+   "tests": [
+    "call predicates > withMethod > matches bare function name when no object"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withMethod",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "handleError"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "handleError",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 16,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3f0a10c793b935f9",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "415f1a1597c9",
+   "tests": [
+    "call predicates > withArgMatching > matches argument text at given index against regex"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withArgMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0,
+       "/api/"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 30,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "13f9c5ec42dcc6e1",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "eadae8eec6b1",
+   "tests": [
+    "call predicates > withArgMatching > does not match when index is out of bounds"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withArgMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       5,
+       "/api/"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 21,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b1b8f1437fdfa15c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "33e953b920d9",
+   "tests": [
+    "call predicates > withArgMatching > matches string literal arguments"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withArgMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0,
+       "'/users'"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 26,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "faf7d843de796463",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "d8d3e53a6121",
+   "tests": [
+    "call predicates > withArgMatching > matches variable reference arguments"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withArgMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0,
+       "myPath"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 24,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "fa93e2e6fa5f94a0",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "8d3e281eef33",
+   "tests": [
+    "call predicates > withStringArg > matches string literal at given index against glob",
+    "call predicates > combined predicates > triple filter: onObject + withMethod + withStringArg"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withStringArg",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0,
+       "/api/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 30,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "13f9c5ec42dcc6e1",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "33a04b977f45",
+   "tests": [
+    "call predicates > withStringArg > glob \"/api/users/**\" matches \"/api/users/123\""
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withStringArg",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0,
+       "/api/users/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 34,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3d614ac29230a944",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "270103f12bc2",
+   "tests": [
+    "call predicates > withStringArg > does not match non-string-literal arguments"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withStringArg",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0,
+       "/api/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 30,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f91c6f34671010c5",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "54649db9dae9",
+   "tests": [
+    "call predicates > withStringArg > does not match when index is out of bounds"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withStringArg",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       5,
+       "/api/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 21,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b1b8f1437fdfa15c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "6f8939fa6b03",
+   "tests": [
+    "call predicates > withStringArg > does not match template literals with substitutions"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withStringArg",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       0,
+       "/api/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 41,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "83bdaf6b55c50405",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "8e53222550bd",
+   "tests": [
+    "call predicates > combined predicates > triple filter: onObject + withMethod + withStringArg"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "onObject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "app"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 30,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "13f9c5ec42dcc6e1",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "367a752e131f",
+   "tests": [
+    "call predicates > combined predicates > triple filter: onObject + withMethod + withStringArg"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "withMethod",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "get"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "call",
+     "name": "app.get",
+     "line": 1,
+     "node": {
+      "kind": "CallExpression",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 30,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "13f9c5ec42dcc6e1",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  }
+ ]
+}

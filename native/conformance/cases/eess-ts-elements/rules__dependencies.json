@@ -1,0 +1,457 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/dependencies.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "3e16dbfd0042",
+   "tests": [
+    "dependency rules > onlyDependOn() > passes when all imports match allowed globs"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "onlyDependOn",
+      "from": "@nielspeter/eess-ts/rules/dependencies",
+      "args": [
+       "**/domain/**",
+       "**/shared/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+      "start": 0,
+      "end": 1172,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "d4f84ca94f26",
+   "tests": [
+    "dependency rules > onlyDependOn() > fails when imports do not match allowed globs"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "onlyDependOn",
+      "from": "@nielspeter/eess-ts/rules/dependencies",
+      "args": [
+       "**/domain/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts",
+      "start": 0,
+      "end": 175,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "leaky-domain.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "leaky-domain.ts imports \"<EESS>/packages/ts/tests/fixtures/modules/src/infra/database.ts\" which does not match any of [**/domain/**]",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "a6ffe946d458",
+   "tests": [
+    "dependency rules > mustNotDependOn() > passes when no imports match forbidden globs"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "mustNotDependOn",
+      "from": "@nielspeter/eess-ts/rules/dependencies",
+      "args": [
+       "**/infra/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+      "start": 0,
+      "end": 1172,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "f6e2c64fa48f",
+   "tests": [
+    "dependency rules > mustNotDependOn() > fails when imports match forbidden globs"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "mustNotDependOn",
+      "from": "@nielspeter/eess-ts/rules/dependencies",
+      "args": [
+       "**/infra/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts",
+      "start": 0,
+      "end": 175,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "leaky-domain.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "leaky-domain.ts imports \"<EESS>/packages/ts/tests/fixtures/modules/src/infra/database.ts\" which matches forbidden [**/infra/**]",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "aad95eb37172",
+   "tests": [
+    "dependency rules > typeOnlyFrom() > passes when matching imports are type-only"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeOnlyFrom",
+      "from": "@nielspeter/eess-ts/rules/dependencies",
+      "args": [
+       "**/domain/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+      "start": 0,
+      "end": 1172,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "f35b745b6f5d",
+   "tests": [
+    "dependency rules > typeOnlyFrom() > fails when matching imports are not type-only",
+    "dependency rules > typeOnlyFrom() > ignores imports from non-matching paths"
+   ],
+   "executions": 2,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeOnlyFrom",
+      "from": "@nielspeter/eess-ts/rules/dependencies",
+      "args": [
+       "**/domain/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/non-type-import.ts",
+      "start": 0,
+      "end": 149,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "non-type-import.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/bad/non-type-import.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "non-type-import.ts has a value import from \"<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts\" which should be a type-only import",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "c7cfd5d60b10",
+   "tests": [
+    "dependency rules > typeOnlyFrom() > passes for module with no imports"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "typeOnlyFrom",
+      "from": "@nielspeter/eess-ts/rules/dependencies",
+      "args": [
+       "**/anything/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+      "start": 0,
+      "end": 41,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  }
+ ]
+}

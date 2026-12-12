@@ -2,13 +2,13 @@
 
 The `crossLayer()` entry point checks consistency between layers of your application. Use it to verify that every route has a matching schema, every schema has a matching SDK method, or any other pairwise relationship between file groups.
 
-> **Deprecated:** `crossLayer()` still works, but is superseded. There are two
-> successors and which you want depends on where your two sides come from:
+> **Which to use:** `crossLayer()` pairs layers by any `.mapping(fn)`. For most pairings
+> another API fits better, and which one depends on where your two sides come from:
 >
 > - **[`crossProject(p)`](./cross-project.md)** — from `@nielspeter/eess-ts`, for two
 >   sides within one TypeScript project, and it reads in the same vocabulary:
->   `crossProject(p).side(…).side(…)`. It supersedes `crossLayer()` **for pairings
->   that are key equality**, which is most of them — but not all, and it is a
+>   `crossProject(p).side(…).side(…)`. Use it **for pairings that are key equality**,
+>   which is most of them — but not all, and moving a rule to it is a
 >   **rewrite rather than a rename**. See
 >   [Migrating from `crossLayer`](./cross-project.md#migrating-from-crosslayer) for
 >   the precondition, the mapping table, and what `crossProject` cannot express
@@ -21,8 +21,11 @@ The `crossLayer()` entry point checks consistency between layers of your applica
 > The eess-ts primitive was called `correspondence` until PR #72, which is how one
 > word came to name two incompatible APIs in one family — `eess-md` re-exports the
 > kernel's, `docs/markdown.md` teaches it, and an adopter importing both dialects
-> got a collision. It is `crossProject` now, matching the `crossLayer` vocabulary
-> it supersedes. This page documents `crossLayer()` for existing users.
+> got a collision. It is `crossProject` now, matching the `crossLayer` vocabulary.
+>
+> Use `crossLayer()` for what `crossProject` cannot express: a mapping that is
+> not key equality, `satisfyPairCondition`, or 3+ layers in one rule. This page
+> documents `crossLayer()`.
 
 ## What It Solves
 
@@ -36,7 +39,7 @@ When someone adds a new route but forgets the schema, the API documentation sile
 
 ## Basic Usage
 
-<!-- eess-docs-code-skip: documents the deprecated-but-supported crossLayer() API on purpose (see the callout above) -->
+<!-- eess-docs-code-skip: the crossLayer() examples below are fragments over a project the page does not declare -->
 
 ```typescript
 import { project, crossLayer, haveMatchingCounterpart } from '@nielspeter/eess-ts'

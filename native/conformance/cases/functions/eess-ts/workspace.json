@@ -1,0 +1,267 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "workspace",
+ "modules": [
+  "core/project"
+ ],
+ "cases": [
+  {
+   "key": "1a4384e08be4",
+   "function": "workspace",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a NESTED package resolves against its own root, not the outer one"
+    }
+   ],
+   "calls": 1,
+   "tooLarge": 4434538
+  },
+  {
+   "key": "518604abddff",
+   "function": "workspace",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > returns the same instance regardless of tsconfig order"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "<EESS>/packages/ts/tests/fixtures/workspace/packages/app/tsconfig.json",
+     "<EESS>/packages/ts/tests/fixtures/workspace/packages/shared/tsconfig.json"
+    ]
+   ],
+   "output": {
+    "tsConfigPath": "<EESS>/packages/ts/tests/fixtures/workspace/packages/app/tsconfig.json",
+    "_project": {
+     "$notData": "instance of Project"
+    },
+    "getSourceFiles": {
+     "$notData": "function",
+     "source": "getSourceFiles() {\n\t\t\treturn tsMorphProject.getSourceFiles();\n\t\t}"
+    },
+    "getCompilerOptions": {
+     "$notData": "function",
+     "source": "getCompilerOptions() {\n\t\t\treturn tsMorphProject.getCompilerOptions();\n\t\t}"
+    }
+   },
+   "outputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "574707ecd854",
+   "function": "workspace",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > error handling > throws for empty paths array"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    []
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "workspace() requires at least one tsconfig path.\nExample: workspace([\"apps/web/tsconfig.json\", \"packages/shared/tsconfig.json\"])",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "workspace"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "676b4ff4e291",
+   "function": "workspace",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > error handling > throws for a mix of valid and invalid paths"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/does/not/exist/tsconfig.json",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     "<EESS>/packages/ts/tests/fixtures/workspace/packages/shared/tsconfig.json",
+     "/does/not/exist/tsconfig.json"
+    ]
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "tsconfig not found: /does/not/exist/tsconfig.json\nProvide valid paths to tsconfig.json files in the workspace() call.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "workspace"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "79b70475edd6",
+   "function": "workspace",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > error handling > throws for a non-existent tsconfig"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/does/not/exist/tsconfig.json",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     "/does/not/exist/tsconfig.json"
+    ]
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "tsconfig not found: /does/not/exist/tsconfig.json\nProvide valid paths to tsconfig.json files in the workspace() call.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "workspace"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a5272eae65ab",
+   "function": "workspace",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a file outside every registered root of a real workspace() is unresolved, not silently the tie-break winner"
+    }
+   ],
+   "calls": 1,
+   "tooLarge": 4494448
+  },
+  {
+   "key": "bf397b064f8c",
+   "function": "workspace",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > returns the same instance for the same set of tsconfigs"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     "<EESS>/packages/ts/tests/fixtures/workspace/packages/shared/tsconfig.json",
+     "<EESS>/packages/ts/tests/fixtures/workspace/packages/app/tsconfig.json"
+    ]
+   ],
+   "output": {
+    "tsConfigPath": "<EESS>/packages/ts/tests/fixtures/workspace/packages/app/tsconfig.json",
+    "_project": {
+     "$notData": "instance of Project"
+    },
+    "getSourceFiles": {
+     "$notData": "function",
+     "source": "getSourceFiles() {\n\t\t\treturn tsMorphProject.getSourceFiles();\n\t\t}"
+    },
+    "getCompilerOptions": {
+     "$notData": "function",
+     "source": "getCompilerOptions() {\n\t\t\treturn tsMorphProject.getCompilerOptions();\n\t\t}"
+    }
+   },
+   "outputNotData": [
+    "instance of Project",
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cbca5935be0c",
+   "function": "workspace",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > CONTROL: a single-tsconfig project registers exactly one root"
+    }
+   ],
+   "calls": 1,
+   "tooLarge": 4489886
+  },
+  {
+   "key": "e85d95407c40",
+   "function": "workspace",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > loads source files from all tsconfigs"
+    },
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > sets tsConfigPath to the alphabetically first tsconfig"
+    },
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > returns the same instance for the same set of tsconfigs"
+    },
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > returns the same instance regardless of tsconfig order"
+    },
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > returns a fresh instance after cache reset"
+    }
+   ],
+   "calls": 6,
+   "tooLarge": 4491069
+  }
+ ]
+}

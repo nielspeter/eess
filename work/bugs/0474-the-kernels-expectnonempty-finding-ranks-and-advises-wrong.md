@@ -10,7 +10,12 @@
 
 ## Symptom
 
-The kernel's `zeroExaminedFinding` (`packages/core/src/terminal-builder.ts:309-326`) has two problems.
+At the native cutover `zeroExaminedFinding` is eess-kernel-native
+(`crates/eess-kernel-native/src/vacuity.rs`, `unmet_expect_non_empty_violation` about line 59, and
+its ranking), which keeps stock 8595143's order and wording; terminal-builder.ts (lines 309-326) is
+gone.
+
+The kernel's `zeroExaminedFinding` (`packages/core/src/terminal-builder.ts` lines 309-326 at 8595143) has two problems.
 
 **It ranks the unmet `.expectNonEmpty()` above the dead-glob diagnosis.** A glob typo is therefore
 reported as an unmet declaration, not as the glob that matched nothing.

@@ -1,0 +1,52 @@
+{
+ "schema": "eess-ts-undecided-host/1",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "files": {
+  "tsconfig.json": "{ \"include\": [\"src\"] }\n",
+  "src/x.ts": "export class X {}\nexport function fx() { return run(1) }\n",
+  "src/y.ts": "export class Y {}\nexport function fy() { return run(2) }\n"
+ },
+ "cause": {
+  "file": "x.ts",
+  "line": 1,
+  "element": "X",
+  "message": "its type is not read"
+ },
+ "cases": [
+  {
+   "head": "modules",
+   "threw": {
+    "name": "ArchConfigError",
+    "subject": "an eess-ts rule",
+    "message": "an eess-ts rule cannot answer: a predicate cannot judge a subject, and an eess-ts rule hands back no findings to report it. X: its type is not read. Fix the cause, or use a predicate that can judge every subject: eess-ts rules refuse an undecided subject rather than report it (ADR-021)."
+   }
+  },
+  {
+   "head": "classes",
+   "threw": {
+    "name": "ArchConfigError",
+    "subject": "an eess-ts rule",
+    "message": "an eess-ts rule cannot answer: a predicate cannot judge a subject, and an eess-ts rule hands back no findings to report it. X: its type is not read. Fix the cause, or use a predicate that can judge every subject: eess-ts rules refuse an undecided subject rather than report it (ADR-021)."
+   }
+  },
+  {
+   "head": "functions",
+   "threw": {
+    "name": "ArchConfigError",
+    "subject": "an eess-ts rule",
+    "message": "an eess-ts rule cannot answer: a predicate cannot judge a subject, and an eess-ts rule hands back no findings to report it. X: its type is not read. Fix the cause, or use a predicate that can judge every subject: eess-ts rules refuse an undecided subject rather than report it (ADR-021)."
+   }
+  },
+  {
+   "head": "calls",
+   "threw": {
+    "name": "ArchConfigError",
+    "subject": "an eess-ts rule",
+    "message": "an eess-ts rule cannot answer: a predicate cannot judge a subject, and an eess-ts rule hands back no findings to report it. X: its type is not read. Fix the cause, or use a predicate that can judge every subject: eess-ts rules refuse an undecided subject rather than report it (ADR-021)."
+   }
+  }
+ ]
+}

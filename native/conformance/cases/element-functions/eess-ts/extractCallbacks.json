@@ -1,0 +1,2185 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "extractCallbacks",
+ "projects": {
+  "605e6f770854e005": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n      app.get('/test', (req, res) => { res.send('ok') })\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "ba40c01ef93ca332": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.post('/multi', {\n          preHandler: (req: unknown) => { authenticate(req) },\n          handler: (req: unknown) => { validateInput(req) },\n        })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "3c6d72f8dea3ec95": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', function(req, res) { res.send('hello') })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "dff53aeb153dd079": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+  },
+  "6f0b73a45c5f98ea": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', {})\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "a5ddf452c633c42b": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', (req, res) => { res.send('ok') })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "042f2171605f8383": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', async function(req, res) { await fetch('/api') })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "9f39ab7198e3bc68": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n      app.get('/positional', function ownName(req: unknown) { validateInput(req) })\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "daf01f0807d8ba41": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n      app.post('/named', {\n        handler: function legacyName(req: unknown) { validateInput(req) },\n      })\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "2a63f32cf3b9cc94": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n      app.post('/orders', async (req, res) => {\n        await createOrder(req.body)\n      })\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "b57e7a304d087cc7": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', { async handler(req, res) { await fetch('/api') } })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "b573039a735ce83e": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n      app.get('/users', (req, res) => {\n        res.json([])\n      })\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "b9f436c659031371": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.post('/admin', {\n          hooks: {\n            onRequest: (req: unknown) => { authenticate(req) },\n          },\n          handler: async (req: unknown) => { validateInput(req) },\n        })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "f9209777be855391": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n      app.get('/users', authenticate, (req, res) => { res.json([]) })\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "1f8f5d83061cc402": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', { handler(a, b) { return a } })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "cb960b9d905dfce0": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n      app.get('/users', async (req, res) => {\n        const data = normalizePagination(req.query)\n        res.json(data)\n      })\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "f8f3cc11daa20c97": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', { handler(req, res) { res.send('ok') } })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "591886859ccccb2b": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', (x: number) => x + 1)\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "78eae1b8536cf7a3": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', function handler(req, res) { res.send('ok') })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "767d24cd5e2c5d49": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/health', {\n          handler(req: unknown) { return { status: 'ok' } },\n        })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "8596029825897363": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', { handler(req, res) { res.send('world') } })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "601af74bdc44ef2e": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.post('/users', {\n          handler: async (req: unknown) => { validateInput(req) },\n        })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "aadb6dd82701cce6": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', function(a, b, c) { return a })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "219f4cf627389e80": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', { compute(x: number) { return x * 2 } })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "55a1ed332a9881df": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/mixed', {}, (req: unknown) => { return 'ok' })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "82c91cb1234f95e2": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n      console.log('hello', 42, true)\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "94b9545a1a66b7d8": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.post('/orders', {\n          handler: function(req: unknown) { return req },\n        })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "4e48ee3808921603": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.post('/deep', {\n          schema: {\n            response: {\n              200: {\n                default: () => ({ status: 'ok' }),\n              },\n            },\n          },\n          handler: async (req: unknown) => { validateInput(req) },\n        })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "94de3eb20e7d6332": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n      app.get('/users', (req, res, next) => { next() }, (req, res) => {\n        res.json([])\n      })\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "8d7013700a6b8e61": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n      app.get('/items', function handler(req, res) {\n        res.json([])\n      })\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "f511969031092051": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.post('/items', {\n          schema: { type: 'object', properties: { name: { type: 'string' } } },\n          handler: (req: unknown) => req,\n        })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "4552fc8466038f3b": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        doSomething()\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "443b7683bbad74bf": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', function(x: number) { return x + 1 })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "2ed5d71e75f74455": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        const x = 1\n        app.get('/test', { x })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "14ce14b30cb684ba": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', { myHandler(req, res) { res.send('ok') } })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "5d225d9ce31b0656": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "\n        app.get('/test', function(req, res) { res.send('ok') })\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "02147d0e4446",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > anonymous arrow callbacks have getName() returning undefined"
+    },
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > callbacks are never exported"
+    },
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > callSite reference points back to original call expression"
+    }
+   ],
+   "calls": 3,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 7,
+     "end": 57,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 57,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "605e6f770854e005"
+   ]
+  },
+  {
+   "key": "15f132ff31d4",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > object literal callback extraction (plan 0039) > extracts multiple function properties from same object"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 164,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "preHandler",
+       "line": 3,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 164,
+      "line": 2
+     },
+     "argIndex": 1
+    },
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 4,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 164,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "ba40c01ef93ca332"
+   ]
+  },
+  {
+   "key": "1f3cb8e61b1e",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — function expressions > getBody returns the function body"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 67,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 67,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "3c6d72f8dea3ec95"
+   ]
+  },
+  {
+   "key": "1fe44ade3ba3",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "extractCallbacks — arrow functions and function expressions > extracts arrow function callbacks from app.get()"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 700,
+     "end": 865,
+     "line": 19
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 19,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+      "start": 700,
+      "end": 865,
+      "line": 19
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "dff53aeb153dd079"
+   ]
+  },
+  {
+   "key": "28e7a4dd9a48",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > edge cases — object literal extraction > handles empty object literal argument"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 29,
+     "line": 2
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "6f0b73a45c5f98ea"
+   ]
+  },
+  {
+   "key": "312aa024f32f",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — arrow functions > getSourceFile returns the source file containing the arrow"
+    },
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — arrow functions > getStartLineNumber returns a positive line number"
+    },
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — arrow functions > getScope always returns public for callbacks"
+    },
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — arrow functions > getNode returns the arrow function node"
+    }
+   ],
+   "calls": 4,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 59,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 59,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a5ddf452c633c42b"
+   ]
+  },
+  {
+   "key": "34e51f022aae",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — function expressions > isAsync detects async function expressions"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 75,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": true,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 75,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "042f2171605f8383"
+   ]
+  },
+  {
+   "key": "3a8a3343e962",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "extractCallbacks — arrow functions and function expressions > extracts function expression callback from router.post()"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 602,
+     "end": 758,
+     "line": 23
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 23,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+      "start": 602,
+      "end": 758,
+      "line": 23
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "dff53aeb153dd079"
+   ]
+  },
+  {
+   "key": "3d623f9901a7",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "a NAMED function expression: the property key wins (plan 0082, second arm) > CONTROL: a named function expression NOT on a property keeps its own name"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 7,
+     "end": 84,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "ownName",
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 84,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "9f39ab7198e3bc68"
+   ]
+  },
+  {
+   "key": "3dde78d982f3",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "a NAMED function expression: the property key wins (plan 0082, second arm) > reports the property name, not the function expression's own identifier"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 7,
+     "end": 111,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 3,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 111,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "daf01f0807d8ba41"
+   ]
+  },
+  {
+   "key": "4314ec5a752b",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > extracts async arrow function callbacks"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 7,
+     "end": 93,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": true,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 93,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "2a63f32cf3b9cc94"
+   ]
+  },
+  {
+   "key": "48965ba54552",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — method declarations > isAsync detects async methods"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 78,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 2,
+       "async": true,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 78,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "b57e7a304d087cc7"
+   ]
+  },
+  {
+   "key": "50117e2db02d",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > extracts arrow function callbacks"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 7,
+     "end": 70,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 70,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "b573039a735ce83e"
+   ]
+  },
+  {
+   "key": "5536743c4ac4",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "extractCallbacks — arrow functions and function expressions > non-function arguments are not extracted as callbacks"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1207,
+     "end": 1222,
+     "line": 38
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "dff53aeb153dd079"
+   ]
+  },
+  {
+   "key": "55589b4ee1ee",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > object literal callback extraction (plan 0039) > extracts nested callbacks (2 levels deep)"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 203,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "hooks.onRequest",
+       "line": 4,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 203,
+      "line": 2
+     },
+     "argIndex": 1
+    },
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 6,
+       "async": true,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 203,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "b9f436c659031371"
+   ]
+  },
+  {
+   "key": "620cf59240bf",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ignores non-function arguments"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 7,
+     "end": 70,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 70,
+      "line": 2
+     },
+     "argIndex": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f9209777be855391"
+   ]
+  },
+  {
+   "key": "663d2ef06278",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — method declarations > getParameters returns parameters list"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 57,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 57,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "1f8f5d83061cc402"
+   ]
+  },
+  {
+   "key": "70856aca10f7",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > extracts body for body analysis"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 7,
+     "end": 130,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": true,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 130,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "cb960b9d905dfce0"
+   ]
+  },
+  {
+   "key": "7e068f971e4e",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — method declarations > getSourceFile returns the source file"
+    },
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — method declarations > getStartLineNumber returns a positive line number"
+    },
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — method declarations > getScope always returns public"
+    },
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — method declarations > getNode returns the method declaration node"
+    },
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — method declarations > isExported returns false for method declaration callbacks"
+    }
+   ],
+   "calls": 5,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 67,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 67,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f8f3cc11daa20c97"
+   ]
+  },
+  {
+   "key": "8682c9614775",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — arrow functions > getReturnType returns the return type of the arrow"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 47,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 47,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "591886859ccccb2b"
+   ]
+  },
+  {
+   "key": "8725f3750265",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — function expressions > getSourceFile returns the source file"
+    },
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — function expressions > getNode returns the function expression node"
+    },
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — function expressions > isExported returns false for function expression callbacks"
+    }
+   ],
+   "calls": 3,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 72,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 72,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "78eae1b8536cf7a3"
+   ]
+  },
+  {
+   "key": "8787769025b4",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > object literal callback extraction (plan 0039) > extracts method shorthand from object literal"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 101,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 3,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 101,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "767d24cd5e2c5d49"
+   ]
+  },
+  {
+   "key": "8e7dd8db4387",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — method declarations > getBody returns the method body"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 70,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 70,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "8596029825897363"
+   ]
+  },
+  {
+   "key": "8edbac08af02",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > object literal callback extraction (plan 0039) > extracts arrow function from object property"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 107,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 3,
+       "async": true,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 107,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "601af74bdc44ef2e"
+   ]
+  },
+  {
+   "key": "92c17ce16071",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "extractCallbacks — arrow functions and function expressions > non-function arguments are not extracted as callbacks"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1223,
+     "end": 1249,
+     "line": 39
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "dff53aeb153dd079"
+   ]
+  },
+  {
+   "key": "975ef8e024ea",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — function expressions > getParameters returns parameters list"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 57,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 57,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "aadb6dd82701cce6"
+   ]
+  },
+  {
+   "key": "9d524b564506",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — method declarations > getReturnType returns the return type"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 66,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "compute",
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 66,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "219f4cf627389e80"
+   ]
+  },
+  {
+   "key": "a319b78c9832",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > object literal callback extraction (plan 0039) > direct inline callbacks still work alongside object extraction"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 65,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 65,
+      "line": 2
+     },
+     "argIndex": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "55a1ed332a9881df"
+   ]
+  },
+  {
+   "key": "a6fd09973dd4",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > returns empty array for calls with no function arguments"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 7,
+     "end": 37,
+     "line": 2
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "82c91cb1234f95e2"
+   ]
+  },
+  {
+   "key": "a980b09bef0a",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > object literal callback extraction (plan 0039) > extracts function expression from object property"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 99,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 3,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 99,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "94b9545a1a66b7d8"
+   ]
+  },
+  {
+   "key": "c4551e36796d",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > object literal callback extraction (plan 0039) > respects depth limit (MAX_OBJECT_DEPTH = 3)"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 267,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 10,
+       "async": true,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 267,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "4e48ee3808921603"
+   ]
+  },
+  {
+   "key": "c52f63baf583",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > extracts multiple callbacks from a single call"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 7,
+     "end": 102,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 102,
+      "line": 2
+     },
+     "argIndex": 1
+    },
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 102,
+      "line": 2
+     },
+     "argIndex": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "94de3eb20e7d6332"
+   ]
+  },
+  {
+   "key": "cada3a367ba9",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > extracts function expression callbacks"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 7,
+     "end": 83,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 7,
+      "end": 83,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "8d7013700a6b8e61"
+   ]
+  },
+  {
+   "key": "d0c3fa61167b",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > object literal callback extraction (plan 0039) > ignores non-function properties"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 162,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "handler",
+       "line": 4,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 162,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f511969031092051"
+   ]
+  },
+  {
+   "key": "d6905dba4cff",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > edge cases — object literal extraction > handles call with no arguments"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 22,
+     "line": 2
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "4552fc8466038f3b"
+   ]
+  },
+  {
+   "key": "d80145548ca3",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — function expressions > getReturnType returns the return type"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 63,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 63,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "443b7683bbad74bf"
+   ]
+  },
+  {
+   "key": "daa7697a479a",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > edge cases — object literal extraction > skips property assignments with no initializer"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 29,
+     "end": 52,
+     "line": 3
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "2ed5d71e75f74455"
+   ]
+  },
+  {
+   "key": "e69fbe778eac",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — method declarations > getName returns the method name"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 69,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": "myHandler",
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 69,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "14ce14b30cb684ba"
+   ]
+  },
+  {
+   "key": "fb781c7d7ce5",
+   "function": "extractCallbacks",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — function expressions > getStartLineNumber returns a positive line number"
+    },
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — function expressions > getScope always returns public"
+    },
+    {
+     "file": "packages/ts/tests/helpers/callback-extractor.test.ts",
+     "test": "extractCallbacks > ArchFunction wrapper methods — function expressions > getName returns undefined for anonymous function expressions"
+    }
+   ],
+   "calls": 3,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:helpers/callback-extractor",
+   "args": [
+    {
+     "$node": "CallExpression",
+     "file": "/test.ts",
+     "start": 9,
+     "end": 64,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "fn": {
+      "$function": {
+       "name": {
+        "$undefined": true
+       },
+       "line": 2,
+       "async": false,
+       "exported": false
+      }
+     },
+     "callSite": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 9,
+      "end": 64,
+      "line": 2
+     },
+     "argIndex": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "5d225d9ce31b0656"
+   ]
+  }
+ ]
+}

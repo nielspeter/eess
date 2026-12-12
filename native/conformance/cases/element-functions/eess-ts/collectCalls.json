@@ -1,0 +1,303 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "collectCalls",
+ "projects": {
+  "dff53aeb153dd079": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+  }
+ },
+ "cases": [
+  {
+   "key": "28fb1e50e3e3",
+   "function": "collectCalls",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "extractCallbacks — arrow functions and function expressions > extracts arrow function callbacks from app.get()"
+    },
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "extractCallbacks — arrow functions and function expressions > non-function arguments are not extracted as callbacks"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:models/arch-call.ts",
+   "module": "ts:models/arch-call",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 37,
+     "end": 1250,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 700,
+     "end": 865,
+     "line": 19,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 769,
+     "end": 790,
+     "line": 20,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 793,
+     "end": 817,
+     "line": 21,
+     "name": "normalizePagination",
+     "method": "normalizePagination"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 833,
+     "end": 845,
+     "line": 22,
+     "name": "fetchUsers",
+     "method": "fetchUsers"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 848,
+     "end": 862,
+     "line": 23,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 867,
+     "end": 1055,
+     "line": 26,
+     "name": "app.post",
+     "object": "app",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1015,
+     "end": 1035,
+     "line": 28,
+     "name": "createUser",
+     "method": "createUser"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1038,
+     "end": 1052,
+     "line": 29,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1057,
+     "end": 1205,
+     "line": 32,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1135,
+     "end": 1152,
+     "line": 33,
+     "name": "authenticate",
+     "method": "authenticate"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1155,
+     "end": 1176,
+     "line": 34,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1179,
+     "end": 1202,
+     "line": 35,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1188,
+     "end": 1201,
+     "line": 35,
+     "name": "getSettings",
+     "method": "getSettings"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1207,
+     "end": 1222,
+     "line": 38,
+     "name": "app.use",
+     "object": "app",
+     "method": "use"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1215,
+     "end": 1221,
+     "line": 38,
+     "name": "cors",
+     "method": "cors"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1223,
+     "end": 1249,
+     "line": 39,
+     "name": "app.use",
+     "object": "app",
+     "method": "use"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "dff53aeb153dd079"
+   ]
+  },
+  {
+   "key": "7b784e59bc29",
+   "function": "collectCalls",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/coverage-gaps.test.ts",
+     "test": "extractCallbacks — arrow functions and function expressions > extracts function expression callback from router.post()"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/arch-call.ts",
+   "module": "ts:models/arch-call",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 50,
+     "end": 759,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 374,
+     "end": 568,
+     "line": 11,
+     "name": "router.get",
+     "object": "router",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 460,
+     "end": 466,
+     "line": 14,
+     "name": "next",
+     "method": "next"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 523,
+     "end": 544,
+     "line": 17,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 549,
+     "end": 561,
+     "line": 18,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 602,
+     "end": 758,
+     "line": 23,
+     "name": "router.post",
+     "object": "router",
+     "method": "post"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 688,
+     "end": 706,
+     "line": 24,
+     "name": "validateInput",
+     "method": "validateInput"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 709,
+     "end": 730,
+     "line": 25,
+     "name": "handleError",
+     "method": "handleError"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-callbacks.ts",
+     "start": 733,
+     "end": 755,
+     "line": 26,
+     "name": "res.json",
+     "object": "res",
+     "method": "json"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "dff53aeb153dd079"
+   ]
+  }
+ ]
+}

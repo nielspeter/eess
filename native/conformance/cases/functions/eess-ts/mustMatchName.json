@@ -1,0 +1,41 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "mustMatchName",
+ "modules": [
+  "rules/naming"
+ ],
+ "cases": [
+  {
+   "key": "d39387f37fd2",
+   "function": "mustMatchName",
+   "module": "rules/naming",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/rules/naming.test.ts",
+     "test": "naming rules > mustMatchName() > has correct description"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$regex": "Controller$",
+     "flags": ""
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "have name matching /Controller$/",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

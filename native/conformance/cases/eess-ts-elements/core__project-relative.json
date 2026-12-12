@@ -1,0 +1,61 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/project-relative.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "fb90212c615d",
+   "tests": [
+    "project-relative root registry (plan 0148 Phase 1) > a plain project() (not workspace()) resolves a project-relative glob via ts-morph's own configFilePath"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFolder",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "src/api/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts",
+      "start": 0,
+      "end": 26,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json"
+     ],
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  }
+ ]
+}

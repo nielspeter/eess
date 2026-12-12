@@ -1,0 +1,2785 @@
+/**
+ * The ts-morph-shaped view a hand-written function receives when the native engine judges its rule
+ * (finding 4282, decision record 4340). The engine hands over each file it names once per handle:
+ * ts-morph's `getDescendants()` walk rebuilt natively (kind, spans, parent, the node that walks it),
+ * each node's role in its parent (`expression`, `arguments`, `name`, …) and each literal's cooked
+ * text. A node here answers from that; what needs types (`getType()`, `getSymbol()`,
+ * `getBaseClass()`, `getReturnType()`) is asked of TypeScript's own checker, built for the rule's
+ * tsconfig on the first such read of a handle (`native-checker.ts`, decision 4344).
+ *
+ * What it does not answer it refuses by name ({@link EessViewError}): a method that needs the type
+ * checker, an accessor asked of a kind whose roles the engine does not read, a method this view
+ * does not have. Never a guess. A refusal declines the rule even when the adopter's function catches
+ * it ({@link refusals}): a caught refusal must not become a verdict.
+ *
+ * The file data stays for the handle it was sent to; a node's object lives for one callback only
+ * ({@link Views.release}), so identity (`a.getParent() === b.getParent()`) holds within a call.
+ */
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import type * as tsMorph from 'ts-morph'
+import { loadedTsMorph } from './ts-morph-lazy.js'
+import type { ts } from 'ts-morph'
+import type { Checker, SymbolView, TypeView } from './native-checker.js'
+import { isRecord, nativeAskRead } from '@nielspeter/eess/internal'
+import {
+  callMethod,
+  member,
+  refusing,
+  InvalidOperationError,
+  ArgumentOutOfRangeError,
+} from './native-read.js'
+
+/**
+ * The kind numbers `getKind()` answers: the adopter's own ts-morph's `SyntaxKind`, which its guards
+ * compare with (`Node.isCallExpression(n)`), resolved from the working directory the process had
+ * when this module loaded, as its code would resolve it; eess-ts's own where the adopter has none.
+ * Resolved on the first view, not when eess-ts is imported: resolving it costs a process that makes
+ * no view some 20 ms (finding 5161, every entry `check:bun-load` imports).
+ */
+const LOADED_IN = process.cwd()
+let kindsTable: Record<string, number | string | undefined> | undefined
+function kinds(): Record<string, number | string | undefined> {
+  kindsTable ??= (() => {
+    try {
+      const theirs = member(
+        createRequire(join(LOADED_IN, 'package.json'))('ts-morph'),
+        'SyntaxKind',
+      )
+      if (isRecord(theirs)) return kindTable(theirs)
+    } catch (error) {
+      void error // deliberate: no ts-morph of the adopter's, so eess-ts's own
+    }
+    return kindTable(loadedTsMorph().SyntaxKind)
+  })()
+  return kindsTable
+}
+/** An enum of kinds (`SyntaxKind`) as the table it is at run time: each name's number, each number's name. */
+function kindTable(kinds: object): Record<string, number | string | undefined> {
+  return Object.fromEntries(
+    Object.entries(kinds).filter(
+      (e): e is [string, number | string] => typeof e[1] === 'number' || typeof e[1] === 'string',
+    ),
+  )
+}
+const kindNamed = (kind: number): string => {
+  const name = kinds()[kind]
+  return typeof name === 'string' ? name : String(kind)
+}
+
+/** A kind's name as ts-morph's `getKindName()` gives it: the enum's name for it that is no `First…`/`Last…` alias. */
+export function kindNameOf(kind: number): string | undefined {
+  for (const [name, value] of Object.entries(kinds()))
+    if (value === kind && !/^(First|Last)/.test(name)) return name
+  return undefined
+}
+
+/** How many refusals were thrown in this process: a call that made one is declined, caught or not. */
+export let refusals = 0
+
+export class EessViewError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'EessViewError'
+    refusals++
+  }
+}
+
+interface FileData {
+  path: string
+  text: string
+  kinds: string[]
+  k: number[]
+  pos: number[]
+  start: number[]
+  end: number[]
+  parent: number[]
+  walk: number[]
+  roles: string[]
+  role: number[]
+  covered: Record<string, string[]>
+  lit: Record<string, string | null>
+}
+
+/**
+ * Whether `v` is a file's view as the engine sends it (`eess-plan-1.schema.json`'s `eess-ts-file`):
+ * its path and text, and its lists. The lists' members are the schema's, as the engine writes them,
+ * and are not each read here: a view is read by index where it is used.
+ */
+function isFileData(v: unknown): v is FileData {
+  if (!isRecord(v) || typeof v['path'] !== 'string' || typeof v['text'] !== 'string') return false
+  const lists = ['kinds', 'k', 'pos', 'start', 'end', 'parent', 'walk', 'roles', 'role']
+  return lists.every((k) => Array.isArray(v[k])) && isRecord(v['covered']) && isRecord(v['lit'])
+}
+
+/** The files of an engine's answer (`files`), each a view as it is sent; anything else is left out. */
+export function filesOf(v: unknown): FileData[] {
+  return Array.isArray(v) ? v.filter(isFileData) : []
+}
+
+/** The project a call names (`project`), read: what {@link ProjectData} allows, else `null`. */
+export function projectDataOf(v: unknown): ProjectData {
+  if (v === undefined) return undefined
+  if (!isRecord(v)) return null
+  const { tsconfig, tsconfigs, held } = v
+  if (typeof tsconfig === 'string') return { tsconfig }
+  if (Array.isArray(tsconfigs))
+    return { tsconfigs: tsconfigs.filter((c): c is string => typeof c === 'string') }
+  if (typeof held === 'number') return { held }
+  return null
+}
+
+/**
+ * A file's view as it is held: its numbers in typed arrays, a quarter to a half of what V8's arrays
+ * of them hold (finding 4523), and the lists every view repeats (`roles`, `covered`) held once.
+ */
+interface HeldData {
+  path: string
+  text: string
+  kinds: string[]
+  k: Uint16Array
+  pos: Uint32Array
+  start: Uint32Array
+  end: Uint32Array
+  parent: Int32Array
+  walk: Int32Array
+  roles: string[]
+  role: Uint8Array
+  covered: Record<string, string[]>
+  lit: Record<string, string | null>
+}
+
+/** The `roles` and `covered` of the views held, by their text: each held once. */
+const sharedRoles = new Map<string, string[]>()
+const sharedCovered = new Map<string, Record<string, string[]>>()
+function once<T>(value: T, shared: Map<string, T>): T {
+  const key = JSON.stringify(value)
+  const held = shared.get(key)
+  if (held !== undefined) return held
+  shared.set(key, value)
+  return value
+}
+
+/** Whether a view is already held (its numbers in typed arrays). */
+function isHeld(data: FileData | HeldData): data is HeldData {
+  return data.k instanceof Uint16Array
+}
+
+/**
+ * Each file's view as it is held, by its path, while any record of views holds it (finding 4345):
+ * a file sent to a handle for a rule's functions and asked again outside any rule
+ * (`project().getSourceFiles()`), or sent to two handles, is held once where its text is the same.
+ */
+const heldByPath = new Map<string, WeakRef<HeldData>>()
+function sharedHeld(data: FileData | HeldData): HeldData {
+  const kept = heldByPath.get(data.path)?.deref()
+  if (kept !== undefined && kept.text === data.text) return kept
+  const made = isHeld(data) ? data : held(data)
+  heldByPath.set(data.path, new WeakRef(made))
+  return made
+}
+
+/** `data` as it is held: the same numbers and texts. */
+function held(data: FileData): HeldData {
+  return {
+    path: data.path,
+    text: data.text,
+    kinds: data.kinds,
+    k: Uint16Array.from(data.k),
+    pos: Uint32Array.from(data.pos),
+    start: Uint32Array.from(data.start),
+    end: Uint32Array.from(data.end),
+    parent: Int32Array.from(data.parent),
+    walk: Int32Array.from(data.walk),
+    roles: once(data.roles, sharedRoles),
+    role: Uint8Array.from(data.role),
+    covered: once(data.covered, sharedCovered),
+    lit: data.lit,
+  }
+}
+
+/** Methods that need TypeScript's language service or more of its checker than this view asks: refused by that reason. */
+const CHECKER = new Set([
+  'getLocals',
+  'getLocal',
+  'getDefinitions',
+  'getDefinitionNodes',
+  'getImplementations',
+  'findReferences',
+  'findReferencesAsNodes',
+  'getDerivedClasses',
+  'getLanguageService',
+  'getTypeChecker',
+  'getReferencingSourceFiles',
+  'getReferencingNodesInOtherSourceFiles',
+  'getExportSymbols',
+])
+
+/** The kinds ts-morph gives `getReturnType()`: its `ReturnTypedNode`s and a call. */
+const RETURN_TYPED = new Set([
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'ArrowFunction',
+  'MethodDeclaration',
+  'MethodSignature',
+  'Constructor',
+  'GetAccessor',
+  'SetAccessor',
+  'CallSignature',
+  'ConstructSignature',
+  'IndexSignature',
+  'FunctionType',
+  'ConstructorType',
+  'CallExpression',
+])
+
+/** The kinds ts-morph gives `isAbstract()` (its `AbstractableNode`s). */
+const ABSTRACTABLE = new Set([
+  'ClassDeclaration',
+  'ClassExpression',
+  'ConstructorType',
+  'GetAccessor',
+  'MethodDeclaration',
+  'PropertyDeclaration',
+  'SetAccessor',
+])
+
+/** What `isSupportedClassMember` keeps of a class's members. */
+const CLASS_MEMBERS = new Set([
+  'MethodDeclaration',
+  'PropertyDeclaration',
+  'GetAccessor',
+  'SetAccessor',
+  'Constructor',
+  'ClassStaticBlockDeclaration',
+])
+
+/** The first node kind and the first JSDoc kind of the kinds `getKind()` answers. */
+const nodeKindFirst = (): number => Number(kinds()['FirstNode'])
+const jsdocKindFirst = (): number => Number(kinds()['FirstJSDocNode'])
+
+class FileView {
+  readonly nodes: (NodeView | undefined)[]
+  /** Each node's children, in walk order: those of `i` are `kidList[kidStart[i]..kidStart[i + 1]]`. */
+  private kidStart: Int32Array | undefined
+  private kidList: Int32Array | undefined
+  private lineStarts: number[] | undefined
+  private subtreeEnd: Int32Array | undefined
+  private inJsDoc: Uint8Array | undefined
+  readonly kindNumber: number[]
+  /** Whether a node object was made in the callback in progress. */
+  private touched = false
+  /** The nodes by their span, `start` then `end`, then walk order: what {@link at} searches. */
+  private bySpan: Int32Array | undefined
+  readonly data: HeldData
+  /**
+   * What {@link node} hands for the file's `SourceFile` where a project's `getSourceFiles()` handed
+   * the file out before its view was asked (finding 6149): the object that list holds, so a node's
+   * `getSourceFile()` is the very object the list handed, as ts-morph's is.
+   */
+  private root: NodeView | undefined
+
+  constructor(
+    data: FileData | HeldData,
+    readonly owner?: Views,
+  ) {
+    this.data = sharedHeld(data)
+    this.nodes = new Array<NodeView | undefined>(data.k.length)
+    this.kindNumber = data.kinds.map((name) => {
+      const n = kinds()[name]
+      if (typeof n !== 'number')
+        throw new EessViewError(`the view names a kind this TypeScript does not have: ${name}`)
+      return n
+    })
+  }
+
+  /** Hand `standIn` for the file's `SourceFile` from now on, where nothing stands in for it yet (finding 6149). */
+  standIn(standIn: NodeView): void {
+    this.root ??= standIn
+  }
+
+  /** The view of node `i`: {@link root} for the `SourceFile` where it is set, else {@link made}'s. */
+  node(i: number): NodeView {
+    if (i === 0 && this.root !== undefined) return this.root
+    return this.made(i)
+  }
+
+  /** The view's own object for node `i`, made on the first ask in a callback and kept until {@link release}. */
+  made(i: number): NodeView {
+    let v = this.nodes[i]
+    if (v === undefined) {
+      v = viewOf(this, i)
+      this.nodes[i] = v
+      this.touched = true
+    }
+    return v
+  }
+
+  /** Forget the node objects made in a callback: none outlives it. */
+  release(): void {
+    if (!this.touched) return
+    this.nodes.fill(undefined)
+    this.touched = false
+  }
+
+  /** Node `i`'s kind number, as ts-morph's `getKind()` answers it. */
+  kind(i: number): number {
+    return this.kindNumber[this.data.k[i] ?? 0] ?? 0
+  }
+
+  /** Node `i`'s kind name, as ts-morph's `getKindName()` answers it. */
+  kindName(i: number): string {
+    return this.data.kinds[this.data.k[i] ?? 0] ?? ''
+  }
+
+  /** The children of node `i`, in walk order (indexed on the first ask). */
+  children(i: number): number[] {
+    if (this.kidStart === undefined || this.kidList === undefined) {
+      const index = childIndex(this.data.walk, this.data.k.length)
+      this.kidStart = index.start
+      this.kidList = index.list
+    }
+    if (i < 0 || i >= this.data.k.length) return []
+    return Array.from(this.kidList.subarray(this.kidStart[i] ?? 0, this.kidStart[i + 1] ?? 0))
+  }
+
+  /** One past the last node of `i`'s subtree, in walk order. */
+  end(i: number): number {
+    if (this.subtreeEnd === undefined) {
+      const n = this.data.k.length
+      const ends = new Int32Array(n).fill(n)
+      const stack: number[] = []
+      for (let j = 0; j < n; j++) {
+        const p = this.data.walk[j] ?? -1
+        while (stack.length > 0 && stack[stack.length - 1] !== p) ends[stack.pop() ?? 0] = j
+        stack.push(j)
+      }
+      this.subtreeEnd = ends
+    }
+    return this.subtreeEnd[i] ?? i + 1
+  }
+
+  /** Whether the node lies in a JSDoc comment: TypeScript's `forEachChild` does not reach it. */
+  jsDoc(i: number): boolean {
+    if (this.inJsDoc === undefined) {
+      const n = this.data.k.length
+      const flags = new Uint8Array(n)
+      for (let j = 0; j < n; j++) {
+        const p = this.data.walk[j] ?? -1
+        flags[j] = (p >= 0 && flags[p] === 1) || this.kindName(j).startsWith('JSDoc') ? 1 : 0
+      }
+      this.inJsDoc = flags
+    }
+    return this.inJsDoc[i] === 1
+  }
+
+  /** The 1-based line of the text position `at`. */
+  line(at: number): number {
+    if (this.lineStarts === undefined) {
+      const starts = [0]
+      const t = this.data.text
+      for (let j = 0; j < t.length; j++) if (t.charCodeAt(j) === 10) starts.push(j + 1)
+      this.lineStarts = starts
+    }
+    let lo = 0
+    let hi = this.lineStarts.length - 1
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1
+      if ((this.lineStarts[mid] ?? 0) <= at) lo = mid
+      else hi = mid - 1
+    }
+    return lo + 1
+  }
+
+  /** The role node `i` fills in its parent (`expression`, `arguments`, …), as the engine names it. */
+  role(i: number): string {
+    return this.data.roles[this.data.role[i] ?? 0] ?? ''
+  }
+
+  /** The nodes of `nodes` in node `p`'s subtree, from node `first` on, that `test` keeps. */
+  private inSubtree(
+    p: number,
+    first: number,
+    nodes: readonly number[],
+    test: (j: number) => boolean,
+  ): number[] {
+    const last = this.end(p)
+    return nodes.filter((j) => j >= first && j < last && test(j))
+  }
+
+  /** The nodes of this span, as the span index holds them. */
+  private ofSpan(start: number, end: number): number[] {
+    this.bySpan ??= spanOrder(this.data.start, this.data.end)
+    const order = this.bySpan
+    const out: number[] = []
+    for (
+      let x = firstOfSpan(order, this.data.start, this.data.end, start, end);
+      x < order.length;
+      x++
+    ) {
+      const j = order[x] ?? 0
+      if (this.data.start[j] !== start || this.data.end[j] !== end) break
+      out.push(j)
+    }
+    return out
+  }
+
+  /** Each node's children as TypeScript's `forEachChild` visits them: a node, or a list of them; read on the first ask. */
+  private visits: Map<number, (number | number[])[]> | undefined
+  /** Node `i`'s children as TypeScript's `forEachChild` visits them (finding 5551). */
+  visited(i: number): (number | number[])[] {
+    this.visits ??= forEachChildIndex(this)
+    return this.visits.get(i) ?? []
+  }
+
+  /**
+   * The innermost node in node `p`'s subtree (`p` itself included) of this span and one of `kinds`
+   * (none: any but a syntax list), the last in walk order: a node the engine names by span, found
+   * as ts-morph's descent from `p` finds it (finding 5320).
+   */
+  innermostIn(p: number, start: number, end: number, kinds: readonly string[]): number | undefined {
+    const inside = this.inSubtree(p, p, this.ofSpan(start, end), (j) => this.ofKinds(j, kinds))
+    return inside.length === 0 ? undefined : Math.max(...inside)
+  }
+  /** Whether node `j` is of one of `kinds` (none: any but a syntax list). */
+  private ofKinds(j: number, kinds: readonly string[]): boolean {
+    const k = this.kindName(j)
+    return kinds.length === 0 ? k !== 'SyntaxList' : kinds.includes(k)
+  }
+
+  /** The innermost node of this kind and span (the last in the walk), as a checker's node is mapped back. */
+  at(kindName: string, start: number, end: number): number | undefined {
+    // The last node of this span in walk order with this kind.
+    const kinded = this.ofSpan(start, end).filter((j) => this.kindName(j) === kindName)
+    return kinded[kinded.length - 1]
+  }
+}
+
+/**
+ * Each node's children, in walk order, from each node's parent in the walk (`walk`, -1 for none):
+ * those of `i` are `list[start[i]..start[i + 1]]`.
+ */
+function childIndex(walk: Int32Array, n: number): { start: Int32Array; list: Int32Array } {
+  const start = new Int32Array(n + 1)
+  for (let j = 0; j < n; j++) {
+    const p = walk[j] ?? -1
+    if (p >= 0) start[p + 1] = (start[p + 1] ?? 0) + 1
+  }
+  for (let j = 0; j < n; j++) start[j + 1] = (start[j + 1] ?? 0) + (start[j] ?? 0)
+  const list = new Int32Array(start[n] ?? 0)
+  const next = start.slice(0, n)
+  for (let j = 0; j < n; j++) {
+    const p = walk[j] ?? -1
+    if (p >= 0) {
+      const at = next[p] ?? 0
+      list[at] = j
+      next[p] = at + 1
+    }
+  }
+  return { start, list }
+}
+
+/**
+ * ts-morph's `nodeHasName()` of a declaration's name node: an identifier's text, or a binding
+ * pattern's (`const { a, b: [c] } = …`) of any of its elements, each element's name read off the
+ * walk (after its `:`, else its first name or pattern; an omitted element has none).
+ */
+function bindsName(nameNode: NodeView | undefined, name: string): boolean {
+  if (nameNode === undefined) return false
+  const kind = nameNode.getKindName()
+  if (kind !== 'ObjectBindingPattern' && kind !== 'ArrayBindingPattern')
+    return nameNode.getText() === name
+  const list = nameNode.getChildren().find((c) => c.getKindName() === 'SyntaxList')
+  return (list?.getChildren() ?? []).some((element) => {
+    if (element.getKindName() !== 'BindingElement') return false
+    const kids = element.getChildren()
+    const colon = kids.findIndex((c) => c.getKindName() === 'ColonToken')
+    const own = colon >= 0 ? kids[colon + 1] : kids.find((c) => BINDING_NAMES.has(c.getKindName()))
+    return bindsName(own, name)
+  })
+}
+/** What a binding element's name can be. */
+const BINDING_NAMES = new Set(['Identifier', 'ObjectBindingPattern', 'ArrayBindingPattern'])
+
+/**
+ * Each node's children as TypeScript's `forEachChild` visits them, which no role of the walk says
+ * (it visits the nodes TypeScript's node holds, not its punctuation, and a list as a list): the
+ * engine answers which node of the walk `forEachChild` visits from its parent
+ * (`forEachChildVisits`, one `1` or `0` a node, finding 5956's E15), a syntax list standing for a
+ * list of the nodes of it so marked. An answer that does not cover the walk is refused by name,
+ * never guessed (finding 5551).
+ */
+function forEachChildIndex(f: FileView): Map<number, (number | number[])[]> {
+  const n = f.data.k.length
+  const text = f.data.text
+  // The text crosses beside the request; one that holds half of a surrogate pair alone, inside it.
+  const beside = !/\p{Surrogate}/u.test(text)
+  const node = {
+    file: f.data.path,
+    text: beside ? { $text: 0 } : text,
+    kind: 'SourceFile',
+    start: 0,
+    end: text.length,
+  }
+  const call = { op: 'call', function: 'forEachChildVisits', args: [{ $node: node }] }
+  const line = nativeAskRead(
+    'eess-ts',
+    'forEachDescendant()',
+    call,
+    undefined,
+    beside ? [text] : [],
+  )
+  const marks: unknown = line['value']
+  if (typeof marks !== 'string' || marks.length !== n)
+    throw new EessViewError(
+      `forEachDescendant() on ${f.data.path}: the engine did not answer which nodes forEachChild visits`,
+    )
+  const out = new Map<number, (number | number[])[]>()
+  for (let i = 0; i < n; i++) {
+    const visits: (number | number[])[] = []
+    for (const c of f.children(i)) {
+      if (f.kindName(c) === 'SyntaxList') visits.push(f.children(c).filter((j) => marks[j] === '1'))
+      else if (marks[c] === '1') visits.push(c)
+    }
+    out.set(i, visits)
+  }
+  return out
+}
+
+/**
+ * TypeScript's `isDeclarationFileName()` (what its parser sets `isDeclarationFile` by): a declaration
+ * extension, or a `.ts` file whose base name holds `.d.` (an arbitrary extension's declarations).
+ */
+function isDeclarationFileName(path: string): boolean {
+  if (['.d.ts', '.d.mts', '.d.cts'].some((ext) => path.endsWith(ext))) return true
+  return path.endsWith('.ts') && path.slice(path.lastIndexOf('/') + 1).lastIndexOf('.d.') >= 0
+}
+
+/** The nodes by their span, `start` then `end`, then walk order. */
+function spanOrder(starts: Uint32Array, ends: Uint32Array): Int32Array {
+  const order = new Int32Array(starts.length)
+  for (let j = 0; j < order.length; j++) order[j] = j
+  order.sort(
+    (a, b) => (starts[a] ?? 0) - (starts[b] ?? 0) || (ends[a] ?? 0) - (ends[b] ?? 0) || a - b,
+  )
+  return order
+}
+
+/** The first place in `order` (by span) of a node at or after the span `start`..`end`. */
+function firstOfSpan(
+  order: Int32Array,
+  starts: Uint32Array,
+  ends: Uint32Array,
+  start: number,
+  end: number,
+): number {
+  const before = (a: number): boolean => {
+    const as = starts[a] ?? 0
+    const ae = ends[a] ?? 0
+    return as < start || (as === start && ae < end)
+  }
+  let lo = 0
+  let hi = order.length
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1
+    if (before(order[mid] ?? 0)) lo = mid + 1
+    else hi = mid
+  }
+  return lo
+}
+
+/** The children of `i` that fill `role`, through its lists. */
+function filling(f: FileView, i: number, role: string): number[] {
+  const out: number[] = []
+  for (const c of f.children(i)) {
+    if (f.kindName(c) === 'SyntaxList') {
+      for (const e of f.children(c)) if (f.role(e) === role) out.push(e)
+    } else if (f.role(c) === role) out.push(c)
+  }
+  return out
+}
+
+// The engine sends positions in UTF-16 code units, as ts-morph's are.
+const SLICE = (f: FileView, from: number, to: number): string => f.data.text.slice(from, to)
+
+/** ts-morph's `CommentRange` over a view's file: its position, end, width, kind and text. */
+class CommentRangeView {
+  readonly #file: FileView
+  readonly #range: ts.CommentRange
+  constructor(file: FileView, range: ts.CommentRange) {
+    this.#file = file
+    this.#range = range
+  }
+  /** ts-morph's `CommentRange.getPos()`, over the view's file. */
+  getPos(): number {
+    return this.#range.pos
+  }
+  /** ts-morph's `CommentRange.getEnd()`, over the view's file. */
+  getEnd(): number {
+    return this.#range.end
+  }
+  /** ts-morph's `CommentRange.getWidth()`, over the view's file. */
+  getWidth(): number {
+    return this.#range.end - this.#range.pos
+  }
+  /** ts-morph's `CommentRange.getKind()`, over the view's file. */
+  getKind(): number {
+    return this.#range.kind
+  }
+  /** ts-morph's `CommentRange.getText()`, over the view's file. */
+  getText(): string {
+    return SLICE(this.#file, this.#range.pos, this.#range.end)
+  }
+}
+
+/**
+ * A node of the native view, as eess-ts reads ts-morph's `Node` (decision 4340). Its methods are
+ * ts-morph's, one class per part of that surface (the walk, the tree, the roles, the statements,
+ * the members, what the checker answers), each built on the one before it: `NodeView` is the whole.
+ */
+export class NodeCore {
+  constructor(
+    readonly _file: FileView,
+    readonly _i: number,
+  ) {}
+
+  /** Refuse `method()` on this node by name: what the native view does not answer, and why. */
+  protected refuse(method: string, why: string): never {
+    throw new EessViewError(
+      `${method}() on a ${this.getKindName()} (${this._file.data.path}:${String(this.getStartLineNumber())}): ${why}`,
+    )
+  }
+
+  /** The child that fills `role`, for a kind whose roles the engine reads. */
+  protected one(method: string, role: string): NodeView | undefined {
+    const covered = this._file.data.covered[this.getKindName()]
+    if (covered === undefined || !covered.includes(role)) {
+      this.refuse(method, `the native view does not read the ${role} of a ${this.getKindName()}`)
+    }
+    const at = filling(this._file, this._i, role)[0]
+    return at === undefined ? undefined : this._file.node(at)
+  }
+
+  /** The children that fill `role`, for a kind whose roles the engine reads. */
+  protected many(method: string, role: string): NodeView[] {
+    const covered = this._file.data.covered[this.getKindName()]
+    if (covered === undefined || !covered.includes(role)) {
+      this.refuse(method, `the native view does not read the ${role} of a ${this.getKindName()}`)
+    }
+    return filling(this._file, this._i, role).map((j) => this._file.node(j))
+  }
+
+  /** `Node.isNode()` reads it; anything else that reads the compiler's node is refused. */
+  get compilerNode(): object {
+    return new Proxy(
+      {},
+      {
+        get: (_t, k) => {
+          if (k === Symbol.toPrimitive || k === 'then') return undefined
+          return this.refuse(
+            `compilerNode.${String(k)}`,
+            'the native view has no TypeScript compiler node',
+          )
+        },
+      },
+    )
+  }
+
+  /** The rule's checker and this node's counterpart in its program; refused by name where there is none. */
+  protected checked<T>(method: string, read: (c: Checker, n: ts.Node) => T): T {
+    const views = this._file.owner
+    if (views === undefined)
+      this.refuse(method, 'this view was made without a handle, so it has no type checker')
+    const c = views.checker((why) => this.refuse(method, why))
+    return read(c, c.nodeOf(this, method))
+  }
+
+  // ─── What the walk answers ──────────────────────────────
+  /** ts-morph's `Node.getKind()`, as the native view answers it. */
+  getKind(): number {
+    return this._file.kind(this._i)
+  }
+  /** ts-morph's `Node.getKindName()`, as the native view answers it. */
+  getKindName(): string {
+    return this._file.kindName(this._i)
+  }
+  /** ts-morph's `Node.isKind()`, as the native view answers it. */
+  isKind(kind: number): boolean {
+    return this.getKind() === kind
+  }
+  /** ts-morph's `Node.asKind()`, as the native view answers it. */
+  asKind(kind: number): this | undefined {
+    return this.getKind() === kind ? this : undefined
+  }
+  /** ts-morph's `Node.asKindOrThrow()`, as the native view answers it. */
+  asKindOrThrow(kind: number): this {
+    if (this.getKind() !== kind)
+      throw new InvalidOperationError(
+        `Expected the node to be of kind ${kindNamed(kind)}, but it was ${this.getKindName()}.`,
+      )
+    return this
+  }
+  /** ts-morph's `Node.getPos()`, as the native view answers it. */
+  getPos(): number {
+    // ts-morph's comment nodes start where the comment does; their full start is the walk's.
+    if (this.getKindName().endsWith('CommentTrivia')) return this.getStart()
+    return this._file.data.pos[this._i] ?? 0
+  }
+  /** ts-morph's `Node.getFullStart()`, as the native view answers it. */
+  getFullStart(): number {
+    return this._file.data.pos[this._i] ?? 0
+  }
+  /** ts-morph's `Node.getStart()`, as the native view answers it. */
+  getStart(includeJsDocComments?: boolean): number {
+    if (includeJsDocComments === true)
+      this.refuse('getStart', 'getStart(true) is not read by the native view')
+    return this._file.data.start[this._i] ?? 0
+  }
+  /** ts-morph's `Node.getEnd()`, as the native view answers it. */
+  getEnd(): number {
+    return this._file.data.end[this._i] ?? 0
+  }
+  /** ts-morph's `Node.getWidth()`, as the native view answers it. */
+  getWidth(): number {
+    return this.getEnd() - this.getStart()
+  }
+  /** ts-morph's `Node.getText()`, as the native view answers it. */
+  getText(includeJsDocComments?: boolean): string {
+    if (includeJsDocComments === true)
+      this.refuse('getText', 'getText(true) is not read by the native view')
+    return SLICE(this._file, this.getStart(), this.getEnd())
+  }
+  /** ts-morph's `Node.getFullText()`, as the native view answers it. */
+  getFullText(): string {
+    return SLICE(this._file, this.getFullStart(), this.getEnd())
+  }
+  /**
+   * ts-morph's `Node.getLeadingCommentRanges()`, as the native view answers it: TypeScript's own
+   * scan of the file's text from the node's full start (a comment node's own range excluded).
+   */
+  getLeadingCommentRanges(): CommentRangeView[] {
+    if (this.getKindName() === 'SourceFile') return []
+    const found =
+      loadedTsMorph().ts.getLeadingCommentRanges(this._file.data.text, this.getFullStart()) ?? []
+    const own = this.getKindName().endsWith('CommentTrivia')
+      ? found.filter((r) => r.pos < this.getPos())
+      : found
+    return own.map((r) => new CommentRangeView(this._file, r))
+  }
+  /** ts-morph's `Node.getTrailingCommentRanges()`, as the native view answers it: TypeScript's own scan from the node's end. */
+  getTrailingCommentRanges(): CommentRangeView[] {
+    if (this.getKindName() === 'SourceFile') return []
+    return (
+      loadedTsMorph().ts.getTrailingCommentRanges(this._file.data.text, this.getEnd()) ?? []
+    ).map((r) => new CommentRangeView(this._file, r))
+  }
+  /** ts-morph's `Node.getStartLineNumber()`, as the native view answers it. */
+  getStartLineNumber(includeJsDocComments?: boolean): number {
+    if (includeJsDocComments === true)
+      this.refuse('getStartLineNumber', 'getStartLineNumber(true) is not read by the native view')
+    return this._file.line(this.getStart())
+  }
+  /** ts-morph's `Node.getEndLineNumber()`, as the native view answers it. */
+  getEndLineNumber(): number {
+    return this._file.line(this.getEnd())
+  }
+}
+
+/**
+ * What an import or export declaration, clause or specifier answers: read off the walk, whose
+ * kinds and tokens are TypeScript's own (finding 5160: no program is built for them, so a rule
+ * that reads only these builds no TypeScript program).
+ */
+class NodeImports extends NodeCore {
+  /** The walk's children of node `i` that are syntax: comments and JSDoc left out. */
+  private syntaxKids(i: number = this._i): number[] {
+    return this._file.children(i).filter((j) => !NOT_SYNTAX.has(this._file.kindName(j)))
+  }
+  /** The first child of node `i` of a kind. */
+  private kidOf(i: number, kind: string): number | undefined {
+    return this.syntaxKids(i).find((j) => this._file.kindName(j) === kind)
+  }
+  /** The elements of node `i`'s list (`{ a, b }`'s specifiers), its commas left out. */
+  private listOf(i: number): number[] {
+    const list = this.kidOf(i, 'SyntaxList')
+    return list === undefined
+      ? []
+      : this.syntaxKids(list).filter((j) => this._file.kindName(j) !== 'CommaToken')
+  }
+  /** A specifier's names: its `propertyName` then its `name`, or its `name` alone. */
+  private specifierNames(): number[] {
+    return this.syntaxKids().filter((j) => !SPECIFIER_KEYWORDS.has(this._file.kindName(j)))
+  }
+  /**
+   * ts-morph's `isTypeOnly()` of an import or export declaration, clause or specifier, or an
+   * `import … = require()`: whether it is written with `type` (an import declaration: its clause).
+   */
+  isTypeOnly(): boolean {
+    const kind = this.getKindName()
+    if (!TYPE_ONLY_KINDS.has(kind)) return this.refuse('isTypeOnly', `not a method of a ${kind}`)
+    const holder = kind === 'ImportDeclaration' ? this.kidOf(this._i, 'ImportClause') : this._i
+    return holder !== undefined && this.kidOf(holder, 'TypeKeyword') !== undefined
+  }
+  /** ts-morph's `ImportDeclaration.getNamedImports()`, as the native view answers it. */
+  getNamedImports(): NodeView[] {
+    return this.namedOf('getNamedImports', 'ImportDeclaration')
+  }
+  /** ts-morph's `ImportDeclaration.getDefaultImport()`, as the native view answers it. */
+  getDefaultImport(): NodeView | undefined {
+    if (this.getKindName() !== 'ImportDeclaration')
+      return this.refuse('getDefaultImport', `not a method of a ${this.getKindName()}`)
+    const clause = this.kidOf(this._i, 'ImportClause')
+    const name = clause === undefined ? undefined : this.kidOf(clause, 'Identifier')
+    return name === undefined ? undefined : this._file.node(name)
+  }
+  /** ts-morph's `ImportDeclaration.getNamespaceImport()`: the namespace's identifier. */
+  getNamespaceImport(): NodeView | undefined {
+    return this.namespaceOf('getNamespaceImport', 'ImportDeclaration')
+  }
+  /** ts-morph's `ExportDeclaration.getNamedExports()`, as the native view answers it. */
+  getNamedExports(): NodeView[] {
+    return this.namedOf('getNamedExports', 'ExportDeclaration')
+  }
+  /** ts-morph's `ExportDeclaration.getNamespaceExport()`, as the native view answers it. */
+  getNamespaceExport(): NodeView | undefined {
+    return this.namespaceOf('getNamespaceExport', 'ExportDeclaration')
+  }
+  /** ts-morph's specifier `getAliasNode()`: the new name of `a as b`, else none. */
+  getAliasNode(): NodeView | undefined {
+    const kind = this.getKindName()
+    if (kind !== 'ImportSpecifier' && kind !== 'ExportSpecifier')
+      return this.refuse('getAliasNode', `not a method of a ${kind}`)
+    const names = this.specifierNames()
+    const alias = names.length === 2 ? names[1] : undefined
+    return alias === undefined ? undefined : this._file.node(alias)
+  }
+  /**
+   * ts-morph's `getName()` of an import or export specifier (the name it imports or exports, its
+   * `propertyName` where it renames it) or of `* as ns` (the namespace's name).
+   */
+  protected clauseName(): string | undefined {
+    const kind = this.getKindName()
+    const names =
+      kind === 'ImportSpecifier' || kind === 'ExportSpecifier'
+        ? this.specifierNames()
+        : this.syntaxKids().filter((j) => this._file.kindName(j) === 'Identifier')
+    const first =
+      kind === 'ImportSpecifier' || kind === 'ExportSpecifier' ? names[0] : names[names.length - 1]
+    return first === undefined ? undefined : this._file.node(first).getText()
+  }
+  /**
+   * ts-morph's `SourceFile.getImportStringLiterals()`: the module specifiers TypeScript's binder
+   * collected for the file (`compilerNode.imports`), from the program of the call's project, each
+   * as its view (finding 4674).
+   */
+  getImportStringLiterals(): NodeView[] {
+    if (this._i !== 0) return this.refuse('getImportStringLiterals', 'a method of a SourceFile')
+    const views = this._file.owner
+    if (views === undefined)
+      return this.refuse('getImportStringLiterals', 'a view outside any handle names no program')
+    const c = views.checker((why) => this.refuse('getImportStringLiterals', why))
+    const imports: unknown = Reflect.get(c.nodeOf(this, 'getImportStringLiterals'), 'imports')
+    if (!Array.isArray(imports))
+      return this.refuse(
+        'getImportStringLiterals',
+        "the program's source file holds no binder imports",
+      )
+    return imports
+      .filter(isCompilerNode)
+      .map((literal) => c.viewOf(literal, 'getImportStringLiterals'))
+  }
+  /**
+   * The bindings of an import declaration (`{ a, b }` or `* as ns`) or the clause of an export
+   * declaration; refused by name on any other node, where ts-morph has no such method.
+   */
+  private clauseOf(method: string, declaration: ModuleStatement): number | undefined {
+    if (this.getKindName() !== declaration)
+      return this.refuse(method, `not a method of a ${this.getKindName()}`)
+    if (declaration === 'ExportDeclaration')
+      return this.kidOf(this._i, 'NamedExports') ?? this.kidOf(this._i, 'NamespaceExport')
+    const clause = this.kidOf(this._i, 'ImportClause')
+    return clause === undefined
+      ? undefined
+      : (this.kidOf(clause, 'NamedImports') ?? this.kidOf(clause, 'NamespaceImport'))
+  }
+  /** The specifiers of a declaration's `{ … }`, each as its view; none for `* as ns` or no clause. */
+  private namedOf(method: string, declaration: ModuleStatement): NodeView[] {
+    const clause = this.clauseOf(method, declaration)
+    if (clause === undefined) return []
+    const kind = this._file.kindName(clause)
+    return kind === 'NamedImports' || kind === 'NamedExports'
+      ? this.listOf(clause).map((j) => this._file.node(j))
+      : []
+  }
+  /** A declaration's `* as ns`: the import's identifier, or the export's clause, as ts-morph answers each. */
+  private namespaceOf(method: string, declaration: ModuleStatement): NodeView | undefined {
+    const clause = this.clauseOf(method, declaration)
+    if (clause === undefined) return undefined
+    const kind = this._file.kindName(clause)
+    if (kind === 'NamespaceImport') {
+      const name = this.kidOf(clause, 'Identifier')
+      return name === undefined ? undefined : this._file.node(name)
+    }
+    return kind === 'NamespaceExport' ? this._file.node(clause) : undefined
+  }
+}
+
+/** What ts-morph's `forEachDescendant()` hands each callback beside the node: skip its children, stop, or go up. */
+interface Traversal {
+  stop(): void
+  up(): void
+  skip(): void
+}
+
+/** The UTF-16 code units of a line feed and a carriage return, which end a line. */
+const LINE_FEED = 0x0a
+const CARRIAGE_RETURN = 0x0d
+
+/**
+ * ts-morph's `Node.forEachDescendant()` walk over a file view's nodes (finding 5551): each
+ * descendant TypeScript's `forEachChild` reaches, in its order, each list to the list callback where
+ * one is given (an empty list never); a truthy answer stops the walk and is returned, and the
+ * traversal a callback is handed skips a node's children, stops, or goes up, `up` answered at the
+ * level that asked it. ts-morph's own walk, its state in one object.
+ */
+class DescendantWalk {
+  private stopped = false
+  private wentUp = false
+  /** What the walk answers where a callback stopped it, and where one went up. */
+  private readonly stopReturnValue = {}
+  private readonly upReturnValue = {}
+
+  constructor(
+    private readonly file: FileView,
+    private readonly cbNode: (node: NodeView, traversal: Traversal) => unknown,
+    private readonly cbNodeArray:
+      | ((nodes: NodeView[], traversal: Traversal) => unknown)
+      | undefined,
+  ) {}
+
+  /** The walk below node `i`: the first truthy answer of a callback, or `undefined`. */
+  from(i: number): unknown {
+    const finalResult = this.childrenOf(i)
+    return finalResult === this.stopReturnValue ? undefined : finalResult
+  }
+
+  /** What every callback is handed to stop the walk or go up, one pair for the walk. */
+  private readonly controls = {
+    stop: (): void => {
+      this.stopped = true
+    },
+    up: (): void => {
+      this.wentUp = true
+    },
+  }
+
+  /** The traversal handed to a callback, its `skip` the caller's. */
+  private traversal(skip: () => void): Traversal {
+    return { ...this.controls, skip }
+  }
+
+  /** ts-morph's `Node.forEachChild()` of node `i`. */
+  private childrenOf(i: number): unknown {
+    for (const visit of this.file.visited(i)) {
+      const returnValue = this.visit(visit)
+      if (returnValue) return returnValue === this.upReturnValue ? undefined : returnValue
+    }
+    return undefined
+  }
+
+  /** One child as `forEachChild` visits it: a node, or a list, to the list callback where one is given. */
+  private visit(visit: number | number[]): unknown {
+    if (typeof visit === 'number') return this.answeredUp(this.node(visit))
+    if (this.cbNodeArray !== undefined)
+      return visit.length === 0 ? undefined : this.answeredUp(this.list(this.cbNodeArray, visit))
+    for (const j of visit) {
+      const returnValue = this.answeredUp(this.node(j))
+      if (returnValue) return returnValue
+    }
+    return undefined
+  }
+
+  /** A callback's answer, `up` answered at the level that asked it. */
+  private answeredUp(returnValue: unknown): unknown {
+    if (!this.wentUp) return returnValue
+    this.wentUp = false
+    return returnValue || this.upReturnValue
+  }
+
+  /** Node `j` to the node callback, then its children unless the callback skipped them, stopped or went up. */
+  private node(j: number): unknown {
+    if (this.stopped) return this.stopReturnValue
+    let skip = false
+    const returnValue = this.cbNode(
+      this.file.node(j),
+      this.traversal(() => {
+        skip = true
+      }),
+    )
+    if (returnValue) return returnValue
+    if (this.stopped) return this.stopReturnValue
+    if (skip || this.wentUp) return undefined
+    return this.childrenOf(j)
+  }
+
+  /** A list to the list callback, then each of its nodes' children unless the callback skipped them. */
+  private list(
+    cbNodeArray: (nodes: NodeView[], traversal: Traversal) => unknown,
+    js: number[],
+  ): unknown {
+    if (this.stopped) return this.stopReturnValue
+    let skip = false
+    const returnValue = cbNodeArray(
+      js.map((j) => this.file.node(j)),
+      this.traversal(() => {
+        skip = true
+      }),
+    )
+    if (returnValue) return returnValue
+    if (skip) return undefined
+    for (const j of js) {
+      if (this.stopped) return this.stopReturnValue
+      if (this.wentUp) return undefined
+      const inner = this.childrenOf(j)
+      if (inner) return inner
+    }
+    return undefined
+  }
+}
+
+/** The walk's nodes that are no syntax of their parent: comments and JSDoc. */
+const NOT_SYNTAX = new Set(['JSDoc', 'SingleLineCommentTrivia', 'MultiLineCommentTrivia'])
+/** The keywords of a specifier that are none of its names: `type`, `as`. */
+const SPECIFIER_KEYWORDS = new Set(['TypeKeyword', 'AsKeyword'])
+
+/** The two module statements whose clauses a view reads. */
+type ModuleStatement = 'ImportDeclaration' | 'ExportDeclaration'
+
+/** The node's place in its file's tree: its file, parent, ancestors, children and descendants. */
+class NodeTree extends NodeImports {
+  /** ts-morph's `Node.getSourceFile()`, as the native view answers it. */
+  getSourceFile(): NodeView {
+    return this._file.node(0)
+  }
+  /**
+   * ts-morph's `Node.getProject()`: the project the call names, which answers `getCompilerOptions()`
+   * from its TypeScript program (the one the type reads use, built on the first read) and refuses
+   * anything else by name (finding 4674). One object per handle and project, as ts-morph's project
+   * is one object.
+   */
+  getProject(): object {
+    const views = this._file.owner
+    if (views === undefined)
+      return this.refuse('getProject', 'a view outside any handle names no project')
+    return views.projectView((why) => this.refuse('getProject', why))
+  }
+  /**
+   * ts-morph's `onModified()`: a view never changes (the engine sends a changed file as another
+   * view), so a listener it is given is never called; the view is answered, as ts-morph answers.
+   */
+  onModified(): this {
+    return this
+  }
+  /** ts-morph's `Node.getParent()`, as the native view answers it. */
+  getParent(): NodeView | undefined {
+    const p = this._file.data.parent[this._i] ?? -1
+    return p < 0 ? undefined : this._file.node(p)
+  }
+  /** ts-morph's `Node.getParentOrThrow()`, as the native view answers it. */
+  getParentOrThrow(): NodeView {
+    const p = this.getParent()
+    if (p === undefined) throw new InvalidOperationError('Expected to find a parent.')
+    return p
+  }
+  /** ts-morph's `Node.getParentIfKind()`, as the native view answers it. */
+  getParentIfKind(kind: number): NodeView | undefined {
+    const p = this.getParent()
+    return p?.getKind() === kind ? p : undefined
+  }
+  /** ts-morph's `Node.getAncestors()`, as the native view answers it. */
+  getAncestors(): NodeView[] {
+    const out: NodeView[] = []
+    for (let p = this.getParent(); p !== undefined; p = p.getParent()) out.push(p)
+    return out
+  }
+  /** ts-morph's `Node.getFirstAncestor()`, as the native view answers it. */
+  getFirstAncestor(condition?: (n: NodeView) => boolean): NodeView | undefined {
+    for (let p = this.getParent(); p !== undefined; p = p.getParent())
+      if (condition === undefined || condition(p)) return p
+    return undefined
+  }
+  /** ts-morph's `Node.getFirstAncestorByKind()`, as the native view answers it. */
+  getFirstAncestorByKind(kind: number): NodeView | undefined {
+    return this.getFirstAncestor((p) => p.getKind() === kind)
+  }
+  /** ts-morph's `Node.getChildren()`, as the native view answers it. */
+  getChildren(): NodeView[] {
+    return this._file.children(this._i).map((j) => this._file.node(j))
+  }
+  /** ts-morph's `Node.getChildCount()`, as the native view answers it. */
+  getChildCount(): number {
+    return this._file.children(this._i).length
+  }
+  /** ts-morph's `Node.getDescendants()`, as the native view answers it. */
+  getDescendants(): NodeView[] {
+    const out: NodeView[] = []
+    for (let j = this._i + 1; j < this._file.end(this._i); j++) out.push(this._file.node(j))
+    return out
+  }
+  /** ts-morph's `Node.getDescendantsOfKind()`, as the native view answers it. */
+  getDescendantsOfKind(kind: number): NodeView[] {
+    const f = this._file
+    // ts-morph searches a node kind by `forEachChild`, which skips JSDoc; a token or JSDoc kind by
+    // `getChildren()` (`useParseTreeSearchForKind`).
+    const parse =
+      kind >= nodeKindFirst() && kind < jsdocKindFirst() && this.getKindName() !== 'SyntaxList'
+    const out: NodeView[] = []
+    for (let j = this._i + 1; j < f.end(this._i); j++) {
+      if (f.kind(j) !== kind) continue
+      if (parse && f.jsDoc(j)) continue
+      out.push(f.node(j))
+    }
+    return out
+  }
+  /** ts-morph's `Node.getFirstDescendantByKind()`, as the native view answers it. */
+  getFirstDescendantByKind(kind: number): NodeView | undefined {
+    return this.getDescendantsOfKind(kind)[0]
+  }
+  /**
+   * ts-morph's `Node.forEachDescendant()`: each descendant TypeScript's `forEachChild` reaches, in
+   * its order, each list to `cbNodeArray` where one is given (an empty list never); a truthy answer
+   * stops the walk and is returned, and `traversal` skips a node's children, stops, or goes up
+   * (finding 5551). ts-morph's own walk, over the view's nodes.
+   */
+  forEachDescendant(
+    cbNode: (node: NodeView, traversal: Traversal) => unknown,
+    cbNodeArray?: (nodes: NodeView[], traversal: Traversal) => unknown,
+  ): unknown {
+    return new DescendantWalk(this._file, cbNode, cbNodeArray).from(this._i)
+  }
+  /** ts-morph's `Node.getChildrenOfKind()`, as the native view answers it. */
+  getChildrenOfKind(kind: number): NodeView[] {
+    if (kind >= nodeKindFirst() && kind < jsdocKindFirst())
+      this.refuse(
+        'getChildrenOfKind',
+        'a node kind is searched by forEachChild, which the native view does not read yet',
+      )
+    return this.getChildren().filter((c) => c.getKind() === kind)
+  }
+}
+
+/** The children the engine reads by role (`expression`, `arguments`, `name`, …), as ts-morph names them. */
+class NodeRoles extends NodeTree {
+  // ─── What the roles answer ──────────────────────────────
+  /** ts-morph's `Node.getExpression()`, as the native view answers it. */
+  getExpression(): NodeView | undefined {
+    return this.one('getExpression', 'expression')
+  }
+  /** ts-morph's `Node.getExpressionOrThrow()`, as the native view answers it. */
+  getExpressionOrThrow(): NodeView {
+    const e = this.getExpression()
+    if (e === undefined) throw new InvalidOperationError('Expected to find an expression.')
+    return e
+  }
+  /** ts-morph's `Node.getArguments()`, as the native view answers it. */
+  getArguments(): NodeView[] {
+    return this.many('getArguments', 'arguments')
+  }
+  /** ts-morph's `Node.getTypeArguments()`, as the native view answers it. */
+  getTypeArguments(): NodeView[] {
+    return this.many('getTypeArguments', 'typeArguments')
+  }
+  /** ts-morph's `Node.getArgumentExpression()`, as the native view answers it. */
+  getArgumentExpression(): NodeView | undefined {
+    return this.one('getArgumentExpression', 'argumentExpression')
+  }
+  /** ts-morph's `Node.getNameNode()`, as the native view answers it. */
+  getNameNode(): NodeView | undefined {
+    const name = this.one('getNameNode', 'name')
+    // A parameter of a JSDoc function type has none, where ts-morph throws.
+    if (name === undefined && this.getKindName() === 'Parameter')
+      this.refuse(
+        'getNameNode',
+        "a parameter with no name (a JSDoc function type's) is not read by the native view",
+      )
+    return name
+  }
+  /** ts-morph's `Node.getName()`, as the native view answers it. */
+  getName(): string | undefined {
+    const kind = this.getKindName()
+    if (NAMED_BY_PROGRAM.has(kind)) return this.clauseName()
+    if (kind === 'ModuleDeclaration') return this.moduleName()
+    return kind === 'Parameter'
+      ? this.getNameNode()?.getText()
+      : this.one('getName', 'name')?.getText()
+  }
+  /**
+   * ts-morph's `ModuleDeclaration.getName()`: a `declare module 'x'`'s string as written, else the
+   * names of the namespace and of each it nests (`namespace A.B`), joined by dots; each name read
+   * off the walk, TypeScript's `name` (finding 5551).
+   */
+  private moduleName(): string {
+    const nameOf = (m: NodeView): NodeView | undefined =>
+      m
+        .getChildren()
+        .find((c) => c.getKindName() === 'Identifier' || c.getKindName() === 'StringLiteral')
+    const first = nameOf(this._file.node(this._i))
+    if (first === undefined)
+      return this.refuse('getName', 'a namespace whose name the native view does not find')
+    if (first.getKindName() === 'StringLiteral') return first.getText()
+    const names: string[] = []
+    for (
+      let m: NodeView | undefined = this._file.node(this._i);
+      m !== undefined;
+      m = m.getChildren().find((c) => c.getKindName() === 'ModuleDeclaration')
+    ) {
+      names.push(
+        nameOf(m)?.getText() ??
+          this.refuse('getName', 'a nested namespace whose name the native view does not find'),
+      )
+    }
+    return names.join('.')
+  }
+  /** ts-morph's `Node.getInitializer()`, as the native view answers it. */
+  getInitializer(): NodeView | undefined {
+    return this.one('getInitializer', 'initializer')
+  }
+  /** ts-morph's `Node.getTypeNode()`, as the native view answers it. */
+  getTypeNode(): NodeView | undefined {
+    return this.one('getTypeNode', 'type')
+  }
+  /** ts-morph's `Node.getElements()`, as the native view answers it. */
+  getElements(): NodeView[] {
+    return this.many('getElements', 'elements')
+  }
+  /** ts-morph's `Node.getParameters()`, as the native view answers it. */
+  getParameters(): NodeView[] {
+    return this.many('getParameters', 'parameters')
+  }
+  /** ts-morph's `Node.getBody()`, as the native view answers it. */
+  getBody(): NodeView | undefined {
+    return this.one('getBody', 'body')
+  }
+}
+
+/** The operands of binary and template expressions, and the statements a body holds. */
+class NodeOperands extends NodeRoles {
+  /** ts-morph's `Node.getLeft()`, as the native view answers it. */
+  getLeft(): NodeView | undefined {
+    return this.one('getLeft', 'left')
+  }
+  /** ts-morph's `Node.getRight()`, as the native view answers it. */
+  getRight(): NodeView | undefined {
+    return this.one('getRight', 'right')
+  }
+  /** ts-morph's `Node.getOperatorToken()`, as the native view answers it. */
+  getOperatorToken(): NodeView | undefined {
+    return this.one('getOperatorToken', 'operatorToken')
+  }
+  /** ts-morph's `Node.getHead()`, as the native view answers it. */
+  getHead(): NodeView | undefined {
+    return this.one('getHead', 'head')
+  }
+  /** ts-morph's `Node.getTemplateSpans()`, as the native view answers it. */
+  getTemplateSpans(): NodeView[] {
+    return this.many('getTemplateSpans', 'templateSpans')
+  }
+  /** ts-morph's `Node.getLiteral()`, as the native view answers it. */
+  getLiteral(): NodeView | undefined {
+    return this.one('getLiteral', 'literal')
+  }
+  /**
+   * ts-morph's `StatementedNode.getStatements()`, as the native view answers it: a source file's,
+   * a block's and a clause's by their roles; a namespace's, its innermost body's (`namespace A.B {}`:
+   * `B`'s block); a module block's and a static block's off the walk; a function's, its body's when
+   * that is a block, else none (finding 5551).
+   */
+  getStatements(): NodeView[] {
+    const kind = this.getKindName()
+    if (kind === 'ModuleDeclaration') {
+      let body = this.walkBody()
+      while (body !== undefined && body.getKindName() === 'ModuleDeclaration')
+        body = body.walkBody()
+      return body === undefined ? [] : body.getStatements()
+    }
+    if (kind === 'ModuleBlock') return this.walkElements('OpenBraceToken')
+    if (kind === 'ClassStaticBlockDeclaration') return this.walkBody()?.getStatements() ?? []
+    if (BODIED_STATEMENTS.has(kind)) {
+      const body = this.getBody()
+      return body?.getKindName() === 'Block' ? body.getStatements() : []
+    }
+    return this.many('getStatements', 'statements')
+  }
+  /**
+   * The body TypeScript's node holds, read off the walk: a namespace's block or the namespace its
+   * dotted name nests (`namespace A.B`), a static block's block; its last child of such a kind.
+   */
+  protected walkBody(): NodeView | undefined {
+    const kids = this._file.children(this._i)
+    const last = kids[kids.length - 1]
+    return last !== undefined && WALK_BODIES.has(this._file.kindName(last))
+      ? this._file.node(last)
+      : undefined
+  }
+  /** The elements of the list after the first child of kind `token` (a block's statements), its comments left out. */
+  protected walkElements(token: string): NodeView[] {
+    const kids = this._file.children(this._i)
+    const at = kids.findIndex((c) => this._file.kindName(c) === token)
+    const list = at < 0 ? undefined : kids[at + 1]
+    if (list === undefined || this._file.kindName(list) !== 'SyntaxList') return []
+    return this._file
+      .children(list)
+      .filter((c) => !NOT_ELEMENTS.has(this._file.kindName(c)))
+      .map((c) => this._file.node(c))
+  }
+}
+
+/** The kinds ts-morph gives `StatementedNode`'s methods whose statements are their body's (a block), else none. */
+const BODIED_STATEMENTS = new Set([
+  'ArrowFunction',
+  'Constructor',
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'GetAccessor',
+  'MethodDeclaration',
+  'SetAccessor',
+])
+/** The kinds ts-morph gives `StatementedNode`'s methods (`getStatements()`, `getFunctions()`, `getVariableDeclarations()`, …). */
+const STATEMENTED = new Set([
+  ...BODIED_STATEMENTS,
+  'SourceFile',
+  'Block',
+  'CaseClause',
+  'DefaultClause',
+  'ModuleBlock',
+  'ModuleDeclaration',
+  'ClassStaticBlockDeclaration',
+])
+/** The kinds ts-morph gives `isExported()` (its `ExportableNode`s). */
+const EXPORTABLE = new Set([
+  'ClassDeclaration',
+  'EnumDeclaration',
+  'FunctionDeclaration',
+  'ImportEqualsDeclaration',
+  'InterfaceDeclaration',
+  'ModuleDeclaration',
+  'TypeAliasDeclaration',
+  'VariableDeclaration',
+  'VariableStatement',
+])
+/** The kinds ts-morph gives `isAsync()` (its `AsyncableNode`s). */
+const ASYNCABLE = new Set([
+  'ArrowFunction',
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'MethodDeclaration',
+])
+/** The kinds ts-morph gives `getScope()` defaulting to `public` (its `ScopedNode`s). */
+const SCOPED = new Set([
+  'Constructor',
+  'GetAccessor',
+  'MethodDeclaration',
+  'PropertyDeclaration',
+  'SetAccessor',
+])
+/** The scopes a modifier writes, and the JSDoc tag that writes it in JavaScript, in the order `getScope()` reads them. */
+const WRITTEN_SCOPES = [
+  ['PrivateKeyword', 'JSDocPrivateTag', 'private'],
+  ['ProtectedKeyword', 'JSDocProtectedTag', 'protected'],
+  ['PublicKeyword', 'JSDocPublicTag', 'public'],
+] as const
+/** The kinds ts-morph gives `hasDeclareKeyword()` (its `AmbientableNode`s). */
+const AMBIENTABLE = new Set([
+  'ClassDeclaration',
+  'EnumDeclaration',
+  'FunctionDeclaration',
+  'InterfaceDeclaration',
+  'ModuleDeclaration',
+  'PropertyDeclaration',
+  'TypeAliasDeclaration',
+  'VariableStatement',
+])
+/** The bodies a namespace or a static block holds, as the walk's last child. */
+const WALK_BODIES = new Set(['ModuleBlock', 'ModuleDeclaration', 'Block'])
+/** What a statement list holds that is no statement: ts-morph's comment nodes, JSDoc, commas. */
+const NOT_ELEMENTS = new Set([
+  'SingleLineCommentTrivia',
+  'MultiLineCommentTrivia',
+  'JSDoc',
+  'CommaToken',
+])
+
+/** The roles of statements and expressions: blocks, clauses, branches, declarations, templates. */
+class NodeStatements extends NodeOperands {
+  /** ts-morph's `Node.getTryBlock()`, as the native view answers it. */
+  getTryBlock(): NodeView | undefined {
+    return this.one('getTryBlock', 'tryBlock')
+  }
+  /** ts-morph's `Node.getCatchClause()`, as the native view answers it. */
+  getCatchClause(): NodeView | undefined {
+    return this.one('getCatchClause', 'catchClause')
+  }
+  /** ts-morph's `Node.getFinallyBlock()`, as the native view answers it. */
+  getFinallyBlock(): NodeView | undefined {
+    return this.one('getFinallyBlock', 'finallyBlock')
+  }
+  /** ts-morph's `Node.getVariableDeclaration()`, as the native view answers it. */
+  getVariableDeclaration(): NodeView | undefined {
+    return this.one('getVariableDeclaration', 'variableDeclaration')
+  }
+  /** ts-morph's `Node.getBlock()`, as the native view answers it. */
+  getBlock(): NodeView | undefined {
+    return this.one('getBlock', 'block')
+  }
+  /** ts-morph's `Node.getThenStatement()`, as the native view answers it. */
+  getThenStatement(): NodeView | undefined {
+    return this.one('getThenStatement', 'thenStatement')
+  }
+  /** ts-morph's `Node.getElseStatement()`, as the native view answers it. */
+  getElseStatement(): NodeView | undefined {
+    return this.one('getElseStatement', 'elseStatement')
+  }
+  /** ts-morph's `Node.getImportClause()`, as the native view answers it. */
+  getImportClause(): NodeView | undefined {
+    return this.one('getImportClause', 'importClause')
+  }
+  /** ts-morph's `Node.getCaseBlock()`, as the native view answers it. */
+  getCaseBlock(): NodeView | undefined {
+    return this.one('getCaseBlock', 'caseBlock')
+  }
+  /** ts-morph's `Node.getClauses()`, as the native view answers it. */
+  getClauses(): NodeView[] {
+    return this.many('getClauses', 'clauses')
+  }
+  /** ts-morph's `Node.getCondition()`, as the native view answers it. */
+  getCondition(): NodeView | undefined {
+    return this.one('getCondition', 'condition')
+  }
+  /** ts-morph's `Node.getWhenTrue()`, as the native view answers it. */
+  getWhenTrue(): NodeView | undefined {
+    return this.one('getWhenTrue', 'whenTrue')
+  }
+  /** ts-morph's `Node.getWhenFalse()`, as the native view answers it. */
+  getWhenFalse(): NodeView | undefined {
+    return this.one('getWhenFalse', 'whenFalse')
+  }
+  /** ts-morph's `Node.getOperand()`, as the native view answers it. */
+  getOperand(): NodeView | undefined {
+    return this.one('getOperand', 'operand')
+  }
+  /** ts-morph's `Node.getDeclarationList()`, as the native view answers it. */
+  getDeclarationList(): NodeView | undefined {
+    return this.one('getDeclarationList', 'declarationList')
+  }
+  /** A variable statement's declarations are its list's (`VariableStatement.getDeclarations()`). */
+  getDeclarations(): NodeView[] {
+    if (this.getKindName() === 'VariableStatement')
+      return this.getDeclarationList()?.getDeclarations() ?? []
+    return this.many('getDeclarations', 'declarations')
+  }
+  /** ts-morph's `Node.getStatement()`, as the native view answers it. */
+  getStatement(): NodeView | undefined {
+    return this.one('getStatement', 'statement')
+  }
+  /** ts-morph's `Node.getIncrementor()`, as the native view answers it. */
+  getIncrementor(): NodeView | undefined {
+    return this.one('getIncrementor', 'incrementor')
+  }
+  /** ts-morph's `Node.getTag()`, as the native view answers it. */
+  getTag(): NodeView | undefined {
+    return this.one('getTag', 'tag')
+  }
+  /** ts-morph's `Node.getTemplate()`, as the native view answers it. */
+  getTemplate(): NodeView | undefined {
+    return this.one('getTemplate', 'template')
+  }
+}
+
+/** JSX's roles and initializers. */
+class NodeParts extends NodeStatements {
+  /** ts-morph's `Node.getLabel()`, as the native view answers it. */
+  getLabel(): NodeView | undefined {
+    return this.one('getLabel', 'label')
+  }
+  /** ts-morph's `Node.getOpeningElement()`, as the native view answers it. */
+  getOpeningElement(): NodeView | undefined {
+    return this.one('getOpeningElement', 'openingElement')
+  }
+  /** ts-morph's `Node.getClosingElement()`, as the native view answers it. */
+  getClosingElement(): NodeView | undefined {
+    return this.one('getClosingElement', 'closingElement')
+  }
+  /** ts-morph's `Node.getJsxChildren()`, as the native view answers it. */
+  getJsxChildren(): NodeView[] {
+    return this.many('getJsxChildren', 'jsxChildren')
+  }
+  /** ts-morph's `Node.getTagNameNode()`, as the native view answers it. */
+  getTagNameNode(): NodeView | undefined {
+    return this.one('getTagNameNode', 'tagName')
+  }
+  /** An opening tag's attributes: its attributes node's properties (`JsxOpeningElement.getAttributes()`). */
+  getAttributes(): NodeView[] {
+    return this.one('getAttributes', 'attributes')?.many('getAttributes', 'properties') ?? []
+  }
+  /** ts-morph's `Node.getInitializerIfKind()`, as the native view answers it. */
+  getInitializerIfKind(kind: number): NodeView | undefined {
+    const i = this.getInitializer()
+    return i?.getKind() === kind ? i : undefined
+  }
+  /** ts-morph's `Node.getInitializerIfKindOrThrow()`, as the native view answers it. */
+  getInitializerIfKindOrThrow(kind: number): NodeView {
+    const i = this.getInitializerIfKind(kind)
+    if (i === undefined)
+      throw new InvalidOperationError(`Expected to find an initializer of kind ${kindNamed(kind)}.`)
+    return i
+  }
+}
+
+/** Class members, modifiers, module specifiers and literals. */
+class NodeModifiers extends NodeParts {
+  /**
+   * A class's members as ts-morph's `getMembers()` gives them: methods, properties, accessors,
+   * constructors and static blocks; outside an ambient context, a method or constructor with no
+   * body (an overload signature) only when abstract (`getAllMembers`, `isSupportedClassMember`).
+   */
+  getMembers(): NodeView[] {
+    const all = this.many('getMembers', 'members')
+    const kind = this.getKindName()
+    if (kind !== 'ClassDeclaration' && kind !== 'ClassExpression') return all
+    const ambient = this.ambient()
+    return all.filter((m) => {
+      const k = m.getKindName()
+      if (!CLASS_MEMBERS.has(k)) return false
+      if (ambient || (k !== 'MethodDeclaration' && k !== 'Constructor')) return true
+      return (
+        m.getBody() !== undefined ||
+        (k === 'MethodDeclaration' && m.hasModifierNamed('AbstractKeyword'))
+      )
+    })
+  }
+  /** The node's modifier keywords: the list its first child is (after its JSDoc), where that holds modifiers. */
+  private modifierKinds(): string[] {
+    const first = this._file.children(this._i).find((c) => this._file.kindName(c) !== 'JSDoc')
+    if (first === undefined || this._file.kindName(first) !== 'SyntaxList') return []
+    return this._file.children(first).map((c) => this._file.kindName(c))
+  }
+  /** The node's modifiers, decorators included, as TypeScript 5's `modifiers` holds them. */
+  getModifiers(): NodeView[] {
+    return this.many('getModifiers', 'modifiers')
+  }
+  /** ts-morph's `Node.getDecorators()`, as the native view answers it. */
+  getDecorators(): NodeView[] {
+    return this.getModifiers().filter((m) => m.getKindName() === 'Decorator')
+  }
+  /** ts-morph's `Node.hasModifierNamed()`, as the native view answers it. */
+  hasModifierNamed(kind: string): boolean {
+    return this.modifierKinds().includes(kind)
+  }
+  /**
+   * ts-morph's `AbstractableNode.isAbstract()`: an `abstract` among the node's modifiers, of the
+   * kinds ts-morph gives the method; of any other kind refused by name, where ts-morph has no such
+   * method (finding 5512).
+   */
+  isAbstract(): boolean {
+    if (!ABSTRACTABLE.has(this.getKindName()))
+      this.refuse('isAbstract', `not a method of a ${this.getKindName()}`)
+    return this.hasModifierNamed('AbstractKeyword')
+  }
+  /** TypeScript's ambient context: a declaration file, or a `declare` on the node or around it. */
+  private ambient(): boolean {
+    const path = this._file.data.path
+    if (path.endsWith('.d.ts') || path.endsWith('.d.mts') || path.endsWith('.d.cts')) return true
+    if (this.hasModifierNamed('DeclareKeyword')) return true
+    for (let n = this.getParent(); n !== undefined; n = n.getParent())
+      if (n.hasModifierNamed('DeclareKeyword')) return true
+    return false
+  }
+  /** ts-morph's `Node.getModuleSpecifier()`, as the native view answers it. */
+  getModuleSpecifier(): NodeView | undefined {
+    return this.one('getModuleSpecifier', 'moduleSpecifier')
+  }
+  /** ts-morph's `Node.getModuleSpecifierValue()`, as the native view answers it. */
+  getModuleSpecifierValue(): string | undefined {
+    return this.getModuleSpecifier()?.getLiteralText()
+  }
+  /**
+   * ts-morph's `getModuleSpecifierSourceFile()`: the source file the specifier's symbol is declared
+   * by, from TypeScript's checker (decision 4344); a file this handle holds no view of is asked of
+   * the engine (`ViewWanted`).
+   */
+  getModuleSpecifierSourceFile(): NodeView | undefined {
+    const kind = this.getKindName()
+    if (kind !== 'ImportDeclaration' && kind !== 'ExportDeclaration')
+      this.refuse(
+        'getModuleSpecifierSourceFile',
+        'the native view does not answer this method of a ' + kind,
+      )
+    const specifier = this.getModuleSpecifier()
+    if (specifier === undefined) return undefined
+    return specifier.checked('getModuleSpecifierSourceFile', (c, n) =>
+      c.moduleSourceFile(n, 'getModuleSpecifierSourceFile'),
+    )
+  }
+  /** ts-morph's `Node.getModuleSpecifierSourceFileOrThrow()`, as the native view answers it. */
+  getModuleSpecifierSourceFileOrThrow(message?: string): NodeView {
+    const sf = this.getModuleSpecifierSourceFile()
+    if (sf === undefined)
+      throw new InvalidOperationError(message ?? `A module specifier source file was expected.`)
+    return sf
+  }
+  /** ts-morph's `Node.getLiteralText()`, as the native view answers it. */
+  getLiteralText(): string {
+    const name = this.getKindName()
+    if (
+      ![
+        'StringLiteral',
+        'NoSubstitutionTemplateLiteral',
+        'TemplateHead',
+        'TemplateMiddle',
+        'TemplateTail',
+      ].includes(name)
+    ) {
+      this.refuse(
+        'getLiteralText',
+        'the native view reads the text of string and template literals only',
+      )
+    }
+    const v = this._file.data.lit[String(this._i)]
+    if (typeof v !== 'string') this.refuse('getLiteralText', 'a literal the engine has no text for')
+    return v
+  }
+  /** ts-morph's `Node.getLiteralValue()`, as the native view answers it. */
+  getLiteralValue(): string {
+    const name = this.getKindName()
+    if (name !== 'StringLiteral' && name !== 'NoSubstitutionTemplateLiteral') {
+      this.refuse('getLiteralValue', 'the native view reads the value of string literals only')
+    }
+    return this.getLiteralText()
+  }
+}
+
+/** A class's and a file's members, by kind. */
+class NodeMembers extends NodeModifiers {
+  // A class's and a file's members by kind.
+  /** ts-morph's `Node.getProperties()`, as the native view answers it. */
+  getProperties(): NodeView[] {
+    const kind = this.getKindName()
+    // A class's are its property declarations (`ClassLikeDeclarationBase.getProperties()`).
+    if (kind === 'ClassDeclaration' || kind === 'ClassExpression')
+      return this.getMembers().filter((m) => m.getKindName() === 'PropertyDeclaration')
+    return this.many('getProperties', 'properties')
+  }
+  /** ts-morph's `Node.getMethods()`, as the native view answers it. */
+  getMethods(): NodeView[] {
+    return this.getMembers().filter((m) => m.getKindName() === 'MethodDeclaration')
+  }
+  /** ts-morph's `Node.getConstructors()`, as the native view answers it. */
+  getConstructors(): NodeView[] {
+    return this.getMembers().filter((m) => m.getKindName() === 'Constructor')
+  }
+  /**
+   * ts-morph leaves an overload signature out (a declaration with no body, implemented by a later
+   * one of its name): measured for a file's functions; a class's overloads are refused, unmeasured.
+   */
+  private noOverloads(method: string, list: NodeView[], measured: boolean): NodeView[] {
+    const key = (n: NodeView): string =>
+      n.getKindName() === 'Constructor' ? 'constructor' : (n.getName() ?? '')
+    const out = list.filter(
+      (n, at) =>
+        n.getBody() !== undefined ||
+        !list.slice(at + 1).some((m) => key(m) === key(n) && m.getBody() !== undefined),
+    )
+    if (out.length !== list.length && !measured)
+      this.refuse(method, 'a class with overload signatures is not read by the native view yet')
+    return out
+  }
+  /** ts-morph's `Node.getProperty()`, as the native view answers it. */
+  getProperty(name: string): NodeView | undefined {
+    const pool =
+      this.getKindName() === 'ObjectLiteralExpression'
+        ? this.getProperties()
+        : this.getMembers().filter((m) => m.getKindName() === 'PropertyDeclaration')
+    return pool.find((p) => p.getName() === name)
+  }
+  /** ts-morph's `Node.getHeritageClauses()`, as the native view answers it. */
+  getHeritageClauses(): NodeView[] {
+    return this.many('getHeritageClauses', 'heritageClauses')
+  }
+  /** ts-morph's `Node.getExtends()`, as the native view answers it. */
+  getExtends(): NodeView | undefined {
+    const clause = this.getHeritageClauses().find(
+      (h) => h.one('getToken', 'token')?.getKindName() === 'ExtendsKeyword',
+    )
+    return clause?.many('getTypeNodes', 'types')[0]
+  }
+  /** ts-morph's `SourceFile.getClasses()`, as the native view answers it. */
+  getClasses(): NodeView[] {
+    return this.statementsOf('getClasses', 'ClassDeclaration')
+  }
+  /**
+   * ts-morph's `SourceFile.getClass(nameOrFindFunction)`, as the native view answers it: the first
+   * of `getClasses()` named so (one with a name node, ts-morph's `nodeHasName`), or that the
+   * function finds (finding 4345: an adopter's own test reads a file `project()` gives it so).
+   */
+  getClass(nameOrFind: string | ((c: NodeView) => boolean)): NodeView | undefined {
+    const classes = this.getClasses()
+    if (typeof nameOrFind !== 'string') return classes.find(nameOrFind)
+    return classes.find((c) => c.getNameNode() !== undefined && c.getName() === nameOrFind)
+  }
+  /** ts-morph's `SourceFile.getFunctions()`, as the native view answers it. */
+  getFunctions(): NodeView[] {
+    return this.noOverloads(
+      'getFunctions',
+      this.statementsOf('getFunctions', 'FunctionDeclaration'),
+      true,
+    )
+  }
+  /** ts-morph's `SourceFile.getImportDeclarations()`, as the native view answers it. */
+  getImportDeclarations(): NodeView[] {
+    return this.statementsOf('getImportDeclarations', 'ImportDeclaration')
+  }
+  /** ts-morph's `SourceFile.getExportDeclarations()`, as the native view answers it (finding 4791). */
+  getExportDeclarations(): NodeView[] {
+    return this.statementsOf('getExportDeclarations', 'ExportDeclaration')
+  }
+  /**
+   * The statements of `kind` of a node ts-morph gives `StatementedNode`'s methods (`getClasses()`,
+   * `getFunctions()`: any of them, finding 5551); a module's imports and exports, a source file's.
+   */
+  private statementsOf(method: string, kind: string): NodeView[] {
+    const statemented =
+      kind === 'ImportDeclaration' || kind === 'ExportDeclaration'
+        ? this.getKindName() === 'SourceFile'
+        : STATEMENTED.has(this.getKindName())
+    if (!statemented) this.refuse(method, "the native view reads a source file's statements only")
+    return this.getStatements().filter((s) => s.getKindName() === kind)
+  }
+}
+
+/** Variable statements, accessors, and what a declaration's modifiers say: exported, async, its scope, ambient. */
+class NodeDeclarations extends NodeMembers {
+  /** ts-morph's `StatementedNode.getVariableStatements()`: the statements that are variable statements (finding 5551). */
+  getVariableStatements(): NodeView[] {
+    if (!STATEMENTED.has(this.getKindName()))
+      this.refuse('getVariableStatements', `not a method of a ${this.getKindName()}`)
+    return this.getStatements().filter((s) => s.getKindName() === 'VariableStatement')
+  }
+  /** ts-morph's `StatementedNode.getVariableDeclarations()`: each variable statement's declarations, in order (finding 5551). */
+  getVariableDeclarations(): NodeView[] {
+    if (!STATEMENTED.has(this.getKindName()))
+      this.refuse('getVariableDeclarations', `not a method of a ${this.getKindName()}`)
+    return this.getVariableStatements().flatMap((s) => s.getDeclarations())
+  }
+  /**
+   * ts-morph's `VariableDeclaration.getVariableStatement()`: its list's parent where that is a
+   * variable statement; and `StatementedNode.getVariableStatement(nameOrFindFunction)`: the first
+   * variable statement that declares the name or that the function finds (finding 5551).
+   */
+  getVariableStatement(nameOrFind?: string | ((s: NodeView) => boolean)): NodeView | undefined {
+    if (this.getKindName() === 'VariableDeclaration') {
+      const grandParent = this.getParentOrThrow().getParentOrThrow()
+      return grandParent.getKindName() === 'VariableStatement' ? grandParent : undefined
+    }
+    if (!STATEMENTED.has(this.getKindName()))
+      this.refuse('getVariableStatement', `not a method of a ${this.getKindName()}`)
+    const statements = this.getVariableStatements()
+    if (typeof nameOrFind === 'string')
+      return statements.find((s) =>
+        s.getDeclarations().some((d) => bindsName(d.getNameNode(), nameOrFind)),
+      )
+    // ts-morph hands what is not a name to `Array.prototype.find`, which throws for no function.
+    if (typeof nameOrFind !== 'function')
+      throw new TypeError(`${String(nameOrFind)} is not a function`)
+    return statements.find(nameOrFind)
+  }
+  /**
+   * ts-morph's `getGetAccessors()`: a class's get accessors among `getMembers()`, an interface's or
+   * a type literal's among its members, read off the walk (finding 5551).
+   */
+  getGetAccessors(): NodeView[] {
+    return this.accessorsOf('getGetAccessors', 'GetAccessor')
+  }
+  /** ts-morph's `getSetAccessors()`: as {@link getGetAccessors}, the set accessors (findings 5550, 5551). */
+  getSetAccessors(): NodeView[] {
+    return this.accessorsOf('getSetAccessors', 'SetAccessor')
+  }
+  private accessorsOf(method: string, kind: string): NodeView[] {
+    const own = this.getKindName()
+    if (own === 'InterfaceDeclaration' || own === 'TypeLiteral')
+      return this.walkElements('OpenBraceToken').filter((m) => m.getKindName() === kind)
+    if (own !== 'ClassDeclaration' && own !== 'ClassExpression')
+      this.refuse(method, `not a method of a ${own}`)
+    return this.getMembers().filter((m) => m.getKindName() === kind)
+  }
+  /**
+   * ts-morph's `ExportableNode.isExported()`: written `export` (a variable declaration: its
+   * statement), else whether the source file's symbol exports the node's symbol or an alias of it,
+   * from TypeScript's checker (decision 4344). A variable statement has no symbol: not exported
+   * unless written so (finding 5551).
+   */
+  isExported(): boolean {
+    const kind = this.getKindName()
+    if (!EXPORTABLE.has(kind)) this.refuse('isExported', `not a method of a ${kind}`)
+    const holder = kind === 'VariableDeclaration' ? this.getVariableStatement() : this
+    if (holder?.hasModifierNamed('ExportKeyword') === true) return true
+    if (kind === 'VariableStatement') return false
+    return this.checked('isExported', (c, n) => c.exportedBySymbol(n))
+  }
+  /** ts-morph's `AsyncableNode.isAsync()`: an `async` among the node's modifiers (finding 5551). */
+  isAsync(): boolean {
+    if (!ASYNCABLE.has(this.getKindName()))
+      this.refuse('isAsync', `not a method of a ${this.getKindName()}`)
+    return this.hasModifierNamed('AsyncKeyword')
+  }
+  /**
+   * ts-morph's `getScope()`: `private`, `protected` or `public` as the node's modifiers say; with
+   * none, a class member's is `public` (`ScopedNode`), a parameter's none unless it is `readonly`
+   * (`ScopeableNode`). In a JavaScript file a member's own JSDoc tags count as its modifiers
+   * (`@private`, `@protected`, `@public`), as TypeScript's effective modifier flags read them
+   * (finding 5551).
+   */
+  getScope(): 'public' | 'protected' | 'private' | undefined {
+    const kind = this.getKindName()
+    if (!SCOPED.has(kind) && kind !== 'Parameter')
+      this.refuse('getScope', `not a method of a ${kind}`)
+    const written = this.writtenScope(kind)
+    if (written !== undefined) return written
+    if (kind === 'Parameter') return this.hasModifierNamed('ReadonlyKeyword') ? 'public' : undefined
+    return 'public'
+  }
+  /** The scope the node's modifiers write, in that order; in JavaScript a member's own JSDoc tags too. */
+  private writtenScope(kind: string): 'public' | 'protected' | 'private' | undefined {
+    const tagged = (tag: string): boolean =>
+      kind !== 'Parameter' && /\.[cm]?jsx?$/.test(this._file.data.path) && this.jsDocTagged(tag)
+    for (const [keyword, tag, scope] of WRITTEN_SCOPES)
+      if (this.hasModifierNamed(keyword) || tagged(tag)) return scope
+    return undefined
+  }
+  /** Whether a JSDoc comment of the node's own holds a tag of this kind. */
+  private jsDocTagged(tag: string): boolean {
+    const f = this._file
+    return f.children(this._i).some((d) => {
+      if (f.kindName(d) !== 'JSDoc') return false
+      for (let j = d + 1; j < f.end(d); j++) if (f.kindName(j) === tag) return true
+      return false
+    })
+  }
+  /** ts-morph's `AmbientableNode.hasDeclareKeyword()`: a `declare` among the node's modifiers (finding 5551). */
+  hasDeclareKeyword(): boolean {
+    if (!AMBIENTABLE.has(this.getKindName()))
+      this.refuse('hasDeclareKeyword', `not a method of a ${this.getKindName()}`)
+    return this.hasModifierNamed('DeclareKeyword')
+  }
+}
+
+/** What TypeScript's checker answers of a node, and what a source file answers of its path. */
+export class NodeView extends NodeDeclarations {
+  // ─── What TypeScript's checker answers (decision 4344) ────
+  /** ts-morph's `Node.getType()`, as the native view answers it. */
+  getType(): TypeView {
+    return this.checked('getType', (c, n) => c.type(c.checker.getTypeAtLocation(n)))
+  }
+  /**
+   * ts-morph's `SourceFile.getExportedDeclarations()`: the engine's answer for a `project()` or a
+   * `workspace()`, with no TypeScript program (finding 5160); a project built by hand's program's.
+   */
+  getExportedDeclarations(): Map<string, NodeView[]> {
+    if (this.getKindName() !== 'SourceFile')
+      return this.refuse('getExportedDeclarations', `not a method of a ${this.getKindName()}`)
+    const views = this._file.owner
+    const native = views?.natively((why) => this.refuse('getExportedDeclarations', why))
+    if (views !== undefined && native !== undefined)
+      return nativeExportedDeclarations(views, this._file.data.path, native, (why) =>
+        this.refuse('getExportedDeclarations', why),
+      )
+    return this.checked('getExportedDeclarations', (c, n) =>
+      checkers().exported(c, n, 'getExportedDeclarations'),
+    )
+  }
+  /** ts-morph's `Node.getSymbol()`, as the native view answers it. */
+  getSymbol(): SymbolView | undefined {
+    return this.checked('getSymbol', (c, n) => c.symbolAt(n))
+  }
+  /** ts-morph's `Node.getSymbolOrThrow()`, as the native view answers it. */
+  getSymbolOrThrow(message?: string): SymbolView {
+    const s = this.getSymbol()
+    if (s === undefined) throw new InvalidOperationError(message ?? 'Expected to find a symbol.')
+    return s
+  }
+  /** ts-morph's `Node.getBaseClass()`, as the native view answers it. */
+  getBaseClass(): NodeView | undefined {
+    const kind = this.getKindName()
+    if (kind !== 'ClassDeclaration' && kind !== 'ClassExpression')
+      this.refuse('getBaseClass', 'the native view does not answer this method of a ' + kind)
+    return this.checked('getBaseClass', (c, n) => c.baseClass(n, 'getBaseClass'))
+  }
+  /** ts-morph's `Node.getBaseClassOrThrow()`, as the native view answers it. */
+  getBaseClassOrThrow(message?: string): NodeView {
+    const b = this.getBaseClass()
+    if (b === undefined)
+      throw new InvalidOperationError(
+        message ?? `Expected to find the base class of ${this.getName() ?? ''}.`,
+      )
+    return b
+  }
+  /** ts-morph's `Node.getBaseTypes()`, as the native view answers it. */
+  getBaseTypes(): TypeView[] {
+    const kind = this.getKindName()
+    if (
+      kind !== 'ClassDeclaration' &&
+      kind !== 'ClassExpression' &&
+      kind !== 'InterfaceDeclaration'
+    )
+      this.refuse('getBaseTypes', 'the native view does not answer this method of a ' + kind)
+    return this.getType().getBaseTypes()
+  }
+  /** ts-morph's `Node.getReturnType()`, as the native view answers it. */
+  getReturnType(): TypeView {
+    if (!RETURN_TYPED.has(this.getKindName()))
+      this.refuse(
+        'getReturnType',
+        'the native view does not answer this method of a ' + this.getKindName(),
+      )
+    return this.checked('getReturnType', (c, n) => c.type(c.returnType(n)))
+  }
+
+  // ─── A source file ──────────────────────────────────────
+  /**
+   * ts-morph's `SourceFile.getLineAndColumnAtPos(pos)`: the 1-based line (the newlines before `pos`)
+   * and column (from the line's start, after a newline or a carriage return) of a place in the
+   * file's text; a place outside it throws ts-morph's error (finding 5551).
+   */
+  getLineAndColumnAtPos(pos: number): { line: number; column: number } {
+    if (this.getKindName() !== 'SourceFile')
+      this.refuse('getLineAndColumnAtPos', `not a method of a ${this.getKindName()}`)
+    const text = this.getFullText()
+    if (pos < 0 || pos > text.length)
+      throw new ArgumentOutOfRangeError(
+        `Argument Error (pos): Range is 0 to ${String(text.length)}, but ${String(pos)} was provided.`,
+      )
+    let line = 1
+    for (let i = 0; i < pos; i++) if (text.charCodeAt(i) === LINE_FEED) line++
+    let start = pos
+    while (start > 0) {
+      const previous = text.charCodeAt(start - 1)
+      if (previous === LINE_FEED || previous === CARRIAGE_RETURN) break
+      start--
+    }
+    return { line, column: pos - start + 1 }
+  }
+  /** ts-morph's `SourceFile.isDeclarationFile()`: TypeScript's reading of the file's name (`.d.ts`, `.d.mts`, `.d.cts`, `.d.<ext>.ts`) (finding 5551). */
+  isDeclarationFile(): boolean {
+    return isDeclarationFileName(this.getFilePath())
+  }
+  /** ts-morph's `SourceFile.getFilePath()`, as the native view answers it. */
+  getFilePath(): string {
+    if (this.getKindName() !== 'SourceFile') this.refuse('getFilePath', 'not a source file')
+    return this._file.data.path
+  }
+  /** ts-morph's `SourceFile.getBaseName()`, as the native view answers it. */
+  getBaseName(): string {
+    const p = this.getFilePath()
+    return p.slice(p.lastIndexOf('/') + 1)
+  }
+  /** ts-morph's `SourceFile.getBaseNameWithoutExtension()`, as the native view answers it. */
+  getBaseNameWithoutExtension(): string {
+    const b = this.getBaseName()
+    const dot = b.lastIndexOf('.')
+    return dot <= 0 ? b : b.slice(0, dot)
+  }
+  /** ts-morph's `SourceFile.getExtension()`, as the native view answers it. */
+  getExtension(): string {
+    const b = this.getBaseName()
+    for (const ext of ['.d.ts', '.d.mts', '.d.cts']) if (b.endsWith(ext)) return ext
+    const dot = b.lastIndexOf('.')
+    return dot <= 0 ? '' : b.slice(dot)
+  }
+}
+
+/**
+ * The members ts-morph's node of a kind has (finding 5571): the prototype chain of the class
+ * eess-ts's own ts-morph wraps a node of that kind in (`createWrappedNode` of a stand-in compiler
+ * node, read once per kind), as stock's nodes are eess-ts's ts-morph's.
+ */
+const kindMembers = new Map<string, Set<string>>()
+let standInFile: ts.SourceFile | undefined
+function membersOfKind(kindName: string): Set<string> {
+  let names = kindMembers.get(kindName)
+  if (names === undefined) {
+    names = new Set<string>()
+    const kind: unknown = Reflect.get(loadedTsMorph().SyntaxKind, kindName)
+    let made: unknown
+    try {
+      if (typeof kind !== 'number')
+        throw new EessViewError(`the view names a kind this TypeScript does not have: ${kindName}`)
+      standInFile ??= loadedTsMorph().ts.createSourceFile(
+        '/eess-kind.ts',
+        '',
+        loadedTsMorph().ts.ScriptTarget.Latest,
+        true,
+      )
+      const file = standInFile
+      made =
+        kindName === 'SourceFile'
+          ? loadedTsMorph().createWrappedNode(file)
+          : loadedTsMorph().createWrappedNode(
+              Object.assign(loadedTsMorph().ts.factory.createIdentifier(''), {
+                kind,
+                parent: file,
+              }),
+              { sourceFile: file },
+            )
+    } catch (error) {
+      void error // deliberate: a kind ts-morph cannot wrap alone (a syntax list) has its class's members
+      made =
+        kindName === 'SyntaxList'
+          ? Object.create(loadedTsMorph().SyntaxList.prototype)
+          : Object.create(loadedTsMorph().Node.prototype)
+    }
+    for (
+      let p: unknown = Object.getPrototypeOf(made);
+      typeof p === 'object' && p !== null && p !== Object.prototype;
+      p = Object.getPrototypeOf(p)
+    ) {
+      for (const n of Object.getOwnPropertyNames(p)) names.add(n)
+    }
+    kindMembers.set(kindName, names)
+  }
+  return names
+}
+
+/** Every member of every node class ts-morph exports: a view's member outside it is the host's own helper. */
+let anyNodeMembers: Set<string> | undefined
+function nodeMembers(): Set<string> {
+  anyNodeMembers ??= (() => {
+    const names = new Set<string>()
+    for (const v of Object.values(loadedTsMorph())) {
+      if (
+        typeof v !== 'function' ||
+        !(v === loadedTsMorph().Node || v.prototype instanceof loadedTsMorph().Node)
+      )
+        continue
+      for (
+        let p: unknown = v.prototype;
+        typeof p === 'object' && p !== null && p !== Object.prototype;
+        p = Object.getPrototypeOf(p)
+      ) {
+        for (const n of Object.getOwnPropertyNames(p)) names.add(n)
+      }
+    }
+    return names
+  })()
+  return anyNodeMembers
+}
+
+/**
+ * The class of a view of a node of `kindName` (finding 5571): `NodeView`, with each member ts-morph's
+ * node of that kind lacks, where the view answers it for other kinds, made `undefined` on the class's
+ * own prototype, as it is on ts-morph's node (`sf.getName?.()`); the view's own helpers (members no
+ * ts-morph node class has) stay. One class per kind, made on the first view of it.
+ */
+const kindClasses = new Map<string, typeof NodeView>()
+function viewClassOf(kindName: string): typeof NodeView {
+  let cls = kindClasses.get(kindName)
+  if (cls === undefined) {
+    const made = class extends NodeView {}
+    const has = membersOfKind(kindName)
+    const nodes = nodeMembers()
+    for (
+      let p: unknown = NodeView.prototype;
+      typeof p === 'object' && p !== null && p !== Object.prototype;
+      p = Object.getPrototypeOf(p)
+    ) {
+      for (const m of Object.getOwnPropertyNames(p)) {
+        if (m !== 'constructor' && nodes.has(m) && !has.has(m))
+          Object.defineProperty(made.prototype, m, {
+            value: undefined,
+            writable: true,
+            configurable: true,
+            enumerable: false,
+          })
+      }
+    }
+    cls = made
+    kindClasses.set(kindName, cls)
+  }
+  return cls
+}
+
+/**
+ * A node, behind a guard (decisions 4340, finding 5571): a member ts-morph's node of its kind has is
+ * the view's, or refused by name where the view does not answer it, never `undefined`; a member
+ * ts-morph's node of its kind lacks is `undefined`, as on ts-morph's node.
+ */
+function viewOf(file: FileView, i: number): NodeView {
+  const kindName = file.kindName(i)
+  const ViewOfKind = viewClassOf(kindName)
+  return refusing(
+    new ViewOfKind(file, i),
+    (k, t) => {
+      const why = CHECKER.has(k)
+        ? "it needs TypeScript's type checker, which the native engine does not run (decision 4340)"
+        : 'the native view does not answer this method (decision 4340)'
+      throw new EessViewError(`${k}() on a ${t.getKindName()} (${file.data.path}): ${why}`)
+    },
+    (k) => membersOfKind(kindName).has(k),
+  )
+}
+
+/**
+ * eess-ts's `ArchFunction` over a function the engine selected (decision record 4340): `getNode()`
+ * is the node eess-ts's own `fromFunctionDeclaration`/`fromMethodDeclaration`/… name, the body and
+ * parameters come from the function-like node (`fn`: the arrow of a `const f = () => …`), and the
+ * name is the one the engine gives the function in its findings, which is eess-ts's;
+ * `getReturnType()` is TypeScript's checker's. What the view cannot answer it refuses by name.
+ */
+export function viewFunction(
+  node: object,
+  fn: object | undefined,
+  name: string | undefined,
+  facts: { exported?: boolean; async?: boolean; scope?: 'public' | 'protected' | 'private' } = {},
+): unknown {
+  // `node` and `fn` are views, or the caller's own ts-morph nodes where it built the project by
+  // hand (`heldNodes`): each method is the node's own, called as eess-ts's `ArchFunction` calls it.
+  const refuse = (method: string, why: string): never => {
+    throw new EessViewError(
+      `${method}() on the function ${name ?? '<anonymous>'} (${String(callMethod(callMethod(node, 'getSourceFile'), 'getFilePath'))}:${String(callMethod(node, 'getStartLineNumber'))}): ${why}`,
+    )
+  }
+  const target = {
+    getName: (): string | undefined => name,
+    getSourceFile: (): unknown => callMethod(node, 'getSourceFile'),
+    getNode: (): object => node,
+    getStartLineNumber: (): unknown => callMethod(node, 'getStartLineNumber'),
+    getBody: (): unknown => callMethod(fn, 'getBody'),
+    // eess-ts's `ArchFunction.getReturnType()`: the function-like node's, from TypeScript's checker.
+    getReturnType: (): unknown =>
+      fn === undefined
+        ? refuse('getReturnType', 'a function the native view has no function-like node of')
+        : callMethod(fn, 'getReturnType'),
+    getParameters: (): unknown =>
+      fn === undefined
+        ? refuse('getParameters', 'a function the native view has no function-like node of')
+        : callMethod(fn, 'getParameters'),
+    isExported: (): boolean =>
+      facts.exported === undefined
+        ? refuse('isExported', 'the native view does not read it here')
+        : facts.exported,
+    getScope: (): 'public' | 'protected' | 'private' =>
+      facts.scope === undefined
+        ? refuse('getScope', 'the native view does not read it here')
+        : facts.scope,
+    isAsync: (): boolean => {
+      if (facts.async !== undefined) return facts.async
+      const k = callMethod(fn, 'getKindName')
+      // An accessor cannot be `async` (bug 0321), nor a constructor.
+      if (fn === undefined || k === 'GetAccessor' || k === 'SetAccessor' || k === 'Constructor')
+        return false
+      return callMethod(fn, 'hasModifierNamed', 'AsyncKeyword') === true
+    },
+  }
+  return refusing(target, (k) =>
+    refuse(k, 'the native view does not answer this method of a function (decision 4340)'),
+  )
+}
+
+/** Whether `v` is a native view (finding 5320: a view is searched by its own index, having no `getChildAtPos()`). */
+export function isNativeView(v: unknown): boolean {
+  return v instanceof NodeView
+}
+
+/**
+ * The innermost node under the view `v` of this span and one of `kinds` (none: any but a syntax
+ * list), from the view's index of its nodes by span (finding 5320); `undefined` for none, or where
+ * `v` is no view. Typed as the node it stands in for (decision 4340), as an overload, not an `as`.
+ */
+export function viewNodeAt(
+  v: tsMorph.Node,
+  start: number,
+  end: number,
+  kinds: readonly string[],
+): tsMorph.Node | undefined
+export function viewNodeAt(
+  v: unknown,
+  start: number,
+  end: number,
+  kinds: readonly string[],
+): unknown {
+  if (!(v instanceof NodeView)) return undefined
+  const j = v._file.innermostIn(v._i, start, end, kinds)
+  return j === undefined ? undefined : v._file.node(j)
+}
+
+/**
+ * A native view as eess-ts's recorded tokens identify the ts-morph node they are asked of
+ * (`core/recorded.ts`, finding 5530): its kind, file, span and line, and its name where the view
+ * reads one, read off the view without asking what it refuses (a refusal, even one caught, declines
+ * the call back it is made in); and its project: the project view its `getProject()` answers for
+ * the project its handle names, or the caller's own ts-morph project where that is one it built by
+ * hand. `undefined` for anything that is not a native view.
+ */
+export function viewElementOf(
+  v: unknown,
+): { node: Record<string, unknown>; project: object | undefined } | undefined {
+  if (!(v instanceof NodeView)) return undefined
+  const kind = v.getKindName()
+  const named =
+    NAMED_BY_PROGRAM.has(kind) ||
+    kind === 'ModuleDeclaration' ||
+    (v._file.data.covered[kind]?.includes('name') === true &&
+      (kind !== 'Parameter' || filling(v._file, v._i, 'name').length > 0))
+  const name = named ? v.getName() : undefined
+  const node = {
+    kind,
+    file: v._file.data.path,
+    pos: v.getPos(),
+    start: v.getStart(),
+    end: v.getEnd(),
+    line: v.getStartLineNumber(),
+    ...(typeof name === 'string' ? { name } : {}),
+  }
+  const views = v._file.owner
+  const p = views?.project
+  if (views === undefined || p === undefined || p === null) return { node, project: undefined }
+  if ('held' in p) return { node, project: heldProjectOf(p.held) }
+  return {
+    node,
+    project: views.projectView((why) => {
+      throw new EessViewError(`getProject() on a ${kind} (${v._file.data.path}): ${why}`)
+    }),
+  }
+}
+
+/** The project a call names: where the type checker is built (decision 4344). */
+type ProjectData =
+  | { tsconfig: string }
+  | { tsconfigs: string[] }
+  | { held: number }
+  | null
+  | undefined
+
+/**
+ * A project the caller built by hand, in hand: its stand-in (`{ tsConfigPath, _project,
+ * getSourceFiles }`) and the ts-morph project its `_project` gave, where that has a `getProgram()`.
+ */
+interface HeldHand {
+  stand: object
+  tsm: object | undefined
+}
+
+/** Where a plan's `{"held": {"id"}}` holds its project in hand: not enumerable, so never sent or copied. */
+const HAND = Symbol('the project built by hand, in hand')
+
+/** A plan's `{"held": {"id"}}` for the project numbered `id`, holding it in hand for as long as the plan (finding 6028). */
+export function heldRef(id: number, hand: HeldHand): Record<string, unknown> {
+  const ref: Record<string, unknown> = { id }
+  Object.defineProperty(ref, HAND, { value: hand, enumerable: false })
+  return ref
+}
+
+/** The projects built by hand that `refs` (each a `{"held": {"id"}}`) hold in hand, by their numbers. */
+export function handsOf(refs: readonly Record<string, unknown>[]): Map<number, HeldHand> {
+  const out = new Map<number, HeldHand>()
+  for (const ref of refs) {
+    const hand: unknown = Reflect.get(ref, HAND)
+    const id = ref['id']
+    if (
+      typeof id === 'number' &&
+      isRecord(hand) &&
+      typeof hand['stand'] === 'object' &&
+      hand['stand'] !== null
+    )
+      out.set(id, {
+        stand: hand['stand'],
+        tsm: typeof hand['tsm'] === 'object' && hand['tsm'] !== null ? hand['tsm'] : undefined,
+      })
+  }
+  return out
+}
+
+/**
+ * The projects built by hand the requests being made, asked and answered now name, innermost last,
+ * each by the number its plan names it with: held strongly while the request is (they are its
+ * caller's argument), and by nothing once it is done. No project built by hand is named by its
+ * number in a table of `WeakRef`s: a `WeakRef` made or read keeps its target until the job ends,
+ * so a job that judged many projects (a test runner's file of tests) kept every one of them
+ * (finding 6028).
+ */
+const inHand: ReadonlyMap<number, HeldHand>[] = []
+
+/** `run`, the projects built by hand of `hands` in hand while it runs. */
+export function withHeld<T>(hands: ReadonlyMap<number, HeldHand>, run: () => T): T {
+  if (hands.size === 0) return run()
+  inHand.push(hands)
+  try {
+    return run()
+  } finally {
+    inHand.pop()
+  }
+}
+
+/** The project built by hand numbered `id` that a request being made, asked or answered now holds in hand. */
+export function heldHand(id: number): HeldHand | undefined {
+  for (let i = inHand.length - 1; i >= 0; i--) {
+    const hand = inHand[i]?.get(id)
+    if (hand !== undefined) return hand
+  }
+  return undefined
+}
+
+/** The caller's ts-morph project of the project built by hand numbered `id`, where a request now holds it in hand. */
+export function heldProjectOf(id: number): object | undefined {
+  return heldHand(id)?.tsm
+}
+
+/**
+ * The number a rule named the ts-morph project the caller built by hand with ({@link holdProject});
+ * none where it named none, or more than one stand-in names it (finding 5616).
+ */
+export function heldIdOf(project: object): number | undefined {
+  const ids = numbersOf.get(project)
+  return ids?.size === 1 ? ids.keys().next().value : undefined
+}
+
+/**
+ * A `{"held": {"id"}}` for the ts-morph project `project` the caller built by hand, holding it in
+ * hand (with the stand-in that named it), as {@link heldIdOf} numbers it; none where it does not.
+ */
+export function heldRefOf(project: object): Record<string, unknown> | undefined {
+  const ids = numbersOf.get(project)
+  if (ids?.size !== 1) return undefined
+  const [entry] = ids
+  return entry === undefined ? undefined : heldRef(entry[0], { stand: entry[1], tsm: project })
+}
+
+/**
+ * The numbers each ts-morph project built by hand is named by, each with the stand-in that names
+ * it, looked up by the project (no `WeakRef` read, finding 6022): kept while the caller holds the
+ * project.
+ */
+const numbersOf = new WeakMap<object, Map<number, object>>()
+/** The ts-morph project each stand-in last named, so a stand-in whose `_project` changed names the old one no more. */
+const projectOfStand = new WeakMap<object, object>()
+
+/** Name the ts-morph project `tsm` by `id`, the number of its stand-in `stand`, while the caller holds it. */
+export function holdProject(id: number, stand: object, tsm: object): void {
+  const was = projectOfStand.get(stand)
+  if (was === tsm) return
+  if (was !== undefined) numbersOf.get(was)?.delete(id)
+  projectOfStand.set(stand, tsm)
+  const ids = numbersOf.get(tsm) ?? new Map<number, object>()
+  ids.set(id, stand)
+  numbersOf.set(tsm, ids)
+}
+
+/**
+ * What `table` keeps for the project built by hand that `id` names, by the caller's ts-morph project,
+ * then `id`: made by `make` over that project on the first ask; none where it is no longer held.
+ */
+function heldKept<V>(
+  table: WeakMap<object, Map<number, V>>,
+  id: number,
+  make: (tsm: object) => V,
+): V | undefined {
+  const tsm = heldProjectOf(id)
+  if (tsm === undefined) return undefined
+  let byId = table.get(tsm)
+  if (byId === undefined) {
+    byId = new Map()
+    table.set(tsm, byId)
+  }
+  let kept = byId.get(id)
+  if (kept === undefined) {
+    kept = make(tsm)
+    byId.set(id, kept)
+  }
+  return kept
+}
+
+/** What a handle's views hold between calls ({@link Views}' fields, split off so each class stays within eess's class-length rule). */
+class ViewsState {
+  protected readonly files = new Map<string, FileView>()
+  protected readonly checkers = new Map<string, Checker>()
+  /**
+   * The checkers of the projects built by hand, by the caller's ts-morph project, then the number a
+   * plan names it by: each holds that project and its program, so it goes when the caller drops the
+   * project, as stock keeps none of it then (finding 6014).
+   */
+  protected heldCheckers = new WeakMap<object, Map<number, Checker>>()
+  /** Each project view a node's `getProject()` answered for a project built by hand, by the caller's ts-morph project, then its number (finding 6014). */
+  protected readonly heldViews = new WeakMap<object, Map<number, object>>()
+  /** Whether a file was sent again with another text: a program read before may hold the old one. */
+  protected changed = false
+  protected callProject: ProjectData
+  /** The project of the call in progress. */
+  get project(): ProjectData {
+    return this.callProject
+  }
+  set project(p: ProjectData) {
+    this.callProject = p
+  }
+  /** The files a checker named in this call that this handle holds no view of, each with the program's text: asked of the engine. */
+  readonly wanted = new Map<string, string>()
+  protected inCall = false
+  protected fetcher:
+    | ((paths: readonly string[], texts?: ReadonlyMap<string, string>) => FileData[])
+    | undefined
+  /** Whether a call back is in progress: a file a checker names then is asked for with `wants` unless {@link fetched} has it. */
+  get calling(): boolean {
+    return this.inCall
+  }
+  set calling(on: boolean) {
+    this.inCall = on
+  }
+  protected reads: NativeProjectReads | undefined
+  /** How the engine is asked what a project's file exports and which files a project holds (finding 5160). */
+  get native(): NativeProjectReads | undefined {
+    return this.reads
+  }
+  set native(r: NativeProjectReads | undefined) {
+    this.reads = r
+  }
+  /**
+   * How the views a checker names are asked of the engine now (`{"fileViews"}`: read from the disk,
+   * or from `texts`, the program's text of a file the disk does not hold, finding 5610).
+   */
+  get fetch():
+    | ((paths: readonly string[], texts?: ReadonlyMap<string, string>) => FileData[])
+    | undefined {
+    return this.fetcher
+  }
+  set fetch(
+    f: ((paths: readonly string[], texts?: ReadonlyMap<string, string>) => FileData[]) | undefined,
+  ) {
+    this.fetcher = f
+  }
+}
+
+/**
+ * Each file's view, by path, for the handle that sent it: a file sent again replaces its view. The
+ * type checkers built for this handle's projects stay beside them, by tsconfig, and go with them; a
+ * file sent again with another text drops them (the program read the disk before), and the next is
+ * built over a program of its own, which reads the disk again (finding 4521).
+ */
+export class Views extends ViewsState {
+  /**
+   * The project of the call as the engine reads it, where the engine answers its exports and files
+   * (a `project()`'s or a `workspace()`'s, with no TypeScript program); none for a project built by
+   * hand, whose own program answers.
+   */
+  natively(
+    refuse: (why: string) => never,
+  ): { tsconfig: string } | { tsconfigs: string[] } | undefined {
+    const p = this.project
+    if (this.native === undefined || p === undefined || p === null || 'held' in p) return undefined
+    if (this.changed) return refuse('a file of the project changed since the engine read it')
+    return p
+  }
+  /** The views of the files at `paths` this handle does not hold, asked of the engine now, as it reads them from the disk. */
+  fetchPaths(paths: readonly string[]): void {
+    const missing = paths.filter((p) => !this.files.has(p))
+    if (this.fetcher === undefined || missing.length === 0) return
+    for (const data of this.fetcher(missing)) this.add(data)
+  }
+  /** The view of `path` asked of the engine now, as {@link fetchAll} asks it. */
+  fetched(path: string, text: string): FileView | undefined {
+    this.fetchAll([{ fileName: path, text }])
+    return this.files.get(path)
+  }
+  /**
+   * The views of `files` (each the program's path and text) asked of the engine now, together.
+   * Inside a call back only a view of the program's text is held: a handle of its own answers while
+   * the call's judges, and any other file is left to `wants`, which asks the whole call again
+   * (finding 5152).
+   */
+  fetchAll(files: readonly { fileName: string; text: string }[]): void {
+    if (this.fetcher === undefined || files.length === 0) return
+    const texts = new Map(files.map((f) => [f.fileName, f.text]))
+    for (const data of this.fetcher([...texts.keys()], texts))
+      if (!this.inCall || texts.get(data.path) === data.text) this.add(data)
+  }
+  /** Hold a file's view as the engine sent it; a file sent again with another text drops the checkers. */
+  add(data: FileData | HeldData): void {
+    const before = this.files.get(data.path)
+    if (before !== undefined && before.data.text !== data.text) {
+      this.checkers.clear()
+      this.heldCheckers = new WeakMap()
+      this.changed = true
+    }
+    const view = new FileView(data, this)
+    for (const c of this.checkers.values()) this.share(view, c)
+    const held = this.heldChecker()
+    if (held !== undefined) this.share(view, held)
+    this.files.set(data.path, view)
+  }
+  /**
+   * The checker of the call's project built by hand, where one was made. No other project's is
+   * reached (finding 6022), and the call's is the one its request holds in hand (finding 6028).
+   */
+  private heldChecker(): Checker | undefined {
+    const p = this.project
+    if (p === undefined || p === null || !('held' in p)) return undefined
+    const tsm = heldProjectOf(p.held)
+    return tsm === undefined ? undefined : this.heldCheckers.get(tsm)?.get(p.held)
+  }
+  /**
+   * The view of `path` that `other` holds (a handle's, sent for a rule's functions), held here too
+   * without asking the engine again (finding 4345), where this holds none.
+   */
+  takeFrom(other: Views, path: string): void {
+    const f = this.files.has(path) ? undefined : other.file(path)
+    if (f !== undefined) this.add(f.data)
+  }
+  /** The view's text, the program's own where its file there has the same: held once (finding 4523). */
+  private share(view: FileView, c: Checker): void {
+    const sf = c.program.getSourceFile(view.data.path)
+    if (sf !== undefined && sf.text === view.data.text) view.data.text = sf.text
+  }
+  /** The view of the file at `path`, if this handle was sent one. */
+  file(path: string): FileView | undefined {
+    return this.files.get(path)
+  }
+  /**
+   * Hand `standIn` for the `SourceFile` of `path` from now on, where this handle holds its view
+   * (finding 6149): the object a project's `getSourceFiles()` handed out before the view was asked,
+   * which stands in for that view.
+   */
+  handAs(path: string, standIn: object): void {
+    const f = this.files.get(path)
+    if (f !== undefined && standIn instanceof NodeView) f.standIn(standIn)
+  }
+  /** Each project view a node's `getProject()` answered, by the project the call names. */
+  private readonly projectViews = new Map<string, object>()
+  /**
+   * The project view a node's `getProject()` answers for the project the call names, one per
+   * project (ts-morph's project is one object); `refuse` says why there is none.
+   */
+  projectView(refuse: (why: string) => never): object {
+    const p = this.project
+    if (p === undefined || p === null) return refuse('the engine named no project for this call')
+    const made = (): object =>
+      projectViewOf(this, p, () =>
+        this.checker((why) => {
+          throw new EessViewError(`getCompilerOptions() of the project: ${why}`)
+        }),
+      )
+    const held = 'held' in p ? heldKept(this.heldViews, p.held, made) : undefined
+    if (held !== undefined) return held
+    const key = projectKey(p)
+    let view = this.projectViews.get(key)
+    if (view === undefined) {
+      view = made()
+      this.projectViews.set(key, view)
+    }
+    return view
+  }
+
+  /**
+   * The type checker of the project the call names, built on its first read and kept beside the
+   * views: a `project()`'s, a `workspace()`'s (finding 4791) or a project the caller built by hand;
+   * `refuse` says why there is none.
+   */
+  checker(refuse: (why: string) => never): Checker {
+    const p = this.project
+    if (p === undefined || p === null)
+      return refuse('the engine named no project for this call, so there is no type checker to ask')
+    if ('held' in p)
+      // A project the caller built by hand: its own program answers, as stock's reads do, kept
+      // while the caller holds the project (finding 6014).
+      return (
+        heldKept(this.heldCheckers, p.held, (tsm) => {
+          const made = checkers().held(projectKey(p), this, tsm)
+          for (const view of this.files.values()) this.share(view, made)
+          return made
+        }) ?? refuse('the project built by hand that this call names is no longer held')
+      )
+    const key = projectKey(p)
+    const kept = this.checkers.get(key)
+    if (kept !== undefined) return kept
+    const made =
+      'tsconfigs' in p
+        ? checkers().workspace(p.tsconfigs, this, this.changed)
+        : checkers().build(p.tsconfig, this, this.changed)
+    this.checkers.set(key, made)
+    for (const view of this.files.values()) this.share(view, made)
+    return made
+  }
+  /** The view of node `i`, made on the first ask in a callback and kept until {@link release}. */
+  node(path: string, i: number): NodeView {
+    const f = this.files.get(path)
+    if (f === undefined)
+      throw new EessViewError(`the engine named a file it sent no view of: ${path}`)
+    return f.node(i)
+  }
+  /** The end of a callback: no node object made in it is kept. */
+  release(): void {
+    for (const f of this.files.values()) f.release()
+  }
+}
+
+/** A node of TypeScript's own AST, read from a field the compiler API does not type. */
+function isCompilerNode(v: unknown): v is ts.Node {
+  return (
+    isRecord(v) &&
+    typeof v['kind'] === 'number' &&
+    typeof v['pos'] === 'number' &&
+    typeof v['end'] === 'number'
+  )
+}
+
+/** The kinds whose `getName()` is a clause's name: a specifier's, a namespace's. */
+const NAMED_BY_PROGRAM = new Set([
+  'ImportSpecifier',
+  'ExportSpecifier',
+  'NamespaceExport',
+  'NamespaceImport',
+])
+
+/** The kinds ts-morph answers `isTypeOnly()` for. */
+const TYPE_ONLY_KINDS = new Set([
+  'ImportDeclaration',
+  'ImportClause',
+  'ImportSpecifier',
+  'ExportDeclaration',
+  'ExportSpecifier',
+  'ImportEqualsDeclaration',
+])
+
+/** How a handle's checkers are made: `Checker.build`, `.workspace` and `.held`, registered by `native-checker.ts`, which imports this module. */
+interface CheckerMakers {
+  exported: (c: Checker, sf: ts.Node, method: string) => Map<string, NodeView[]>
+  build: (tsconfig: string, views: Views, ownProgram: boolean) => Checker
+  workspace: (tsconfigs: readonly string[], views: Views, ownProgram: boolean) => Checker
+  held: (name: string, views: Views, project: object) => Checker
+  options: (tsconfigs: readonly string[]) => ts.CompilerOptions
+}
+
+/**
+ * What the engine answers of a project's files natively (finding 5160): a file's exported
+ * declarations, each `[file, kind, start, end]` (UTF-16), and the project's files; a decline is
+ * refused by its reason.
+ */
+interface NativeProjectReads {
+  exports: (
+    path: string,
+    project: object,
+    refuse: (why: string) => never,
+  ) => [string, [string, string, number, number][]][]
+  files: (project: object, refuse: (why: string) => never) => string[]
+}
+
+/** ts-morph's `getExportedDeclarations()` of the file at `path`, as the engine answers it for `views`' handle, each declaration as its view. */
+function nativeExportedDeclarations(
+  views: Views,
+  path: string,
+  project: { tsconfig: string } | { tsconfigs: string[] },
+  refuse: (why: string) => never,
+): Map<string, NodeView[]> {
+  const reads = views.native
+  if (reads === undefined) return refuse('the engine is not asked here')
+  const exports = reads.exports(path, project, refuse)
+  views.fetchPaths([...new Set(exports.flatMap(([, ds]) => ds.map((d) => d[0])))])
+  const out = new Map<string, NodeView[]>()
+  for (const [name, ds] of exports) {
+    out.set(
+      name,
+      ds.map(([file, kind, start, end]) => {
+        const view =
+          views.file(file) ??
+          refuse(`the engine named a declaration in ${file}, whose view it did not send`)
+        const i = kind === 'SourceFile' ? 0 : view.at(kind, start, end)
+        return i === undefined
+          ? refuse(
+              `the engine named a ${kind} at ${file}:${String(start)}-${String(end)} that has no node in its view`,
+            )
+          : view.node(i)
+      }),
+    )
+  }
+  return out
+}
+
+/** ts-morph's `Project.getSourceFiles()` of the call's project, as the engine answers it for `views`' handle, each as its view. */
+function nativeProjectFiles(
+  views: Views,
+  project: { tsconfig: string } | { tsconfigs: string[] },
+  refuse: (why: string) => never,
+): NodeView[] {
+  const reads = views.native
+  if (reads === undefined) return refuse('the engine is not asked here')
+  const paths = reads.files(project, refuse)
+  views.fetchPaths(paths)
+  return paths.map((path) =>
+    (views.file(path) ?? refuse(`the engine did not send the view of ${path}`)).node(0),
+  )
+}
+
+/** What a project the engine names is kept by: its tsconfig, its workspace's, or its number. */
+function projectKey(p: NonNullable<ProjectData>): string {
+  if ('held' in p) return `(held ${String(p.held)})`
+  return 'tsconfig' in p ? p.tsconfig : `(workspace ${p.tsconfigs.join(', ')})`
+}
+
+/** The tsconfigs of each project view of a `project()` or a `workspace()`, by the view (finding 4345). */
+const viewTsconfigs = new WeakMap<object, { tsconfigs: readonly string[]; workspace: boolean }>()
+
+/**
+ * The tsconfigs a project view a node's `getProject()` answered stands for, and whether it is a
+ * `workspace()`'s, as eess-ts reads a ts-morph project `project()` or `workspace()` made
+ * (`loadedTsconfigsOf`, `workspaceTsconfigsOf`); `undefined` for any other object.
+ */
+export function projectViewTsconfigs(
+  project: object,
+): { tsconfigs: readonly string[]; workspace: boolean } | undefined {
+  return viewTsconfigs.get(project)
+}
+
+/**
+ * The project view a node's `getProject()` answers: ts-morph's `Project.getCompilerOptions()`, the
+ * options its program was made with (a `project()`'s or a `workspace()`'s as TypeScript reads its
+ * tsconfig, with no program built; a project built by hand's, `ofChecker`'s), and its
+ * `getSourceFiles()`; every other method refused by name.
+ */
+function projectViewOf(
+  views: Views,
+  p: NonNullable<ProjectData>,
+  ofChecker: () => Checker,
+): object {
+  const tsconfigs = 'tsconfig' in p ? [p.tsconfig] : 'tsconfigs' in p ? p.tsconfigs : undefined
+  const answers = {
+    /** ts-morph's `Project.getCompilerOptions()`: the options its program was made with. */
+    getCompilerOptions: () =>
+      tsconfigs === undefined
+        ? ofChecker().program.getCompilerOptions()
+        : checkers().options(tsconfigs),
+    /**
+     * ts-morph's `Project.getSourceFiles()`: the project's files, each as its view (finding 4791);
+     * the engine's list where it reads the project (finding 5160), else the program's.
+     */
+    getSourceFiles: () => {
+      const refuse = (why: string): never => {
+        throw new EessViewError(`getSourceFiles() on the project of a native view: ${why}`)
+      }
+      const native = views.natively(refuse)
+      return native === undefined
+        ? ofChecker().sourceFiles('getSourceFiles')
+        : nativeProjectFiles(views, native, refuse)
+    },
+  }
+  const view = refusing(answers, (k) => {
+    throw new EessViewError(
+      `${k}() on the project of a native view: the native view answers getCompilerOptions() and getSourceFiles() only (decision 4340)`,
+    )
+  })
+  if (tsconfigs !== undefined) viewTsconfigs.set(view, { tsconfigs, workspace: 'tsconfigs' in p })
+  return view
+}
+let makers: CheckerMakers | undefined
+/** `native-checker.ts`'s makers, registered when it loads. */
+export function registerCheckers(m: CheckerMakers): void {
+  makers = m
+}
+function checkers(): CheckerMakers {
+  if (makers === undefined) throw new EessViewError('the type checker module is not loaded')
+  return makers
+}

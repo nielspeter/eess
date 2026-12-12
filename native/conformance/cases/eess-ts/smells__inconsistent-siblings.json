@@ -1,0 +1,2107 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/smells/inconsistent-siblings.test.ts",
+ "projects": {
+  "757736d5dec39cd9": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/zzz-folder/odda.ts",
+     "./src/zzz-folder/one.ts",
+     "./src/zzz-folder/two.ts",
+     "./src/aaa-folder/oddb.ts",
+     "./src/aaa-folder/one.ts",
+     "./src/aaa-folder/two.ts"
+    ]
+   },
+   "files": {
+    "/src/zzz-folder/odda.ts": "export function odd() { this.skip() }",
+    "/src/zzz-folder/one.ts": "export function one() { this.doIt() }",
+    "/src/zzz-folder/two.ts": "export function two() { this.doIt() }",
+    "/src/aaa-folder/oddb.ts": "export function odd() { this.skip() }",
+    "/src/aaa-folder/one.ts": "export function one() { this.doIt() }",
+    "/src/aaa-folder/two.ts": "export function two() { this.doIt() }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "2286c333e05d",
+   "tests": [
+    "smells.inconsistentSiblings() > flags the odd-one-out when majority matches pattern",
+    "smells.inconsistentSiblings() > violation message references the pattern and counts",
+    "smells.inconsistentSiblings() > flags legacy-repo.ts as the non-matching file",
+    "smells.inconsistentSiblings() > .warn() logs but does not throw",
+    "smells.inconsistentSiblings() > .check() throws ArchRuleError",
+    "smells.inconsistentSiblings() > describe() includes the pattern description",
+    "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > a majority with real violations is NOT inert",
+    "smells.inconsistentSiblings() > groupByFolder() does not change violation count"
+   ],
+   "terminals": [
+    "check",
+    "warn",
+    "violations"
+   ],
+   "executions": 8,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.extractCount"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "archive-repo.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "legacy-repo.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 15,
+   "identities": [
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts::call to 'this.extractCount'",
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts::call to 'this.extractCount'"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ],
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n"
+     ],
+     "tests": [
+      "smells.inconsistentSiblings() > flags the odd-one-out when majority matches pattern",
+      "smells.inconsistentSiblings() > violation message references the pattern and counts",
+      "smells.inconsistentSiblings() > flags legacy-repo.ts as the non-matching file",
+      "smells.inconsistentSiblings() > .check() throws ArchRuleError",
+      "smells.inconsistentSiblings() > describe() includes the pattern description",
+      "smells.inconsistentSiblings() > groupByFolder() does not change violation count"
+     ],
+     "executions": 6,
+     "byTest": {
+      "smells.inconsistentSiblings() > flags the odd-one-out when majority matches pattern": 1,
+      "smells.inconsistentSiblings() > violation message references the pattern and counts": 1,
+      "smells.inconsistentSiblings() > flags legacy-repo.ts as the non-matching file": 1,
+      "smells.inconsistentSiblings() > .check() throws ArchRuleError": 1,
+      "smells.inconsistentSiblings() > describe() includes the pattern description": 1,
+      "smells.inconsistentSiblings() > groupByFolder() does not change violation count": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n"
+     ],
+     "tests": [
+      "smells.inconsistentSiblings() > .warn() logs but does not throw"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > .warn() logs but does not throw": 1
+     }
+    },
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > a majority with real violations is NOT inert"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > a majority with real violations is NOT inert": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6c6fb3fa510f",
+   "tests": [
+    "smells.inconsistentSiblings() > does not flag when no majority exists"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 15,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells.inconsistentSiblings() > does not flag when no majority exists"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > does not flag when no majority exists": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5e46db9f8e5c",
+   "tests": [
+    "smells.inconsistentSiblings() > a detector with no pattern IS a violation — it detects nothing (bug 0019)"
+   ],
+   "terminals": [
+    "violations",
+    "check"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use unknown pattern",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Sibling files should consistently use unknown pattern",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this detector has no pattern, so it detects nothing and can never fail. Add .forPattern(...), or use smells.duplicateBodies() for patternless duplicate detection. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this detector has no pattern, so it detects nothing and can never fail. Add .forPattern(...), or use smells.duplicateBodies() for patternless duplicate detection. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "docs",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells.inconsistentSiblings() > a detector with no pattern IS a violation — it detects nothing (bug 0019)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > a detector with no pattern IS a violation — it detects nothing (bug 0019)": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: Sibling files should consistently use unknown pattern\n\n  this detector has no pattern, so it detects nothing and can never fail. Add .forPattern(...), or use smells.duplicateBodies() for patternless duplicate detection. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: Sibling files should consistently use unknown pattern\n\n  this detector has no pattern, so it detects nothing and can never fail. Add .forPattern(...), or use smells.duplicateBodies() for patternless duplicate detection. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n  Docs: https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something\n"
+     ],
+     "tests": [
+      "smells.inconsistentSiblings() > a detector with no pattern IS a violation — it detects nothing (bug 0019)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > a detector with no pattern IS a violation — it detects nothing (bug 0019)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d49dae02c7eb",
+   "tests": [
+    "smells.inconsistentSiblings() > the remedy remediates: adding .forPattern() clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.extractCount"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "archive-repo.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "legacy-repo.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 15,
+   "identities": [
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts::call to 'this.extractCount'",
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts::call to 'this.extractCount'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells.inconsistentSiblings() > the remedy remediates: adding .forPattern() clears the finding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > the remedy remediates: adding .forPattern() clears the finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "08232174495b",
+   "tests": [
+    "smells.inconsistentSiblings() > .because() includes reason in violations"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.extractCount"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "Align with sibling conventions"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "archive-repo.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not",
+     "because": "Align with sibling conventions",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "legacy-repo.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not",
+     "because": "Align with sibling conventions",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 15,
+   "identities": [
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts::call to 'this.extractCount'",
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts::call to 'this.extractCount'"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n  Why: Align with sibling conventions\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n  Why: Align with sibling conventions\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n  Why: Align with sibling conventions\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n  Why: Align with sibling conventions\n"
+     ],
+     "tests": [
+      "smells.inconsistentSiblings() > .because() includes reason in violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > .because() includes reason in violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bbafb6ef0054",
+   "tests": [
+    "smells.inconsistentSiblings() > respects minLines filter"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.extractCount"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1000
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 15,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells.inconsistentSiblings() > respects minLines filter"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > respects minLines filter": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "acfaf6f2fb02",
+   "tests": [
+    "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > a healthy control (majority present) reports no advice — the C1 regression test"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/mixed-alpha/**"
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.normalize"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.normalize'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a5-odd.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-alpha/a5-odd.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "4 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-alpha use call to 'this.normalize', but a5-odd.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-alpha/a5-odd.ts::call to 'this.normalize'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > a healthy control (majority present) reports no advice — the C1 regression test"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > a healthy control (majority present) reports no advice — the C1 regression test": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cff2ba39f1ac",
+   "tests": [
+    "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > mixed-folder corpus does not raise it — a majority folder suppresses the whole rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/mixed-alpha/**"
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/mixed-beta/**"
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.normalize"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.normalize'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a5-odd.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-alpha/a5-odd.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "4 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-alpha use call to 'this.normalize', but a5-odd.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 10,
+   "identities": [
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-alpha/a5-odd.ts::call to 'this.normalize'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > mixed-folder corpus does not raise it — a majority folder suppresses the whole rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > mixed-folder corpus does not raise it — a majority folder suppresses the whole rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e5aff6f9b6fc",
+   "tests": [
+    "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > ADR-009 rule 2: \"choose a shared pattern\" remediates — verified, not just stated"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/mixed-beta/**"
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.raw.trim"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.raw.trim'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b1.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-beta/b1.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "4 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-beta use call to 'this.raw.trim', but b1.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-beta/b1.ts::call to 'this.raw.trim'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > ADR-009 rule 2: \"choose a shared pattern\" remediates — verified, not just stated"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > ADR-009 rule 2: \"choose a shared pattern\" remediates — verified, not just stated": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "42fbb6c9c409",
+   "tests": [
+    "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > the finding IS the preview: byte-identical message, real shape",
+    "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > inertElement() keeps two same-pattern/different-scope rules distinct under checkAll",
+    "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > one AST pass, not two — detect() does not re-partition beyond inertAssessment()",
+    "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > ADR-009 rule 2, on the ACTUAL violation object: remediation clears a real inertViolation()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 5,
+   "id": null,
+   "builder": "EmittingSiblings",
+   "handWritten": [
+    {
+     "class": "EmittingSiblings",
+     "extends": "InconsistentSiblingsBuilder",
+     "defines": [
+      "inertEmitEnabled"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new EmittingSiblings",
+      "handWritten": {
+       "class": "EmittingSiblings",
+       "extends": "InconsistentSiblingsBuilder",
+       "defines": [
+        "inertEmitEnabled"
+       ]
+      }
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/mixed-beta/**"
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.normalize"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.normalize'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "inert:call to 'this.normalize':**/mixed-beta/**::false:1",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This detector examined 5 sibling files, but only 1 of them hold the pattern 'call to 'this.normalize'', and no folder is within an edit of a majority — so as written it cannot produce a finding today. It reports a file that diverges from what its siblings do; with no majority reachable by adopting files, there is no divergence to report. If this rule asserts a convention the codebase is still adopting, replace it with crossProject().side(...).beComplete(), which fails the day a file falls short — until adoption is complete, so expect that red. If the intent is to police divergence rather than the convention itself, widen the folder so a majority forms, or choose a pattern the sibling files already share.",
+     "because": null,
+     "suggestion": "This detector examined 5 sibling files, but only 1 of them hold the pattern 'call to 'this.normalize'', and no folder is within an edit of a majority — so as written it cannot produce a finding today. It reports a file that diverges from what its siblings do; with no majority reachable by adopting files, there is no divergence to report. If this rule asserts a convention the codebase is still adopting, replace it with crossProject().side(...).beComplete(), which fails the day a file falls short — until adoption is complete, so expect that red. If the intent is to police divergence rather than the convention itself, widen the folder so a majority forms, or choose a pattern the sibling files already share.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > the finding IS the preview: byte-identical message, real shape",
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > inertElement() keeps two same-pattern/different-scope rules distinct under checkAll",
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > one AST pass, not two — detect() does not re-partition beyond inertAssessment()",
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > ADR-009 rule 2, on the ACTUAL violation object: remediation clears a real inertViolation()"
+     ],
+     "executions": 5,
+     "byTest": {
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > the finding IS the preview: byte-identical message, real shape": 1,
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > inertElement() keeps two same-pattern/different-scope rules distinct under checkAll": 2,
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > one AST pass, not two — detect() does not re-partition beyond inertAssessment()": 1,
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > ADR-009 rule 2, on the ACTUAL violation object: remediation clears a real inertViolation()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b6d5cc147476",
+   "tests": [
+    "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > a declared-empty rule reports its expiry, not the inert finding, on BOTH surfaces"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "EmittingSiblings",
+   "handWritten": [
+    {
+     "class": "EmittingSiblings",
+     "extends": "InconsistentSiblingsBuilder",
+     "defines": [
+      "inertEmitEnabled"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new EmittingSiblings",
+      "handWritten": {
+       "class": "EmittingSiblings",
+       "extends": "InconsistentSiblingsBuilder",
+       "defines": [
+        "inertEmitEnabled"
+       ]
+      }
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/mixed-beta/**"
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.normalize"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.normalize'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Sibling files should consistently use call to 'this.normalize'",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": ".expectEmpty() asserted this rule examines nothing, and it examined 5 sibling files.",
+     "because": null,
+     "suggestion": "Remove .expectEmpty() and let the rule enforce itself — it has something to check now, whether because the code changed, because the selection widened, or because an upgrade changed what this rule reads. If instead the selection is wider than you meant, narrow it and keep the declaration. The rule's own violations are reported as separate findings under the same rule id. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > a declared-empty rule reports its expiry, not the inert finding, on BOTH surfaces"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > a declared-empty rule reports its expiry, not the inert finding, on BOTH surfaces": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d124918851cc",
+   "tests": [
+    "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > inertElement() keeps two same-pattern/different-scope rules distinct under checkAll"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "EmittingSiblings",
+   "handWritten": [
+    {
+     "class": "EmittingSiblings",
+     "extends": "InconsistentSiblingsBuilder",
+     "defines": [
+      "inertEmitEnabled"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new EmittingSiblings",
+      "handWritten": {
+       "class": "EmittingSiblings",
+       "extends": "InconsistentSiblingsBuilder",
+       "defines": [
+        "inertEmitEnabled"
+       ]
+      }
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/mixed-alpha/**"
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.normalize"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.normalize'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a5-odd.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-alpha/a5-odd.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "4 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-alpha use call to 'this.normalize', but a5-odd.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-alpha/a5-odd.ts::call to 'this.normalize'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > inertElement() keeps two same-pattern/different-scope rules distinct under checkAll"
+     ],
+     "executions": 2,
+     "byTest": {
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > inertElement() keeps two same-pattern/different-scope rules distinct under checkAll": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "642d89aacb8c",
+   "tests": [
+    "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > ADR-009 rule 2, on the ACTUAL violation object: remediation clears a real inertViolation()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "EmittingSiblings",
+   "handWritten": [
+    {
+     "class": "EmittingSiblings",
+     "extends": "InconsistentSiblingsBuilder",
+     "defines": [
+      "inertEmitEnabled"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new EmittingSiblings",
+      "handWritten": {
+       "class": "EmittingSiblings",
+       "extends": "InconsistentSiblingsBuilder",
+       "defines": [
+        "inertEmitEnabled"
+       ]
+      }
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/mixed-beta/**"
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.raw.trim"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.raw.trim'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b1.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-beta/b1.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "4 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-beta use call to 'this.raw.trim', but b1.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/mixed-beta/b1.ts::call to 'this.raw.trim'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > ADR-009 rule 2, on the ACTUAL violation object: remediation clears a real inertViolation()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > ADR-009 rule 2, on the ACTUAL violation object: remediation clears a real inertViolation()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a1c9c62c2534",
+   "tests": [
+    "smells.inconsistentSiblings() > groupByFolder() does not change violation count"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.extractCount"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "groupByFolder",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "archive-repo.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "legacy-repo.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 15,
+   "identities": [
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts::call to 'this.extractCount'",
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts::call to 'this.extractCount'"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n"
+     ],
+     "tests": [
+      "smells.inconsistentSiblings() > groupByFolder() does not change violation count"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > groupByFolder() does not change violation count": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "830fd2e65f1b",
+   "tests": [
+    "smells.inconsistentSiblings() > groupByFolder() sorts violations across folders — the real guard for this family"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.doIt"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "groupByFolder",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "757736d5dec39cd9",
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "oddb.ts",
+     "file": "/src/aaa-folder/oddb.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/aaa-folder use call to 'this.doIt', but oddb.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.doIt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "odda.ts",
+     "file": "/src/zzz-folder/odda.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "2 of 3 files in /src/zzz-folder use call to 'this.doIt', but odda.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "identities": [
+    "inconsistent-sibling::/src/aaa-folder/oddb.ts::call to 'this.doIt'",
+    "inconsistent-sibling::/src/zzz-folder/odda.ts::call to 'this.doIt'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells.inconsistentSiblings() > groupByFolder() sorts violations across folders — the real guard for this family"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells.inconsistentSiblings() > groupByFolder() sorts violations across folders — the real guard for this family": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "smells.inconsistentSiblings() > plan 0102: the inert finding (diagnose-first, N-phase) > the emit path (EmittingSiblings — exercises code the N-phase gate makes unreachable) > inertElement() keeps two same-pattern/different-scope rules distinct under checkAll": [
+   "fn ts:core/check-all.ts#checkAll"
+  ]
+ }
+}

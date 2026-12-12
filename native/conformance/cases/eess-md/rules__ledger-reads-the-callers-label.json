@@ -1,0 +1,1645 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/rules/ledger-reads-the-callers-label.test.ts",
+ "corpora": {
+  "14308553d851dc62": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger-status",
+      "roots": [
+       "plans/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger-status",
+   "documents": [
+    {
+     "relPath": "plans/0002-status-done-live.md",
+     "frozen": false,
+     "sha1": "1182529427b915a562e150b2a4600d7abcb679be"
+    },
+    {
+     "relPath": "plans/0004-state-done-live.md",
+     "frozen": false,
+     "sha1": "2d2981c24126c44d792133f8e6cffad7c9c14dbd"
+    },
+    {
+     "relPath": "plans/completed/0001-status-done-open-box.md",
+     "frozen": true,
+     "sha1": "d50b996faaa78f97aeba28aad078d34e115b54e0"
+    },
+    {
+     "relPath": "plans/completed/0003-state-done-open-box.md",
+     "frozen": true,
+     "sha1": "61f25c85f409823fab7c7c30c4ef8c531030a4df"
+    },
+    {
+     "relPath": "plans/completed/0005-status-draft-completed.md",
+     "frozen": true,
+     "sha1": "4d02441e01c2a25a58fb50a14c3f0577e3a960c3"
+    }
+   ],
+   "fileIndexSize": 5
+  },
+  "aaaf2c4f59b13aa6": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger-stateless",
+      "roots": [
+       "plans/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger-stateless",
+   "documents": [
+    {
+     "relPath": "plans/m1.md",
+     "frozen": false,
+     "sha1": "41521365edbf053fb57e1699f7f940bf37491e2c"
+    },
+    {
+     "relPath": "plans/m2.md",
+     "frozen": false,
+     "sha1": "ed0a14e46df7ce70f773d63d93c6453026d3d104"
+    }
+   ],
+   "fileIndexSize": 2
+  },
+  "71ad5846e9e6dc55": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger-plain",
+      "roots": [
+       "plans/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger-plain",
+   "documents": [
+    {
+     "relPath": "plans/a.md",
+     "frozen": false,
+     "sha1": "98647c07edaa3ba19bc04fe5911b561c38811580"
+    },
+    {
+     "relPath": "plans/completed/c.md",
+     "frozen": true,
+     "sha1": "861c2858227dcd216edd07fa31e764064058bbf4"
+    }
+   ],
+   "fileIndexSize": 2
+  },
+  "39e18e19cf79a5b1": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger-non-record",
+      "roots": [
+       "plans/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger-non-record",
+   "documents": [
+    {
+     "relPath": "plans/0001-record.md",
+     "frozen": false,
+     "sha1": "2452fa6ab5e5cbe30ca94cf329a252cefe9efc41"
+    },
+    {
+     "relPath": "plans/faq.md",
+     "frozen": false,
+     "sha1": "cfca67deb0dac8024e1587ca38eaa1827bb3b62a"
+    }
+   ],
+   "fileIndexSize": 2
+  },
+  "7ef2f28c3419fe3b": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger-status-mixed",
+      "roots": [
+       "plans/**",
+       "mails/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger-status-mixed",
+   "documents": [
+    {
+     "relPath": "mails/hello.md",
+     "frozen": false,
+     "sha1": "c917f282155add0c0bbed9e743733c8bcef3a967"
+    },
+    {
+     "relPath": "plans/0001-a.md",
+     "frozen": false,
+     "sha1": "890d87bb1e7b7d2b9acc71399162062ed4a5df6c"
+    }
+   ],
+   "fileIndexSize": 2
+  },
+  "5c83e44de8b8064c": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger-status",
+      "roots": [
+       "nope/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger-status",
+   "documents": [],
+   "fileIndexSize": 5
+  },
+  "4e1cc366fddb7af7": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger-heading",
+      "roots": [
+       "plans/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger-heading",
+   "documents": [
+    {
+     "relPath": "plans/0001-heading-done-live.md",
+     "frozen": false,
+     "sha1": "e1591dfd42a7f6644419cd036ba280916b9c7e74"
+    },
+    {
+     "relPath": "plans/0003-glance.md",
+     "frozen": false,
+     "sha1": "cb37328641f593279861ccd1111d621a39d84593"
+    },
+    {
+     "relPath": "plans/completed/0002-heading-done-open-box.md",
+     "frozen": true,
+     "sha1": "0269dd844024821a70a9eaee3b2f260c601b3be8"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "5b33dfc7e7447b83": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger-heading-more",
+      "roots": [
+       "plans/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger-heading-more",
+   "documents": [
+    {
+     "relPath": "plans/0001-status-after-severity.md",
+     "frozen": false,
+     "sha1": "b9dc827fced459d3446d1e725d1b3ac936c26c56"
+    },
+    {
+     "relPath": "plans/0002-status-shipped.md",
+     "frozen": false,
+     "sha1": "ae0b5a307e5e855f8a5ba56cb2fe6753cf8c72f0"
+    },
+    {
+     "relPath": "plans/0003-background.md",
+     "frozen": false,
+     "sha1": "1411407845bab52f0849d63637ac9fd9171256c6"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "9a0e12bc91710e76": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger-heading-body",
+      "roots": [
+       "plans/**"
+      ]
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger-heading-body",
+   "documents": [
+    {
+     "relPath": "plans/0001-record.md",
+     "frozen": false,
+     "sha1": "2452fa6ab5e5cbe30ca94cf329a252cefe9efc41"
+    },
+    {
+     "relPath": "plans/0002-option-state.md",
+     "frozen": false,
+     "sha1": "9f35f6759d21479720c7030922ec73260a61c620"
+    },
+    {
+     "relPath": "plans/0003-background.md",
+     "frozen": false,
+     "sha1": "53c61c72e57b9b3b05169d7f6fbe8eceaaeee9ae"
+    }
+   ],
+   "fileIndexSize": 3
+  }
+ },
+ "cases": [
+  {
+   "key": "80f1900614fd",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > with default options, every Status: record is named, not skipped"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "14308553d851dc62"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "14308553d851dc62"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-under-another-label",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/0002-status-done-live.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/0002-status-done-live.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "this record has no `State:` line, and its header's `Status:` holds Done, a state from the vocabulary — so no state is read and its folder is not checked",
+     "because": "a record whose state is never read passes the state/folder check with nothing checked",
+     "suggestion": "If `Status:` is this record's state, pass aliases: ['Status'] (or label: 'Status'). If it is not, add a `State:` line, or list this document in boardFiles if it is not a record.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/0004-state-done-live.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/0004-state-done-live.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/state-under-another-label",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0001-status-done-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0001-status-done-open-box.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "this record has no `State:` line, and its header's `Status:` holds Done, a state from the vocabulary — so no state is read and its folder is not checked",
+     "because": "a record whose state is never read passes the state/folder check with nothing checked",
+     "suggestion": "If `Status:` is this record's state, pass aliases: ['Status'] (or label: 'Status'). If it is not, add a `State:` line, or list this document in boardFiles if it is not a record.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/state-under-another-label",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0005-status-draft-completed.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0005-status-draft-completed.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "this record has no `State:` line, and its header's `Status:` holds Draft, a state from the vocabulary — so no state is read and its folder is not checked",
+     "because": "a record whose state is never read passes the state/folder check with nothing checked",
+     "suggestion": "If `Status:` is this record's state, pass aliases: ['Status'] (or label: 'Status'). If it is not, add a `State:` line, or list this document in boardFiles if it is not a record.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0001-status-done-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0001-status-done-open-box.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0003-state-done-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0003-state-done-open-box.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 7,
+   "innerTerminals": 3
+  },
+  {
+   "key": "65e53361fa89",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > with aliases: [Status], the Status: records are read and checked against their folders"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "14308553d851dc62"
+       },
+       {
+        "report": "return",
+        "aliases": [
+         "Status"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "14308553d851dc62"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/0002-status-done-live.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/0002-status-done-live.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/0004-state-done-live.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/0004-state-done-live.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0005-status-draft-completed.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0005-status-draft-completed.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Draft but filed in a done-folder — move it back to the active lane or close it out.",
+     "because": "a done-folder item marked as not-done is a silent placement corruption",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0001-status-done-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0001-status-done-open-box.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0003-state-done-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0003-state-done-open-box.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 7,
+   "innerTerminals": 3
+  },
+  {
+   "key": "5d4189ca8bdb",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > with aliases: [Status], the Status: records are read and checked against their folders"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "14308553d851dc62"
+       },
+       {
+        "report": "return",
+        "label": "Status",
+        "aliases": [
+         "State"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "14308553d851dc62"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/0002-status-done-live.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/0002-status-done-live.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/0004-state-done-live.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/0004-state-done-live.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0005-status-draft-completed.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0005-status-draft-completed.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Draft but filed in a done-folder — move it back to the active lane or close it out.",
+     "because": "a done-folder item marked as not-done is a silent placement corruption",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0001-status-done-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0001-status-done-open-box.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0003-state-done-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0003-state-done-open-box.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 7,
+   "innerTerminals": 3
+  },
+  {
+   "key": "d8c319d0b2d4",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > label is matched in any letter case, and replaces the default State"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "14308553d851dc62"
+       },
+       {
+        "report": "return",
+        "label": "status"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "14308553d851dc62"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/0002-status-done-live.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/0002-status-done-live.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/state-under-another-label",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/0004-state-done-live.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/0004-state-done-live.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "this record has no `status:` line, and its header's `State:` holds Done, a state from the vocabulary — so no state is read and its folder is not checked",
+     "because": "a record whose state is never read passes the state/folder check with nothing checked",
+     "suggestion": "If `State:` is this record's state, pass aliases: ['State'] (or label: 'State'). If it is not, add a `status:` line, or list this document in boardFiles if it is not a record.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/state-under-another-label",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0003-state-done-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0003-state-done-open-box.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "this record has no `status:` line, and its header's `State:` holds Done, a state from the vocabulary — so no state is read and its folder is not checked",
+     "because": "a record whose state is never read passes the state/folder check with nothing checked",
+     "suggestion": "If `State:` is this record's state, pass aliases: ['State'] (or label: 'State'). If it is not, add a `status:` line, or list this document in boardFiles if it is not a record.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0005-status-draft-completed.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0005-status-draft-completed.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Draft but filed in a done-folder — move it back to the active lane or close it out.",
+     "because": "a done-folder item marked as not-done is a silent placement corruption",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0001-status-done-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0001-status-done-open-box.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0003-state-done-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-status/plans/completed/0003-state-done-open-box.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 7,
+   "innerTerminals": 3
+  },
+  {
+   "key": "ea502fb8d866",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > a call whose documents carry no state at all is one finding, with a remedy from the options"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "aaaf2c4f59b13aa6"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "aaaf2c4f59b13aa6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/no-readable-state",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/m1.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-stateless/plans/m1.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "none of the 2 documents this call examined has a `State:` line in its header, so no state was read and the state/folder check ran on none of them",
+     "because": "a call whose state is never read passes the placement check with nothing checked",
+     "suggestion": "If these documents are not records (drafts, extractions), narrow the corpus passed to this call to the folders that hold records, or pass `ignore`. If they are records, pass the label they write their state under (labels read now: `State:`). A heading such as `## Status: Done` is read under the labels in force; if your records use one, pass that label.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "a649cc2137c9",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > a plain Status: line is named too, beside records the preset reads"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "71ad5846e9e6dc55"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "71ad5846e9e6dc55"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/a.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-plain/plans/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/state-under-another-label",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/c.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-plain/plans/completed/c.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "this record has no `State:` line, and its header's `Status:` holds Draft, a state from the vocabulary — so no state is read and its folder is not checked",
+     "because": "a record whose state is never read passes the state/folder check with nothing checked",
+     "suggestion": "If `Status:` is this record's state, pass aliases: ['Status'] (or label: 'Status'). If it is not, add a `State:` line, or list this document in boardFiles if it is not a record.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "452102e67b08",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > a non-record whose header holds a state word is reported, not skipped"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "39e18e19cf79a5b1"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "39e18e19cf79a5b1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-under-another-label",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/faq.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-non-record/plans/faq.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "this record has no `State:` line, and its header's `Questions:` holds Open, a state from the vocabulary — so no state is read and its folder is not checked",
+     "because": "a record whose state is never read passes the state/folder check with nothing checked",
+     "suggestion": "If `Questions:` is this record's state, pass aliases: ['Questions'] (or label: 'Questions'). If it is not, add a `State:` line, or list this document in boardFiles if it is not a record.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "b137c217ad1a",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > a stateless folder beside records with a state gives no lane finding"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "7ef2f28c3419fe3b"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7ef2f28c3419fe3b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "ef9b47d448dc",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > an empty lane is one empty-source finding, not two"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "5c83e44de8b8064c"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5c83e44de8b8064c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that is not a board file should have a readable State: line that matches its folder",
+     "ruleId": null,
+     "severity": null,
+     "element": "that is not a board file should have a readable State: line that matches its folder",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "innerTerminals": 1
+  },
+  {
+   "key": "7f6a784714ab",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > expectEmptyHeaders does not cover a corpus that loaded nothing"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "5c83e44de8b8064c"
+       },
+       {
+        "expectEmptyHeaders": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5c83e44de8b8064c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that is not a board file should have a readable State: line that matches its folder",
+     "ruleId": null,
+     "severity": null,
+     "element": "that is not a board file should have a readable State: line that matches its folder",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true,
+   "innerTerminals": 1
+  },
+  {
+   "key": "4d25950c773b",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > an empty or blank label is refused, not read as nothing"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "14308553d851dc62"
+       },
+       {
+        "label": " ",
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "14308553d851dc62"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: honestyAtClose was given an empty `label` or alias. Name the label your records write their state under, e.g. label: 'Status'.",
+   "innerTerminals": 0
+  },
+  {
+   "key": "e7dc2ef835c9",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > ledgerStats reads the same label"
+   ],
+   "terminals": [
+    "ledgerStats"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "14308553d851dc62"
+       },
+       {}
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "14308553d851dc62"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "output": {
+    "scanned": 5,
+    "withReadableState": 2,
+    "unreadableState": 0,
+    "doneItems": 4
+   },
+   "innerTerminals": 0
+  },
+  {
+   "key": "0228abc0f2f2",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > ledgerStats reads the same label"
+   ],
+   "terminals": [
+    "ledgerStats"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "14308553d851dc62"
+       },
+       {
+        "label": "Status"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "14308553d851dc62"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "output": {
+    "scanned": 5,
+    "withReadableState": 3,
+    "unreadableState": 0,
+    "doneItems": 4
+   },
+   "innerTerminals": 0
+  },
+  {
+   "key": "fd1210927124",
+   "tests": [
+    "honestyAtClose reads the caller’s label (bug 0444) > ledgerStats reads the same label"
+   ],
+   "terminals": [
+    "ledgerStats"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "14308553d851dc62"
+       },
+       {
+        "aliases": [
+         "Status"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "14308553d851dc62"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "output": {
+    "scanned": 5,
+    "withReadableState": 5,
+    "unreadableState": 0,
+    "doneItems": 5
+   },
+   "innerTerminals": 0
+  },
+  {
+   "key": "412002ceba56",
+   "tests": [
+    "honestyAtClose reads a heading-form state (bug 0476) > with label: Status, a ## Status: heading is read and checked against its folder"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "4e1cc366fddb7af7"
+       },
+       {
+        "report": "return",
+        "label": "Status",
+        "aliases": [
+         "State"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4e1cc366fddb7af7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/0001-heading-done-live.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-heading/plans/0001-heading-done-live.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0002-heading-done-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-heading/plans/completed/0002-heading-done-open-box.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4,
+   "innerTerminals": 3
+  },
+  {
+   "key": "8847adf5d9a4",
+   "tests": [
+    "honestyAtClose reads a heading-form state (bug 0476) > with default options, a ## Status: heading beside a readable record is reported, not skipped"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "4e1cc366fddb7af7"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4e1cc366fddb7af7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-under-another-label",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/0001-heading-done-live.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-heading/plans/0001-heading-done-live.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "this record has no `State:` line, and its header's `Status:` holds Done, a state from the vocabulary — so no state is read and its folder is not checked",
+     "because": "a record whose state is never read passes the state/folder check with nothing checked",
+     "suggestion": "If `Status:` is this record's state, pass aliases: ['Status'] (or label: 'Status'). If it is not, add a `State:` line, or list this document in boardFiles if it is not a record.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/state-under-another-label",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0002-heading-done-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-heading/plans/completed/0002-heading-done-open-box.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "this record has no `State:` line, and its header's `Status:` holds Done, a state from the vocabulary — so no state is read and its folder is not checked",
+     "because": "a record whose state is never read passes the state/folder check with nothing checked",
+     "suggestion": "If `Status:` is this record's state, pass aliases: ['Status'] (or label: 'Status'). If it is not, add a `State:` line, or list this document in boardFiles if it is not a record.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/completed/0002-heading-done-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-heading/plans/completed/0002-heading-done-open-box.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4,
+   "innerTerminals": 3
+  },
+  {
+   "key": "0798e3a0e5af",
+   "tests": [
+    "honestyAtClose reads a heading-form state (bug 0476) > a ## Label: heading continues the header, and a value outside the vocabulary is reported",
+    "honestyAtClose reads a heading-form state (bug 0476) > ## State: of the art under the label in force is reported as an unknown state, not skipped"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 2,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "5b33dfc7e7447b83"
+       },
+       {
+        "report": "return",
+        "label": "Status"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5b33dfc7e7447b83"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/0001-status-after-severity.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-heading-more/plans/0001-status-after-severity.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/unknown-state",
+     "ruleId": null,
+     "severity": null,
+     "element": "plans/0002-status-shipped.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger-heading-more/plans/0002-status-shipped.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Shipped is not a state this corpus declares — expected one of Draft, Ready, Open, Done, Won't-do. An unreadable state cannot be checked against its folder, so it is reported rather than skipped.",
+     "because": "a state nobody can read is a check that silently stops running",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3,
+   "innerTerminals": 3
+  },
+  {
+   "key": "009ecd0a7726",
+   "tests": [
+    "honestyAtClose reads a heading-form state (bug 0476) > a heading under another label is reported only when its whole value is a state word",
+    "honestyAtClose reads a heading-form state (bug 0476) > a field-shaped heading after a section heading is body, not header"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 2,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "9a0e12bc91710e76"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9a0e12bc91710e76"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 3,
+   "innerTerminals": 3
+  }
+ ]
+}

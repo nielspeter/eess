@@ -1,0 +1,986 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/unjudged-box-mark.test.ts",
+ "corpora": {
+  "34a73d864df0e05c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-bhKHZj",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-bhKHZj",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [?] asked, not verified\n- [ ] c\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "8b0482e02ae10865": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-PK9mCw",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-PK9mCw",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [?] a\n- [?] b\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "f36c80f1f63de52b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-jvVERv",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-jvVERv",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [?] a deferred→0001\n\nDeferred: none\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "c8e3297063b69209": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-h02Vkl",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-h02Vkl",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n- [ ] b\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "10a789e3e76814e3": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Wcjdt4",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Wcjdt4",
+   "documents": [
+    {
+     "relPath": "completed/b.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "completed/b.md": "# Bug 1\n\n- **State:** Done\n\n- [~] a\n- [?] b\n"
+   },
+   "fileIndex": [
+    "completed/b.md"
+   ]
+  },
+  "72a5699055652fe3": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-sqeCzX",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-sqeCzX",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "db53812e9e3368da": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-yucDJL",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-yucDJL",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "30d704cf27ac0b73": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-TnAh9g",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-TnAh9g",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "ebb2d198fee27bcd": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-FdMfzV",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-FdMfzV",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "fb6e86b98a3c4136": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-56IlK9",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-56IlK9",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "94e938e1f637823a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-KHow1x",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-KHow1x",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "6c0eed9fff88",
+   "tests": [
+    "a mark declared unjudged (bug 0525) > in a done record it is neither a silent open box nor an undeclared mark"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "34a73d864df0e05c"
+       },
+       {
+        "marks": {
+         "?": "unjudged"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "34a73d864df0e05c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "completed/b.md",
+     "file": "/tmp/eess-md-tree-bhKHZj/completed/b.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "d3c8b542525e",
+   "tests": [
+    "a mark declared unjudged (bug 0525) > a done record whose boxes are all unjudged is green through honestyAtClose"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "8b0482e02ae10865"
+       },
+       {
+        "marks": {
+         "?": "unjudged"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8b0482e02ae10865"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "f019faedb9b3",
+   "tests": [
+    "a mark declared unjudged (bug 0525) > an unjudged box carrying a deferral is not a deferral"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "f36c80f1f63de52b"
+       },
+       {
+        "marks": {
+         "?": "unjudged"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f36c80f1f63de52b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "af9a29b38ba5",
+   "tests": [
+    "a mark declared unjudged (bug 0525) > an unjudged box is still an element, selected by its state or by its mark"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c8e3297063b69209"
+       },
+       {
+        "marks": {
+         "?": "unjudged"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "unjudged"
+        },
+        "sources": {
+         "test": "(t) => t.state === \"unjudged\""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c8e3297063b69209"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that unjudged should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/page.md:3",
+     "file": "/tmp/eess-md-tree-h02Vkl/docs/page.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "docs/page.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "4a80f3b88e8a",
+   "tests": [
+    "a mark declared unjudged (bug 0525) > an unjudged box is still an element, selected by its state or by its mark"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c8e3297063b69209"
+       },
+       {
+        "marks": {
+         "?": "unjudged"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "marked ?"
+        },
+        "sources": {
+         "test": "(t) => t.mark === \"?\""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c8e3297063b69209"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that marked ? should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/page.md:3",
+     "file": "/tmp/eess-md-tree-h02Vkl/docs/page.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "docs/page.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "6a50cdaaeb7f",
+   "tests": [
+    "unjudged is declared, never a default (bug 0525, ADR-009) > an undeclared [?] beside a mark declared unjudged is still a finding"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "10a789e3e76814e3"
+       },
+       {
+        "marks": {
+         "~": "unjudged"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "10a789e3e76814e3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "completed/b.md [?]",
+     "file": "/tmp/eess-md-tree-Wcjdt4/completed/b.md",
+     "line": 6,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 6), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "c9ec5a2bac42",
+   "tests": [
+    "unjudged is declared, never a default (bug 0525, ADR-009) > a predicate selecting the unjudged state reaches an undeclared box"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "72a5699055652fe3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "unjudged"
+        },
+        "sources": {
+         "test": "(t) => t.state === \"unjudged\""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "72a5699055652fe3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/page.md [?]",
+     "file": "/tmp/eess-md-tree-sqeCzX/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 3), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "a98bc16962c3",
+   "tests": [
+    "unjudged is declared, never a default (bug 0525, ADR-009) > the undeclared mark's remedy names unjudged beside open and done"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "db53812e9e3368da"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "db53812e9e3368da"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "docs/page.md [?]",
+     "file": "/tmp/eess-md-tree-yucDJL/docs/page.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`[?]` is not a box mark this rule was told about (1 box, line 3), so it is neither open nor done and no rule can judge it. They are why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '?': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "f3fd9e14ab3b",
+   "tests": [
+    "unjudged is declared, never a default (bug 0525, ADR-009) > a declaration with an undefined state is refused, naming the three states"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "30d704cf27ac0b73"
+       },
+       {
+        "marks": {
+         "?": null
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "30d704cf27ac0b73"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: box mark '?' is declared undefined; declare it 'open', 'done' or 'unjudged'.",
+   "innerTerminals": 0
+  },
+  {
+   "key": "836b73cf5117",
+   "tests": [
+    "unjudged is declared, never a default (bug 0525, ADR-009) > a declaration with a state in another letter case is refused, naming the three states"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "ebb2d198fee27bcd"
+       },
+       {
+        "marks": {
+         "?": "Unjudged"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ebb2d198fee27bcd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: box mark '?' is declared \"Unjudged\"; declare it 'open', 'done' or 'unjudged'.",
+   "innerTerminals": 0
+  },
+  {
+   "key": "0375f5848816",
+   "tests": [
+    "unjudged is declared, never a default (bug 0525, ADR-009) > a declaration with a boolean is refused, naming the three states"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "fb6e86b98a3c4136"
+       },
+       {
+        "marks": {
+         "?": false
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fb6e86b98a3c4136"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: box mark '?' is declared false; declare it 'open', 'done' or 'unjudged'.",
+   "innerTerminals": 0
+  },
+  {
+   "key": "8af6b56f32a4",
+   "tests": [
+    "unjudged is declared, never a default (bug 0525, ADR-009) > a declaration with null is refused, naming the three states"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "94e938e1f637823a"
+       },
+       {
+        "marks": {
+         "?": null
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "94e938e1f637823a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "ArchConfigError: box mark '?' is declared null; declare it 'open', 'done' or 'unjudged'.",
+   "innerTerminals": 0
+  }
+ ]
+}

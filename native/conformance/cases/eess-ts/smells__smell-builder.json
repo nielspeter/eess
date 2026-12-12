@@ -1,0 +1,1387 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/smells/smell-builder.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "2d44ba9671a5",
+   "tests": [
+    "SmellBuilder.ignoreTests() > ignoreTests on duplicateBodies does not crash"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "ignoreTests",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring tests)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts#parseWebhookOrder::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring tests)\n\n  parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n  tests/fixtures/smells/duplicate-bodies/file-a.ts:7 — parseWebhookOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring tests)\n\n  parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n  tests/fixtures/smells/duplicate-bodies/file-a.ts:7 — parseWebhookOrder\n"
+     ],
+     "tests": [
+      "SmellBuilder.ignoreTests() > ignoreTests on duplicateBodies does not crash"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SmellBuilder.ignoreTests() > ignoreTests on duplicateBodies does not crash": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "062be192e274",
+   "tests": [
+    "SmellBuilder.ignoreTests() > ignoreTests on inconsistentSiblings does not crash"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.extractCount"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "ignoreTests",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "archive-repo.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "legacy-repo.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 15,
+   "identities": [
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts::call to 'this.extractCount'",
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts::call to 'this.extractCount'"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n"
+     ],
+     "tests": [
+      "SmellBuilder.ignoreTests() > ignoreTests on inconsistentSiblings does not crash"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SmellBuilder.ignoreTests() > ignoreTests on inconsistentSiblings does not crash": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8dde6d2f77fc",
+   "tests": [
+    "SmellBuilder.ignorePaths() > ignorePaths excludes matching files from duplicateBodies",
+    "SmellBuilder.inFolder() > a LIVE inFolder glob scopes without complaint",
+    "SmellBuilder.warn() output formats > warn with json format outputs JSON",
+    "SmellBuilder.warn() output formats > warn with github format writes to stdout",
+    "SmellBuilder.warn() output formats > warn with terminal format outputs to console.warn",
+    "SmellBuilder.check() output formats > check with github format writes annotations before throwing"
+   ],
+   "terminals": [
+    "violations",
+    "warn",
+    "check"
+   ],
+   "executions": 6,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts#parseWebhookOrder::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SmellBuilder.ignorePaths() > ignorePaths excludes matching files from duplicateBodies",
+      "SmellBuilder.inFolder() > a LIVE inFolder glob scopes without complaint"
+     ],
+     "executions": 2,
+     "byTest": {
+      "SmellBuilder.ignorePaths() > ignorePaths excludes matching files from duplicateBodies": 1,
+      "SmellBuilder.inFolder() > a LIVE inFolder glob scopes without complaint": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [
+      {
+       "format": "json"
+      }
+     ],
+     "stdout": "",
+     "stderr": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 0,\n    \"warnings\": 1,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8)\",\n      \"ruleId\": null,\n      \"severity\": \"warn\",\n      \"element\": \"parseWebhookOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts\"\n      ]\n    }\n  ]\n}\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 0,\n    \"warnings\": 1,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8)\",\n      \"ruleId\": null,\n      \"severity\": \"warn\",\n      \"element\": \"parseWebhookOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts\"\n      ]\n    }\n  ]\n}\n"
+     ],
+     "tests": [
+      "SmellBuilder.warn() output formats > warn with json format outputs JSON"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SmellBuilder.warn() output formats > warn with json format outputs JSON": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [
+      {
+       "format": "github"
+      }
+     ],
+     "stdout": "::warning file=tests/fixtures/smells/duplicate-bodies/file-a.ts,line=7,title=Architecture Violation%3A No duplicate function bodies in all files (similarity >= 0.8%2C minLines >= 3%2C minDistinctVocabulary >= 8)::parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93%25 similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n",
+     "stderr": "",
+     "stdoutWrites": [
+      "::warning file=tests/fixtures/smells/duplicate-bodies/file-a.ts,line=7,title=Architecture Violation%3A No duplicate function bodies in all files (similarity >= 0.8%2C minLines >= 3%2C minDistinctVocabulary >= 8)::parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93%25 similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n"
+     ],
+     "stderrWrites": [],
+     "tests": [
+      "SmellBuilder.warn() output formats > warn with github format writes to stdout"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SmellBuilder.warn() output formats > warn with github format writes to stdout": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [
+      {
+       "format": "terminal"
+      }
+     ],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8)\n\n  parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n  tests/fixtures/smells/duplicate-bodies/file-a.ts:7 — parseWebhookOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8)\n\n  parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n  tests/fixtures/smells/duplicate-bodies/file-a.ts:7 — parseWebhookOrder\n"
+     ],
+     "tests": [
+      "SmellBuilder.warn() output formats > warn with terminal format outputs to console.warn"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SmellBuilder.warn() output formats > warn with terminal format outputs to console.warn": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "format": "github"
+      }
+     ],
+     "stdout": "::error file=tests/fixtures/smells/duplicate-bodies/file-a.ts,line=7,title=Architecture Violation%3A No duplicate function bodies in all files (similarity >= 0.8%2C minLines >= 3%2C minDistinctVocabulary >= 8)::parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93%25 similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n",
+     "stderr": "",
+     "stdoutWrites": [
+      "::error file=tests/fixtures/smells/duplicate-bodies/file-a.ts,line=7,title=Architecture Violation%3A No duplicate function bodies in all files (similarity >= 0.8%2C minLines >= 3%2C minDistinctVocabulary >= 8)::parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93%25 similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n"
+     ],
+     "stderrWrites": [],
+     "tests": [
+      "SmellBuilder.check() output formats > check with github format writes annotations before throwing"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SmellBuilder.check() output formats > check with github format writes annotations before throwing": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5c2635bc47eb",
+   "tests": [
+    "SmellBuilder.ignorePaths() > ignorePaths excludes matching files from duplicateBodies"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "ignorePaths",
+      "args": [
+       "**/file-b.ts"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SmellBuilder.ignorePaths() > ignorePaths excludes matching files from duplicateBodies"
+     ],
+     "executions": 2,
+     "byTest": {
+      "SmellBuilder.ignorePaths() > ignorePaths excludes matching files from duplicateBodies": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "a8c17bcfb3f4",
+   "tests": [
+    "SmellBuilder.ignorePaths() > ignorePaths that empties the corpus FAILS — plan 0099"
+   ],
+   "terminals": [
+    "check",
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "ignorePaths",
+      "args": [
+       "**/*.ts"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring **/*.ts)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring **/*.ts)",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(3), ignorePaths(**/*.ts). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(3), ignorePaths(**/*.ts). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring **/*.ts)\n\n  This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(3), ignorePaths(**/*.ts). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring **/*.ts)\n\n  This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(3), ignorePaths(**/*.ts). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n"
+     ],
+     "tests": [
+      "SmellBuilder.ignorePaths() > ignorePaths that empties the corpus FAILS — plan 0099"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SmellBuilder.ignorePaths() > ignorePaths that empties the corpus FAILS — plan 0099": 1
+     }
+    },
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SmellBuilder.ignorePaths() > ignorePaths that empties the corpus FAILS — plan 0099"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SmellBuilder.ignorePaths() > ignorePaths that empties the corpus FAILS — plan 0099": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8ce191ca717b",
+   "tests": [
+    "SmellBuilder.ignorePaths() > ignorePaths excludes matching files from inconsistentSiblings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.extractCount"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "ignorePaths",
+      "args": [
+       "**/legacy-repo.ts",
+       "**/archive-repo.ts"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 13,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SmellBuilder.ignorePaths() > ignorePaths excludes matching files from inconsistentSiblings"
+     ],
+     "executions": 2,
+     "byTest": {
+      "SmellBuilder.ignorePaths() > ignorePaths excludes matching files from inconsistentSiblings": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "6a2f5e6a77e3",
+   "tests": [
+    "SmellBuilder.ignorePaths() > ignorePaths can be called multiple times"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "ignorePaths",
+      "args": [
+       "**/nonexistent/**"
+      ]
+     },
+     {
+      "name": "ignorePaths",
+      "args": [
+       "**/also-nonexistent/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring **/nonexistent/**, **/also-nonexistent/**)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts#parseWebhookOrder::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring **/nonexistent/**, **/also-nonexistent/**)\n\n  parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n  tests/fixtures/smells/duplicate-bodies/file-a.ts:7 — parseWebhookOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring **/nonexistent/**, **/also-nonexistent/**)\n\n  parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n  tests/fixtures/smells/duplicate-bodies/file-a.ts:7 — parseWebhookOrder\n"
+     ],
+     "tests": [
+      "SmellBuilder.ignorePaths() > ignorePaths can be called multiple times"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SmellBuilder.ignorePaths() > ignorePaths can be called multiple times": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e4b27c9ebb2c",
+   "tests": [
+    "SmellBuilder.inFolder() > a LIVE inFolder glob scopes without complaint"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/duplicate-bodies/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in **/duplicate-bodies/** (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts#parseWebhookOrder::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SmellBuilder.inFolder() > a LIVE inFolder glob scopes without complaint"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SmellBuilder.inFolder() > a LIVE inFolder glob scopes without complaint": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c39eef2f431e",
+   "tests": [
+    "SmellBuilder.inFolder() > a folder glob matching NOTHING is a finding, not a quiet pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.8
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/nonexistent/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in **/nonexistent/** (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "**/nonexistent/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's discovery glob inFolder(\"**/nonexistent/**\") can never match anything in this project, so it discovers nothing to check and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's discovery glob inFolder(\"**/nonexistent/**\") can never match anything in this project, so it discovers nothing to check and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SmellBuilder.inFolder() > a folder glob matching NOTHING is a finding, not a quiet pass"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SmellBuilder.inFolder() > a folder glob matching NOTHING is a finding, not a quiet pass": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5d3d49f91ddc",
+   "tests": [
+    "SmellBuilder.warn() output formats > warn does nothing when there is genuinely nothing to report"
+   ],
+   "terminals": [
+    "warn"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SmellBuilder.warn() output formats > warn does nothing when there is genuinely nothing to report"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SmellBuilder.warn() output formats > warn does nothing when there is genuinely nothing to report": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0c25b918caf6",
+   "tests": [
+    "SmellBuilder.warn() output formats > warn on a VACUOUS corpus is loud — it is not a clean run"
+   ],
+   "terminals": [
+    "warn"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1000
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.5
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.5, minLines >= 1000, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "No duplicate function bodies in all files (similarity >= 0.5, minLines >= 1000, minDistinctVocabulary >= 8)",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(1000). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(1000). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "warn": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.5, minLines >= 1000, minDistinctVocabulary >= 8)\n\n  This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(1000). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.5, minLines >= 1000, minDistinctVocabulary >= 8)\n\n  This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(1000). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n"
+     ],
+     "tests": [
+      "SmellBuilder.warn() output formats > warn on a VACUOUS corpus is loud — it is not a clean run"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SmellBuilder.warn() output formats > warn on a VACUOUS corpus is loud — it is not a clean run": 1
+     }
+    }
+   ]
+  }
+ ]
+}

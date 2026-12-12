@@ -1,0 +1,229 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/parse-memo.test.ts",
+ "corpora": {
+  "227c0486b07a4621": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "---\n- [ ] a\n---\n",
+      "b.md": "---\n- [ ] a\n---\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7afe2ba8dc6295de",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a73381948a5817a0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# Twin\n\n[gone](./gone.md)\n",
+      "b.md": "# Twin\n\n[gone](./gone.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c4cff9ab01864f51",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "d61656d938e9",
+   "tests": [
+    "a text is parsed once per process, and no verdict depends on it > a line-1 block that is not front matter is read as markdown in every document"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "227c0486b07a4621"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "227c0486b07a4621"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:2",
+     "file": "/__eess_text_corpus__/7afe2ba8dc6295de/a.md",
+     "line": 2,
+     "kind": "violation",
+     "message": "a.md:2 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are open should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md:2",
+     "file": "/__eess_text_corpus__/7afe2ba8dc6295de/b.md",
+     "line": 2,
+     "kind": "violation",
+     "message": "b.md:2 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "5452b1bdb7c0",
+   "tests": [
+    "a text is parsed once per process, and no verdict depends on it > two documents sharing one tree each report their own broken link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a73381948a5817a0"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a73381948a5817a0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → ./gone.md",
+     "file": "/__eess_text_corpus__/c4cff9ab01864f51/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Twin\n    2 | \n  > 3 | [gone](./gone.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md → ./gone.md",
+     "file": "/__eess_text_corpus__/c4cff9ab01864f51/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./gone.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Twin\n    2 | \n  > 3 | [gone](./gone.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  }
+ ]
+}

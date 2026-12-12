@@ -23,6 +23,10 @@ followed by letters, combining marks and spaces, then an ASCII colon. These shap
 
 ## Root cause
 
+At the native cutover the label grammar is in eess-md-native (`crates/eess-md-native/src/fields.rs`,
+`wrapped_label_of` and `opens_with_label_shape` about lines 104-111, and `label_body` about line
+20); `model/label.ts` was removed. A per-shape decision, then the fix, goes there.
+
 The label grammar is the character class `[\p{L}\p{M} ]` and the colon `:`. Which of these shapes
 are labels is a decision, not a defect in one regex: a digit or a hyphen admitted to the class also
 makes more prose lines read as labels, which ends values that run on today.
@@ -36,7 +40,7 @@ many continued values each one ends.
 
 - [ ] Each shape measured over this repository's corpus and recorded here.
 - [ ] A row per shape that is admitted, red first.
-- [ ] `PLAIN_LABEL`'s doc comment (`packages/md/src/model/label.ts:66`) names combining marks, as
+- [ ] `PLAIN_LABEL`'s doc comment (`packages/md/src/model/label.ts` line 66 at 8595143) names combining marks, as
       `LABEL_HEADING`'s does (the review of [bug 0604](./fixed/0604-a-field-heading-in-a-non-ascii-label-ends-the-header.md)).
 - [ ] A changeset naming `@nielspeter/eess-md`.
 - [ ] `npm run validate` green.

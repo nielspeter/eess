@@ -1,45 +1,8 @@
-import type { Condition, ConditionContext } from '@nielspeter/eess'
-import { globNode } from '@nielspeter/eess'
-import type { DeclaredGlobs } from '@nielspeter/eess'
-import type { ArchViolation } from '@nielspeter/eess'
+import { recordedCondition } from '../core/recorded.js'
+import { nativePassed } from '@nielspeter/eess/internal'
+import type { Condition } from '@nielspeter/eess'
 import type { ArchFunction } from '../models/arch-function.js'
 import type { TypeMatcher } from '../helpers/type-matchers.js'
-import { marksAssertsCardinality } from '@nielspeter/eess/internal'
-import { isProjectRelative, matchesPath, pathGlobMatcher } from '../core/project-relative.js'
-
-/**
- * Helper to create a per-element condition for ArchFunction.
- */
-function functionCondition(
-  description: string,
-  predicate: (fn: ArchFunction) => boolean,
-  messageFn: (fn: ArchFunction) => string,
-  globs?: DeclaredGlobs,
-): Condition<ArchFunction> {
-  return {
-    // Threaded through the helper rather than spread onto its result, so a path
-    // condition added later gets the parameter in its face (plan 0073). Undefined
-    // for the name/type conditions, whose `RegExp` is not a path glob at all.
-    globs,
-    description,
-    evaluate(elements: ArchFunction[], context: ConditionContext): ArchViolation[] {
-      const violations: ArchViolation[] = []
-      for (const fn of elements) {
-        if (!predicate(fn)) {
-          violations.push({
-            rule: context.rule,
-            element: fn.getName() ?? '<anonymous>',
-            file: fn.getSourceFile().getFilePath(),
-            line: fn.getStartLineNumber(),
-            message: messageFn(fn),
-            because: context.because,
-          })
-        }
-      }
-      return violations
-    },
-  }
-}
 
 /**
  * The predicate set must be empty — no functions should match.
@@ -54,58 +17,31 @@ function functionCondition(
  *   .because('use shared parseOrder() utility instead')
  */
 export function notExist(): Condition<ArchFunction> {
-  // Satisfied by an EMPTY selection — registered rather than tagged, because a
-  // symbol keyed on this object is readable off it and forgeable (bug 0050).
-  return marksAssertsCardinality({
-    description: 'not exist',
-    // Zero subjects is this condition's PASSING state, so an empty selection
-    // and an unsatisfiable selector glob are both correct here (plan 0074).
-    evaluate(elements: ArchFunction[], context: ConditionContext): ArchViolation[] {
-      return elements.map((fn) => ({
-        rule: context.rule,
-        element: fn.getName() ?? '<anonymous>',
-        file: fn.getSourceFile().getFilePath(),
-        line: fn.getStartLineNumber(),
-        message: `${fn.getName() ?? '<anonymous>'} should not exist`,
-        because: context.because,
-      }))
-    },
-  })
+  return Object.freeze(recordedCondition('functionNotExist', '@nielspeter/eess-ts', []))
 }
 
 /**
  * Functions must be exported from their module.
  */
 export function beExported(): Condition<ArchFunction> {
-  return functionCondition(
-    'be exported',
-    (fn) => fn.isExported(),
-    (fn) => `${fn.getName() ?? '<anonymous>'} is not exported`,
-  )
+  return recordedCondition('functionBeExported', '@nielspeter/eess-ts', [])
 }
 
 /**
  * Functions must be async.
  */
 export function beAsync(): Condition<ArchFunction> {
-  return functionCondition(
-    'be async',
-    (fn) => fn.isAsync(),
-    (fn) => `${fn.getName() ?? '<anonymous>'} is not async`,
-  )
+  return recordedCondition('functionBeAsync', '@nielspeter/eess-ts', [])
 }
 
 /**
  * Functions must have a name matching the given pattern.
  */
-export function haveNameMatching(pattern: RegExp): Condition<ArchFunction> {
-  return functionCondition(
-    `have name matching ${String(pattern)}`,
-    (fn) => {
-      const name = fn.getName()
-      return name !== undefined && pattern.test(name)
-    },
-    (fn) => `${fn.getName() ?? '<anonymous>'} does not have a name matching ${String(pattern)}`,
+export function haveNameMatching(_pattern: RegExp): Condition<ArchFunction> {
+  return recordedCondition(
+    'functionHaveNameMatching',
+    '@nielspeter/eess-ts',
+    nativePassed([_pattern]),
   )
 }
 
@@ -120,11 +56,11 @@ export function haveNameMatching(pattern: RegExp): Condition<ArchFunction> {
  * A set accessor is a function of its own, `Class.set x`, since bug 0315; the class-level
  * counterpart scans the whole class at once.
  */
-export function acceptParameterOfType(matcher: TypeMatcher): Condition<ArchFunction> {
-  return functionCondition(
-    'accept parameter of matching type',
-    (fn) => fn.getParameters().some((p) => matcher(p.getType())),
-    (fn) => `${fn.getName() ?? '<anonymous>'} has no parameter with matching type`,
+export function acceptParameterOfType(_matcher: TypeMatcher): Condition<ArchFunction> {
+  return recordedCondition(
+    'functionAcceptParameterOfType',
+    '@nielspeter/eess-ts',
+    nativePassed([_matcher]),
   )
 }
 
@@ -139,31 +75,12 @@ export function acceptParameterOfType(matcher: TypeMatcher): Condition<ArchFunct
  * A set accessor is a function of its own, `Class.set x`, since bug 0315; the class-level
  * counterpart scans the whole class at once.
  */
-export function notAcceptParameterOfType(matcher: TypeMatcher): Condition<ArchFunction> {
-  return {
-    description: 'not accept parameter of matching type',
-    evaluate(elements: ArchFunction[], context: ConditionContext): ArchViolation[] {
-      const violations: ArchViolation[] = []
-      for (const fn of elements) {
-        const fnName = fn.getName() ?? '<anonymous>'
-        for (const param of fn.getParameters()) {
-          if (matcher(param.getType())) {
-            const paramName = param.getName()
-            const typeText = param.getType().getText()
-            violations.push({
-              rule: context.rule,
-              element: fnName,
-              file: fn.getSourceFile().getFilePath(),
-              line: fn.getStartLineNumber(),
-              message: `${fnName} parameter "${paramName}" has type "${typeText}"`,
-              because: context.because,
-            })
-          }
-        }
-      }
-      return violations
-    },
-  }
+export function notAcceptParameterOfType(_matcher: TypeMatcher): Condition<ArchFunction> {
+  return recordedCondition(
+    'functionNotAcceptParameterOfType',
+    '@nielspeter/eess-ts',
+    nativePassed([_matcher]),
+  )
 }
 
 /**
@@ -179,66 +96,29 @@ export function notAcceptParameterOfType(matcher: TypeMatcher): Condition<ArchFu
  *   .should().haveReturnTypeMatching(matching(/Collection/))
  *   .check()
  */
-export function haveReturnTypeMatching(matcher: TypeMatcher): Condition<ArchFunction> {
-  return functionCondition(
-    'have return type matching the expected type constraint',
-    (fn) => matcher(fn.getReturnType()),
-    (fn) =>
-      `${fn.getName() ?? '<anonymous>'} has return type '${fn.getReturnType().getText()}' which does not match the expected type constraint`,
+export function haveReturnTypeMatching(_matcher: TypeMatcher): Condition<ArchFunction> {
+  return recordedCondition(
+    'functionHaveReturnTypeMatching',
+    '@nielspeter/eess-ts',
+    nativePassed([_matcher]),
   )
 }
 
 /**
- * Functions must reside in a file matching the glob.
- * ArchFunction is not a ts-morph Node, so the generic structural condition
- * cannot be used — this is the ArchFunction-specific equivalent.
+ * Functions must reside in a file matching the glob: the condition `functions().should()
+ * .resideInFile(glob)` holds (finding 5941). Its words and its declared glob are its generic element
+ * twin's (`conditionResideInFile` in `structural.ts`: `reside in file matching '…'`, a `file-path`
+ * site), so the engine reads it by that twin's recipe.
  */
-export function resideInFile(glob: string): Condition<ArchFunction> {
-  const matcher = pathGlobMatcher(glob)
-  return functionCondition(
-    `reside in file matching '${glob}'`,
-    (fn) => matchesPath(matcher, fn.getSourceFile(), fn.getSourceFile().getFilePath()),
-    (fn) =>
-      `${fn.getName() ?? '<anonymous>'} resides in '${fn.getSourceFile().getFilePath()}' which does not match '${glob}'`,
-    // Reads the path named from the project root as well as absolutely, since
-    // bug 0339 — so an unanchored glob is correct here (hence the base), and no
-    // glob is decided by the project's own location on disk. See
-    // `core/project-relative.ts` · `readsRootRelativePath`.
-    globNode({
-      glob,
-      kind: 'file-path',
-      base: isProjectRelative(glob) ? 'normalized' : 'absolute',
-    }),
-  )
+export function resideInFile(_glob: string): Condition<ArchFunction> {
+  return recordedCondition('conditionResideInFile', '@nielspeter/eess-ts', nativePassed([_glob]))
 }
 
 /**
- * Functions must reside in a folder matching the glob.
- * ArchFunction is not a ts-morph Node, so the generic structural condition
- * cannot be used — this is the ArchFunction-specific equivalent.
+ * Functions must reside in a folder matching the glob: the condition `functions().should()
+ * .resideInFolder(glob)` holds (finding 5941), read by its generic element twin's recipe
+ * (`conditionResideInFolder`: `reside in folder matching '…'`, a `parent-dir` site).
  */
-export function resideInFolder(glob: string): Condition<ArchFunction> {
-  const matcher = pathGlobMatcher(glob)
-  return functionCondition(
-    `reside in folder matching '${glob}'`,
-    (fn) => {
-      const filePath = fn.getSourceFile().getFilePath()
-      const folder = filePath.substring(0, filePath.lastIndexOf('/'))
-      return matchesPath(matcher, fn.getSourceFile(), folder)
-    },
-    (fn) => {
-      const filePath = fn.getSourceFile().getFilePath()
-      const folder = filePath.substring(0, filePath.lastIndexOf('/'))
-      return `${fn.getName() ?? '<anonymous>'} resides in folder '${folder}' which does not match '${glob}'`
-    },
-    // `parent-dir`, not `file-path` — the glob is matched against the immediate
-    // parent directory, so it is the twin of `identity.ts`'s `resideInFolder`
-    // and needs the same kind. A `file-path` kind here would be checked against
-    // the wrong universe. The base is `resideInFile`'s, for the reason above.
-    globNode({
-      glob,
-      kind: 'parent-dir',
-      base: isProjectRelative(glob) ? 'normalized' : 'absolute',
-    }),
-  )
+export function resideInFolder(_glob: string): Condition<ArchFunction> {
+  return recordedCondition('conditionResideInFolder', '@nielspeter/eess-ts', nativePassed([_glob]))
 }

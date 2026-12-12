@@ -27,6 +27,11 @@ Three shapes, all before [bug 0601](./fixed/0601-a-mention-inside-an-html-link-i
 
 ## Root cause
 
+At the native cutover an HTML link's extent for mentions() is read by eess-md-native's phrasing walk
+(`crates/eess-md-native/src/handoff/mentions.rs`, the `html_link` run about lines 287-364, per
+paragraph); `model/phrasing.ts` (323->22 lines) only calls it. The fix (or the fail-closed unread
+variant) goes there.
+
 The phrasing walk (`packages/md/src/model/phrasing.ts`, `run`) works one block at a time and lets
 an enclosing Markdown link win over an inline `<a>`; HTML's own rules for where an `<a>` ends are
 not modelled.

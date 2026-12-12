@@ -1,0 +1,5 @@
+# The compiler this workspace is built, linted and measured with: the same as CI's RUST_TOOLCHAIN
+# (ci/native-bindings.yml, decision 4250). Raised by a deliberate edit, with `rust-version` in Cargo.toml.
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]

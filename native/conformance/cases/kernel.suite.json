@@ -1,0 +1,903 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "suites": {
+  "packages/core/tests": {
+   "tests": 447,
+   "testsAssigned": 447,
+   "testsRecorded": 412,
+   "calls": 822,
+   "callsInOtherTests": 0,
+   "callsOutsideATest": 1
+  },
+  "packages/ts/tests": {
+   "tests": 3984,
+   "testsAssigned": 225,
+   "testsRecorded": 225,
+   "calls": 44117,
+   "callsInOtherTests": 186,
+   "callsOutsideATest": 91
+  }
+ },
+ "calls": 44939,
+ "casesAfterDeduplication": 4556,
+ "functions": 97,
+ "perFunction": {
+  "ArchConfigError.toString": {
+   "module": "ArchConfigError",
+   "cases": 6,
+   "calls": 9,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "ArchRuleError.toString": {
+   "module": "ArchRuleError",
+   "cases": 4,
+   "calls": 4,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "Baseline.filterNew": {
+   "module": "Baseline",
+   "cases": 25,
+   "calls": 25,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "Baseline.isKnown": {
+   "module": "Baseline",
+   "cases": 6,
+   "calls": 6,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "DiffFilter.filterToChanged": {
+   "module": "DiffFilter",
+   "cases": 15,
+   "calls": 15,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "RunScheduler.executeRun": {
+   "module": "RunScheduler",
+   "cases": 4,
+   "calls": 5,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "RunScheduler.schedule": {
+   "module": "RunScheduler",
+   "cases": 8,
+   "calls": 9,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "activeNotice": {
+   "module": "diff-disclosure",
+   "cases": 10,
+   "calls": 13,
+   "notData": 0,
+   "stateful": 10,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "and": {
+   "module": "combinators",
+   "cases": 6,
+   "calls": 8,
+   "notData": 6,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "applyFilters": {
+   "module": "execute-rule",
+   "cases": 60,
+   "calls": 61,
+   "notData": 4,
+   "stateful": 0,
+   "readsDisk": 51,
+   "writesDisk": 0
+  },
+  "applyFixes": {
+   "module": "apply-fixes",
+   "cases": 12,
+   "calls": 12,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 7,
+   "writesDisk": 6
+  },
+  "bold": {
+   "module": "ansi",
+   "cases": 2,
+   "calls": 2,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "collectResult": {
+   "module": "collect-result",
+   "cases": 41,
+   "calls": 82,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "collectViolations": {
+   "module": "baseline-generator",
+   "cases": 5,
+   "calls": 5,
+   "notData": 5,
+   "stateful": 0,
+   "readsDisk": 1,
+   "writesDisk": 0
+  },
+  "combineGlobs": {
+   "module": "glob-site",
+   "cases": 3419,
+   "calls": 21151,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "commentSuppressionNotice": {
+   "module": "comment-suppression",
+   "cases": 10,
+   "calls": 12,
+   "notData": 0,
+   "stateful": 10,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "commentSuppressions": {
+   "module": "comment-suppression",
+   "cases": 4,
+   "calls": 5,
+   "notData": 0,
+   "stateful": 4,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "correspondence": {
+   "module": "correspondence",
+   "cases": 29,
+   "calls": 36,
+   "notData": 29,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "countDeclaredGlobs": {
+   "module": "glob-site",
+   "cases": 2,
+   "calls": 2,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "cyan": {
+   "module": "ansi",
+   "cases": 2,
+   "calls": 2,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "dedupeConfigFindings": {
+   "module": "dedupe-config-findings",
+   "cases": 20,
+   "calls": 20,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "detectFormat": {
+   "module": "environment",
+   "cases": 2,
+   "calls": 2,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "diffAware": {
+   "module": "diff-aware",
+   "cases": 5,
+   "calls": 8,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "dim": {
+   "module": "ansi",
+   "cases": 2,
+   "calls": 2,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "disambiguateIdentities": {
+   "module": "violation",
+   "cases": 7,
+   "calls": 7,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "discoverIdentityRoot": {
+   "module": "identity-root",
+   "cases": 22,
+   "calls": 32,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 22,
+   "writesDisk": 0
+  },
+  "dispatchRule": {
+   "module": "preset-dispatch",
+   "cases": 6,
+   "calls": 6,
+   "notData": 6,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "escapeGitHub": {
+   "module": "format-github",
+   "cases": 3,
+   "calls": 3,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "executeCheck": {
+   "module": "execute-rule",
+   "cases": 1,
+   "calls": 1,
+   "notData": 1,
+   "stateful": 0,
+   "readsDisk": 1,
+   "writesDisk": 0
+  },
+  "executeWarn": {
+   "module": "execute-rule",
+   "cases": 6,
+   "calls": 7,
+   "notData": 3,
+   "stateful": 0,
+   "readsDisk": 6,
+   "writesDisk": 0
+  },
+  "finishPreset": {
+   "module": "report",
+   "cases": 41,
+   "calls": 58,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "formatViolations": {
+   "module": "format",
+   "cases": 25,
+   "calls": 29,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "formatViolationsGitHub": {
+   "module": "format-github",
+   "cases": 15,
+   "calls": 16,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "formatViolationsJson": {
+   "module": "format-json",
+   "cases": 12,
+   "calls": 14,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "formatViolationsPlain": {
+   "module": "format",
+   "cases": 14,
+   "calls": 15,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "generateBaseline": {
+   "module": "baseline",
+   "cases": 3,
+   "calls": 3,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 3,
+   "writesDisk": 3
+  },
+  "generateCodeFrame": {
+   "module": "code-frame",
+   "cases": 8,
+   "calls": 10,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "globAnyOf": {
+   "module": "glob-site",
+   "cases": 4,
+   "calls": 9,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "globNode": {
+   "module": "glob-site",
+   "cases": 3,
+   "calls": 20412,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "globTextFault": {
+   "module": "glob-syntax",
+   "cases": 26,
+   "calls": 26,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "gray": {
+   "module": "ansi",
+   "cases": 2,
+   "calls": 2,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "isArchConfigError": {
+   "module": "errors",
+   "cases": 15,
+   "calls": 20,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "isArchRuleError": {
+   "module": "errors",
+   "cases": 5,
+   "calls": 7,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "isCI": {
+   "module": "environment",
+   "cases": 1,
+   "calls": 1,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "isExcludedByComment": {
+   "module": "exclusion-comments",
+   "cases": 12,
+   "calls": 12,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "isFaultPosition": {
+   "module": "glob-site",
+   "cases": 8,
+   "calls": 8,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "isGlobNode": {
+   "module": "glob-site",
+   "cases": 11,
+   "calls": 22,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "isNullaryCallable": {
+   "module": "type-guards",
+   "cases": 6,
+   "calls": 6,
+   "notData": 3,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "isOpaqueGlob": {
+   "module": "glob-site",
+   "cases": 9,
+   "calls": 21,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "isRecord": {
+   "module": "type-guards",
+   "cases": 11,
+   "calls": 11,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "isTypeScriptSpecifierMiss": {
+   "module": "cli-config",
+   "cases": 12,
+   "calls": 12,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 8,
+   "writesDisk": 0
+  },
+  "marksAssertsCardinality": {
+   "module": "cardinality",
+   "cases": 3,
+   "calls": 10,
+   "notData": 3,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "maskMarkdownCodeSpans": {
+   "module": "mask-non-comment",
+   "cases": 2,
+   "calls": 2,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "matchSelections": {
+   "module": "matching",
+   "cases": 4,
+   "calls": 4,
+   "notData": 3,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "matchingElements": {
+   "module": "correspondence",
+   "cases": 5,
+   "calls": 5,
+   "notData": 4,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "mergeCollectResults": {
+   "module": "collect-result",
+   "cases": 9,
+   "calls": 9,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "negateGlobs": {
+   "module": "glob-site",
+   "cases": 275,
+   "calls": 2184,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "new ArchConfigError": {
+   "module": "errors",
+   "cases": 1,
+   "calls": 1,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "new ArchRuleError": {
+   "module": "errors",
+   "cases": 6,
+   "calls": 6,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "new DiffFilter": {
+   "module": "diff-aware",
+   "cases": 9,
+   "calls": 15,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "new RunScheduler": {
+   "module": "watch",
+   "cases": 2,
+   "calls": 4,
+   "notData": 2,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "noReceiptViolation": {
+   "module": "emitter-findings",
+   "cases": 1,
+   "calls": 4,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "normalizeIdentityText": {
+   "module": "identity-root",
+   "cases": 10,
+   "calls": 10,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "not": {
+   "module": "combinators",
+   "cases": 5,
+   "calls": 8,
+   "notData": 5,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "notExistCondition": {
+   "module": "not-exist",
+   "cases": 5,
+   "calls": 20,
+   "notData": 5,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "or": {
+   "module": "combinators",
+   "cases": 3,
+   "calls": 5,
+   "notData": 3,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "parseExclusionComments": {
+   "module": "exclusion-comments",
+   "cases": 37,
+   "calls": 45,
+   "notData": 5,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "pathSuffixIndex": {
+   "module": "path-suffix",
+   "cases": 12,
+   "calls": 12,
+   "notData": 12,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "portableTokens": {
+   "module": "identity-root",
+   "cases": 6,
+   "calls": 6,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "readReportMode": {
+   "module": "report",
+   "cases": 4,
+   "calls": 4,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "recordCommentSuppression": {
+   "module": "comment-suppression",
+   "cases": 23,
+   "calls": 28,
+   "notData": 0,
+   "stateful": 23,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "recordEdgeCoverage": {
+   "module": "edge-coverage",
+   "cases": 6,
+   "calls": 6,
+   "notData": 0,
+   "stateful": 6,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "red": {
+   "module": "ansi",
+   "cases": 2,
+   "calls": 2,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "registerSourceText": {
+   "module": "source-roots",
+   "cases": 42,
+   "calls": 42,
+   "notData": 0,
+   "stateful": 42,
+   "readsDisk": 41,
+   "writesDisk": 0
+  },
+  "remedyRepeatsMessage": {
+   "module": "violation",
+   "cases": 3,
+   "calls": 3,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "repoRelativeCorrection": {
+   "module": "glob-syntax",
+   "cases": 5,
+   "calls": 5,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "reportViolations": {
+   "module": "report",
+   "cases": 4,
+   "calls": 4,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "resetCommentSuppression": {
+   "module": "comment-suppression",
+   "cases": 2,
+   "calls": 18,
+   "notData": 0,
+   "stateful": 2,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "resetDiffDisclosureForTests": {
+   "module": "diff-disclosure",
+   "cases": 2,
+   "calls": 23,
+   "notData": 0,
+   "stateful": 2,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "resetEdgeCoverage": {
+   "module": "edge-coverage",
+   "cases": 1,
+   "calls": 4,
+   "notData": 0,
+   "stateful": 1,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "resetStderrGuardForTests": {
+   "module": "stderr",
+   "cases": 1,
+   "calls": 80,
+   "notData": 0,
+   "stateful": 1,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "selectMatching": {
+   "module": "correspondence",
+   "cases": 1,
+   "calls": 1,
+   "notData": 1,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "setCorrespondence": {
+   "module": "correspondence-core",
+   "cases": 8,
+   "calls": 8,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "severityFor": {
+   "module": "violation",
+   "cases": 5,
+   "calls": 5,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "shallowClone": {
+   "module": "shallow-clone",
+   "cases": 4,
+   "calls": 5,
+   "notData": 4,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "silent": {
+   "module": "silent-exclusion",
+   "cases": 2,
+   "calls": 2,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "sourceLookup": {
+   "module": "source-roots",
+   "cases": 2,
+   "calls": 2,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 2,
+   "writesDisk": 0
+  },
+  "stampGlobs": {
+   "module": "glob-site",
+   "cases": 4,
+   "calls": 5,
+   "notData": 4,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "suppressionNotice": {
+   "module": "diff-disclosure",
+   "cases": 12,
+   "calls": 14,
+   "notData": 0,
+   "stateful": 12,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "toPortablePath": {
+   "module": "identity-root",
+   "cases": 5,
+   "calls": 5,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "uniqueByCondition": {
+   "module": "unique-by",
+   "cases": 4,
+   "calls": 23,
+   "notData": 4,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "untestedRules": {
+   "module": "edge-coverage",
+   "cases": 3,
+   "calls": 3,
+   "notData": 0,
+   "stateful": 3,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "validateOverrides": {
+   "module": "preset-dispatch",
+   "cases": 3,
+   "calls": 3,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "viewsFor": {
+   "module": "path-universe",
+   "cases": 12,
+   "calls": 14,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "withSourceEmpty": {
+   "module": "source-empty",
+   "cases": 4,
+   "calls": 4,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "writeStderr": {
+   "module": "stderr",
+   "cases": 8,
+   "calls": 8,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  },
+  "yellow": {
+   "module": "ansi",
+   "cases": 2,
+   "calls": 2,
+   "notData": 0,
+   "stateful": 0,
+   "readsDisk": 0,
+   "writesDisk": 0
+  }
+ }
+}

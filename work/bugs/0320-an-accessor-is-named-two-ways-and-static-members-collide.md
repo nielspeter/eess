@@ -48,9 +48,15 @@ Measured the same way:
 
 ## Root cause
 
+At the native cutover class members are named by eess-ts-native
+(crates/eess-ts-native/src/functions.rs: `class`, about line 534, and `literal`, about line 858),
+which keeps stock 8595143's `Class.member`/`get x` naming with no static mark;
+packages/ts/src/rules/metrics.ts and models/arch-function.ts no longer compute names. The fix goes
+there, with a migration note for baselined identities.
+
 A member's name says neither whether it is static nor, on the class side, whether it is an accessor.
 The class metrics name each callable member `Class.member` in `callableMembers`
-(`packages/ts/src/rules/metrics.ts:25`). 0315 names a function-side accessor `get x` or `set x` in
+(`packages/ts/src/rules/metrics.ts` line 25 at 8595143). 0315 names a function-side accessor `get x` or `set x` in
 `classMemberFunctions` (`packages/ts/src/models/arch-function.ts`), and marks nothing static. Methods
 carried the static collision on both sides before 0315.
 

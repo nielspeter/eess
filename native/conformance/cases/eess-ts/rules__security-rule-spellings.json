@@ -1,0 +1,3083 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/security-rule-spellings.test.ts",
+ "projects": {
+  "82247b8f5f8b5401": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/lookalikes.ts",
+     "./src/spellings.ts"
+    ]
+   },
+   "files": {
+    "/src/lookalikes.ts": "const obj = {\n  eval: (s: string) => s,\n  Function: class {},\n  console: { log: (n: number) => n },\n}\nexport function methodNamedEval() { return obj.eval('1') }\nexport function newMemberNamedFunction() { return new obj.Function() }\nexport function memberNamedConsole() { obj.console.log(1) }\nexport function otherGlobal() { return globalThis.structuredClone('1') }\n",
+    "/src/spellings.ts": "export function evalCall() { return eval('1') }\nexport function evalOptionalCall() { return eval?.('1') }\nexport function evalViaGlobalThis() { return globalThis.eval('1') }\nexport function evalViaWindowBracket() { return window['eval']('1') }\nexport function evalIndirect() { return (0, eval)('1') }\nexport function functionNew() { return new Function('return 1')() }\nexport function functionCall() { return Function('return 1')() }\nexport function functionNewViaGlobalThis() { return new globalThis.Function('return 1')() }\nexport function functionCallViaSelf() { return self.Function('return 1')() }\nexport function consoleLog() { console.log(1) }\nexport function consoleBracket() { console['log'](1) }\nexport function consoleViaGlobalThis() { globalThis.console.log(1) }\nexport function consoleViaGlobalBracket() { global['console'].log(1) }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "e0c9d56951ffbde2": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/uses.ts"
+    ]
+   },
+   "files": {
+    "/src/uses.ts": "export class Uses {\n  a() { return globalThis.eval('1') }\n  b() { return Function('return 1')() }\n  c() { console['log'](1) }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "7d926bf7087f1736": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/top.ts"
+    ]
+   },
+   "files": {
+    "/src/top.ts": "globalThis.eval('1')\nconsole['log'](1)\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "3dcdf6524fbc",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > functionNoEval reports eval through a global object, a bracket, an optional call and an indirect call"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0301-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0301-eval"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "82247b8f5f8b5401",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0301-eval",
+     "severity": "error",
+     "element": "evalCall",
+     "file": "/src/spellings.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "evalCall contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0301-eval",
+     "severity": "error",
+     "element": "evalOptionalCall",
+     "file": "/src/spellings.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "evalOptionalCall contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0301-eval",
+     "severity": "error",
+     "element": "evalViaGlobalThis",
+     "file": "/src/spellings.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "evalViaGlobalThis contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0301-eval",
+     "severity": "error",
+     "element": "evalViaWindowBracket",
+     "file": "/src/spellings.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "evalViaWindowBracket contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0301-eval",
+     "severity": "error",
+     "element": "evalIndirect",
+     "file": "/src/spellings.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "evalIndirect contains call to 'eval' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 17,
+   "identities": [
+    "function-body::/src/spellings.ts::evalCall::call to 'eval'#1",
+    "function-body::/src/spellings.ts::evalOptionalCall::call to 'eval'#1",
+    "function-body::/src/spellings.ts::evalViaGlobalThis::call to 'eval'#1",
+    "function-body::/src/spellings.ts::evalViaWindowBracket::call to 'eval'#1",
+    "function-body::/src/spellings.ts::evalIndirect::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > functionNoEval reports eval through a global object, a bracket, an optional call and an indirect call"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > functionNoEval reports eval through a global object, a bracket, an optional call and an indirect call": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f6194cd0a1dc",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > functionNoFunctionConstructor reports Function with or without new, and through a global object"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0301-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0301-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "82247b8f5f8b5401",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0301-function",
+     "severity": "error",
+     "element": "functionNew",
+     "file": "/src/spellings.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "functionNew contains Function constructor at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0301-function",
+     "severity": "error",
+     "element": "functionCall",
+     "file": "/src/spellings.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "functionCall contains Function constructor at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0301-function",
+     "severity": "error",
+     "element": "functionNewViaGlobalThis",
+     "file": "/src/spellings.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "functionNewViaGlobalThis contains Function constructor at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0301-function",
+     "severity": "error",
+     "element": "functionCallViaSelf",
+     "file": "/src/spellings.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "functionCallViaSelf contains Function constructor at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 17,
+   "identities": [
+    "function-body::/src/spellings.ts::functionNew::Function constructor#1",
+    "function-body::/src/spellings.ts::functionCall::Function constructor#1",
+    "function-body::/src/spellings.ts::functionNewViaGlobalThis::Function constructor#1",
+    "function-body::/src/spellings.ts::functionCallViaSelf::Function constructor#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > functionNoFunctionConstructor reports Function with or without new, and through a global object"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > functionNoFunctionConstructor reports Function with or without new, and through a global object": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c2ecb58d9b22",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > functionNoConsole and functionNoConsoleLog report console through a bracket and a global object"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0301-console",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsole",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0301-console"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "82247b8f5f8b5401",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0301-console",
+     "severity": "error",
+     "element": "consoleLog",
+     "file": "/src/spellings.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "consoleLog contains access matching /^console\\./ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0301-console",
+     "severity": "error",
+     "element": "consoleBracket",
+     "file": "/src/spellings.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "consoleBracket contains access matching /^console\\./ at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0301-console",
+     "severity": "error",
+     "element": "consoleViaGlobalThis",
+     "file": "/src/spellings.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "consoleViaGlobalThis contains access matching /^console\\./ at line 12",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0301-console",
+     "severity": "error",
+     "element": "consoleViaGlobalBracket",
+     "file": "/src/spellings.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "consoleViaGlobalBracket contains access matching /^console\\./ at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 17,
+   "identities": [
+    "function-body::/src/spellings.ts::consoleLog::access matching /^console\\./#1",
+    "function-body::/src/spellings.ts::consoleBracket::access matching /^console\\./#1",
+    "function-body::/src/spellings.ts::consoleViaGlobalThis::access matching /^console\\./#1",
+    "function-body::/src/spellings.ts::consoleViaGlobalBracket::access matching /^console\\./#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > functionNoConsole and functionNoConsoleLog report console through a bracket and a global object"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > functionNoConsole and functionNoConsoleLog report console through a bracket and a global object": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ef85c207e621",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > functionNoConsole and functionNoConsoleLog report console through a bracket and a global object"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0301-console-log",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsoleLog",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0301-console-log"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "82247b8f5f8b5401",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": "test/0301-console-log",
+     "severity": "error",
+     "element": "consoleLog",
+     "file": "/src/spellings.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "consoleLog contains call to 'console.log' at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": "test/0301-console-log",
+     "severity": "error",
+     "element": "consoleBracket",
+     "file": "/src/spellings.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "consoleBracket contains call to 'console.log' at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": "test/0301-console-log",
+     "severity": "error",
+     "element": "consoleViaGlobalThis",
+     "file": "/src/spellings.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "consoleViaGlobalThis contains call to 'console.log' at line 12",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": "test/0301-console-log",
+     "severity": "error",
+     "element": "consoleViaGlobalBracket",
+     "file": "/src/spellings.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "consoleViaGlobalBracket contains call to 'console.log' at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 17,
+   "identities": [
+    "function-body::/src/spellings.ts::consoleLog::call to 'console.log'#1",
+    "function-body::/src/spellings.ts::consoleBracket::call to 'console.log'#1",
+    "function-body::/src/spellings.ts::consoleViaGlobalThis::call to 'console.log'#1",
+    "function-body::/src/spellings.ts::consoleViaGlobalBracket::call to 'console.log'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > functionNoConsole and functionNoConsoleLog report console through a bracket and a global object"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > functionNoConsole and functionNoConsoleLog report console through a bracket and a global object": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "24c8b7404067",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > the recommended floor reports every eval and Function spelling"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "82247b8f5f8b5401",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "evalCall",
+     "file": "/src/spellings.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "evalCall contains call to 'eval' at line 1",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "remove eval(); parse or dispatch explicitly",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "evalOptionalCall",
+     "file": "/src/spellings.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "evalOptionalCall contains call to 'eval' at line 2",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "remove eval(); parse or dispatch explicitly",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "evalViaGlobalThis",
+     "file": "/src/spellings.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "evalViaGlobalThis contains call to 'eval' at line 3",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "remove eval(); parse or dispatch explicitly",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "evalViaWindowBracket",
+     "file": "/src/spellings.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "evalViaWindowBracket contains call to 'eval' at line 4",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "remove eval(); parse or dispatch explicitly",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain call to 'eval'",
+     "ruleId": "preset/recommended/no-eval",
+     "severity": "error",
+     "element": "evalIndirect",
+     "file": "/src/spellings.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "evalIndirect contains call to 'eval' at line 5",
+     "because": "eval() executes arbitrary code — a code-injection risk",
+     "suggestion": "remove eval(); parse or dispatch explicitly",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "module-body::/src/spellings.ts::evalCall::call to 'eval'#1",
+    "module-body::/src/spellings.ts::evalOptionalCall::call to 'eval'#1",
+    "module-body::/src/spellings.ts::evalViaGlobalThis::call to 'eval'#1",
+    "module-body::/src/spellings.ts::evalViaWindowBracket::call to 'eval'#1",
+    "module-body::/src/spellings.ts::evalIndirect::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > the recommended floor reports every eval and Function spelling"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > the recommended floor reports every eval and Function spelling": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "87016682dc02",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > the recommended floor reports every eval and Function spelling"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "82247b8f5f8b5401",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain Function constructor",
+     "ruleId": "preset/recommended/no-function-constructor",
+     "severity": "error",
+     "element": "functionNew",
+     "file": "/src/spellings.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "functionNew contains Function constructor at line 6",
+     "because": "the Function constructor is eval() in disguise",
+     "suggestion": "define the function directly instead of building it from a string",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain Function constructor",
+     "ruleId": "preset/recommended/no-function-constructor",
+     "severity": "error",
+     "element": "functionNewViaGlobalThis",
+     "file": "/src/spellings.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "functionNewViaGlobalThis contains Function constructor at line 8",
+     "because": "the Function constructor is eval() in disguise",
+     "suggestion": "define the function directly instead of building it from a string",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain Function constructor",
+     "ruleId": "preset/recommended/no-function-constructor",
+     "severity": "error",
+     "element": "functionCall",
+     "file": "/src/spellings.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "functionCall contains Function constructor at line 7",
+     "because": "the Function constructor is eval() in disguise",
+     "suggestion": "define the function directly instead of building it from a string",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain Function constructor",
+     "ruleId": "preset/recommended/no-function-constructor",
+     "severity": "error",
+     "element": "functionCallViaSelf",
+     "file": "/src/spellings.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "functionCallViaSelf contains Function constructor at line 9",
+     "because": "the Function constructor is eval() in disguise",
+     "suggestion": "define the function directly instead of building it from a string",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "module-body::/src/spellings.ts::functionNew::Function constructor#1",
+    "module-body::/src/spellings.ts::functionNewViaGlobalThis::Function constructor#1",
+    "module-body::/src/spellings.ts::functionCall::Function constructor#1",
+    "module-body::/src/spellings.ts::functionCallViaSelf::Function constructor#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > the recommended floor reports every eval and Function spelling"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > the recommended floor reports every eval and Function spelling": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ff0e851c3aa5",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > the recommended floor reports every eval and Function spelling"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "82247b8f5f8b5401",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > the recommended floor reports every eval and Function spelling"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > the recommended floor reports every eval and Function spelling": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "487c57b898e6",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > the recommended floor reports every eval and Function spelling"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "82247b8f5f8b5401",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 19,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > the recommended floor reports every eval and Function spelling"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > the recommended floor reports every eval and Function spelling": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4fdd39373a8c",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > CONTROL — a member named eval, Function or console on an ordinary object is not the global"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0301-c1",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0301-c1"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "82247b8f5f8b5401",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0301-c1",
+     "severity": "error",
+     "element": "evalCall",
+     "file": "/src/spellings.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "evalCall contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0301-c1",
+     "severity": "error",
+     "element": "evalOptionalCall",
+     "file": "/src/spellings.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "evalOptionalCall contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0301-c1",
+     "severity": "error",
+     "element": "evalViaGlobalThis",
+     "file": "/src/spellings.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "evalViaGlobalThis contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0301-c1",
+     "severity": "error",
+     "element": "evalViaWindowBracket",
+     "file": "/src/spellings.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "evalViaWindowBracket contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0301-c1",
+     "severity": "error",
+     "element": "evalIndirect",
+     "file": "/src/spellings.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "evalIndirect contains call to 'eval' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 17,
+   "identities": [
+    "function-body::/src/spellings.ts::evalCall::call to 'eval'#1",
+    "function-body::/src/spellings.ts::evalOptionalCall::call to 'eval'#1",
+    "function-body::/src/spellings.ts::evalViaGlobalThis::call to 'eval'#1",
+    "function-body::/src/spellings.ts::evalViaWindowBracket::call to 'eval'#1",
+    "function-body::/src/spellings.ts::evalIndirect::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > CONTROL — a member named eval, Function or console on an ordinary object is not the global"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > CONTROL — a member named eval, Function or console on an ordinary object is not the global": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ebd369c902a6",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > CONTROL — a member named eval, Function or console on an ordinary object is not the global"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0301-c2",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0301-c2"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "82247b8f5f8b5401",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0301-c2",
+     "severity": "error",
+     "element": "functionNew",
+     "file": "/src/spellings.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "functionNew contains Function constructor at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0301-c2",
+     "severity": "error",
+     "element": "functionCall",
+     "file": "/src/spellings.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "functionCall contains Function constructor at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0301-c2",
+     "severity": "error",
+     "element": "functionNewViaGlobalThis",
+     "file": "/src/spellings.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "functionNewViaGlobalThis contains Function constructor at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0301-c2",
+     "severity": "error",
+     "element": "functionCallViaSelf",
+     "file": "/src/spellings.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "functionCallViaSelf contains Function constructor at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 17,
+   "identities": [
+    "function-body::/src/spellings.ts::functionNew::Function constructor#1",
+    "function-body::/src/spellings.ts::functionCall::Function constructor#1",
+    "function-body::/src/spellings.ts::functionNewViaGlobalThis::Function constructor#1",
+    "function-body::/src/spellings.ts::functionCallViaSelf::Function constructor#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > CONTROL — a member named eval, Function or console on an ordinary object is not the global"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > CONTROL — a member named eval, Function or console on an ordinary object is not the global": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c78b10935974",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > CONTROL — a member named eval, Function or console on an ordinary object is not the global"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0301-c3",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsole",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0301-c3"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "82247b8f5f8b5401",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0301-c3",
+     "severity": "error",
+     "element": "consoleLog",
+     "file": "/src/spellings.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "consoleLog contains access matching /^console\\./ at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0301-c3",
+     "severity": "error",
+     "element": "consoleBracket",
+     "file": "/src/spellings.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "consoleBracket contains access matching /^console\\./ at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0301-c3",
+     "severity": "error",
+     "element": "consoleViaGlobalThis",
+     "file": "/src/spellings.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "consoleViaGlobalThis contains access matching /^console\\./ at line 12",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0301-c3",
+     "severity": "error",
+     "element": "consoleViaGlobalBracket",
+     "file": "/src/spellings.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "consoleViaGlobalBracket contains access matching /^console\\./ at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 17,
+   "identities": [
+    "function-body::/src/spellings.ts::consoleLog::access matching /^console\\./#1",
+    "function-body::/src/spellings.ts::consoleBracket::access matching /^console\\./#1",
+    "function-body::/src/spellings.ts::consoleViaGlobalThis::access matching /^console\\./#1",
+    "function-body::/src/spellings.ts::consoleViaGlobalBracket::access matching /^console\\./#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > CONTROL — a member named eval, Function or console on an ordinary object is not the global"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > CONTROL — a member named eval, Function or console on an ordinary object is not the global": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f0a056a0e003",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0301-class-eval",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0301-class-eval"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e0c9d56951ffbde2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0301-class-eval",
+     "severity": "error",
+     "element": "Uses",
+     "file": "/src/uses.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Uses contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Uses {\n    2 |   a() { return globalThis.eval('1') }\n    3 |   b() { return Function('return 1')() }\n    4 |   c() { console['log'](1) }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/uses.ts::Uses.a::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "876955a3b263",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0301-class-function",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0301-class-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e0c9d56951ffbde2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0301-class-function",
+     "severity": "error",
+     "element": "Uses",
+     "file": "/src/uses.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Uses contains Function constructor at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Uses {\n    2 |   a() { return globalThis.eval('1') }\n    3 |   b() { return Function('return 1')() }\n    4 |   c() { console['log'](1) }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/uses.ts::Uses.b::Function constructor#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c36878a024d7",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0301-class-console",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noConsole",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0301-class-console"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e0c9d56951ffbde2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0301-class-console",
+     "severity": "error",
+     "element": "Uses",
+     "file": "/src/uses.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Uses contains access matching /^console\\./ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Uses {\n    2 |   a() { return globalThis.eval('1') }\n    3 |   b() { return Function('return 1')() }\n    4 |   c() { console['log'](1) }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/uses.ts::Uses.c::access matching /^console\\./#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0e177bcf258a",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0301-class-console-log",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noConsoleLog",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0301-class-console-log"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e0c9d56951ffbde2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": "test/0301-class-console-log",
+     "severity": "error",
+     "element": "Uses",
+     "file": "/src/uses.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Uses contains call to 'console.log' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Uses {\n    2 |   a() { return globalThis.eval('1') }\n    3 |   b() { return Function('return 1')() }\n    4 |   c() { console['log'](1) }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/uses.ts::Uses.c::call to 'console.log'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c2dc0012d939",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0301-module-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0301-module-eval"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7d926bf7087f1736",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0301-module-eval",
+     "severity": "error",
+     "element": "top.ts",
+     "file": "/src/top.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "top.ts contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/src/top.ts::CallExpression::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d10c18aca917",
+   "tests": [
+    "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0301-module-console-log",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoConsoleLog",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0301-module-console-log"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7d926bf7087f1736",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'console.log'",
+     "ruleId": "test/0301-module-console-log",
+     "severity": "error",
+     "element": "top.ts",
+     "file": "/src/top.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "top.ts contains call to 'console.log' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/src/top.ts::CallExpression::call to 'console.log'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0301: the security rules read a global however it is spelled > the class and module variants read the same spellings": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "bug 0301: the security rules read a global however it is spelled > the recommended floor reports every eval and Function spelling": [
+   "fn ts:presets/recommended.ts#recommended"
+  ]
+ }
+}

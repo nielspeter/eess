@@ -1,3 +1,5 @@
+import { recordedPredicate } from '../core/recorded.js'
+import { nativePassed } from '@nielspeter/eess/internal'
 import { ArchConfigError } from '@nielspeter/eess'
 import type { Predicate } from '@nielspeter/eess'
 import type { ArchJsxElement } from '../models/arch-jsx-element.js'
@@ -10,23 +12,14 @@ import type { ArchJsxElement } from '../models/arch-jsx-element.js'
  * areHtmlElements('button', 'input', 'select')
  * areHtmlElements(...STANDARD_HTML_TAGS)
  */
-export function areHtmlElements(...tags: string[]): Predicate<ArchJsxElement> {
-  if (tags.length === 0) {
+export function areHtmlElements(..._tags: string[]): Predicate<ArchJsxElement> {
+  if (_tags.length === 0)
     throw new ArchConfigError(
       'areHtmlElements',
       'areHtmlElements() requires at least one tag name. ' +
         'Use areHtmlElements(...STANDARD_HTML_TAGS) for all standard HTML elements.',
     )
-  }
-  const tagSet = new Set(tags)
-  const desc =
-    tags.length <= 5
-      ? `are <${tags.join('>, <')}> elements`
-      : `are <${tags.slice(0, 5).join('>, <')}> and ${String(tags.length - 5)} more HTML elements`
-  return {
-    description: desc,
-    test: (element) => element.isHtmlElement() && tagSet.has(element.getName()),
-  }
+  return recordedPredicate('areHtmlElements', '@nielspeter/eess-ts', _tags)
 }
 
 /**
@@ -39,21 +32,8 @@ export function areHtmlElements(...tags: string[]): Predicate<ArchJsxElement> {
  * areComponents('Button', 'Input')    // only these components
  * areComponents('Icons.Check')        // dotted component name
  */
-export function areComponents(...names: string[]): Predicate<ArchJsxElement> {
-  if (names.length === 0) {
-    return {
-      description: 'are component elements',
-      test: (element) => element.isComponent(),
-    }
-  }
-  const nameSet = new Set(names)
-  return {
-    description:
-      names.length === 1
-        ? `are <${names[0]}> components`
-        : `are <${names.join('>, <')}> components`,
-    test: (element) => element.isComponent() && nameSet.has(element.getName()),
-  }
+export function areComponents(..._names: string[]): Predicate<ArchJsxElement> {
+  return recordedPredicate('areComponents', '@nielspeter/eess-ts', _names)
 }
 
 /**
@@ -64,11 +44,8 @@ export function areComponents(...names: string[]): Predicate<ArchJsxElement> {
  * withAttribute('onClick')            // elements with onClick
  * withAttribute('data-testid')        // elements with data-testid
  */
-export function withAttribute(name: string): Predicate<ArchJsxElement> {
-  return {
-    description: `have attribute "${name}"`,
-    test: (element) => element.hasAttribute(name),
-  }
+export function withAttribute(_name: string): Predicate<ArchJsxElement> {
+  return recordedPredicate('jsxWithAttribute', '@nielspeter/eess-ts', nativePassed([_name]))
 }
 
 /**
@@ -80,17 +57,12 @@ export function withAttribute(name: string): Predicate<ArchJsxElement> {
  * withAttributeMatching('className', /error/)  // className contains "error"
  */
 export function withAttributeMatching(
-  name: string,
-  value: string | RegExp,
+  _name: string,
+  _value: string | RegExp,
 ): Predicate<ArchJsxElement> {
-  const valueDesc = typeof value === 'string' ? `"${value}"` : String(value)
-  return {
-    description: `have attribute "${name}" matching ${valueDesc}`,
-    test(element) {
-      const attrValue = element.getAttribute(name)
-      if (attrValue === undefined) return false
-      if (typeof value === 'string') return attrValue === value
-      return value.test(attrValue)
-    },
-  }
+  return recordedPredicate(
+    'jsxWithAttributeMatching',
+    '@nielspeter/eess-ts',
+    nativePassed([_name, _value]),
+  )
 }

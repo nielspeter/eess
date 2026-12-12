@@ -1,0 +1,515 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "scenariosCovered",
+ "projects": {},
+ "cases": [
+  {
+   "key": "1683eb019aed",
+   "function": "scenariosCovered",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenariosCovered() — the coverage direction > include filter excludes @wip scenarios from the coverage requirement"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "include": {
+      "opaque": "function",
+      "source": "(s) => !s.tags.includes(\"wip\")"
+     },
+     "report": "return"
+    }
+   ],
+   "output": [
+    {
+     "rule": "every scenario should be proven by a citing test",
+     "ruleId": "crossval/scenarios-covered",
+     "element": "features/dup.feature › A dup scenario",
+     "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/dup.feature",
+     "line": 2,
+     "message": "no test cites this scenario",
+     "because": "an unproven use-case flow is a spec with no gate behind it"
+    }
+   ],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "18a4ee7ce401",
+   "function": "scenariosCovered",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenariosCovered() — the coverage direction > passes when every scenario is cited (green, non-vacuous)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "24c989cb13f6",
+   "function": "scenariosCovered",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the gherkin↔ts presets over a project that loaded no source file (bugs 0584, 0594) > scenariosCovered under expectEmpty, with nothing in scope, reports the empty source"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "report": "return",
+     "include": {
+      "opaque": "function",
+      "source": "() => false"
+     },
+     "expectEmpty": true
+    }
+   ],
+   "output": [
+    {
+     "rule": "emitter/source-empty",
+     "ruleId": "emitter/source-empty",
+     "element": "emitter/source-empty",
+     "file": "",
+     "line": 0,
+     "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+     "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "63aa3ed7d41e",
+   "function": "scenariosCovered",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenariosCovered() — the coverage direction > fails for scenarios no test cites (red)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (2 found)"
+   },
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "962fcc8126d8",
+   "function": "scenariosCovered",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "a loaded input that selects nothing is not an empty source (bug 0642, the false-red side) > a feature file with no scenario yet is a loaded source: the declaration holds"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "/tmp/eess-0642-feature-u48wBp",
+         "roots": [
+          "**/*.feature"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "report": "return",
+     "expectEmpty": true
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "d2f3bba75f1b",
+   "function": "scenariosCovered",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the other doors over an input that loaded nothing (bug 0642) > scenariosCovered and scenarioTestsResolve over an empty feature set, under expectEmpty, report it"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+         "roots": [
+          "**/*.feature"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "report": "return",
+     "expectEmpty": true
+    }
+   ],
+   "output": [
+    {
+     "rule": "emitter/source-empty",
+     "ruleId": "emitter/source-empty",
+     "element": "emitter/source-empty",
+     "file": "",
+     "line": 0,
+     "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+     "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "f51820496335",
+   "function": "scenariosCovered",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the gherkin↔ts presets over a project that loaded no source file (bugs 0584, 0594) > CONTROL: over a project that loads files, the declaration expires on citations and holds over none"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "report": "return",
+     "include": {
+      "opaque": "function",
+      "source": "() => false"
+     },
+     "expectEmpty": true
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "fab1642e5fde",
+   "function": "scenariosCovered",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > counts a backticked scenario as covered by the test that cites it"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:eess-crossvalidate/gherkin-ts",
+   "module": "crossvalidate:gherkin-ts",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "features",
+       "from": "internal:eess-gherkin/load",
+       "args": [
+        {
+         "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+         "roots": [
+          "quoted-features/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ]
+  }
+ ]
+}

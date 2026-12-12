@@ -1,0 +1,342 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/define.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "6164ecbe4794",
+   "tests": [
+    "definePredicate > creates a Predicate with the given description and test"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "definePredicate",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "has name starting with \"X\"",
+       {
+        "opaque": "function",
+        "source": "(el) => el.name.startsWith(\"X\")"
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "a5c2fe9a8ed7",
+   "tests": [
+    "definePredicate > creates a Predicate with the given description and test"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "definePredicate",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "has name starting with \"X\"",
+       {
+        "opaque": "function",
+        "source": "(el) => el.name.startsWith(\"X\")"
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "81e46693e07d",
+   "tests": [
+    "definePredicate > works with predicate combinators and/or/not"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePredicate",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "is long",
+           {
+            "opaque": "function",
+            "source": "(s) => s.length > 5"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "definePredicate",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "starts with A",
+               {
+                "opaque": "function",
+                "source": "(s) => s.startsWith(\"A\")"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "elements": [
+    {
+     "opaque": "string"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "e0f807e09eef",
+   "tests": [
+    "definePredicate > works with predicate combinators and/or/not"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePredicate",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "is long",
+           {
+            "opaque": "function",
+            "source": "(s) => s.length > 5"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "definePredicate",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "starts with A",
+               {
+                "opaque": "function",
+                "source": "(s) => s.startsWith(\"A\")"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "elements": [
+    {
+     "opaque": "string"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "ea74c3bd32a3",
+   "tests": [
+    "defineCondition > creates a Condition with the given description and evaluate"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "defineCondition",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "have short names",
+       {
+        "opaque": "function",
+        "source": "(elements, context) => elements.filter((el) => el.name.length > 10).map((el) => ({\n\t\t\trule: context.rule,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `Name \"${el.name}\" exceeds 10 characters`,\n\t\t\tbecause: context.because\n\t\t}))"
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    },
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "VeryLongClassName",
+      "file": "b.ts",
+      "line": 5,
+      "kind": "violation",
+      "message": "Name \"VeryLongClassName\" exceeds 10 characters",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "5c6fc1569adf",
+   "tests": [
+    "defineCondition > propagates because from context"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "defineCondition",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "always fail",
+       {
+        "opaque": "function",
+        "source": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\telement: el.name,\n\t\t\tfile: \"test.ts\",\n\t\t\tline: 1,\n\t\t\tmessage: \"failed\",\n\t\t\tbecause: context.because\n\t\t}))"
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "context": {
+    "rule": "r",
+    "because": "reasons"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "r",
+      "ruleId": null,
+      "element": "X",
+      "file": "test.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "failed",
+      "because": "reasons",
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

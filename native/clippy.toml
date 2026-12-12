@@ -1,0 +1,8 @@
+# Tests may unwrap, expect and panic: a failing test is meant to stop (finding 0027).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+# The lint ratchet's thresholds (code-quality/run.sh): the curated lints are passed there, not in
+# `[workspace.lints]`, so the gate's `-D warnings` is unchanged; these set what they count.
+too-many-lines-threshold = 100
+cognitive-complexity-threshold = 25

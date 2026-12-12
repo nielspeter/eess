@@ -1,0 +1,1862 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "collectResult",
+ "module": "collect-result",
+ "cases": [
+  {
+   "key": "08af700b8258",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > names both numbers, because which half contradicted the flag is the fix"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "a",
+      "ruleId": "a",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:a"
+     },
+     {
+      "rule": "b",
+      "ruleId": "b",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:b"
+     }
+    ],
+    {
+     "examined": 9,
+     "notRun": true
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "a",
+      "ruleId": "a",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:a"
+     },
+     {
+      "rule": "b",
+      "ruleId": "b",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:b"
+     }
+    ],
+    "props": {
+     "examined": 9,
+     "notRun": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "096e9661c15d",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/no-receipt — a bare array > fires, and returning a receipt clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 7
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 7
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "09a5a7c9c5e6",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-empty.test.ts",
+     "test": "plan 0652: withSourceEmpty > over zero examined, keeps the receipt whole and says sourceEmpty itself"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo",
+      "ruleId": "demo/one",
+      "element": "demo/one",
+      "file": "a.ts",
+      "line": 1,
+      "message": "demo/one"
+     }
+    ],
+    {
+     "examined": 0,
+     "undecided": 1,
+     "declaredEmpty": true,
+     "deadGlob": "src/**"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "demo",
+      "ruleId": "demo/one",
+      "element": "demo/one",
+      "file": "a.ts",
+      "line": 1,
+      "message": "demo/one"
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true,
+     "deadGlob": "src/**",
+     "undecided": 1
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0ef94efc57a0",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a pass whose evidence proves nothing > CONTROL — a healthy run that examined units and found nothing stays green"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 42
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 42
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "142117e59f38",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > fires, and widening the selection clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 12
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 12
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "231fe5b27523",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a declaration that has expired (ADR-014 §3) > declared empty, then examined something, is the expired-declaration finding"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/expired-declaration — declared empty, then examined > fires, and removing the declaration clears it"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/expired-declaration — declared empty, then examined > names the number, so the reader knows the declaration is stale"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 3,
+     "declaredEmpty": true
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 3,
+     "declaredEmpty": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "248f883ded39",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a declaration that has expired (ADR-014 §3) > fires even beside real violations — the declaration is wrong independently"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "some/real-rule",
+      "ruleId": "some/real-rule",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:some/real-rule"
+     }
+    ],
+    {
+     "examined": 2,
+     "declaredEmpty": true
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "some/real-rule",
+      "ruleId": "some/real-rule",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:some/real-rule"
+     }
+    ],
+    "props": {
+     "examined": 2,
+     "declaredEmpty": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2b56f19ca941",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-empty.test.ts",
+     "test": "plan 0652: withSourceEmpty > beside a non-zero examined, returns the merge's result field for field, adding none of its own"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo",
+      "ruleId": "demo/one",
+      "element": "demo/one",
+      "file": "a.ts",
+      "line": 1,
+      "message": "demo/one"
+     }
+    ],
+    {
+     "examined": 3,
+     "undecided": 1,
+     "declaredEmpty": true,
+     "notRun": false
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "demo",
+      "ruleId": "demo/one",
+      "element": "demo/one",
+      "file": "a.ts",
+      "line": 1,
+      "message": "demo/one"
+     }
+    ],
+    "props": {
+     "examined": 3,
+     "declaredEmpty": true,
+     "undecided": 1
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2c8e6ffc99df",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "finishPreset's report: 'warn' (bug 0577) > a configuration finding is thrown, alone, as a builder's .warn() throws it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "ruleId": "demo/rule",
+      "element": "a.ts",
+      "file": "a.ts",
+      "line": 1,
+      "message": "an ordinary violation"
+     },
+     {
+      "rule": "demo rule",
+      "ruleId": "demo/dead-scope",
+      "element": "a.ts",
+      "file": "a.ts",
+      "line": 1,
+      "message": "the scope selects nothing",
+      "suggestion": "widen the scope",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "examined": 1
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "demo rule",
+      "ruleId": "demo/rule",
+      "element": "a.ts",
+      "file": "a.ts",
+      "line": 1,
+      "message": "an ordinary violation"
+     },
+     {
+      "rule": "demo rule",
+      "ruleId": "demo/dead-scope",
+      "element": "a.ts",
+      "file": "a.ts",
+      "line": 1,
+      "message": "the scope selects nothing",
+      "suggestion": "widen the scope",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "335f5231b427",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > a contradictory MEMBER is caught by the merge, which the gate cannot see"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 7,
+     "notRun": true
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 7,
+     "notRun": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "37dbcab818b8",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-empty.test.ts",
+     "test": "plan 0652: withSourceEmpty > when the source loaded something, returns the receipt itself"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo",
+      "ruleId": "demo/one",
+      "element": "demo/one",
+      "file": "a.ts",
+      "line": 1,
+      "message": "demo/one"
+     }
+    ],
+    {
+     "examined": 0,
+     "undecided": 1
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "demo",
+      "ruleId": "demo/one",
+      "element": "demo/one",
+      "file": "a.ts",
+      "line": 1,
+      "message": "demo/one"
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "undecided": 1
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "39673f537ba6",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > plan 0100 review: overriding a real-but-not-yet-enabled id off reports constructs-nothing, not \"unknown key\""
+    },
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > plan 0100: the truly minimal call constructs nothing, and says so"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset/agent/constructs-nothing",
+      "ruleId": "preset/agent/constructs-nothing",
+      "element": "preset/agent/constructs-nothing",
+      "file": "",
+      "line": 0,
+      "message": "agentGuardrails(...) satisfied every required option and constructed 0 rules — every rule it can build sits behind an optional flag, and none was set, so this call enforces nothing while every gate reports it as healthy.",
+      "because": "a preset that constructs no rules has nothing for the fail-closed floor to reach — a function returning [] never calls collectViolations(), so no per-rule guard sees it",
+      "suggestion": "Set at least one of: noInlineLogic, noGenericErrors, noStubs, noEmptyBodies, noCopyPaste, noVerdictOutsideRules. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "examined": 0
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "preset/agent/constructs-nothing",
+      "ruleId": "preset/agent/constructs-nothing",
+      "element": "preset/agent/constructs-nothing",
+      "file": "",
+      "line": 0,
+      "message": "agentGuardrails(...) satisfied every required option and constructed 0 rules — every rule it can build sits behind an optional flag, and none was set, so this call enforces nothing while every gate reports it as healthy.",
+      "because": "a preset that constructs no rules has nothing for the fail-closed floor to reach — a function returning [] never calls collectViolations(), so no per-rule guard sees it",
+      "suggestion": "Set at least one of: noInlineLogic, noGenericErrors, noStubs, noEmptyBodies, noCopyPaste, noVerdictOutsideRules. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3dfa5df221fd",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a pass whose evidence proves nothing > CONTROL — zero examined WITH a declaration stays green"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a declaration that has expired (ADR-014 §3) > CONTROL — declared empty AND examined zero stays green"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > declared only if EVERY zero-contributing member declared"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > an honest notRun member beside members that all declared empty is a declared pass"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > sourceEmpty on any member outranks a declaration on another"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > fires, and declaring the emptiness on the receipt clears it"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > CONTROL — an honest receipt reaches none of these"
+    }
+   ],
+   "calls": 7,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3ff39e77ff50",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > CONTROL — a genuine notRun (zero examined, nothing found) stays green"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > CONTROL — an honest notRun member beside a healthy one stays green"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > an honest notRun member beside members that all declared empty is a declared pass"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > every member notRun is still not a declared pass — nothing ran"
+    },
+    {
+     "file": "packages/core/tests/source-empty.test.ts",
+     "test": "plan 0652: withSourceEmpty > keeps notRun over zero examined, exactly"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/contradictory-evidence — notRun beside evidence > fires, and dropping the evidence clears it"
+    }
+   ],
+   "calls": 7,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 0,
+     "notRun": true
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "notRun": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4a17003999fd",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "reportViolations() > emits rich text to stderr by default"
+    },
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > emits without throwing under report: warn"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e0",
+      "file": "f0.ts",
+      "line": 1,
+      "message": "m0"
+     },
+     {
+      "rule": "r",
+      "element": "e1",
+      "file": "f1.ts",
+      "line": 2,
+      "message": "m1"
+     }
+    ],
+    {
+     "examined": 10
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "e0",
+      "file": "f0.ts",
+      "line": 1,
+      "message": "m0"
+     },
+     {
+      "rule": "r",
+      "element": "e1",
+      "file": "f1.ts",
+      "line": 2,
+      "message": "m1"
+     }
+    ],
+    "props": {
+     "examined": 10
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4ade3fc4a908",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > fires, and a source that loaded units clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 4
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 4
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4d5d3db264c6",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a pass whose evidence proves nothing > zero examined, zero violations, no declaration is the vacuous-pass finding"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the finding leaves by every door (ADR-014 §5) > rides the throw under the default throw mode"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the finding leaves by every door (ADR-014 §5) > THROWS under warn — a printed unsuppressable finding above a zero exit is the lie"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the finding leaves by every door (ADR-014 §5) > THROWS under a bare reportViolations, which hands nothing back to act on"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the finding leaves by every door (ADR-014 §5) > is returned, not thrown, under report: return — the caller owns it"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > declared only if EVERY zero-contributing member declared"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > fires, and widening the selection clears it"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > names no preset option — ADR-014 §4, at a seam that may not be a preset"
+    }
+   ],
+   "calls": 8,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 0
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "52436184f75e",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > plan 0100 review: a genuine override typo is still caught, with a non-empty enumeration"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset override 'preset/agent/no-generic-errrors'",
+      "ruleId": "preset/override/preset/agent/no-generic-errrors",
+      "element": "preset/agent/no-generic-errrors",
+      "file": "",
+      "line": 0,
+      "message": "Override key 'preset/agent/no-generic-errrors' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+      "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+      "suggestion": "Correct the key, or remove it. This preset's rules are: preset/agent/no-generic-errors, preset/agent/no-stubs, preset/agent/no-empty-bodies, preset/agent/no-copy-paste, preset/agent/no-verdict-outside-rules. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "examined": 0
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "preset override 'preset/agent/no-generic-errrors'",
+      "ruleId": "preset/override/preset/agent/no-generic-errrors",
+      "element": "preset/agent/no-generic-errrors",
+      "file": "",
+      "line": 0,
+      "message": "Override key 'preset/agent/no-generic-errrors' matches no rule in this preset, so it does nothing — the severity you set was never applied.",
+      "because": "an override that names no rule silently leaves that rule at its default, which is a configured escalation that did not happen",
+      "suggestion": "Correct the key, or remove it. This preset's rules are: preset/agent/no-generic-errors, preset/agent/no-stubs, preset/agent/no-empty-bodies, preset/agent/no-copy-paste, preset/agent/no-verdict-outside-rules. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "558ee9ee2a5b",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "reportViolations() > emits JSON to stdout when format is json"
+    },
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > emits then throws under the default throw mode"
+    },
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > emits JSON to stdout when format is json (preset can emit machine-readable)"
+    },
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > refuses an unknown report mode instead of printing and passing"
+    },
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > refuses retrun and false before the return comparison"
+    },
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > reads an undefined or null report mode as throw"
+    }
+   ],
+   "calls": 9,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e0",
+      "file": "f0.ts",
+      "line": 1,
+      "message": "m0"
+     }
+    ],
+    {
+     "examined": 10
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "e0",
+      "file": "f0.ts",
+      "line": 1,
+      "message": "m0"
+     }
+    ],
+    "props": {
+     "examined": 10
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "64107d9a920c",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > marked never-run, yet examined something, is the contradiction finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 4,
+     "notRun": true
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 4,
+     "notRun": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "719b9a97171b",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "finishPreset's report: 'warn' (bug 0577) > an ordinary violation is printed and returned, not thrown"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "ruleId": "demo/rule",
+      "element": "a.ts",
+      "file": "a.ts",
+      "line": 1,
+      "message": "an ordinary violation"
+     }
+    ],
+    {
+     "examined": 1
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "demo rule",
+      "ruleId": "demo/rule",
+      "element": "a.ts",
+      "file": "a.ts",
+      "line": 1,
+      "message": "an ordinary violation"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7829d83398c3",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/preset-dispatch.test.ts",
+     "test": "dispatchRule() metadata form (plan 0071 Phase 1) > accepts a bare id (back-compat) and passes { id } to .rule()"
+    },
+    {
+     "file": "packages/core/tests/preset-dispatch.test.ts",
+     "test": "dispatchRule() metadata form (plan 0071 Phase 1) > accepts full metadata and threads it into .rule() verbatim"
+    },
+    {
+     "file": "packages/core/tests/preset-dispatch.test.ts",
+     "test": "dispatchRule() metadata form (plan 0071 Phase 1) > honours an override keyed by the metadata id"
+    },
+    {
+     "file": "packages/core/tests/preset-dispatch.test.ts",
+     "test": "dispatchRule() metadata form (plan 0071 Phase 1) > warn severity reports but does not aggregate for the throw"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m"
+     }
+    ],
+    {
+     "examined": 1
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7fd7e4db2089",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/preset-dispatch.test.ts",
+     "test": "dispatchRule() metadata form (plan 0071 Phase 1) > still aggregates a bypassFilters violation for the throw, even under a warn override"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "",
+      "line": 0,
+      "message": "m",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "examined": 1
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "",
+      "line": 0,
+      "message": "m",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "835eb6164cb7",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > a bare member is the no-receipt finding, not a silent zero"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/contradictory-evidence — notRun beside evidence > fires, and dropping the flag clears it"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 5
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 5
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "84d69d3f35ad",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/expired-declaration — declared empty, then examined > fires, and removing the declaration clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 3
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 3
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "86402f5e8179",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > sourceEmpty on any member outranks a declaration on another"
+    },
+    {
+     "file": "packages/core/tests/source-empty.test.ts",
+     "test": "plan 0652: withSourceEmpty > beside a non-zero examined, returns the merge's result field for field, adding none of its own"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > fires, and a source that loaded units clears it"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > does not send the reader to the remedy that cannot work"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 0,
+     "sourceEmpty": true
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8e8e3e9dc8c4",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > a contradictory MEMBER is caught by the merge, which the gate cannot see"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > CONTROL — an honest notRun member beside a healthy one stays green"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 100
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 100
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "90173d2df017",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a pass whose evidence proves nothing > does NOT stack on a receipt that already carries a finding"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a pass whose evidence proves nothing > carries THAT finding through, asserted by identity not by length"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "core/zero-examined",
+      "ruleId": "core/zero-examined",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:core/zero-examined"
+     }
+    ],
+    {
+     "examined": 0
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "core/zero-examined",
+      "ruleId": "core/zero-examined",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:core/zero-examined"
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "95047b9126a6",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a declaration that has expired (ADR-014 §3) > names the number, because the number IS the finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 7,
+     "declaredEmpty": true
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 7,
+     "declaredEmpty": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a41b1fd4f806",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > marked never-run, yet carrying a violation, is the contradiction finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "some/real-rule",
+      "ruleId": "some/real-rule",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:some/real-rule"
+     }
+    ],
+    {
+     "examined": 0,
+     "notRun": true
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "some/real-rule",
+      "ruleId": "some/real-rule",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:some/real-rule"
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "notRun": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ae2d9ed75ff1",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > OUTRANKS a declaration, which is the remedy it refuses to offer"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b32739d5b01d",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/boundaries.test.ts",
+     "test": "strictBoundaries preset > fails discovery (not silently) when no boundary folders match the glob"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset/boundaries/discovery",
+      "ruleId": "preset/boundaries/discovery",
+      "element": "preset/boundaries/discovery",
+      "file": "",
+      "line": 0,
+      "message": "Discovery matched 0 subjects for glob '**/src/nonexistent-*'. Boundary discovery tried '**/src/nonexistent-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+      "because": "a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing",
+      "suggestion": "Boundary discovery tried '**/src/nonexistent-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "examined": 0
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "preset/boundaries/discovery",
+      "ruleId": "preset/boundaries/discovery",
+      "element": "preset/boundaries/discovery",
+      "file": "",
+      "line": 0,
+      "message": "Discovery matched 0 subjects for glob '**/src/nonexistent-*'. Boundary discovery tried '**/src/nonexistent-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+      "because": "a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing",
+      "suggestion": "Boundary discovery tried '**/src/nonexistent-*' against both the absolute file path and the path named from the project root, and it matched no folder. Common causes: a path segment does not match what is on disk, the folder holds no source files your tsconfig includes, or a '.'/'..' segment in the glob (neither occurs in either form — remove it).",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b3a0ee127987",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > plan 0100: a more specific finding on the same unattempted call reports ONCE, not stacked"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset expectEmpty 'preset/agent/no-generic-errors'",
+      "ruleId": "preset/expect-empty/preset/agent/no-generic-errors",
+      "element": "preset/agent/no-generic-errors",
+      "file": "",
+      "line": 0,
+      "message": "expectEmpty names 'preset/agent/no-generic-errors', which this preset did not construct, so the declaration applies to nothing.",
+      "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+      "suggestion": "This preset constructed NO rules, so the cause is upstream of this id — check the discovery glob that finds this preset's subjects, and whether every rule was set to 'off'. Fix that first: the declaration is probably correct and will bind once rules exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "examined": 0
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "preset expectEmpty 'preset/agent/no-generic-errors'",
+      "ruleId": "preset/expect-empty/preset/agent/no-generic-errors",
+      "element": "preset/agent/no-generic-errors",
+      "file": "",
+      "line": 0,
+      "message": "expectEmpty names 'preset/agent/no-generic-errors', which this preset did not construct, so the declaration applies to nothing.",
+      "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+      "suggestion": "This preset constructed NO rules, so the cause is upstream of this id — check the discovery glob that finds this preset's subjects, and whether every rule was set to 'off'. Fix that first: the declaration is probably correct and will bind once rules exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b41109528234",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/preset-dispatch.test.ts",
+     "test": "dispatchRule() metadata form (plan 0071 Phase 1) > separates bypassFilters from ordinary violations under a warn override — only the former aggregates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "ordinary",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m"
+     },
+     {
+      "rule": "r",
+      "element": "config",
+      "file": "",
+      "line": 0,
+      "message": "m",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "examined": 1
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "ordinary",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m"
+     },
+     {
+      "rule": "r",
+      "element": "config",
+      "file": "",
+      "line": 0,
+      "message": "m",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c3223563d1c0",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > returns violations without emitting under report: return"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e0",
+      "file": "f0.ts",
+      "line": 1,
+      "message": "m0"
+     },
+     {
+      "rule": "r",
+      "element": "e1",
+      "file": "f1.ts",
+      "line": 2,
+      "message": "m1"
+     },
+     {
+      "rule": "r",
+      "element": "e2",
+      "file": "f2.ts",
+      "line": 3,
+      "message": "m2"
+     }
+    ],
+    {
+     "examined": 10
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "e0",
+      "file": "f0.ts",
+      "line": 1,
+      "message": "m0"
+     },
+     {
+      "rule": "r",
+      "element": "e1",
+      "file": "f1.ts",
+      "line": 2,
+      "message": "m1"
+     },
+     {
+      "rule": "r",
+      "element": "e2",
+      "file": "f2.ts",
+      "line": 3,
+      "message": "m2"
+     }
+    ],
+    "props": {
+     "examined": 10
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c51bfbe19139",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/data-layer.test.ts",
+     "test": "dataLayerIsolation preset > plan 0100: the truly minimal call constructs nothing, and says so"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset/data/constructs-nothing",
+      "ruleId": "preset/data/constructs-nothing",
+      "element": "preset/data/constructs-nothing",
+      "file": "",
+      "line": 0,
+      "message": "dataLayerIsolation(...) satisfied every required option and constructed 0 rules — every rule it can build sits behind an optional flag, and none was set, so this call enforces nothing while every gate reports it as healthy.",
+      "because": "a preset that constructs no rules has nothing for the fail-closed floor to reach — a function returning [] never calls collectViolations(), so no per-rule guard sees it",
+      "suggestion": "Set at least one of: baseClass, requireTypedErrors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "examined": 0
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "preset/data/constructs-nothing",
+      "ruleId": "preset/data/constructs-nothing",
+      "element": "preset/data/constructs-nothing",
+      "file": "",
+      "line": 0,
+      "message": "dataLayerIsolation(...) satisfied every required option and constructed 0 rules — every rule it can build sits behind an optional flag, and none was set, so this call enforces nothing while every gate reports it as healthy.",
+      "because": "a preset that constructs no rules has nothing for the fail-closed floor to reach — a function returning [] never calls collectViolations(), so no per-rule guard sees it",
+      "suggestion": "Set at least one of: baseClass, requireTypedErrors. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cb9788d26be3",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/data-layer.test.ts",
+     "test": "dataLayerIsolation preset > plan 0100: a more specific finding on the same unattempted call reports ONCE, not stacked"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "preset expectEmpty 'preset/data/extend-base'",
+      "ruleId": "preset/expect-empty/preset/data/extend-base",
+      "element": "preset/data/extend-base",
+      "file": "",
+      "line": 0,
+      "message": "expectEmpty names 'preset/data/extend-base', which this preset did not construct, so the declaration applies to nothing.",
+      "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+      "suggestion": "This preset constructed NO rules, so the cause is upstream of this id — check the discovery glob that finds this preset's subjects, and whether every rule was set to 'off'. Fix that first: the declaration is probably correct and will bind once rules exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "examined": 0
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "preset expectEmpty 'preset/data/extend-base'",
+      "ruleId": "preset/expect-empty/preset/data/extend-base",
+      "element": "preset/data/extend-base",
+      "file": "",
+      "line": 0,
+      "message": "expectEmpty names 'preset/data/extend-base', which this preset did not construct, so the declaration applies to nothing.",
+      "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+      "suggestion": "This preset constructed NO rules, so the cause is upstream of this id — check the discovery glob that finds this preset's subjects, and whether every rule was set to 'off'. Fix that first: the declaration is probably correct and will bind once rules exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e333aad1ec7d",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > executeCheck writes an activeNotice to stderr when the diff filter suppressed a finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong"
+     }
+    ],
+    {
+     "examined": 1
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eea246288399",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > OUTRANKS a declaration, which is the remedy it refuses to offer"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 0,
+     "sourceEmpty": true,
+     "notRun": true
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "notRun": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eee4fca6b084",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the finding leaves by every door (ADR-014 §5) > THROWS under warn for a contradicted notRun too — every emitter finding escalates"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/contradictory-evidence — notRun beside evidence > fires, and dropping the flag clears it"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 5,
+     "notRun": true
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 5,
+     "notRun": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f23f4e035542",
+   "function": "collectResult",
+   "module": "collect-result",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > CONTROL — an honest receipt reaches none of these"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "examined": 9
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 9
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

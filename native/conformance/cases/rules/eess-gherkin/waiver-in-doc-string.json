@@ -1,0 +1,131 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "gherkin",
+ "testFile": "packages/gherkin/tests/waiver-in-doc-string.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "4e75d5586ea6",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/waiver-in-doc-string.test.ts",
+     "test": "a waiver inside a Gherkin doc string (bug 0419) > does not suppress a real finding"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ScenarioRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarios",
+      "from": "gherkin:builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+            "roots": [
+             "waiver-in-doc-string.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveUniqueTitles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "gherkin/unique-titles"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/gherkin",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by title",
+      "ruleId": "gherkin/unique-titles",
+      "element": "waiver-in-doc-string.feature:2 › Same title",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+      "line": 2,
+      "message": "waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:7; titles must be unique within a feature file, or a citation of one is ambiguous"
+     },
+     {
+      "rule": "should be unique by title",
+      "ruleId": "gherkin/unique-titles",
+      "element": "waiver-in-doc-string.feature:7 › Same title",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+      "line": 7,
+      "message": "waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by title",
+      "ruleId": "gherkin/unique-titles",
+      "element": "waiver-in-doc-string.feature:2 › Same title",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+      "line": 2,
+      "message": "waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:7; titles must be unique within a feature file, or a citation of one is ambiguous"
+     },
+     {
+      "rule": "should be unique by title",
+      "ruleId": "gherkin/unique-titles",
+      "element": "waiver-in-doc-string.feature:7 › Same title",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+      "line": 7,
+      "message": "waiver-in-doc-string.feature › Same title has the same title as 1 other: waiver-in-doc-string.feature:2; titles must be unique within a feature file, or a citation of one is ambiguous"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/builders/function-rule-builder-object-literal.test.ts",
+ "projects": {
+  "507993ea9190b9e5": {
+   "tsconfigPath": "/src/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./routes.ts"
+    ]
+   },
+   "files": {
+    "/src/routes.ts": "export const app = {\n  routes: {\n    \"/owners/:id\": { GET: async () => {}, POST(req: unknown) { return req } },\n  },\n}\nexport function named() {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "in-memory",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "575c53569100",
+   "tests": [
+    "functions({ includeObjectLiteralFunctions }) (proposal 016) > the flag survives a .should() fork (named selection)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/src/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "\\.GET$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "record subjects",
+        "sources": {
+         "evaluate": "(elements) => {\n\t\t\t\tfor (const el of elements) seen.push(el.getName() ?? \"\");\n\t\t\t\treturn [];\n\t\t\t}"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "507993ea9190b9e5",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "functions({ includeObjectLiteralFunctions }) (proposal 016) > the flag survives a .should() fork (named selection)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "functions({ includeObjectLiteralFunctions }) (proposal 016) > the flag survives a .should() fork (named selection)": 1
+     }
+    }
+   ]
+  }
+ ]
+}

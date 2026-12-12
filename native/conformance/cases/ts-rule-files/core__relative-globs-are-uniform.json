@@ -1,0 +1,79 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/core__relative-globs-are-uniform.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "49fe4a37118c",
+      "rulesFile": "// eess-ts rule case core__relative-globs-are-uniform#49fe4a37118c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, onlyImportFrom } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/domain/**\")\n    .should()\n    .satisfy(onlyImportFrom(\"src/**\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "ad98be338224",
+      "rulesFile": "// eess-ts rule case core__relative-globs-are-uniform#ad98be338224, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, onlyImportFrom } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/domain/**\")\n    .should()\n    .satisfy(onlyImportFrom(\"**/src/**\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "b2b4018669b6",
+      "rulesFile": "// eess-ts rule case core__relative-globs-are-uniform#b2b4018669b6, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"src/domain/**\")\n    .should()\n    .notImportFrom(\"**/x/**\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f8ec13d58fc9",
+      "rulesFile": "// eess-ts rule case core__relative-globs-are-uniform#f8ec13d58fc9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .assignedFrom({ \"domain\": \"src/domain/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "53a600ffc8dd",
+      "rulesFile": "// eess-ts rule case core__relative-globs-are-uniform#53a600ffc8dd, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, onlyBeImportedVia } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/domain/**\")\n    .should()\n    .satisfy(onlyBeImportedVia(\"src/**\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f7cfd2994946",
+      "rulesFile": "// eess-ts rule case core__relative-globs-are-uniform#f7cfd2994946, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules, onlyBeImportedVia } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"**/domain/**\")\n    .should()\n    .satisfy(onlyBeImportedVia(\"**/src/**\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

@@ -17,7 +17,7 @@
 
 A left element whose key matches several right elements is reported as
 `<left label> "<name>" matches multiple <right label>s — the correspondence is ambiguous`
-(`packages/core/src/correspondence.ts:244`). The right elements it matched are not named. Used to say
+(`packages/core/src/correspondence.ts` line 244 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/host_rule.rs`)). The right elements it matched are not named. Used to say
 "every document is claimed by exactly one selection", the finding reads
 `document "guides/how-to/y.md" matches multiple claims`, and does not say that the claimers are
 `guides` and `howTo`.
@@ -73,8 +73,8 @@ document "guides/how-to/y.md" matches multiple claims — the correspondence is 
 ## Root cause
 
 `matchSelections` returns `leftAmbiguous` as the left elements alone
-(`packages/core/src/matching.ts:21`, filled at `:70` and `:91`), so the right elements each one
-matched are gone before the message is written (`packages/core/src/correspondence.ts:238-246`).
+(`packages/core/src/matching.ts:24`, filled at lines 70 and 91 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/matching.rs`)), so the right elements each one
+matched are gone before the message is written (`packages/core/src/correspondence.ts` lines 238-246 at 8595143).
 The pairs are known at that point: the matching counts them.
 
 ## Fix

@@ -1,0 +1,215 @@
+{
+ "schema": "eess-mask-answers/1",
+ "recordedBy": "crates/eess-kernel-native/tests/mask_pool/record.mjs",
+ "eessCore": "0.12.0",
+ "maskNonCommentSpans": [
+  {
+   "text": "x = a / b / c // eess-exclude r\n",
+   "masked": "x = a / b / c // eess-exclude r\n"
+  },
+  {
+   "text": "f( /re/ , 1) // c\n",
+   "masked": "f(      , 1) // c\n"
+  },
+  {
+   "text": "/re/.test(x) // c",
+   "masked": "    .test(x) // c"
+  },
+  {
+   "text": "/ x /",
+   "masked": "     "
+  },
+  {
+   "text": "a = b\n  / c / d\n",
+   "masked": "a = b\n  / c / d\n"
+  },
+  {
+   "text": "x = (a) / 2 / y\n",
+   "masked": "x = (a) / 2 / y\n"
+  },
+  {
+   "text": "x = arr] / 2 / y\n",
+   "masked": "x = arr] / 2 / y\n"
+  },
+  {
+   "text": "_ / 2 / $ / 3 / Z / 9",
+   "masked": "_ / 2 / $ / 3 / Z / 9"
+  },
+  {
+   "text": "x\t/ 2 /y\n",
+   "masked": "x\t/ 2 /y\n"
+  },
+  {
+   "text": "x\r\n/ y/ // c",
+   "masked": "x\r\n/ y/ // c"
+  },
+  {
+   "text": "return /x/ // c",
+   "masked": "return /x/ // c"
+  },
+  {
+   "text": "= /x/ // c",
+   "masked": "=     // c"
+  },
+  {
+   "text": "/* block */ x // c\n",
+   "masked": "            x // c\n"
+  },
+  {
+   "text": "/*/ x */ y // c",
+   "masked": "         y // c"
+  },
+  {
+   "text": "y = 1 /* a */ z /* b */ w",
+   "masked": "y = 1         z         w"
+  },
+  {
+   "text": "aaaaaaaaaa/* x */ y */ z",
+   "masked": "aaaaaaaaaa        y */ z"
+  },
+  {
+   "text": "/* unterminated\n// eess\n",
+   "masked": "               \n       \n"
+  },
+  {
+   "text": "'a\\'b' // c",
+   "masked": "       // c"
+  },
+  {
+   "text": "'a' 'b' x // c",
+   "masked": "        x // c"
+  },
+  {
+   "text": "\"q\" \"r\\\"s\" // c",
+   "masked": "           // c"
+  },
+  {
+   "text": "'abc\n// eess-exclude r\n",
+   "masked": "    \n// eess-exclude r\n"
+  },
+  {
+   "text": "\"abc\n// eess-exclude r\n",
+   "masked": "    \n// eess-exclude r\n"
+  },
+  {
+   "text": "`a\n// x\nb` // c",
+   "masked": "  \n    \n   // c"
+  },
+  {
+   "text": "`a\\`b` // c",
+   "masked": "       // c"
+  },
+  {
+   "text": "x = /re/ y // c",
+   "masked": "x =      y // c"
+  },
+  {
+   "text": "x = /a\\/b/ // c",
+   "masked": "x =        // c"
+  },
+  {
+   "text": "x = /[/]/ // c",
+   "masked": "x =       // c"
+  },
+  {
+   "text": "x = /a[b/]c/ d // e",
+   "masked": "x =          d // e"
+  },
+  {
+   "text": "x = /abc\n// c",
+   "masked": "x = /abc\n// c"
+  },
+  {
+   "text": "x = /abc",
+   "masked": "x = /abc"
+  },
+  {
+   "text": "x = /a\\",
+   "masked": "x = /a\\"
+  },
+  {
+   "text": "x = 'a' + \"b\" + `c` // d",
+   "masked": "x =     +     +     // d"
+  },
+  {
+   "text": "'é' x 'ü\\é' // c",
+   "masked": "    x       // c"
+  },
+  {
+   "text": "'\\é",
+   "masked": "   "
+  },
+  {
+   "text": "'😀' // c",
+   "masked": "     // c"
+  },
+  {
+   "text": "/* 😀 é */ x",
+   "masked": "           x"
+  },
+  {
+   "text": "/\\😀/ // c",
+   "masked": "      // c"
+  },
+  {
+   "text": "a // c 'quoted' \n 'str' // d",
+   "masked": "a // c 'quoted' \n       // d"
+  },
+  {
+   "text": "",
+   "masked": ""
+  },
+  {
+   "text": "//",
+   "masked": "//"
+  },
+  {
+   "text": "/",
+   "masked": "/"
+  }
+ ],
+ "maskMarkdownCodeSpans": [
+  {
+   "text": "a `b` c\n",
+   "masked": "a     c\n"
+  },
+  {
+   "text": "a `b` c `` d ` e `` f\n",
+   "masked": "a     c             f\n"
+  },
+  {
+   "text": "x `y\n```\n// in fence\n```\nz\n",
+   "masked": "x `y\n   \n           \n   \nz\n"
+  },
+  {
+   "text": "~~~~\na\n~~~\nb\n~~~~\nc\n",
+   "masked": "    \n \n   \n \n    \nc\n"
+  },
+  {
+   "text": "    indented\n\ttabbed\nplain `x` and `unclosed\n",
+   "masked": "            \n       \nplain     and `unclosed\n"
+  },
+  {
+   "text": "  ```ts\ncode\n  ```\nafter ``` `a` ```\n",
+   "masked": "       \n    \n     \nafter            \n"
+  },
+  {
+   "text": "``` x ``` y ` z `\n``\n",
+   "masked": "                 \n  \n"
+  }
+ ],
+ "maskEverything": [
+  {
+   "text": "a\nbé😀\r\n",
+   "masked": " \n     \n"
+  },
+  {
+   "text": "",
+   "masked": ""
+  },
+  {
+   "text": "plain",
+   "masked": "     "
+  }
+ ]
+}

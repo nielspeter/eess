@@ -1,0 +1,35 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "new ArchConfigError",
+ "module": "errors",
+ "cases": [
+  {
+   "key": "6bb4e5a8380f",
+   "function": "new ArchConfigError",
+   "module": "errors",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "collectViolations (bug 0586) > a configuration error is rethrown, not swallowed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "report",
+    "report: 'retrun' is not a report mode"
+   ],
+   "output": {
+    "$error": "ArchConfigError",
+    "message": "report: 'retrun' is not a report mode",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "report"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

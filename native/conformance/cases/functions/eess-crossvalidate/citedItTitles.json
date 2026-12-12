@@ -1,0 +1,189 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "citedItTitles",
+ "modules": [
+  "it-title"
+ ],
+ "cases": [
+  {
+   "key": "149cb895976f",
+   "function": "citedItTitles",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "citedItTitles() — citations embedded in an ADR mechanism cell > does not read a call that merely ends in \"it\" as a citation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "`audit('x')` and `omit('y')`"
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "28379e2d551d",
+   "function": "citedItTitles",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "citedItTitles() — citations embedded in an ADR mechanism cell > finds nothing in a cell that cites no test"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "`scripts/check-corpus.mjs` · manual review"
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "306c0dd7b87f",
+   "function": "citedItTitles",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "citedItTitles() — citations embedded in an ADR mechanism cell > does not read a call that merely ends in \"it\" as a citation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "`form.submit('save')` · `emitter.emit('drift')`"
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "335fbb171499",
+   "function": "citedItTitles",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "citedItTitles() — citations embedded in an ADR mechanism cell > finds a backticked title written inside a double-backtick code span"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "Vitest · ``it('catches `HACK` inside a body')``"
+   ],
+   "output": [
+    "catches `HACK` inside a body"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "41ad86722f4b",
+   "function": "citedItTitles",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "citedItTitles() — citations embedded in an ADR mechanism cell > finds every citation in one cell"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "Vitest · `it('first')` and `it.skip('second')`"
+   ],
+   "output": [
+    "first",
+    "second"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "94a2b2a6fb6b",
+   "function": "citedItTitles",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "citedItTitles() — citations embedded in an ADR mechanism cell > keeps a title that merely mentions a call with the same shape"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "vitest · `it('rejects it(x) in a comment')`"
+   ],
+   "output": [
+    "rejects it(x) in a comment"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ac6c8bee06e5",
+   "function": "citedItTitles",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "citedItTitles() — citations embedded in an ADR mechanism cell > does not let a malformed citation swallow the next one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "`it('first` and `it('second')`"
+   ],
+   "output": [
+    "second"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e87bb33fa5f6",
+   "function": "citedItTitles",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "citedItTitles() — citations embedded in an ADR mechanism cell > does not run a citation across a line break"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "`it('unterminated\n| next row | 1 | `it('real')` |"
+   ],
+   "output": [
+    "real"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

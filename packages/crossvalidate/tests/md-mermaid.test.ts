@@ -93,7 +93,7 @@ describe('embeddedDiagramsMatchCode() — embedded ```mermaid in markdown', () =
     } catch (e) {
       err = e
     }
-    // not an uncaught MermaidUnitParseError — a violation with attribution
+    // not an uncaught MermaidParseError — a violation with attribution
     expect(err).toBeInstanceOf(ArchRuleError)
     const v = (err as ArchRuleError).violations
     expect(v.some((x) => x.message.includes('does not parse'))).toBe(true)

@@ -1,0 +1,390 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/presets/override-keys-are-typed.test.ts",
+ "projects": {
+  "62ecdad5d6a4bcd7": {
+   "tsconfigPath": "/src/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "in-memory",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "0f1efbe73cc9",
+   "tests": [
+    "preset override keys are typed (bug 0038) > the typed key and the runtime finding agree about what is valid"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/src/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "62ecdad5d6a4bcd7",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "preset override keys are typed (bug 0038) > the typed key and the runtime finding agree about what is valid"
+     ],
+     "executions": 1,
+     "byTest": {
+      "preset override keys are typed (bug 0038) > the typed key and the runtime finding agree about what is valid": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4fd8940cbb02",
+   "tests": [
+    "preset override keys are typed (bug 0038) > the typed key and the runtime finding agree about what is valid"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/src/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "62ecdad5d6a4bcd7",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "preset override keys are typed (bug 0038) > the typed key and the runtime finding agree about what is valid"
+     ],
+     "executions": 1,
+     "byTest": {
+      "preset override keys are typed (bug 0038) > the typed key and the runtime finding agree about what is valid": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "19ea3b2d2c20",
+   "tests": [
+    "preset override keys are typed (bug 0038) > the typed key and the runtime finding agree about what is valid"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/src/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "62ecdad5d6a4bcd7",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "error",
+     "element": "preset/recommended/no-empty-bodies",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "This rule examined 0 subjects (the project loaded 1 file), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "because",
+      "bypassFilters",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "preset override keys are typed (bug 0038) > the typed key and the runtime finding agree about what is valid"
+     ],
+     "executions": 1,
+     "byTest": {
+      "preset override keys are typed (bug 0038) > the typed key and the runtime finding agree about what is valid": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "preset override keys are typed (bug 0038) > the typed key and the runtime finding agree about what is valid": [
+   "fn ts:presets/recommended.ts#recommended"
+  ]
+ }
+}

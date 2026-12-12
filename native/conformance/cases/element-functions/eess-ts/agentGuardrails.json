@@ -1,0 +1,417 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "agentGuardrails",
+ "projects": {},
+ "cases": [
+  {
+   "key": "0104da809ed2",
+   "function": "agentGuardrails",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > empty / omitted noInlineLogic generates no inline-logic rules specifically"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/agent-guardrails",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "**/mistakes.ts",
+     "noInlineLogic": [],
+     "noGenericErrors": true,
+     "report": "builders"
+    }
+   ],
+   "output": [
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "outputNotData": [
+    "a ModuleRuleBuilder built outside the recorder"
+   ]
+  },
+  {
+   "key": "049976397f1f",
+   "function": "agentGuardrails",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > returns one severity-carrying builder per enabled rule"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/agent-guardrails",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "**/mistakes.ts",
+     "noInlineLogic": [
+      "parseInt"
+     ],
+     "noGenericErrors": true,
+     "noStubs": true,
+     "noEmptyBodies": true,
+     "noCopyPaste": true,
+     "report": "builders"
+    }
+   ],
+   "output": [
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a FunctionRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a FunctionRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a DuplicateBodiesBuilder built outside the recorder"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "outputNotData": [
+    "a ModuleRuleBuilder built outside the recorder",
+    "a FunctionRuleBuilder built outside the recorder",
+    "a DuplicateBodiesBuilder built outside the recorder"
+   ]
+  },
+  {
+   "key": "1e14731bd557",
+   "function": "agentGuardrails",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/no-verdict-outside-rules.test.ts",
+     "test": "the option joins the preset properly (the four by-hand lists) > accepts its overrides key rather than calling it unknown"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/agent-guardrails",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/no-verdict-outside-rules/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "**/*.ts",
+     "noVerdictOutsideRules": true,
+     "overrides": {
+      "preset/agent/no-verdict-outside-rules": "off"
+     },
+     "report": "return"
+    }
+   ],
+   "output": [
+    {
+     "rule": "emitter/pass-without-evidence",
+     "ruleId": "emitter/pass-without-evidence",
+     "element": "emitter/pass-without-evidence",
+     "file": "",
+     "line": 0,
+     "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+     "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/no-verdict-outside-rules/tsconfig.json"
+     ],
+     "sourceFiles": 19
+    }
+   ]
+  },
+  {
+   "key": "29265f85b73e",
+   "function": "agentGuardrails",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > override to \"off\" omits the builder"
+    },
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > plan 0100: enabling a rule then overriding it off is a declaration, not silence"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/agent-guardrails",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "**/mistakes.ts",
+     "noGenericErrors": true,
+     "overrides": {
+      "preset/agent/no-generic-errors": "off"
+     },
+     "report": "builders"
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "7ba13f6a3157",
+   "function": "agentGuardrails",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/no-verdict-outside-rules.test.ts",
+     "test": "the option joins the preset properly (the four by-hand lists) > the constructs-nothing remedy lists the new flag among the ones to set"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/agent-guardrails",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/no-verdict-outside-rules/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "**/*.ts",
+     "report": "return"
+    }
+   ],
+   "output": [
+    {
+     "rule": "preset/agent/constructs-nothing",
+     "ruleId": "preset/agent/constructs-nothing",
+     "element": "preset/agent/constructs-nothing",
+     "file": "",
+     "line": 0,
+     "message": "agentGuardrails(...) satisfied every required option and constructed 0 rules — every rule it can build sits behind an optional flag, and none was set, so this call enforces nothing while every gate reports it as healthy.",
+     "because": "a preset that constructs no rules has nothing for the fail-closed floor to reach — a function returning [] never calls collectViolations(), so no per-rule guard sees it",
+     "suggestion": "Set at least one of: noInlineLogic, noGenericErrors, noStubs, noEmptyBodies, noCopyPaste, noVerdictOutsideRules. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "bypassFilters": true
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/no-verdict-outside-rules/tsconfig.json"
+     ],
+     "sourceFiles": 19
+    }
+   ]
+  },
+  {
+   "key": "9d61931a6045",
+   "function": "agentGuardrails",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > generates a distinct rule id per noInlineLogic entry"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/agent-guardrails",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "**/mistakes.ts",
+     "noInlineLogic": [
+      "parseInt",
+      "eval"
+     ],
+     "report": "builders"
+    }
+   ],
+   "output": [
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "outputNotData": [
+    "a ModuleRuleBuilder built outside the recorder"
+   ]
+  },
+  {
+   "key": "d26f071d251c",
+   "function": "agentGuardrails",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/init.test.ts",
+     "test": "template option shapes stay valid against the presets > recommended and agentGuardrails accept the generated option objects"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/agent-guardrails",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "**/src/**",
+     "noGenericErrors": true,
+     "noStubs": true,
+     "noEmptyBodies": true,
+     "noCopyPaste": true,
+     "report": "builders"
+    }
+   ],
+   "output": [
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a FunctionRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a FunctionRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a DuplicateBodiesBuilder built outside the recorder"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "outputNotData": [
+    "a ModuleRuleBuilder built outside the recorder",
+    "a FunctionRuleBuilder built outside the recorder",
+    "a DuplicateBodiesBuilder built outside the recorder"
+   ]
+  }
+ ]
+}

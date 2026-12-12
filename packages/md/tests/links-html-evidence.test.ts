@@ -1,8 +1,6 @@
 import type { ArchViolation, Undecided } from '@nielspeter/eess'
 import { describe, expect, it } from 'vitest'
 import { corpusFromText, links, sections, UNREAD_LINK } from '../src/index.js'
-import { sectionsOf } from '../src/model/sections.js'
-import { sectionsHolding } from '../src/predicates/section.js'
 
 // Plan 0580 Phase 3 (R6): an HTML link eess-md cannot read, standing in another subject's evidence,
 // makes that subject undecided, not "has no link": `sections().haveLink()` in either position,
@@ -109,17 +107,6 @@ describe('sections().haveLink() after .that(): a section whose only link is unre
     expect(w.map((x) => x.line)).toEqual([3, 3])
   })
 
-  it('test() refuses an undecided section, for a caller that skips undecided()', () => {
-    const doc = twoSections()
-      .documents()
-      .find((d) => d.relPath === 'docs/p.md')
-    const a = doc === undefined ? undefined : sectionsOf(doc).find((x) => x.name === 'A')
-    const p = sectionsHolding({ kind: 'link' })
-    expect(a === undefined ? undefined : () => p.test(a)).toThrow(
-      /haveLink cannot judge section "A"/,
-    )
-  })
-
   it('a section holding a read link and an unread one is selected, not undecided', () => {
     const c = corpusFromText({
       'docs/p.md': '# R\n\n## A\n\nsee <a href=./a.md title=a/b>x</a>\n\n[ok](./t.md)\n',
@@ -187,11 +174,14 @@ describe('beLinkedBack(): a target whose only link back may be an unread one is 
   })
 
   it('a frozen target keeps its own finding, whatever links it holds', () => {
-    const c = corpusFromText({
-      'docs/a.md': '# A\n\nSee [b](./completed/b.md).\n',
-      'docs/completed/b.md':
-        '# B\n\nsee <a href=./a.md title=a/b>x</a> and <a href=./b.md data-x=c/d>y</a>\n',
-    })
+    const c = corpusFromText(
+      {
+        'docs/a.md': '# A\n\nSee [b](./completed/b.md).\n',
+        'docs/completed/b.md':
+          '# B\n\nsee <a href=./a.md title=a/b>x</a> and <a href=./b.md data-x=c/d>y</a>\n',
+      },
+      { frozen: ['**/completed/**'] },
+    )
     const v = links(c).that().satisfy(inFile('docs/a.md')).should().beLinkedBack().violations()
     expect(said(v)).toEqual(['3: - docs/completed/b.md is frozen and cannot answer'])
   })

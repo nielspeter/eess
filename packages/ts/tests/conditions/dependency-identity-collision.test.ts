@@ -59,7 +59,7 @@ describe('the identity-setting path (bug 0063)', () => {
         .that()
         .resideInFolder('**/src/features/**')
         .should()
-        .notImportFromCondition('**/src/legacy/**')
+        .notImportFrom('**/src/legacy/**')
         .rule({ id: 'test/no-legacy', because: 'legacy is being retired' })
         .violations(),
     )
@@ -79,7 +79,7 @@ describe('the identity-setting path (bug 0063)', () => {
         .that()
         .resideInFolder('**/src/features/**')
         .should()
-        .notImportFromCondition('**/src/legacy/**')
+        .notImportFrom('**/src/legacy/**')
         .rule({ id: 'test/no-legacy', because: 'x' })
         .violations(),
     )
@@ -203,7 +203,7 @@ describe('MIGRATION, measured (bug 0063)', () => {
         .that()
         .resideInFolder('**/src/features/**')
         .should()
-        .notImportFromCondition('**/src/legacy/**')
+        .notImportFrom('**/src/legacy/**')
         .rule({ id: 'test/no-legacy', because: 'x' })
         .violations(),
     )

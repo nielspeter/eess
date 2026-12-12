@@ -1,0 +1,1596 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/fields.test.ts",
+ "corpora": {
+  "0f3b26d0d9cfaa9d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-ZvxtIx",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-ZvxtIx",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n## Status: open\n## Severity: High\n\n## Notes\n\n**Status:** phase one done\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "890e5146b1d22ca6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-4PFaRu",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-4PFaRu",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** Shipped\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "7b407b31ccc27399": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-wCbNpr",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-wCbNpr",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\nOwner: nobody\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "b831fb3d76e6d876": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-tGtPYq",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-tGtPYq",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** unfixed\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "5c8b5ff807b23f1f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-APEoG7",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-APEoG7",
+   "documents": [
+    {
+     "relPath": "bugs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/a.md": "# A\n\n**Status:** fixed\n",
+    "bugs/b.md": "# B\n\n**Status:** fixed\n"
+   },
+   "fileIndex": [
+    "bugs/a.md",
+    "bugs/b.md"
+   ]
+  },
+  "4f8e768c382e1626": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-4C7Vrc",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-4C7Vrc",
+   "documents": [
+    {
+     "relPath": "README.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "README.md": "# Readme\n\n## Status: beta\n",
+    "bugs/b.md": "# B\n\n## Status: open\n"
+   },
+   "fileIndex": [
+    "README.md",
+    "bugs/b.md"
+   ]
+  },
+  "b7bd29ac5a3b2538": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Y1Io9l",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Y1Io9l",
+   "documents": [
+    {
+     "relPath": "README.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "README.md": "# Readme\n\n## Status: beta\n",
+    "bugs/b.md": "# B\n\n## Status: open\n"
+   },
+   "fileIndex": [
+    "README.md",
+    "bugs/b.md"
+   ]
+  },
+  "d414bfa40ba39c85": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-qP0Yju",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-qP0Yju",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** open\n\nStatus: and prose after it\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "9d83c75e058aac49": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-RnkYp0",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-RnkYp0",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** ✅\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "10e6dabe1d6db2ee": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-qGKi2B",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-qGKi2B",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n### Status:\nopen\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "23d51dbf14a543ff": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-9ESscg",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-9ESscg",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n> **Status:** open\n- [ ] **Status:** open\n## **Status:** open\n__Status:__ open\n**Status :** open\n**Status: open** — note\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "6de2d03bf0005b75": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-1wsTzL",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-1wsTzL",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** open\nStatus: see the **note**\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "129c128d257ad164": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-wV0yH5",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-wV0yH5",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** fixed\nunfixed\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  },
+  "306f32b6ea297f7c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-zvxPkK",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-zvxPkK",
+   "documents": [
+    {
+     "relPath": "bugs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/b.md": "# B\n\n**Status:** open\n\n* Status: open\n> Status: the old system\n"
+   },
+   "fileIndex": [
+    "bugs/b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "f4333f7d25b5",
+   "tests": [
+    "the header region (plan 0468) > a per-phase bold Status after the header is neither read nor reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0f3b26d0d9cfaa9d"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "heading"
+        ],
+        "region": "header"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "open",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0f3b26d0d9cfaa9d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "fde25ab8e4a8",
+   "tests": [
+    "resolveAgainst (plan 0468) > a field finding names the value, the label and the line, never the set"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "890e5146b1d22ca6"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "890e5146b1d22ca6"
+           },
+           {
+            "terms": [
+             "open",
+             "fixed"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "890e5146b1d22ca6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve against the vocabulary",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-4PFaRu/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "'Shipped' (Status, line 3) does not resolve against the vocabulary (2 terms)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "e1e9844af44d",
+   "tests": [
+    "resolveAgainst (plan 0468) > a field finding names the value, the label and the line, never the set"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "890e5146b1d22ca6"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "(open|fixed)",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "890e5146b1d22ca6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should match /(open|fixed)/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-4PFaRu/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "'Shipped' (Status, line 3) does not match /(open|fixed)/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "311535c76587",
+   "tests": [
+    "resolveAgainst (plan 0468) > a terms() finding keeps its message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7b407b31ccc27399"
+       },
+       {
+        "label": {
+         "regex": "Owner:",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "vocabulary",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "7b407b31ccc27399"
+           },
+           {
+            "terms": [
+             "open",
+             "fixed"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7b407b31ccc27399"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should resolve against the vocabulary",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-wCbNpr/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "'nobody' does not resolve against the vocabulary (2 terms)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "5a13d237d9f3",
+   "tests": [
+    "resolveAgainst (plan 0468) > a pattern must match the whole value: /fixed/ rejects unfixed"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b831fb3d76e6d876"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "fixed",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b831fb3d76e6d876"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should match /fixed/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-tGtPYq/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "'unfixed' (Status, line 3) does not match /fixed/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "3e7c39ccc8ae",
+   "tests": [
+    "resolveAgainst (plan 0468) > a /g pattern judges every document alike"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5c8b5ff807b23f1f"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "fixed",
+        "flags": "g"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5c8b5ff807b23f1f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "42be1289a265",
+   "tests": [
+    "a form the rule does not read is a finding (plan 0468) > forms: [bold] over a selected heading document reports the heading, with the line quoted"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4f8e768c382e1626"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in bugs"
+        },
+        "sources": {
+         "test": "(t) => t.doc.relPath.startsWith(\"bugs/\")"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "open",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4f8e768c382e1626"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in bugs should match /open/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-4C7Vrc/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "found `## Status: open` at line 3, in a form this rule does not read (heading); add 'heading' to forms, or rewrite the line",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that in bugs should match /open/",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in bugs should match /open/",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "83e9797cae2b",
+   "tests": [
+    "a form the rule does not read is a finding (plan 0468) > the same document outside the selection gives no finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b7bd29ac5a3b2538"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in docs"
+        },
+        "sources": {
+         "test": "(t) => t.doc.relPath.startsWith(\"docs/\")"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "open",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b7bd29ac5a3b2538"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in docs should match /open/",
+     "ruleId": null,
+     "severity": null,
+     "element": "that in docs should match /open/",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "bc4dce4e9f71",
+   "tests": [
+    "a form the rule does not read is a finding (plan 0468) > an unnamed plain line gives no finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d414bfa40ba39c85"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "open",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d414bfa40ba39c85"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "43dd370d8bb8",
+   "tests": [
+    "the review round: what was skipped is read or reported (plan 0468) > an emoji-only value is reported as having no value, not skipped"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9d83c75e058aac49"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "open|closed",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9d83c75e058aac49"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should match /open|closed/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-RnkYp0/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "(Status, line 3) has no value this rule can read in '✅'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "3bc0df8ec544",
+   "tests": [
+    "the review round: what was skipped is read or reported (plan 0468) > a heading with its value elsewhere is reported once its form is read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "10e6dabe1d6db2ee"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "heading"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "open|closed",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "10e6dabe1d6db2ee"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should match /open|closed/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-qGKi2B/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "(Status, line 3) has no value this rule can read",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "8dd04fe6b521",
+   "tests": [
+    "the review round: what was skipped is read or reported (plan 0468) > shapes no form reads are reported, with a rewrite remedy"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "23d51dbf14a543ff"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold",
+         "heading",
+         "bold-line"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "open|closed",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "23d51dbf14a543ff"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should match /open|closed/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-9ESscg/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "found `> **Status:** open` at line 3, in a shape no form reads; rewrite it as `**Status:** v`, `## Status: v` or `**Status: v**`",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should match /open|closed/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:4",
+     "file": "/tmp/eess-md-tree-9ESscg/bugs/b.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "found `- [ ] **Status:** open` at line 4, in a shape no form reads; rewrite it as `**Status:** v`, `## Status: v` or `**Status: v**`",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should match /open|closed/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:5",
+     "file": "/tmp/eess-md-tree-9ESscg/bugs/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "found `## **Status:** open` at line 5, in a shape no form reads; rewrite it as `**Status:** v`, `## Status: v` or `**Status: v**`",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should match /open|closed/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:6",
+     "file": "/tmp/eess-md-tree-9ESscg/bugs/b.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "found `__Status:__ open` at line 6, in a shape no form reads; rewrite it as `**Status:** v`, `## Status: v` or `**Status: v**`",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should match /open|closed/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:7",
+     "file": "/tmp/eess-md-tree-9ESscg/bugs/b.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "found `**Status :** open` at line 7, in a shape no form reads; rewrite it as `**Status:** v`, `## Status: v` or `**Status: v**`",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should match /open|closed/",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:8",
+     "file": "/tmp/eess-md-tree-9ESscg/bugs/b.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "found `**Status: open** — note` at line 8, in a shape no form reads; rewrite it as `**Status:** v`, `## Status: v` or `**Status: v**`",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should match /open|closed/",
+     "ruleId": null,
+     "severity": null,
+     "element": "should match /open|closed/",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "6e65e8c0b68d",
+   "tests": [
+    "the review round: what was skipped is read or reported (plan 0468) > plain prose holding the label is still not reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6de2d03bf0005b75"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "open|closed",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6de2d03bf0005b75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "5f8a0fceff40",
+   "tests": [
+    "the review round: what was skipped is read or reported (plan 0468) > an m-flag pattern still matches the whole value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "129c128d257ad164"
+       },
+       {
+        "opaque": "object with functions",
+        "members": [
+         "value"
+        ],
+        "data": {
+         "label": "Status",
+         "forms": [
+          "bold"
+         ]
+        },
+        "sources": {
+         "value": "(raw) => raw"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "fixed",
+        "flags": "m"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "129c128d257ad164"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should match /fixed/m",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/b.md:3",
+     "file": "/tmp/eess-md-tree-wV0yH5/bugs/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "' fixed\nunfixed' (Status, line 3) does not match /fixed/m",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "a99c3beedd3b",
+   "tests": [
+    "the review verification (plan 0468) > a bullet star or a quote around plain prose is not taken for a label"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "306f32b6ea297f7c"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "open",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "306f32b6ea297f7c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  }
+ ]
+}

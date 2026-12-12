@@ -1,0 +1,46 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "functionNotContain",
+ "modules": [
+  "conditions/body-analysis-function"
+ ],
+ "cases": [
+  {
+   "key": "92e960ee3995",
+   "function": "functionNotContain",
+   "module": "conditions/body-analysis-function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/body-analysis-function.test.ts",
+     "test": "functionNotContain() > has correct description"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$made": {
+      "function": "call",
+      "module": "ts:helpers/matchers",
+      "input": [
+       "eval"
+      ]
+     }
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "not contain call to 'eval'",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

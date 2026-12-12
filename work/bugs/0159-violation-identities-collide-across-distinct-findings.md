@@ -59,7 +59,7 @@ fixture must be built that way to reproduce (nested functions and class
 methods are collected as `wrapperOne`/`Alpha.errorResponseBuilder` and are
 already distinct). And the bodies must be rich enough to clear
 `DuplicateBodiesBuilder`'s undisclosed `minDistinctVocabulary = 8` default
-(`packages/ts/src/smells/duplicate-bodies.ts:35`), which silently rejects
+(`packages/ts/src/smells/duplicate-bodies.ts` line 35 at 8595143), which silently rejects
 short identical bodies. With both, it reproduces exactly:
 
 ```
@@ -78,12 +78,19 @@ _number_ of findings.
 
 ## Root cause
 
+At the native cutover the colliding identities are made in eess-ts-native: `beImported` pushes the
+basename as the element (`crates/eess-ts-native/src/eval/judge.rs` `judge_importers`, about
+line 1704) and duplicate-body pairs are named in `src/smells.rs`; the identity is the kernel's
+`hash_violation` (`crates/eess-kernel-native/src/baseline.rs`, about line 159,
+rule::element::message). Stock's `duplicate-bodies.ts` (about lines 35 and 224) and
+`reverse-dependency.ts` (about line 195) are gone.
+
 - **(1)** No `disambiguateIdentities` pass anywhere in eess. Upstream added one
   to separate findings whose identity would otherwise be equal after
   resolution.
-- **(2)** `packages/ts/src/smells/duplicate-bodies.ts:224` builds the pair
+- **(2)** `packages/ts/src/smells/duplicate-bodies.ts` line 224 at 8595143 builds the pair
   identity from `<file>#<name>` only.
-- **(3)** `packages/ts/src/conditions/reverse-dependency.ts:195` pushes the
+- **(3)** `packages/ts/src/conditions/reverse-dependency.ts:40` pushes the
   violation without an `identity` field. The _message_ half of upstream's fix
   did come across (`:136` names the importer by path); the identity half did
   not.

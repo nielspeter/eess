@@ -12,10 +12,8 @@ import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { Project, ts } from 'ts-morph'
 import { modules, project } from '../../src/index.js'
 import { generateBaseline, withBaseline } from '../../src/helpers/baseline.js'
-import { edgesOf } from '../../src/core/module-edges.js'
 
 const fixtureRoot = path.join(import.meta.dirname, '../fixtures/module-edge-conditions')
 const frozen = path.join(fixtureRoot, 'frozen-0.27.0-baseline.json')
@@ -102,96 +100,5 @@ describe('item 13 — a frozen 0.27.0 baseline, after bug 0028 moved identity', 
     } finally {
       fs.rmSync(dir, { recursive: true, force: true })
     }
-  })
-})
-
-describe('item 11 — each new kind`s remedy actually remediates', () => {
-  /**
-   * Applied to an **in-memory** copy (`project.createSourceFile`), per the plan's
-   * note: editing a committed fixture in place makes the test order-dependent
-   * under a parallel runner, and leaves the repo dirty when it fails.
-   *
-   * "Distinctness is not honesty" is the point of this item. A per-kind verb makes
-   * two findings *different*; it does not make either one *followable*.
-   */
-  const applyAndRecheck = (source: string): number => {
-    const scratch = new Project({
-      compilerOptions: {
-        // Named enums, not literals. `moduleResolution: 3` is the dangerous one:
-        // `ModuleResolutionKind`'s numbering has churned across TS versions
-        // (`Node16`/`NodeNext`/`Bundler` were added later, `NodeJs` became `Node10`),
-        // so it is a value that silently means something else on a toolchain move.
-        target: ts.ScriptTarget.ESNext,
-        module: ts.ModuleKind.Node16,
-        moduleResolution: ts.ModuleResolutionKind.Node16,
-        strict: true,
-        noEmit: true,
-      },
-    })
-    scratch.createSourceFile(
-      '/src/banned/secret.ts',
-      'export const SECRET = 1\nexport type S = { a: 1 }\n',
-    )
-    scratch.createSourceFile(
-      '/src/allowed/ok.ts',
-      'export const OK = 1\nexport type O = { b: 1 }\n',
-    )
-    const subject = scratch.createSourceFile('/src/subject.ts', source)
-    // `edgesOf` rather than a full rule run: the remedy has to remove the EDGE,
-    // and asserting on the edge is what makes "it remediates" specific.
-    return edgesOf(subject).filter(
-      (e) => e.resolvedPath?.includes('/banned/') === true && !e.typeOnly,
-    ).length
-  }
-
-  it('the re-export remedy — `export type` — removes the runtime edge', () => {
-    // Before: a runtime re-export of a banned module.
-    expect(applyAndRecheck(`export { SECRET } from './banned/secret.js'\n`)).toBe(1)
-    // After following the stated remedy. It erases the dependency — and removes a
-    // runtime export, which is why the remedy text says to check consumers.
-    expect(applyAndRecheck(`export type { S } from './banned/secret.js'\n`)).toBe(0)
-  })
-
-  it('the re-export remedy`s alternative — re-export from a permitted module — also clears it', () => {
-    // The remedy offers this precisely because `export type` changes what the
-    // module publishes: if a consumer needs the value, moving the source is the
-    // fix that keeps the runtime export.
-    expect(applyAndRecheck(`export { OK } from './allowed/ok.js'\n`)).toBe(0)
-  })
-
-  it('the dynamic-import remedy is honest that erasure is unavailable', () => {
-    // `import type` cannot be applied to `await import(…)`, so the remedy moves
-    // the dependency instead. Following the erasure advice here would be
-    // impossible, which is why `dynamic` is excluded from
-    // onlyHaveTypeImportsFrom entirely.
-    expect(applyAndRecheck(`export const load = () => import('./banned/secret.js')\n`)).toBe(1)
-    expect(applyAndRecheck(`export const load = () => import('./allowed/ok.js')\n`)).toBe(0)
-  })
-
-  it('a type expression is already erased, so its remedy is "no change needed"', () => {
-    // Asserted so the remedy text cannot drift into advising an edit that would do
-    // nothing: the edge carries `typeOnly: true` and no runtime dependency exists
-    // to remove.
-    const edges = (() => {
-      const scratch = new Project({
-        compilerOptions: {
-          target: ts.ScriptTarget.ESNext,
-          module: ts.ModuleKind.Node16,
-          moduleResolution: ts.ModuleResolutionKind.Node16,
-          strict: true,
-          noEmit: true,
-        },
-      })
-      scratch.createSourceFile('/src/banned/secret.ts', 'export type S = { a: 1 }\n')
-      const subject = scratch.createSourceFile(
-        '/src/subject.ts',
-        `export type B = import('./banned/secret.js').S\n`,
-      )
-      return edgesOf(subject)
-    })()
-
-    expect(edges).toHaveLength(1)
-    expect(edges[0]?.kind).toBe('type-expression')
-    expect(edges[0]?.typeOnly).toBe(true)
   })
 })

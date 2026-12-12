@@ -3,7 +3,6 @@ import { join, dirname } from 'node:path'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import type { ArchViolation } from '@nielspeter/eess'
-import { anchorIndex } from '../../src/smells/duplicate-report.js'
 import type { DuplicateBodiesBuilder } from '../../src/smells/duplicate-bodies.js'
 import { project, smells } from '../../src/index.js'
 
@@ -106,62 +105,6 @@ function expectOppositeWalks(forward: WalkRun, reverse: WalkRun): void {
  */
 const shape = (v: ArchViolation | undefined): string =>
   (v?.message ?? '').replace(/\/[^\s(]*\/(?=[a-z]+\.ts)/g, '')
-
-/**
- * Bug 0242 — where a waiver must go must not depend on the filesystem.
- *
- * A duplicate finding is reported AT one of its members, and that location is
- * what an author reads when placing `// eess-exclude`. The identity beside it is
- * sorted on purpose — its own comment says it must "survive a filesystem walking
- * the members in a different order" — but the anchor was `members[0]`, which IS
- * that walk order.
- *
- * So the same duplicate could report at `a.ts` on one machine and `b.ts` on
- * another, and a waiver committed against the first would silently stop
- * suppressing on the second. Durable identity beside a non-durable location, in
- * one finding.
- *
- * This tests the choice as pure data, deliberately. An end-to-end test cannot
- * tell "sorted" from "walk order" when the walk is already alphabetical — it
- * would pass against the very bug it was written for.
- */
-describe('a duplicate finding anchors deterministically, not on walk order', () => {
-  it('picks the same member however the members are ordered', () => {
-    const members = [
-      { file: '/repo/src/zebra.ts', line: 10 },
-      { file: '/repo/src/alpha.ts', line: 99 },
-      { file: '/repo/src/middle.ts', line: 1 },
-    ]
-    const forward = members[anchorIndex(members)]
-    const reversed = [...members].reverse()
-    const backward = reversed[anchorIndex(reversed)]
-
-    // The same member, by value — not merely "some member", which any
-    // implementation satisfies.
-    expect(forward).toEqual({ file: '/repo/src/alpha.ts', line: 99 })
-    expect(backward).toEqual(forward)
-  })
-
-  it('breaks a same-file tie by line, so two bodies in one file still agree', () => {
-    const members = [
-      { file: '/repo/src/same.ts', line: 40 },
-      { file: '/repo/src/same.ts', line: 12 },
-    ]
-    expect(members[anchorIndex(members)]).toEqual({ file: '/repo/src/same.ts', line: 12 })
-    const reversed = [...members].reverse()
-    expect(reversed[anchorIndex(reversed)]).toEqual({ file: '/repo/src/same.ts', line: 12 })
-  })
-
-  it('CONTROL — a single member is its own anchor', () => {
-    // What this rules out, stated correctly after testing review took the first
-    // version apart: an implementation returning a NONZERO constant, or an index
-    // outside the list. It does NOT rule out a constant 0 — measured, that reds
-    // both tests above, because each already asserts two orderings. Keeping the
-    // control is right; justifying it by something untrue is how a control gets
-    // deleted later by a reader who checks the claim.
-    expect(anchorIndex([{ file: '/repo/only.ts', line: 3 }])).toBe(0)
-  })
-})
 
 /**
  * The same bug's residue, found by review of the fix above.

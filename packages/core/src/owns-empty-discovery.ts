@@ -66,7 +66,7 @@
  */
 const OWNERS = new WeakSet<object>()
 
-/** Declare that this condition reports an empty discovery population itself. */
+/** Marks `condition` as diagnosing its own empty layers (plan 0081): eess-ts's `satisfyPairCondition`. */
 export function marksOwnEmptyDiscovery<T extends object>(condition: T): T {
   OWNERS.add(condition)
   return condition

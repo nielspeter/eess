@@ -1,0 +1,241 @@
+//! `mask-non-comment.ts` (ADR-012): blank what is not a comment before reading waiver directives,
+//! keeping every line break, so a directive quoted in a string or a code span is not a directive.
+//! One blank per UTF-16 unit, as JavaScript writes them.
+use crate::js;
+
+fn blank(text: &str, out: &mut String) {
+    for c in text.chars() {
+        if c == '\n' {
+            out.push('\n');
+        } else {
+            for _ in 0..c.len_utf16() {
+                out.push(' ');
+            }
+        }
+    }
+}
+
+/// Whether a `/` at `at` can open a regular expression: nothing before it that ends an operand.
+fn opens_regex(bytes: &[u8], at: usize) -> bool {
+    let mut i = at;
+    while i > 0 {
+        i -= 1;
+        let c = bytes[i];
+        if matches!(c, b' ' | b'\t' | b'\r' | b'\n') {
+            continue;
+        }
+        return !(c.is_ascii_alphanumeric() || matches!(c, b'_' | b'$' | b')' | b']'));
+    }
+    true
+}
+
+/// `maskNonCommentSpans`: for a code-like file, blank block comments, strings, templates and
+/// regular expressions; a `//` comment is kept to its line's end.
+pub fn mask_non_comment_spans(source: &str) -> String {
+    let bytes = source.as_bytes();
+    let n = bytes.len();
+    let mut out = String::with_capacity(n);
+    let mut i = 0;
+    // The start of what is copied as it is: flushed when a blanked span begins.
+    let mut plain = 0;
+    let find = |needle: &[u8], from: usize| -> Option<usize> {
+        bytes[from.min(n)..]
+            .windows(needle.len())
+            .position(|w| w == needle)
+            .map(|p| p + from)
+    };
+    while i < n {
+        let c = bytes[i];
+        let next = bytes.get(i + 1).copied();
+        if c == b'/' && next == Some(b'/') {
+            i = find(b"\n", i).unwrap_or(n);
+            continue;
+        }
+        let stop = if c == b'/' && next == Some(b'*') {
+            Some(find(b"*/", i + 2).map_or(n, |close| close + 2))
+        } else if matches!(c, b'"' | b'\'' | b'`') {
+            let mut j = i + 1;
+            while j < n {
+                let d = bytes[j];
+                if d == b'\\' {
+                    j += 2;
+                    continue;
+                }
+                if d == c {
+                    j += 1;
+                    break;
+                }
+                if d == b'\n' && c != b'`' {
+                    break;
+                }
+                j += 1;
+            }
+            Some(j.min(n))
+        } else if c == b'/' && opens_regex(bytes, i) {
+            let mut j = i + 1;
+            let (mut in_class, mut closed) = (false, false);
+            while j < n {
+                let d = bytes[j];
+                if d == b'\\' {
+                    j += 2;
+                    continue;
+                }
+                if d == b'\n' {
+                    break;
+                }
+                if d == b'[' {
+                    in_class = true;
+                } else if d == b']' {
+                    in_class = false;
+                } else if d == b'/' && !in_class {
+                    j += 1;
+                    closed = true;
+                    break;
+                }
+                j += 1;
+            }
+            closed.then_some(j)
+        } else {
+            None
+        };
+        match stop {
+            Some(stop) => {
+                // A span starts and ends on a character boundary: it opens on an ASCII `/` or quote
+                // and ends at the text's end, at a `\n`, or just past an ASCII `'`, `"`, `` ` `` or
+                // `/`. A backslash's `+ 2` can land inside a character, but no continuation byte is
+                // a delimiter, so the scan runs on to one of those.
+                out.push_str(&source[plain..i]);
+                blank(&source[i..stop], &mut out);
+                i = stop;
+                plain = stop;
+            }
+            None => i += 1,
+        }
+    }
+    out.push_str(&source[plain..]);
+    out
+}
+
+/// A fence opener or closer at a line's start: its character and its length.
+fn fence_marker(line: &str) -> Option<(char, usize)> {
+    let rest = line.trim_start_matches(js::is_space);
+    let ch = rest.chars().next().filter(|c| matches!(c, '`' | '~'))?;
+    let len = rest.chars().take_while(|c| *c == ch).count();
+    (len >= 3).then_some((ch, len))
+}
+
+fn blank_inline_code_spans(line: &str) -> String {
+    let b = line.as_bytes();
+    let mut runs: Vec<(usize, usize)> = Vec::new();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] != b'`' {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < b.len() && b[i] == b'`' {
+            i += 1;
+        }
+        runs.push((start, i - start));
+    }
+    if runs.len() < 2 {
+        return line.to_string();
+    }
+    let mut out = String::with_capacity(line.len());
+    let (mut at, mut open) = (0, 0);
+    while open < runs.len() {
+        match (open + 1..runs.len()).find(|&j| runs[j].1 == runs[open].1) {
+            None => open += 1,
+            Some(close) => {
+                let (from, to) = (runs[open].0, runs[close].0 + runs[close].1);
+                out.push_str(&line[at..from]);
+                blank(&line[from..to], &mut out);
+                at = to;
+                open = close + 1;
+            }
+        }
+    }
+    out.push_str(&line[at..]);
+    out
+}
+
+/// `maskMarkdownCodeSpans`: for a Markdown file, blank fenced and indented code and inline code spans.
+pub fn mask_markdown_code_spans(source: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    let mut fence: Option<(char, usize)> = None;
+    let blank_line = |line: &str| " ".repeat(js::length(line));
+    for line in source.split('\n') {
+        let marker = fence_marker(line);
+        if let Some((ch, len)) = fence {
+            out.push(blank_line(line));
+            if marker.is_some_and(|(c, l)| c == ch && l >= len) {
+                fence = None;
+            }
+            continue;
+        }
+        if marker.is_some() {
+            fence = marker;
+            out.push(blank_line(line));
+            continue;
+        }
+        if line.starts_with("    ") || line.starts_with('\t') {
+            out.push(blank_line(line));
+            continue;
+        }
+        out.push(blank_inline_code_spans(line));
+    }
+    out.join("\n")
+}
+
+/// `maskEverything`: a file of a kind the kernel has no lexer for carries no directive.
+pub fn mask_everything(source: &str) -> String {
+    let mut out = String::with_capacity(source.len());
+    blank(source, &mut out);
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{mask_everything, mask_markdown_code_spans, mask_non_comment_spans};
+
+    /// eess's answers (`tests/mask_pool/record.mjs`, from eess-main's packages/core) for the shapes
+    /// the mutation run found unpinned (finding 4803): each text, masked as eess masks it.
+    #[test]
+    fn texts_are_masked_as_eess_masks_them() {
+        let doc: serde_json::Value =
+            serde_json::from_str(include_str!("../tests/mask_pool/answers.json")).unwrap();
+        assert_eq!(doc["schema"], "eess-mask-answers/1");
+        let mut wrong = Vec::new();
+        let mut judged = 0;
+        for (name, mask) in [
+            (
+                "maskNonCommentSpans",
+                mask_non_comment_spans as fn(&str) -> String,
+            ),
+            ("maskMarkdownCodeSpans", mask_markdown_code_spans),
+            ("maskEverything", mask_everything),
+        ] {
+            for case in doc[name].as_array().unwrap() {
+                let (text, masked) = (
+                    case["text"].as_str().unwrap(),
+                    case["masked"].as_str().unwrap(),
+                );
+                judged += 1;
+                if mask(text) != masked {
+                    wrong.push(format!(
+                        "{name}({text:?}): eess {masked:?}, native {:?}",
+                        mask(text)
+                    ));
+                }
+            }
+        }
+        assert!(judged >= 50, "{judged} texts judged");
+        assert!(
+            wrong.is_empty(),
+            "{} differ from eess:\n{}",
+            wrong.len(),
+            wrong.join("\n")
+        );
+    }
+}

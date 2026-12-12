@@ -1,0 +1,1061 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+ "projects": {
+  "39ac77efee6e84f8": {
+   "tsconfigPath": "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/api/src/thing.ts": "import { JwtService } from '../../identity/src/services/jwt.service.js'\nexport function use(): JwtService {\n  return new JwtService()\n}\n",
+    "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/identity/src/services/jwt.service.ts": "export class JwtService {\n  sign(): string {\n    return \"\"\n  }\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0348-qgK9tL/.worktrees/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0348-qgK9tL/plain/repo/apps/api/src/thing.ts": "import { JwtService } from '../../identity/src/services/jwt.service.js'\nexport function use(): JwtService {\n  return new JwtService()\n}\n",
+    "/tmp/eess-0348-qgK9tL/plain/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0348-qgK9tL/plain/repo/apps/identity/src/services/jwt.service.ts": "export class JwtService {\n  sign(): string {\n    return \"\"\n  }\n}\n",
+    "/tmp/eess-0348-qgK9tL/plain/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  },
+  "b4faf4197d050a87": {
+   "tsconfigPath": "/tmp/eess-0348-qgK9tL/plain/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0348-qgK9tL/plain/repo/apps/api/src/thing.ts": "import { JwtService } from '../../identity/src/services/jwt.service.js'\nexport function use(): JwtService {\n  return new JwtService()\n}\n",
+    "/tmp/eess-0348-qgK9tL/plain/repo/apps/identity/src/services/jwt.service.ts": "export class JwtService {\n  sign(): string {\n    return \"\"\n  }\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0348-qgK9tL/plain/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/api/src/thing.ts": "import { JwtService } from '../../identity/src/services/jwt.service.js'\nexport function use(): JwtService {\n  return new JwtService()\n}\n",
+    "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/identity/src/services/jwt.service.ts": "export class JwtService {\n  sign(): string {\n    return \"\"\n  }\n}\n",
+    "/tmp/eess-0348-qgK9tL/.worktrees/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0348-qgK9tL/plain/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "7fa94e2810f1",
+   "tests": [
+    "bug 0348: a glob naming segments above the tsconfig root > reports a cross-package import ban under a dot-directory as it does beside one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0348",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notImportFrom",
+          "from": "internal:conditions/dependency.ts",
+          "args": [
+           "**/apps/identity/src/services/jwt*"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0348"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "39ac77efee6e84f8",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not import from \"**/apps/identity/src/services/jwt*\"",
+     "ruleId": "test/0348",
+     "severity": "error",
+     "element": "thing.ts",
+     "file": "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/api/src/thing.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "thing.ts imports \"/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/identity/src/services/jwt.service.ts\" which matches forbidden [**/apps/identity/src/services/jwt*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/api/src/thing.ts::import::/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/identity/src/services/jwt.service.ts::JwtService"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0348: a glob naming segments above the tsconfig root > reports a cross-package import ban under a dot-directory as it does beside one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0348: a glob naming segments above the tsconfig root > reports a cross-package import ban under a dot-directory as it does beside one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a0ab8fe77be0",
+   "tests": [
+    "bug 0348: a glob naming segments above the tsconfig root > reports a cross-package import ban under a dot-directory as it does beside one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0348",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-qgK9tL/plain/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notImportFrom",
+          "from": "internal:conditions/dependency.ts",
+          "args": [
+           "**/apps/identity/src/services/jwt*"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0348"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b4faf4197d050a87",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not import from \"**/apps/identity/src/services/jwt*\"",
+     "ruleId": "test/0348",
+     "severity": "error",
+     "element": "thing.ts",
+     "file": "/tmp/eess-0348-qgK9tL/plain/repo/apps/api/src/thing.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "thing.ts imports \"/tmp/eess-0348-qgK9tL/plain/repo/apps/identity/src/services/jwt.service.ts\" which matches forbidden [**/apps/identity/src/services/jwt*]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/tmp/eess-0348-qgK9tL/plain/repo/apps/api/src/thing.ts::import::/tmp/eess-0348-qgK9tL/plain/repo/apps/identity/src/services/jwt.service.ts::JwtService"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0348: a glob naming segments above the tsconfig root > reports a cross-package import ban under a dot-directory as it does beside one"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0348: a glob naming segments above the tsconfig root > reports a cross-package import ban under a dot-directory as it does beside one": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "5847e07708a6",
+   "tests": [
+    "bug 0348: a glob naming segments above the tsconfig root > a declared-empty rule whose selector went dead still fails"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0348",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "apps/identity/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/no-such-package/**"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0348"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "39ac77efee6e84f8",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0348",
+     "ruleId": "test/0348",
+     "severity": "error",
+     "element": "apps/identity/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"apps/identity/**\" can never match anything in this project, so it has no subjects and cannot fail — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"apps/identity/**\" can never match anything in this project, so it has no subjects and cannot fail — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0348: a glob naming segments above the tsconfig root > a declared-empty rule whose selector went dead still fails"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0348: a glob naming segments above the tsconfig root > a declared-empty rule whose selector went dead still fails": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a1685c75a349",
+   "tests": [
+    "bug 0348: a glob naming segments above the tsconfig root > a declared-empty rule whose selector went dead still fails"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0348",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-qgK9tL/plain/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "apps/identity/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/no-such-package/**"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0348"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b4faf4197d050a87",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0348",
+     "ruleId": "test/0348",
+     "severity": "error",
+     "element": "apps/identity/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"apps/identity/**\" can never match anything in this project, so it has no subjects and cannot fail — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"apps/identity/**\" can never match anything in this project, so it has no subjects and cannot fail — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0348: a glob naming segments above the tsconfig root > a declared-empty rule whose selector went dead still fails"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0348: a glob naming segments above the tsconfig root > a declared-empty rule whose selector went dead still fails": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4820729b569b",
+   "tests": [
+    "bug 0348: a glob naming segments above the tsconfig root > CONTROL: a glob naming a package that does not exist still selects nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0348",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notImportFrom",
+          "from": "internal:conditions/dependency.ts",
+          "args": [
+           "**/apps/billing/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0348"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "39ac77efee6e84f8",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0348: a glob naming segments above the tsconfig root > CONTROL: a glob naming a package that does not exist still selects nothing"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0348: a glob naming segments above the tsconfig root > CONTROL: a glob naming a package that does not exist still selects nothing": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f426c440a13e",
+   "tests": [
+    "bug 0348: a glob naming segments above the tsconfig root > does not report the selector as one that can never match"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0348",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/api/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/no-such-package/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0348"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "39ac77efee6e84f8",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0348: a glob naming segments above the tsconfig root > does not report the selector as one that can never match"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0348: a glob naming segments above the tsconfig root > does not report the selector as one that can never match": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1a6e3153abcb",
+   "tests": [
+    "bug 0348: a glob naming segments above the tsconfig root > does not report the selector as one that can never match"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0348",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-qgK9tL/plain/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/api/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/no-such-package/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0348"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b4faf4197d050a87",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0348: a glob naming segments above the tsconfig root > does not report the selector as one that can never match"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0348: a glob naming segments above the tsconfig root > does not report the selector as one that can never match": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "d8f3274ac103",
+   "tests": [
+    "bug 0348: a glob naming segments above the tsconfig root > CONTROL: a project-relative glob does not reach above the tsconfig root"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0348",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-qgK9tL/plain/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "apps/identity/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/no-such-package/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0348"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b4faf4197d050a87",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0348",
+     "ruleId": "test/0348",
+     "severity": "error",
+     "element": "apps/identity/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"apps/identity/**\" can never match anything in this project, so it has no subjects and cannot fail — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"apps/identity/**\" can never match anything in this project, so it has no subjects and cannot fail — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0348: a glob naming segments above the tsconfig root > CONTROL: a project-relative glob does not reach above the tsconfig root"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0348: a glob naming segments above the tsconfig root > CONTROL: a project-relative glob does not reach above the tsconfig root": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "875d031a7737",
+   "tests": [
+    "bug 0348: a glob naming segments above the tsconfig root > CONTROL: a project-relative glob does not reach above the tsconfig root"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0348",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-qgK9tL/.worktrees/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "apps/identity/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/no-such-package/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0348"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "39ac77efee6e84f8",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0348",
+     "ruleId": "test/0348",
+     "severity": "error",
+     "element": "apps/identity/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"apps/identity/**\" can never match anything in this project, so it has no subjects and cannot fail — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"apps/identity/**\" can never match anything in this project, so it has no subjects and cannot fail — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0348: a glob naming segments above the tsconfig root > CONTROL: a project-relative glob does not reach above the tsconfig root"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0348: a glob naming segments above the tsconfig root > CONTROL: a project-relative glob does not reach above the tsconfig root": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "bug 0348: a glob naming segments above the tsconfig root > CONTROL: a glob naming a package that does not exist still selects nothing": [
+   "fn ts:predicates/identity.ts#resideInFile"
+  ],
+  "bug 0348: a glob naming segments above the tsconfig root > CONTROL: a project-relative glob does not reach above the tsconfig root": [
+   "fn ts:predicates/identity.ts#resideInFile"
+  ]
+ }
+}

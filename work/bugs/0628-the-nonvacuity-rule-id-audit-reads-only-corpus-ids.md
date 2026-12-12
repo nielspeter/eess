@@ -18,7 +18,7 @@
 
 ## Symptom
 
-`scripts/check-nonvacuity.mjs:6767` audits that every rule id `check-corpus.mjs` can emit carries a
+`scripts/check-nonvacuity.mjs:6790` audits that every rule id `check-corpus.mjs` can emit carries a
 fixture: it reads `corpus/…` ids from that script and compares them with the ids rows assert
 (`ASSERTED_RULE_IDS`, `scripts/check-nonvacuity.mjs:544`). The ids `arch.rules.ts` and the other rule
 files declare are not read, so a rule declared there with no row asserting its id passes the audit.

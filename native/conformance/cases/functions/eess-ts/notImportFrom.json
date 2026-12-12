@@ -1,0 +1,58 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "notImportFrom",
+ "modules": [
+  "predicates/module"
+ ],
+ "cases": [
+  {
+   "key": "39ac58307c95",
+   "function": "notImportFrom",
+   "module": "predicates/module",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/predicates/module-variadic.test.ts",
+     "test": "notImportFrom — variadic glob support > standalone predicate accepts multiple globs"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "**/infra/**",
+    "**/shared/**"
+   ],
+   "output": {
+    "$members": {
+     "globs": {
+      "op": "any",
+      "children": [
+       {
+        "glob": "**/infra/**",
+        "kind": "import-target",
+        "base": {
+         "$undefined": true
+        }
+       },
+       {
+        "glob": "**/shared/**",
+        "kind": "import-target",
+        "base": {
+         "$undefined": true
+        }
+       }
+      ]
+     },
+     "description": "not import from \"**/infra/**\", \"**/shared/**\"",
+     "test": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

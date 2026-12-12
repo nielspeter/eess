@@ -25,7 +25,7 @@
 
 `corpus/pointers-resolve` (`scripts/check-corpus.mjs:133`) asserts `.resolve()`, whose
 description is _"resolve to a real file and line"_ and whose implementation
-(`packages/md/src/conditions/pointer-resolve.ts:96`) resolves the path and bounds-checks
+(`packages/md/src/conditions/pointer-resolve.ts` line 96 at 8595143) resolves the path and bounds-checks
 the line against the file's line count.
 
 `CLAUDE.md:133` describes it as:
@@ -38,11 +38,11 @@ passes, silently, forever.
 
 ## Measured — three instances, one day
 
-| citation                                                                                                       | drifted onto                                                                                                        | gate  |
-| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----- |
-| [proposal 006](../proposals/006-mermaid-beyond-classdiagram.md) → `md-mermaid.ts:56` "selects mermaid fences"  | a JSDoc line, after [bug 0209](./fixed/0209-md-mermaid-crashes-on-a-non-classdiagram-fence.md)'s fix moved the code | green |
-| [proposal 006](../proposals/006-mermaid-beyond-classdiagram.md), **re-anchored** → `md-mermaid.ts:111` / `:93` | `suggestion:` (a violation field) and JSDoc, after the same PR's later commits                                      | green |
-| `PROPOSALS.md:131` board row → `md-mermaid.ts:111`                                                             | same                                                                                                                | green |
+| citation                                                                                                                                                                                                                                 | drifted onto                                                                                                        | gate  |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----- |
+| [proposal 006](../proposals/006-mermaid-beyond-classdiagram.md) → `md-mermaid.ts:40` "selects mermaid fences"                                                                                                                            | a JSDoc line, after [bug 0209](./fixed/0209-md-mermaid-crashes-on-a-non-classdiagram-fence.md)'s fix moved the code | green |
+| [proposal 006](../proposals/006-mermaid-beyond-classdiagram.md), **re-anchored** → `md-mermaid.ts` line 111 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-crossvalidate-native/src/mermaid_bind.rs`) / `:93` | `suggestion:` (a violation field) and JSDoc, after the same PR's later commits                                      | green |
+| `PROPOSALS.md:131` board row → `md-mermaid.ts` line 111 at 8595143                                                                                                                                                                       | same                                                                                                                | green |
 
 The second row is the one that matters: the re-anchor was written _in the paragraph
 documenting this defect_, verified at the time, and invalidated by a later commit in the
@@ -94,13 +94,13 @@ below the insertion point moved by 23 — including the four pointing at the inv
 0355, 0357, 0348 and `BUGS.md` all quote, and the two pointing at the floor's cardinality
 exemption. They were correct when written, in this branch, hours earlier.
 
-| citation                                  | was | is  | broken by                                                             |
-| ----------------------------------------- | --- | --- | --------------------------------------------------------------------- |
-| vacuity-diagnosis (×4, the invariant)     | 278 | 301 | this branch's own +23-line code edit                                  |
-| vacuity-diagnosis (×2, floor exemption)   | 417 | 440 | the same edit                                                         |
-| vacuity-diagnosis (×1, in a test comment) | 260 | 318 | the same edit, **and** already wrong on aboutness before it           |
-| `diagnose.ts:169` → `'condition'` skip    | 169 | —   | a refactor that moved the predicate to the kernel (`glob-site.ts:86`) |
-| path-universe (×6)                        | 72  | 60  | drift; all six state the same claim                                   |
+| citation                                  | was | is  | broken by                                                                                                                                                                             |
+| ----------------------------------------- | --- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| vacuity-diagnosis (×4, the invariant)     | 278 | 301 | this branch's own +23-line code edit                                                                                                                                                  |
+| vacuity-diagnosis (×2, floor exemption)   | 417 | 440 | the same edit                                                                                                                                                                         |
+| vacuity-diagnosis (×1, in a test comment) | 260 | 318 | the same edit, **and** already wrong on aboutness before it                                                                                                                           |
+| `diagnose.ts:155` → `'condition'` skip    | 169 | —   | a refactor that moved the predicate to the kernel (`glob-site.ts` line 86 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/glob_site.rs`)) |
+| path-universe (×6)                        | 72  | 60  | drift; all six state the same claim                                                                                                                                                   |
 
 The last two were **not** shifted by this branch — they were already false, and the
 sweep found them only because it looked beyond the lines the diff touched. A diff-scoped
@@ -110,7 +110,7 @@ check would not have seen them.
 paragraph said the sweep "resolved every citation into the files". It did not: it resolved
 markdown under `work/`, `adr/` and `docs/`, plus the handful of test comments it happened
 to touch. Enforcement review then found **four more occurrences of this very citation** —
-`packages/ts/src/conditions/dependency.ts:223`, `:298`, `:383`, `:516`, each citing
+`packages/ts/src/conditions/dependency.ts` line 223 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native/src/eval.rs`), `:298`, `:383`, `:516`, each citing
 path-universe at line 72 — in **source comments**, which `check:corpus` does not scope
 to at all ([bug 0351](./0351-an-adr-citation-in-a-source-comment-is-gated-by-nothing.md)). So the sweep that documents the defect under-reported it by four,
 for the structural reason the record is about, and a reviewer caught it rather than the
@@ -209,6 +209,12 @@ should be re-taken when this record is next picked up. Flagged rather than silen
 which is the failure mode the close ritual exists to catch.
 
 ## Root cause
+
+At the native cutover the `.resolve()` judge is in eess-md-native
+(`crates/eess-md-native/src/pointers.rs`, the line bound via `line_count` about lines 207-335;
+`packages/md/src/conditions/pointer-resolve.ts` is a 30-line call into it), and it still only
+bounds-checks the line; the overclaim is now `CLAUDE.md` (about lines 154-155) ("must hit the real
+line").
 
 A line number is not a durable reference to a fact. Any edit above the cited line moves
 it, and nothing ties the citation to what it claims. The gate is doing exactly what it was

@@ -16,9 +16,9 @@ Three comments state that a runtime row cannot catch an identity-bearing sort th
 
 - `packages/ts/tests/tools/scan-locale-ordering.test.ts:3`: "a runtime row provably cannot
   catch it";
-- `packages/core/src/violation.ts:209`: "a runtime row cannot catch it, because on an `en-US`
+- `packages/core/src/violation.ts:150`: "a runtime row cannot catch it, because on an `en-US`
   machine both comparators agree";
-- `packages/ts/tests/conditions/identity-does-not-move.test.ts:291`: "no runtime row can see a
+- `packages/ts/tests/conditions/identity-does-not-move.test.ts` line 291 at 8595143: "no runtime row can see a
   defect whose symptom depends on the machine running it".
 
 The comparators agree on an `en-US` machine for a pair of **lowercase-letter** names (the

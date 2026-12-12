@@ -1,0 +1,258 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "not",
+ "module": "combinators",
+ "cases": [
+  {
+   "key": "1989512dad2a",
+   "function": "not",
+   "module": "combinators",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "the truth table (ADR-021 clause 2) > not(): unknown stays unknown"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > reports the cause once, unsuppressable, and selects only decided subjects"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "description": "have status done",
+     "undecided": {
+      "$notData": "function",
+      "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+     },
+     "test": {
+      "$notData": "function",
+      "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+     }
+    }
+   ],
+   "output": {
+    "description": "not (have status done)",
+    "test": {
+     "$notData": "function",
+     "source": "(element) => {\n        refuseUndecided(input.undecided?.(element) ?? [], 'test()');\n        return !input.test(element);\n    }"
+    },
+    "globs": {
+     "$undefined": true
+    },
+    "undecided": {
+     "$notData": "function",
+     "source": "(element) => input.undecided?.(element) ?? []"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "38aac892d3e4",
+   "function": "not",
+   "module": "combinators",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "the truth table (ADR-021 clause 2) > a combinator over predicates that cannot be undecided declares no undecided"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "description": "never",
+     "test": {
+      "$notData": "function",
+      "source": "() => false"
+     }
+    }
+   ],
+   "output": {
+    "description": "not (never)",
+    "test": {
+     "$notData": "function",
+     "source": "(element) => !input.test(element)"
+    },
+    "globs": {
+     "$undefined": true
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "42789a1663b8",
+   "function": "not",
+   "module": "combinators",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a condition finding with the same text does not stand in for the cause"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "description": "have status open",
+     "undecided": {
+      "$notData": "function",
+      "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+     },
+     "test": {
+      "$notData": "function",
+      "source": "(i) => {\n\t\tif (i.status === \"?\") throw new Error(\"test() called on an undecided subject\");\n\t\treturn i.status === wanted;\n\t}"
+     }
+    }
+   ],
+   "output": {
+    "description": "not (have status open)",
+    "test": {
+     "$notData": "function",
+     "source": "(element) => {\n        refuseUndecided(input.undecided?.(element) ?? [], 'test()');\n        return !input.test(element);\n    }"
+    },
+    "globs": {
+     "$undefined": true
+    },
+    "undecided": {
+     "$notData": "function",
+     "source": "(element) => input.undecided?.(element) ?? []"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9d1f30545ef6",
+   "function": "not",
+   "module": "combinators",
+   "tests": [
+    {
+     "file": "packages/core/tests/combinators-carry-globs.test.ts",
+     "test": "a composed predicate keeps the globs its inputs declared > not() keeps them, inverting the operator"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "description": "reside in src/**",
+     "test": {
+      "$notData": "function",
+      "source": "(value) => value.startsWith(glob)"
+     },
+     "globs": {
+      "op": "any",
+      "children": [
+       {
+        "glob": "src/**",
+        "kind": "file-path",
+        "base": "absolute"
+       }
+      ]
+     }
+    }
+   ],
+   "output": {
+    "description": "not (reside in src/**)",
+    "test": {
+     "$notData": "function",
+     "source": "(element) => !input.test(element)"
+    },
+    "globs": {
+     "op": "all",
+     "children": [
+      {
+       "glob": "src/**",
+       "kind": "file-path",
+       "base": "absolute",
+       "polarity": "negative"
+      }
+     ]
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ba7647864685",
+   "function": "not",
+   "module": "combinators",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a third-party predicate whose test() does not refuse (ADR-021 clause 6) > not()'s test refuses rather than negating a guess"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "description": "lenient",
+     "undecided": {
+      "$notData": "function",
+      "source": "(i) => i.status === \"?\" ? [{\n\t\tfile: `${i.name}.md`,\n\t\tline: 3,\n\t\telement: `${i.name}.md:3`,\n\t\tmessage: `${i.name}: status cannot be read`\n\t}] : []"
+     },
+     "test": {
+      "$notData": "function",
+      "source": "(i) => i.status === \"done\""
+     }
+    }
+   ],
+   "output": {
+    "description": "not (lenient)",
+    "test": {
+     "$notData": "function",
+     "source": "(element) => {\n        refuseUndecided(input.undecided?.(element) ?? [], 'test()');\n        return !input.test(element);\n    }"
+    },
+    "globs": {
+     "$undefined": true
+    },
+    "undecided": {
+     "$notData": "function",
+     "source": "(element) => input.undecided?.(element) ?? []"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

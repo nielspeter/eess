@@ -1,0 +1,2148 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/type-only-cycles.test.ts",
+ "projects": {
+  "d8edc8699fe28aa0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import type { Beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import type { Alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "c111da4097ab29b2": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "ea256b7be1bd4f42": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import type { Alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "524fab8cc30fc3fa": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import type { Beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "7491a1d84fb73cfb": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { type Beta, beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "c9754375c50b2d21": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { type Beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { type Alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "19c1e59539b514f9": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "export { beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "export { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "b28edc57df350456": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "export type { Beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "export type { Alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f084f3ac09768881": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts",
+     "./src/c/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nimport type { Gamma } from '../c/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n",
+    "/src/c/index.ts": "import type { Alpha } from '../a/index.js'\nexport type Gamma = { n: number }\nexport const gamma = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "abb981e90d9e",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > a type-only cycle is NOT a cycle — the motivating case",
+    "beFreeOfCycles() and type-only imports (plan 0084) > the DEFAULT ignores type-only edges",
+    "beFreeOfCycles() and type-only imports (plan 0084) > an EMPTY options object behaves as no argument at all"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > a type-only cycle is NOT a cycle — the motivating case",
+      "beFreeOfCycles() and type-only imports (plan 0084) > the DEFAULT ignores type-only edges",
+      "beFreeOfCycles() and type-only imports (plan 0084) > an EMPTY options object behaves as no argument at all"
+     ],
+     "executions": 3,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > a type-only cycle is NOT a cycle — the motivating case": 1,
+      "beFreeOfCycles() and type-only imports (plan 0084) > the DEFAULT ignores type-only edges": 1,
+      "beFreeOfCycles() and type-only imports (plan 0084) > an EMPTY options object behaves as no argument at all": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0b721a38998f",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > a runtime cycle still IS one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c111da4097ab29b2",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > a runtime cycle still IS one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > a runtime cycle still IS one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ee262553f015",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > a HALF type-only pair is not a cycle at all, in either direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ea256b7be1bd4f42",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > a HALF type-only pair is not a cycle at all, in either direction"
+     ],
+     "executions": 1,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > a HALF type-only pair is not a cycle at all, in either direction": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8b395dda7908",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > a HALF type-only pair is not a cycle at all, in either direction"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "524fab8cc30fc3fa",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > a HALF type-only pair is not a cycle at all, in either direction"
+     ],
+     "executions": 1,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > a HALF type-only pair is not a cycle at all, in either direction": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "15ce1d395613",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > a partially type-only import is a runtime edge"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7491a1d84fb73cfb",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > a partially type-only import is a runtime edge"
+     ],
+     "executions": 1,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > a partially type-only import is a runtime edge": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bef4f9f69aee",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > ignoreTypeImports: false still reports the type-only cycle",
+    "beFreeOfCycles() and type-only imports (plan 0084) > an EMPTY options object behaves as no argument at all"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > ignoreTypeImports: false still reports the type-only cycle",
+      "beFreeOfCycles() and type-only imports (plan 0084) > an EMPTY options object behaves as no argument at all"
+     ],
+     "executions": 2,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > ignoreTypeImports: false still reports the type-only cycle": 1,
+      "beFreeOfCycles() and type-only imports (plan 0084) > an EMPTY options object behaves as no argument at all": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5a6a257f239c",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > the DEFAULT ignores type-only edges"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > the DEFAULT ignores type-only edges"
+     ],
+     "executions": 1,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > the DEFAULT ignores type-only edges": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f28a26981180",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > EVERY specifier inline-typed is treated as type-only — with a caveat"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c9754375c50b2d21",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > EVERY specifier inline-typed is treated as type-only — with a caveat"
+     ],
+     "executions": 1,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > EVERY specifier inline-typed is treated as type-only — with a caveat": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3067470c8d1a",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > a re-export IS an edge now — the marker this row was left as"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19c1e59539b514f9",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" re-exports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" re-exports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > a re-export IS an edge now — the marker this row was left as"
+     ],
+     "executions": 1,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > a re-export IS an edge now — the marker this row was left as": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "10ef7eda415e",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > a re-export IS an edge now — the marker this row was left as"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19c1e59539b514f9",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" re-exports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" re-exports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > a re-export IS an edge now — the marker this row was left as"
+     ],
+     "executions": 1,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > a re-export IS an edge now — the marker this row was left as": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "39ead8837fe2",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > a re-export IS an edge now — the marker this row was left as"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b28edc57df350456",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > a re-export IS an edge now — the marker this row was left as"
+     ],
+     "executions": 1,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > a re-export IS an edge now — the marker this row was left as": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "72bc91093f92",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > a re-export IS an edge now — the marker this row was left as"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b28edc57df350456",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" re-exports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" re-exports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > a re-export IS an edge now — the marker this row was left as"
+     ],
+     "executions": 1,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > a re-export IS an edge now — the marker this row was left as": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4f45d9e46566",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > MIGRATION: the option changes cycle MEMBERSHIP, but only the affected edges move (plan 0104)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**",
+        "c": "**/src/c/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f084f3ac09768881",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> c",
+     "file": "/src/b/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"c\" at index.ts:2, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "c -> a",
+     "file": "/src/c/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"c\" imports \"a\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a",
+    "cycle-edge::b->c",
+    "cycle-edge::c->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > MIGRATION: the option changes cycle MEMBERSHIP, but only the affected edges move (plan 0104)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > MIGRATION: the option changes cycle MEMBERSHIP, but only the affected edges move (plan 0104)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0911c996596f",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > MIGRATION: the option changes cycle MEMBERSHIP, but only the affected edges move (plan 0104)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**",
+        "c": "**/src/c/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f084f3ac09768881",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > MIGRATION: the option changes cycle MEMBERSHIP, but only the affected edges move (plan 0104)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > MIGRATION: the option changes cycle MEMBERSHIP, but only the affected edges move (plan 0104)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "302de68c28d4",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > an EMPTY options object behaves as no argument at all",
+    "beFreeOfCycles() and type-only imports (plan 0084) > an options object built elsewhere, not restating the field, keeps the default"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {}
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > an EMPTY options object behaves as no argument at all",
+      "beFreeOfCycles() and type-only imports (plan 0084) > an options object built elsewhere, not restating the field, keeps the default"
+     ],
+     "executions": 2,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > an EMPTY options object behaves as no argument at all": 1,
+      "beFreeOfCycles() and type-only imports (plan 0084) > an options object built elsewhere, not restating the field, keeps the default": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a6e5049e849e",
+   "tests": [
+    "beFreeOfCycles() and type-only imports (plan 0084) > VACUITY: the fixture really has two slices with files in each"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c111da4097ab29b2",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "beFreeOfCycles() and type-only imports (plan 0084) > VACUITY: the fixture really has two slices with files in each"
+     ],
+     "executions": 1,
+     "byTest": {
+      "beFreeOfCycles() and type-only imports (plan 0084) > VACUITY: the fixture really has two slices with files in each": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "beFreeOfCycles() and type-only imports (plan 0084) > MIGRATION: the option changes cycle MEMBERSHIP, but only the affected edges move (plan 0104)": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ]
+ }
+}

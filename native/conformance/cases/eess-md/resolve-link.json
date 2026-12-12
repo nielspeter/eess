@@ -1,0 +1,369 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/resolve-link.test.ts",
+ "corpora": {
+  "2949e83d33cee3cc": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "ignore": [
+       "docs/ignored/**",
+       "outside/ign.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/resolve-link"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/resolve-link",
+   "documents": [
+    {
+     "relPath": "docs/a b.md",
+     "frozen": false,
+     "sha1": "60bdd9d785bc2451fd78716e04db351a690a9ae3"
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false,
+     "sha1": "3836e5b058c066b077b27e8263d47dd605b233b3"
+    },
+    {
+     "relPath": "docs/docs/b.md",
+     "frozen": false,
+     "sha1": "8e136af60859ead67f06f701d960fbc0387bb049"
+    },
+    {
+     "relPath": "docs/sub/a.md",
+     "frozen": false,
+     "sha1": "d61faf84a502f21338751a7a4ba438007a5471d0"
+    },
+    {
+     "relPath": "docs/sub/both.md",
+     "frozen": false,
+     "sha1": "5230635be9baf1c42f65093c8b21ec48a040c8fc"
+    },
+    {
+     "relPath": "docs/sub/guide.md",
+     "frozen": false,
+     "sha1": "6f53690cf70f9d208f192f9cdcb6994064ea6ce8"
+    },
+    {
+     "relPath": "docs/sub/manual/index.md",
+     "frozen": false,
+     "sha1": "2c0edd392bb1c9ef19f936acff5125e3ee801520"
+    },
+    {
+     "relPath": "docs/sub/source.md",
+     "frozen": false,
+     "sha1": "4e67e8318b651ce1b41a85fcc01e3df664d7ecf8"
+    }
+   ],
+   "fileIndexSize": 18
+  },
+  "d832a85c39776f6c": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "site/**"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/resolve-link"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/resolve-link",
+   "documents": [
+    {
+     "relPath": "site/home.md",
+     "frozen": false,
+     "sha1": "54db0d80261a228aa9707668409a24df9a6511c2"
+    }
+   ],
+   "fileIndexSize": 18
+  }
+ },
+ "cases": [
+  {
+   "key": "bc729829d240",
+   "tests": [
+    "resolveLink() and linkResolves agree (plan 0404) > resolve() flags exactly the links resolveLink calls missing or a directory",
+    "linkResolves through resolveLink (plan 0404) > a malformed percent-encoding is one plain broken-link finding, not a thrown error"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2949e83d33cee3cc"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/sub/source.md → a.md#x",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/sub/source.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken fragment: \"a.md#x\" — \"#x\" is no heading or anchor in docs/sub/a.md under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "The nearest: #a. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | Links resolved by `resolve-link.test.ts`, one per case:\n    4 | \n  > 5 | - [a](./a.md), [a bare](a.md), [a anchored](a.md#x), [b](../b.md), [space](../a%20b.md)\n    6 | - [site-absolute](/docs/b.md)\n    7 | - [self anchor](#x), [self path](./source.md)\n    8 | - [guide](./guide), [folder](./folder/), [both](./both)",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/sub/source.md → #x",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/sub/source.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "broken fragment: \"#x\" is no heading or anchor in this document under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "     4 | \n     5 | - [a](./a.md), [a bare](a.md), [a anchored](a.md#x), [b](../b.md), [space](../a%20b.md)\n     6 | - [site-absolute](/docs/b.md)\n  >  7 | - [self anchor](#x), [self path](./source.md)\n     8 | - [guide](./guide), [folder](./folder/), [both](./both)\n     9 | - [outside](../../outside/out.md), [picture](./pic.png), [ignored](../ignored/i.md)\n    10 | - [nope](./nope), [bad encoding](./bad%E0.md)",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/sub/source.md → ./guide",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/sub/source.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "broken link: \"./guide\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 | - [a](./a.md), [a bare](a.md), [a anchored](a.md#x), [b](../b.md), [space](../a%20b.md)\n     6 | - [site-absolute](/docs/b.md)\n     7 | - [self anchor](#x), [self path](./source.md)\n  >  8 | - [guide](./guide), [folder](./folder/), [both](./both)\n     9 | - [outside](../../outside/out.md), [picture](./pic.png), [ignored](../ignored/i.md)\n    10 | - [nope](./nope), [bad encoding](./bad%E0.md)\n    11 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/sub/source.md → ./folder/",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/sub/source.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "broken link: \"./folder/\" does not resolve to a file in the repo — \"docs/sub/folder\" is a real directory; this check runs with resolveDirectories off",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 | - [a](./a.md), [a bare](a.md), [a anchored](a.md#x), [b](../b.md), [space](../a%20b.md)\n     6 | - [site-absolute](/docs/b.md)\n     7 | - [self anchor](#x), [self path](./source.md)\n  >  8 | - [guide](./guide), [folder](./folder/), [both](./both)\n     9 | - [outside](../../outside/out.md), [picture](./pic.png), [ignored](../ignored/i.md)\n    10 | - [nope](./nope), [bad encoding](./bad%E0.md)\n    11 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/sub/source.md → ./both",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/sub/source.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "broken link: \"./both\" does not resolve to a file in the repo — \"docs/sub/both\" is a real directory; this check runs with resolveDirectories off",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 | - [a](./a.md), [a bare](a.md), [a anchored](a.md#x), [b](../b.md), [space](../a%20b.md)\n     6 | - [site-absolute](/docs/b.md)\n     7 | - [self anchor](#x), [self path](./source.md)\n  >  8 | - [guide](./guide), [folder](./folder/), [both](./both)\n     9 | - [outside](../../outside/out.md), [picture](./pic.png), [ignored](../ignored/i.md)\n    10 | - [nope](./nope), [bad encoding](./bad%E0.md)\n    11 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/sub/source.md → ./nope",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/sub/source.md",
+     "line": 10,
+     "kind": "violation",
+     "message": "broken link: \"./nope\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     7 | - [self anchor](#x), [self path](./source.md)\n     8 | - [guide](./guide), [folder](./folder/), [both](./both)\n     9 | - [outside](../../outside/out.md), [picture](./pic.png), [ignored](../ignored/i.md)\n  > 10 | - [nope](./nope), [bad encoding](./bad%E0.md)\n    11 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/sub/source.md → ./bad%E0.md",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/sub/source.md",
+     "line": 10,
+     "kind": "violation",
+     "message": "broken link: \"./bad%E0.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     7 | - [self anchor](#x), [self path](./source.md)\n     8 | - [guide](./guide), [folder](./folder/), [both](./both)\n     9 | - [outside](../../outside/out.md), [picture](./pic.png), [ignored](../ignored/i.md)\n  > 10 | - [nope](./nope), [bad encoding](./bad%E0.md)\n    11 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 16
+  },
+  {
+   "key": "e3d755a11523",
+   "tests": [
+    "linkResolves through resolveLink (plan 0404) > a rootDir directory hint names the content root when that is the directory",
+    "linkResolves through resolveLink (plan 0404) > when both roots hold the directory, the repo root is reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d832a85c39776f6c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "rootDir": "site"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d832a85c39776f6c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "site/home.md → /sub/",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/site/home.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"/sub/\" does not resolve to a file in the repo — \"site/sub\" (content-root) is a real directory; this check runs with resolveDirectories off",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | Site-absolute links resolved with rootDir: site.\n    4 | \n  > 5 | - [sub](/sub/)\n    6 | - [shared](/shared/)\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "site/home.md → /shared/",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/site/home.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "broken link: \"/shared/\" does not resolve to a file in the repo — \"shared\" (repo-root) is a real directory; this check runs with resolveDirectories off",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | Site-absolute links resolved with rootDir: site.\n    4 | \n    5 | - [sub](/sub/)\n  > 6 | - [shared](/shared/)\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  }
+ ]
+}

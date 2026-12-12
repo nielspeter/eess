@@ -1,0 +1,36 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "haveArgumentWithProperty",
+ "modules": [
+  "conditions/call"
+ ],
+ "cases": [
+  {
+   "key": "57f9ff570f78",
+   "function": "haveArgumentWithProperty",
+   "module": "conditions/call",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/call-args.test.ts",
+     "test": "call argument property conditions > haveArgumentWithProperty > throws on zero arguments"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "haveArgumentWithProperty requires at least one property name",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "haveArgumentWithProperty"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

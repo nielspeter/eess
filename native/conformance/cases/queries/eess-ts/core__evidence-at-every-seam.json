@@ -1,0 +1,2483 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+ "projects": {
+  "01483a8b0752c705": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export function a() {\n  const x = 1\n  const y = 2\n  const z = 3\n  return x + y + z\n}\n",
+    "/src/b.ts": "export function b() {\n  const x = 1\n  const y = 2\n  const z = 3\n  return x + y + z\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "b782bc56dba27d97": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts",
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export function a() {\n  const x = 1\n  const y = 2\n  const z = 3\n  return x + y + z\n}\n",
+    "/src/b.ts": "export function b() {\n  const x = 1\n  const y = 2\n  const z = 3\n  return x + y + z\n}\n",
+    "/src/c.ts": "export function c() {\n  const x = 1\n  const y = 2\n  const z = 3\n  return x + y + z\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "9ba4589117d5",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > duplicateBodies: files loaded, every body under minLines, zero examined"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       9999
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "ef86b9664e5d",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > duplicateBodies: files loaded, every body under minLines, zero examined"
+    },
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > the memo does not survive a narrowing — a clone is a different key"
+    }
+   ],
+   "calls": 3,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "fc92351e7c4f",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > correspondence: two empty sides is its zero-subject state"
+    }
+   ],
+   "calls": 1,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       []
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       []
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "a8b6d33f7829",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > correspondence: two empty sides is its zero-subject state"
+    }
+   ],
+   "calls": 1,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       [
+        "k"
+       ]
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       []
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "a5011dffd9e0",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > graphql schema: fields loaded, predicates narrow to zero"
+    }
+   ],
+   "calls": 1,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "type Query { a: String }"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "mutations",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": []
+  },
+  {
+   "key": "404a289f85b4",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > graphql schema: fields loaded, predicates narrow to zero"
+    }
+   ],
+   "calls": 1,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "type Query { a: String }"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "queries",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": []
+  },
+  {
+   "key": "2bfc1e3a12d7",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > graphql resolvers: glob matched files, predicates narrow to zero"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/*.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 16,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ]
+  },
+  {
+   "key": "489fa20ee26f",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > graphql resolvers: glob matched files, predicates narrow to zero"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resolveFieldReturning",
+      "args": [
+       {
+        "regex": "ZZZ_NOTHING_MATCHES",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ]
+  },
+  {
+   "key": "48cfcf5f0823",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > the four families plan 0098 forced answer with a NUMBER, not a constant"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/nowhere-at-all/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "f210429295b0",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > the four families plan 0098 forced answer with a NUMBER, not a constant"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 16,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "a16d2debdb4b",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > the four families plan 0098 forced answer with a NUMBER, not a constant"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "alpha": "**/nowhere-at-all/**",
+        "beta": "**/also-nowhere/**"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "eafff1800d20",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > the four families plan 0098 forced answer with a NUMBER, not a constant"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/src/*"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 5,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "f24d7d303db3",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > the four families plan 0098 forced answer with a NUMBER, not a constant"
+    }
+   ],
+   "calls": 1,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "requires",
+      "args": [
+       {}
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "bb3722f72464",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > the four families plan 0098 forced answer with a NUMBER, not a constant"
+    }
+   ],
+   "calls": 1,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "requires",
+      "args": [
+       {
+        "strict": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 1,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "3591f9b7a4e0",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > crossLayer counts PAIRS — layers that select files can still examine nothing"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "core",
+       "**/src/core/*.ts"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "builders",
+       "**/src/builders/*.ts"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => false"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           []
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "45cd9ae823fd",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > crossLayer counts PAIRS — layers that select files can still examine nothing"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "core",
+       "**/src/core/*.ts"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "builders",
+       "**/src/builders/*.ts"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           []
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 442,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "4193e1862f31",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "a family counts what it examined (plan 0096) > the memo does not survive a narrowing — a clone is a different key"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       9999
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "e5303aa3c8ca",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > fires when the project loaded files and the family examined none"
+    },
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > yields to a declaration — the advice must not tell you to do what you did"
+    },
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > the remedy names the narrowing, and never claims the author wrote it"
+    }
+   ],
+   "calls": 3,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "duplicateBodies",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "minLines",
+        "args": [
+         9999
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "kind": "zero-subjects",
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 9999, minDistinctVocabulary >= 8)",
+     "advice": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(9999). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "49118baf0491",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > reaches a family with NO project — the case that was inert"
+    },
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > correspondence declares PER SIDE, and one side is not enough"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "crossProject",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "a",
+         []
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "b",
+         []
+        ]
+       },
+       {
+        "name": "beComplete",
+        "args": []
+       }
+      ]
+     }
+    ],
+    {
+     "$undefined": true
+    }
+   ],
+   "output": [
+    {
+     "kind": "zero-subjects",
+     "rule": "crossProject [a <-> b]",
+     "advice": "This rule examined 0 keys, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty(sideName) for each side — a declaration is an assertion, not a silencer: it fails the day something does match."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "4a0f5e1e14b3",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > reaches a family with NO project — the case that was inert"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "schemaFromSDL",
+        "from": "@nielspeter/eess-ts/graphql",
+        "args": [
+         "type Query { a: String }"
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "mutations",
+        "args": []
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "haveFields",
+        "args": [
+         "x"
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "$undefined": true
+    }
+   ],
+   "output": [
+    {
+     "kind": "zero-subjects",
+     "rule": "schema that are mutations should have fields \"x\"",
+     "advice": "This rule examined 0 schema types, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": []
+  },
+  {
+   "key": "4e49938459e2",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > yields to a missing assertion — [\"no-condition\"] alone"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "crossProject",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "a",
+         []
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "b",
+         []
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "$undefined": true
+    }
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "crossProject [a <-> b]",
+     "advice": "this crossProject asserts nothing: call .beComplete(), .haveNoOrphans(), or .beBijective()."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "66f621466777",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > yields to a declaration — the advice must not tell you to do what you did"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "duplicateBodies",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "minLines",
+        "args": [
+         9999
+        ]
+       },
+       {
+        "name": "expectEmpty",
+        "args": []
+       }
+      ]
+     }
+    ],
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "6772404e643a",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > correspondence declares PER SIDE, and one side is not enough"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "crossProject",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "a",
+         []
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "b",
+         []
+        ]
+       },
+       {
+        "name": "beComplete",
+        "args": []
+       },
+       {
+        "name": "expectEmpty",
+        "args": [
+         "a"
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "$undefined": true
+    }
+   ],
+   "output": [
+    {
+     "kind": "zero-subjects",
+     "rule": "crossProject [a <-> b]",
+     "advice": "This rule examined 0 keys, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty(sideName) for each side — a declaration is an assertion, not a silencer: it fails the day something does match."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "6e07cccf0403",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > correspondence declares PER SIDE, and one side is not enough"
+    },
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > the remedy names a call the reader can actually make"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "crossProject",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "a",
+         []
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "b",
+         []
+        ]
+       },
+       {
+        "name": "beComplete",
+        "args": []
+       },
+       {
+        "name": "expectEmpty",
+        "args": [
+         "a"
+        ]
+       },
+       {
+        "name": "expectEmpty",
+        "args": [
+         "b"
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "$undefined": true
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "a6f67e289b43",
+   "function": "declaresEmpty",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > correspondence declares PER SIDE, and one side is not enough"
+    }
+   ],
+   "calls": 1,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "74073abb2ab9",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > resolvers reports through diagnose(), not only through the accessor"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "resolvers",
+        "from": "@nielspeter/eess-ts/graphql",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+            ]
+           }
+          ]
+         },
+         "**/*.ts"
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resolveFieldReturning",
+        "args": [
+         {
+          "regex": "ZZZ_NOTHING_MATCHES",
+          "flags": ""
+         }
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "contain",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "call",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "nothing.atAll"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "kind": "zero-subjects",
+     "rule": "resolvers that resolve field returning /ZZZ_NOTHING_MATCHES/ should contain call to 'nothing.atAll'",
+     "advice": "This rule examined 0 resolvers (the project loaded 5 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ]
+  },
+  {
+   "key": "d73b6c9fcb46",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > inconsistentSiblings reports through diagnose() too — the fifth family"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/vendor/nested/src/domain/**"
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "x"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 0,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "34c96ca5457e",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > inconsistentSiblings reports through diagnose() too — the fifth family"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "inconsistentSiblings",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "inFolder",
+        "args": [
+         "**/vendor/nested/src/domain/**"
+        ]
+       },
+       {
+        "name": "forPattern",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "call",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "x"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "kind": "zero-subjects",
+     "rule": "Sibling files should consistently use call to 'x'",
+     "advice": "This rule examined 0 sibling files (the project loaded 16 files), so it enforces nothing as written today. Its narrowing was: minLines(5), inFolder(**/vendor/nested/src/domain/**) — minLines defaults to 5, a default you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "12879b8e6dcd",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > inconsistentSiblings reports through diagnose() too — the fifth family"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "x"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 15,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "a862049f273c",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > does NOT fire beside project-empty — one fault, one finding"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "duplicateBodies",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "kind": "project-empty",
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 8)",
+     "advice": "the project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "23e708a28547",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > does NOT fire beside a dead glob — the derived symptom yields to the cause"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "duplicateBodies",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "inFolder",
+        "args": [
+         "**/nowhere-at-all/**"
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "No duplicate function bodies in **/nowhere-at-all/** (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 8)",
+     "origin": "inFolder(\"**/nowhere-at-all/**\")",
+     "glob": "**/nowhere-at-all/**",
+     "position": "discovery",
+     "fault": "no-match",
+     "onDisk": "absent",
+     "advice": "no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "3a4df459f4b2",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > stays silent when the family examined something"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "duplicateBodies",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "minLines",
+        "args": [
+         1
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "d31df7db6ed3",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > the remedy names a call the reader can actually make"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "crossProject",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "a",
+         []
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "b",
+         []
+        ]
+       },
+       {
+        "name": "beComplete",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "zero-subjects",
+     "rule": "crossProject [a <-> b]",
+     "advice": "This rule examined 0 keys, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty(sideName) for each side — a declaration is an assertion, not a silencer: it fails the day something does match."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "7efeb3da3709",
+   "function": "expectEmpty",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > the remedy names a call the reader can actually make"
+    }
+   ],
+   "calls": 1,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       []
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       []
+      ]
+     },
+     {
+      "name": "beComplete",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "threw": {
+    "$error": "TypeError",
+    "message": "crossProject() declares emptiness per side: call .expectEmpty(sideName) for each side you expect to be empty. A crossProject compares two named sides, so a whole-rule declaration would suppress both and expire on neither."
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "315ea0226f61",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the preview reports it, with the gate’s precedence (plan 0096) > and it DOES name the default when the author left it alone"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "duplicateBodies",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "ignorePaths",
+        "args": [
+         "**/*.ts"
+        ]
+       }
+      ]
+     }
+    ],
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "kind": "zero-subjects",
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 8, ignoring **/*.ts)",
+     "advice": "This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(5), ignorePaths(**/*.ts) — minLines defaults to 5, a default you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "624c32d62ec4",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the selection memo yields to resetProjectCache() (plan 0096) > is frozen for a builder held across a mutation — stated, not hidden"
+    },
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the selection memo yields to resetProjectCache() (plan 0096) > sees the mutation after resetProjectCache()"
+    }
+   ],
+   "calls": 3,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 2,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "01483a8b0752c705",
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "eeea058f1afc",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+     "test": "the selection memo yields to resetProjectCache() (plan 0096) > sees the mutation after resetProjectCache()"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 3,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b782bc56dba27d97",
+     "sourceFiles": 3
+    }
+   ]
+  }
+ ]
+}

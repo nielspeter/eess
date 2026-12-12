@@ -1,0 +1,1198 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "parseExclusionComments",
+ "modules": [
+  "core/exclusion-comments"
+ ],
+ "source": "record/ts-functions-written.mjs",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "cases": [
+  {
+   "key": "written-5cedc175c1d6",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-before-a-property"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "{\n  // eess-exclude probe/name: kept on purpose\n  \"name\": \"x\"\n}\n",
+    "/probe/data.json"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-0de646f79b71",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-inside-a-string-value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "{\n  \"note\": \"// eess-exclude probe/note: inside a string\",\n  \"other\": 1\n}\n",
+    "/probe/data.json"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-a42a993af0dd",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-string-value-on-a-directive-s-line"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "{ \"a\": \"x\" } // eess-exclude probe/a: after the value\n",
+    "/probe/data.json"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-6570ce939b29",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-block-in-a-json-module"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "[\n  // eess-exclude-start probe/block: a block\n  \"one\",\n  // eess-exclude-end\n  \"two\"\n]\n",
+    "/probe/data.json"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-059006c36bac",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "several-values-with-a-directive-in-a-string"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "{ \"a\": \"// eess-exclude probe/a: in a string\" }\n{ \"b\": 1 } // eess-exclude probe/b: real\n",
+    "/probe/data.json"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-7f88e11bd8b3",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-broken-value-with-a-directive-in-a-string"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "{\n  \"a\": ,\n  \"b\": \"// eess-exclude probe/b: in a string\"\n  \"c\": 1 // eess-exclude probe/c: real\n}\n",
+    "/probe/data.json"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-60fd0beb4cef",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "an-unclosed-value-with-a-directive-in-a-string"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "{\n  \"a\": [\"// eess-exclude probe/a: in a string\", 2\n",
+    "/probe/data.json"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-f7038f109cc2",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-after-a-generic-arrow"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const id = <T>(x: T) => x\n// eess-exclude probe/a: after a generic arrow\nexport const y = 1\n",
+    "/probe/a-directive-after-a-generic-arrow.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-c9168ca1da15",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-after-a-type-assertion"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const s = <string>'x'\n// eess-exclude probe/a: after an assertion\nexport const y = 1\n",
+    "/probe/a-directive-after-a-type-assertion.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-ccfe803fe5bf",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-in-an-asserted-string"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const s = <string>'// eess-exclude probe/a: in a string'\nexport const y = 1\n",
+    "/probe/a-directive-in-an-asserted-string.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-4922464b3e3f",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-after-a-comparison"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const a = 1 < 2 > 0\n// eess-exclude probe/a: after a comparison\nexport const y = a\n",
+    "/probe/a-directive-after-a-comparison.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "after a comparison",
+      "file": "/probe/a-directive-after-a-comparison.ts",
+      "line": 2,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-93d0a90afece",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-before-a-generic-arrow-with-a-comma"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "// eess-exclude probe/a: before\nexport const id = <T,>(x: T) => x\n",
+    "/probe/a-directive-before-a-generic-arrow-with-a-comma.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "before",
+      "file": "/probe/a-directive-before-a-generic-arrow-with-a-comma.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-61b51f9de44c",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-after-a-generic-arrow-with-a-comma"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const id = <T,>(x: T) => x\n// eess-exclude probe/a: after\n",
+    "/probe/a-directive-after-a-generic-arrow-with-a-comma.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "after",
+      "file": "/probe/a-directive-after-a-generic-arrow-with-a-comma.ts",
+      "line": 2,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-1b95dbd159c7",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-after-a-generic-arrow-with-a-constraint"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const id = <T extends unknown>(x: T) => x\n// eess-exclude probe/a: after\n",
+    "/probe/a-directive-after-a-generic-arrow-with-a-constraint.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "after",
+      "file": "/probe/a-directive-after-a-generic-arrow-with-a-constraint.ts",
+      "line": 2,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-36708dbe01a5",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-after-jsx-text-closed-later"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const id = <T>(x: T) => x\n// eess-exclude probe/a: inside\nconst z = 1 </T>\n// eess-exclude probe/b: after the close\n",
+    "/probe/a-directive-after-jsx-text-closed-later.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/b",
+      "reason": "after the close",
+      "file": "/probe/a-directive-after-jsx-text-closed-later.ts",
+      "line": 4,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-f961b94b8414",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-in-jsx-text-of-a-ts-file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const s = <div>// eess-exclude probe/a: text, not a comment</div>\n// eess-exclude probe/b: a comment\nexport const y = 1\n",
+    "/probe/a-directive-in-jsx-text-of-a-ts-file.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/b",
+      "reason": "a comment",
+      "file": "/probe/a-directive-in-jsx-text-of-a-ts-file.ts",
+      "line": 2,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-2ea0b2fd64ef",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "directives-after-an-assertion-in-parentheses"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const w = (<any>globalThis).x\n// eess-exclude probe/a: after, as JSX text\nexport function f() {\n  // eess-exclude probe/b: in a body\n  return 1\n}\n",
+    "/probe/directives-after-an-assertion-in-parentheses.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-1aea207a10c3",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-in-an-expression-child"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const id = <T>(x: T) => x\nconst k = 1\nexport const o = { k // eess-exclude probe/a: in an expression child\n}\nexport const p = { k: 1 } // eess-exclude probe/b: text after a member\n",
+    "/probe/a-directive-in-an-expression-child.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "in an expression child",
+      "file": "/probe/a-directive-in-an-expression-child.ts",
+      "line": 3,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-12c720a74aa0",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-in-a-call-in-an-expression-child"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const id = <T>(x: T) => x\nexport function f() { g(1,\n  // eess-exclude probe/a: in a call's arguments\n  2) }\n// eess-exclude probe/b: text after\ndeclare function g(a: number, b: number): void\n",
+    "/probe/a-directive-in-a-call-in-an-expression-child.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "in a call's arguments",
+      "file": "/probe/a-directive-in-a-call-in-an-expression-child.ts",
+      "line": 3,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-01c2b8ad5d03",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-string-holding-a-brace-in-an-expression-child"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const id = <T>(x: T) => x\nexport function f() { g('a { b < c') // eess-exclude probe/a: after a string\n}\ndeclare function g(a: string): void\n",
+    "/probe/a-string-holding-a-brace-in-an-expression-child.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "after a string",
+      "file": "/probe/a-string-holding-a-brace-in-an-expression-child.ts",
+      "line": 2,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-223c00d4c7d6",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-template-and-a-regex-in-expression-children"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const id = <T>(x: T) => x\nexport function f() { g(`a ${1} { <`) // eess-exclude probe/a: after a template\n}\nexport function h() { g(/[{<]/) // eess-exclude probe/b: after a regex\n}\ndeclare function g(a: unknown): void\n",
+    "/probe/a-template-and-a-regex-in-expression-children.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "after a template",
+      "file": "/probe/a-template-and-a-regex-in-expression-children.ts",
+      "line": 2,
+      "isBlock": false
+     },
+     {
+      "ruleId": "probe/b",
+      "reason": "after a regex",
+      "file": "/probe/a-template-and-a-regex-in-expression-children.ts",
+      "line": 4,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-d79fe3eeab09",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-in-a-type-assertion-s-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const n = <number // eess-exclude probe/a: in a tag\n>(1 as unknown)\n// eess-exclude probe/b: after\n",
+    "/probe/a-directive-in-a-type-assertion-s-tag.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "in a tag",
+      "file": "/probe/a-directive-in-a-type-assertion-s-tag.ts",
+      "line": 1,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-241209b2a972",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-generic-type-assertion"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const v = <Array<'a'>>['a']\n// eess-exclude probe/a: after\nexport const y = 1\n",
+    "/probe/a-generic-type-assertion.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-021e7989edb9",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "an-element-of-a-type-argument-closed-later"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const id = <T>(x: T) => x\nexport const m = new Map<string, number>()\n// eess-exclude probe/a: in text\nconst z = 1 </T>\n// eess-exclude probe/b: after the close\n",
+    "/probe/an-element-of-a-type-argument-closed-later.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/b",
+      "reason": "after the close",
+      "file": "/probe/an-element-of-a-type-argument-closed-later.ts",
+      "line": 5,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-11240ab0eef0",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "an-element-child-closed-by-the-first-s-tag"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const id = <T>(x: T) => x < y\n// eess-exclude probe/a: in a child's text\nconst z = 1 </T>\n// eess-exclude probe/b: after the close\ndeclare const y: number\n",
+    "/probe/an-element-child-closed-by-the-first-s-tag.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "in a child's text",
+      "file": "/probe/an-element-child-closed-by-the-first-s-tag.ts",
+      "line": 2,
+      "isBlock": false
+     },
+     {
+      "ruleId": "probe/b",
+      "reason": "after the close",
+      "file": "/probe/an-element-child-closed-by-the-first-s-tag.ts",
+      "line": 4,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-2a64d09b308f",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-after-a-syntax-error"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const a = (\n// eess-exclude probe/a: after a syntax error\nexport const y = 1\n",
+    "/probe/a-directive-after-a-syntax-error.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "after a syntax error",
+      "file": "/probe/a-directive-after-a-syntax-error.ts",
+      "line": 2,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-56ab602085c3",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "jsx-text-after-an-expression-child"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const id = <T>(x: T) => x\n{ a } // eess-exclude probe/a: in JSX text after a child\n",
+    "/probe/jsx-text-after-an-expression-child.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-fac82d438a92",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "braces-in-a-comment-read-as-jsx"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const v = (<any>globalThis).x\n/** @example {(.*)} */\n// eess-exclude probe/a: after\nexport const f = () => g({ a: 1 }) // eess-exclude probe/b: after an object\n",
+    "/probe/braces-in-a-comment-read-as-jsx.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-5a8cf310b7cc",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-number-with-a-letter-in-an-expression-child"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const id = <T>(x: T) => x\n{200D} // eess-exclude probe/a: after\n</T>\n// eess-exclude probe/b: after the close\n",
+    "/probe/a-number-with-a-letter-in-an-expression-child.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/b",
+      "reason": "after the close",
+      "file": "/probe/a-number-with-a-letter-in-an-expression-child.ts",
+      "line": 4,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-2828b2829e36",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-string-the-recovery-skips"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "function f(a \"// eess-exclude probe/a: a skipped string\" b) {}\n// eess-exclude probe/b: after\n",
+    "/probe/a-string-the-recovery-skips.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/b",
+      "reason": "after",
+      "file": "/probe/a-string-the-recovery-skips.ts",
+      "line": 2,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-c6182e4f4646",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "strings-a-recovered-method-skips"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "describe('x', () = (> {\n  it('// eess-exclude probe/a: a skipped string', () => {})\n})\n// eess-exclude probe/b: after\n",
+    "/probe/strings-a-recovered-method-skips.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/b",
+      "reason": "after",
+      "file": "/probe/strings-a-recovered-method-skips.ts",
+      "line": 4,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-2d3dd6863065",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-after-an-unclosed-condition"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "if (a {\n// eess-exclude probe/a: after\nconst s = '// eess-exclude probe/b: in a string'\n}\n",
+    "/probe/a-directive-after-an-unclosed-condition.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "after",
+      "file": "/probe/a-directive-after-an-unclosed-condition.ts",
+      "line": 2,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-4122222ad313",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-after-an-unclosed-method"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "class A { m( }\n// eess-exclude probe/a: after\nconst t = `// eess-exclude probe/b: ${1} in a template`\n",
+    "/probe/a-directive-after-an-unclosed-method.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "after",
+      "file": "/probe/a-directive-after-an-unclosed-method.ts",
+      "line": 2,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-d7ece1d06632",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-after-an-unterminated-regex"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const r = /ab(c\n// eess-exclude probe/a: after\nconst d = a / b // eess-exclude probe/b: after a division\n",
+    "/probe/a-directive-after-an-unterminated-regex.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "after",
+      "file": "/probe/a-directive-after-an-unterminated-regex.ts",
+      "line": 2,
+      "isBlock": false
+     },
+     {
+      "ruleId": "probe/b",
+      "reason": "after a division",
+      "file": "/probe/a-directive-after-an-unterminated-regex.ts",
+      "line": 3,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-827fb12a128a",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-in-a-jsx-attribute-over-lines"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "export const v = (<any>globalThis).x\nconst e = <div title=\"a\n// eess-exclude probe/a: in an attribute\n\">x</div>\n",
+    "/probe/a-directive-in-a-jsx-attribute-over-lines.ts"
+   ],
+   "output": {
+    "exclusions": [],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-54e7b314f226",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-in-a-template-literal-type"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "type T = `${string}// eess-exclude probe/a: in a template type`\n// eess-exclude probe/b: after\n",
+    "/probe/a-directive-in-a-template-literal-type.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/b",
+      "reason": "after",
+      "file": "/probe/a-directive-in-a-template-literal-type.ts",
+      "line": 2,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-c9460f24d153",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-after-a-dropped-brace"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "function f() {\n  if (a) {\n    g('x')\n// eess-exclude probe/a: after\n}\nconst s = '// eess-exclude probe/b: in a string'\n",
+    "/probe/a-directive-after-a-dropped-brace.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/a",
+      "reason": "after",
+      "file": "/probe/a-directive-after-a-dropped-brace.ts",
+      "line": 4,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-fcb0105a9232",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-directive-after-deep-parentheses"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const a = (((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((('// eess-exclude probe/a: in a string'))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))\n// eess-exclude probe/b: after\n",
+    "/probe/a-directive-after-deep-parentheses.ts"
+   ],
+   "output": {
+    "exclusions": [
+     {
+      "ruleId": "probe/b",
+      "reason": "after",
+      "file": "/probe/a-directive-after-deep-parentheses.ts",
+      "line": 2,
+      "isBlock": false
+     }
+    ],
+    "warnings": []
+   },
+   "env": {}
+  },
+  {
+   "key": "written-c4acc7147925",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "super-with-type-arguments-then-a-member"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "class A extends B { m() { return super<T>.m() } }\n// eess-exclude probe/a: after\n",
+    "/probe/a.ts"
+   ],
+   "threw": {
+    "$error": "Error",
+    "message": "Debug Failure. Did not expect PropertyAccessExpression to have an Identifier in its trivia",
+    "props": {
+     "name": "Error"
+    }
+   },
+   "env": {}
+  },
+  {
+   "key": "written-be6cb53f0554",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "super-with-type-arguments-then-a-template"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "class A extends B { m() { return super<T>`x` } }\n// eess-exclude probe/a: after\n",
+    "/probe/a.ts"
+   ],
+   "threw": {
+    "$error": "Error",
+    "message": "Debug Failure. Did not expect PropertyAccessExpression to have an Identifier in its trivia",
+    "props": {
+     "name": "Error"
+    }
+   },
+   "env": {}
+  },
+  {
+   "key": "written-2a06d18a6dcd",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "super-with-type-arguments-alone"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "class A extends B { m() { return super<T> } }\n// eess-exclude probe/a: after\n",
+    "/probe/a.ts"
+   ],
+   "threw": {
+    "$error": "Error",
+    "message": "Debug Failure. Did not expect PropertyAccessExpression to have an Identifier in its trivia",
+    "props": {
+     "name": "Error"
+    }
+   },
+   "env": {}
+  },
+  {
+   "key": "written-8125932439f1",
+   "function": "parseExclusionComments",
+   "module": "core/exclusion-comments",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "a-conflict-marker-in-jsx-text-after-text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const x = <div>text\n<<<<<<< HEAD\n</div>\n// eess-exclude probe/a: after\n",
+    "/probe/a.tsx"
+   ],
+   "threw": {
+    "$error": "Error",
+    "message": "Debug Failure. Did not expect VariableDeclarationList to have an Identifier in its trivia",
+    "props": {
+     "name": "Error"
+    }
+   },
+   "env": {}
+  }
+ ]
+}

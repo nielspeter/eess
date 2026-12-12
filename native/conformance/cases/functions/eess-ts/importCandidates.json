@@ -1,0 +1,6376 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "importCandidates",
+ "modules": [
+  "core/import-candidates"
+ ],
+ "cases": [
+  {
+   "key": "00c7b0e4b3b9",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/pattern.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "01beeff23dd0",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 8,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/builders/correspondence-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0268f32edb85",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 7,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/roots.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "02fac35fcc1c",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/docs/scan-markdown.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0303b721c65d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/modules/src/infra/database.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "03cd6d97079b",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 7,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/collect-result.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "03d75928f991",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 18,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/terminal-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "043e8e3d4b7a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/predicates/call.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "06f3974ab21a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/graphql/schema-loader.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0768a4536fef",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 16,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/import-options.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "07e0a18a6fe6",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/smells/object-literal-siblings/lib/shared.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "09ba6cd7dbab",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/global-binding.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0d15757fb809",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/predicates/class.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0f0f49c517b5",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/predicates/type.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1127d303a766",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/rule-declaration.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "12c8e0607c3b",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/graphql/schema-conditions.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "13e682d6d1d9",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 11,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/execute-rule.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "141dcce9dbc4",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/matrix/path-glob-surfaces.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "15686764f5c9",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/catch-analysis.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "168fd8875e01",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/pattern.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "17aa480d4cd7",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/modules/src/shared/utils.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "18e2e1fa3bbe",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 19,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/rules/security.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1945320ab652",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax-off/src/a/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "19ba00a11c03",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/zz-aa-verbatim-on/src/b/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1a2f7cd0ebcc",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/rule-metadata.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1c09f2f1a35b",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/predicates/jsx.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1f2977bb4ef4",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/tools/scan-enforceable-primitives.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1fe1a0b2c040",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/builders/jsx-rule-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "20f5cde077eb",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 6,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/models/cross-layer.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "210b3dc453e2",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/smells/sibling-files.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "215938b4524d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 328,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/node_modules/vitest/index.d.cts",
+    "vitest"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "24420f973d65",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 6,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/smells/fingerprint.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2a935cf2e9ac",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 6,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/import-candidates.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2ccf5f2dca52",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 7,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/rules/hygiene.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "313802f4cffb",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 21,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/violation.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3227111937dc",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/baseline-generator.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "32e64487b5c4",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "36ce5c820412",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/vacuity-diagnosis.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "377ff9d8da8d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "node:child_process"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "38abf95bba70",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/tsconfig/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "38b68d1295b2",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/report.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "390cef89efce",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 17,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/disk-set.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3972839807fe",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/docs/deprecated-symbols.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3aa6a2431527",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 7,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/builders/cross-layer-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3b0453a1f169",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 9,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/rules/errors.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3b17969fd94f",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 261,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "node:path"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3b2d2dadca77",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/helpers/builder-mutation-scan.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3b5cc1d3ed71",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/members.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3bc91394e38e",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/zz-aa-verbatim-on/src/a/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3d4c00509eb5",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/rules/metrics-function.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3e45191208a8",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/heritage.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3fda17bfd9f8",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 9,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/body-analysis.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "40839bd3f95f",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 22,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/diagnose.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "414effb68e1d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/cli/rule-file-findings.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "41978721a11a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 40,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/builders/class-rule-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "41c642f279e2",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/smells/clusters.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "424e5d1e73b9",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/line-index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "42ddaade98d5",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 6,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/cross-layer.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "43ac7a1477d6",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 27,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/predicates/identity.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "46103b621b08",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/presets/layered/src/repositories/user-repo.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4814d8c9b6b2",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 11,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/presets/layered.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4a6c6d7f76c2",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/smells/inconsistent-siblings.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4b71c0cdadc3",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/type-matcher.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4c06687bbab3",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/rules/code-quality.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4c5e0d205f6f",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/reverse-deps/src/internal/helper.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4e1f821574ce",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/modules/src/shared/logger.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4f02bb287c7a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/src/a/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4f56dbc89518",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/presets/layered/src/shared/utils.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "505f865d120c",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 16,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/presets/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "50c0f327b236",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/cli/commands/doctor.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5144e506fdee",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 6,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/element-cache.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "51d5c8fb1b72",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "523016e57430",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/builders/scoped-function-rule-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5295cc969a6f",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/node_modules/jiti/lib/jiti.d.cts",
+    "jiti"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "52992ed9c04d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/cli/watch.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "552e0f28f661",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 8,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/predicates/module.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5537f8dd4298",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/architecture/src/user-repository.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "55652e078829",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 21,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/module-edges.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5a9f1a762075",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/type-level.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5b40c840d03f",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/predicates/function.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5e30a0e17f50",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/shared/logger.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5e459d813871",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 14,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/dependency.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5e54cd584758",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 24,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/builders/slice-rule-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5ec82d933943",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 7,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/reverse-dependency.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5ede2208f3d3",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/builders/within.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6035b898f542",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/orphan-exclusions.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "614447947619",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/jsx.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "61584b120c50",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/matrix/vacuity-classification.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "61be4b2be99b",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/scripts/lib/kernel-surface.d.mts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "61f5360edb75",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 47,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/builders/module-rule-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "63ee6f656b7c",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 13,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/graphql/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "643417091ccd",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/tools/scan-cardinality-assertions.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "65937f30b2e3",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/complexity.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "65f50559db63",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/zz-bb-verbatim-off/src/a/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "67dba6479a66",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/shared/util.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "689ddff16f9e",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 10,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/exclusion-comments.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6936d97a4d7e",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/rules/dependencies.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "69aecaf89be0",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 16,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/cli/load-rules.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "69bb6a6b2c04",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/descendant-cache.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6c3363959b63",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/call.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6c9d148e2d5a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/bare-imports/src/services/helper.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6d536a31d3e3",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "node:module"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "701a4416940f",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/builders/correspondence-findings.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "72008f50e54c",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 6,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/function.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "728804d429cf",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/slices/src/domain/entity.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "73810443403d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 9,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/presets/agent-guardrails.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7415ee94635e",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 13,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/models/arch-call.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "74239b3c62b5",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/baseline-diagnostics.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "78b9fd5bd14d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/cli/config.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7a0eda4203f4",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/src/routes/handler.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7a3b57d32874",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/glob-site.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7b65e179acd9",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 15,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/smells/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7ba78633f70c",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/base-repository.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7d5ba923d3ce",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 9,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/builders/type-rule-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7df6e491bf16",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7e0bd1db1fec",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/dynamic-imports/src/static-only.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7e6a27ad7f4f",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 51,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "node:os"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7e8949e40f20",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 11,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/presets/boundaries.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8210c71df0bb",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/service.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "82c18afcbd6a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/condition.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8474f8a1e01d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/terminal-execution.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "87c8449d78f3",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/terminal-builder.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8a4c7b68da19",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/slice.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8a7a208db62d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "no-such-package-xyz"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8b562be4d503",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8b6d66429d13",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 11,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/body-traversal.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8c610c47f65c",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/slices/src/controllers/order-controller.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8ca6a7a4ab08",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/cli/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8ed2b1f3db5d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/check-all.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8eddfee00be9",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/reverse-deps/src/has-unused-export.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9068d473ff8d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/matrix/enumerate.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "93e0db7259a9",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/metric-violation.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "951c9115787c",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 10,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/body-analysis-function.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9520a9aaa0d6",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/smells/similar-pairs.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9668a0f72419",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 16,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/violation.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "973ebde44b9f",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/service.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "977a4c0cff2b",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/predicates/metrics.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9868aa63b359",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 73,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "998690ef31a3",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 228,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/project.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9997dca99307",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 10,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-forms/src/target.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9a13e4039c78",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 18,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/type-matchers.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9a1a4f9addca",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/presets/boundaries-folder-level/src/features/billing/internal.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9c0563cb2c46",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/cli/resolve-config.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9dad4fc10dff",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/invalidate-on-modify.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9f2174f4c030",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/rules/typescript.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9f275b863884",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/rule-description.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9f596448d3f5",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 18,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/builders/call-rule-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a0f8f409fed7",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/reverse-deps/src/public/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a2fa64371c99",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/graphql/graphql-rule-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a54f20aeef0a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/cli/commands/explain.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a66809ed0b5f",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/tarjan.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a93c277adb27",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    },
+    {
+     "file": "packages/ts/tests/conditions/bare-package-imports.test.ts",
+     "test": "bug 0014 — bare package specifiers > importCandidates > matchedCandidate returns the PRIMARY when both candidates match"
+    }
+   ],
+   "calls": 14,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/node_modules/@types/picomatch/index.d.ts",
+    "picomatch"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ab04277ddd3d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 8,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/models/arch-jsx-element.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ab20ed03dcdb",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/through-wrappers.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "add6cbbeaef7",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 29,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/baseline.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "afadc27e3c20",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/exports.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b1926d5c8cf8",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 7,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "node:url"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b1a590482ec5",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/ts-comment-mask.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b2322d75d32c",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 10,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/path-universe.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b2d9c3e99e03",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 10,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/rule-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b2f8f4845b93",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 11,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/presets/recommended.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b396a1c8d52f",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/workspace/packages/shared/src/utils.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b63bcb1d81ab",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/callback-extractor.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b7f9d4375057",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/slices/src/services/order-service.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b8e778bb700b",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b8eaf1760a57",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/tsconfig/strict-family.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b977e530ecd4",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 12,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/glob-diagnosis.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b9e9c7d65855",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 91,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "node:fs"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bb64521d6a93",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/modules/src/shared/validation.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bd639bba49e9",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/smells/duplicate-bodies.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "be3e7bb972da",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "node:util"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c2cb7fb37261",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/slice-graph.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c356366fb861",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 13,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/presets/shared.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c4154dc7ac5d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/smells/duplicate-report.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c4585b988269",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/graphql/schema-rule-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c4b0ba4dedbf",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 8,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/body-analysis-module.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c67f7b49dfe4",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/rules/naming.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c92d7f5df886",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "node:crypto"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cbada32ebbe5",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/builders/slice-discovery-message.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cbb8f3e539ec",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/edge-coverage.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ccbc6e537020",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/graphql/schema-predicates.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cd3083ed048c",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/correspondence.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cd8db2119d95",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/object-literal-functions.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cd992ba2b35a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 16,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/support/test-rule-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ce524c1922c5",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/vacuity-findings.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ce6afc208d5a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/undecided.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d0ebf68ffe68",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/allowed/ok.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d141bea14bee",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/cli/import-rule-module.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d3206382d2d8",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 10,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/glob-evaluator.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d54105671d54",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/silent-exclusion.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d580c43abdb3",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 7,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/match-identity.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d588fd671cd4",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax/src/b/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d67ae76994f3",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 12,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/combinators.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d7c2a5ac2b85",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/class.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "da1836a8777a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/cli/commands/init.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "db1174ccac7f",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dcb5ad9a6360",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 10,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/models/slice.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e07e7135ffa9",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/graphql/resolver-rule-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e08b54544553",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 47,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/models/arch-function.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e093b46a7bd6",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 42,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/builders/function-rule-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e11df3d19204",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 112,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/internal.d.ts",
+    "@nielspeter/eess/internal"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e1c159f40bb6",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/undecided-door.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e1f67b8634a0",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/check-options.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e20070909a85",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/zz-bb-verbatim-off/src/b/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e34a77faaeaf",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/pair-condition.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e70be0bd70b2",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/smells/smell-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e76509f9ec76",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/presets/layered/src/services/user-service.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eee42bab3165",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/per-root-compiler-options.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eef1103fad35",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ef1249ac5d77",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/cli/commands/baseline.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f0ce9d36640d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 26,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/project-relative.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f1153b149180",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/verbatim-module-syntax-off/src/b/index.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f2cd8cfff816",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 336,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/node_modules/ts-morph/lib/ts-morph.d.ts",
+    "ts-morph"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f386c20d6c1a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 12,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/structural.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f4e36d80f5da",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 73,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/matchers.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f58636e4aa9a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 8,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/presets/data-layer.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f5bd7e3f632a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 8,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/rules/metrics.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f5ddcf6a2b92",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/predicate.d.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f6ad1583cf07",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/rules/architecture.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f7e26116373d",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/smells/variation.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f983c8a2290a",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/conditions/helpers.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "faa4fa4c78c3",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 6,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/core/empty-project-advice.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fbc108754c4c",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/tests/fixtures/presets/data-layer/src/scoped-repository.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fbf2c0959e99",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 14,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/cli/commands/check.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fcb0681d7054",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/tsconfig/tsconfig-builder.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fdce7ba7de23",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 9,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/ts/src/helpers/diff-aware.ts"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fe74c47dc866",
+   "function": "importCandidates",
+   "module": "core/import-candidates",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edges-corpus.test.ts",
+     "test": "item 15 — the import half is unchanged, per edge, over the whole repo > agrees with getImportDeclarations() on line and candidates"
+    }
+   ],
+   "calls": 404,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of ImportDeclaration"
+    }
+   ],
+   "output": [
+    "<EESS>/packages/core/dist/index.d.ts",
+    "@nielspeter/eess"
+   ],
+   "inputNotData": [
+    "instance of ImportDeclaration"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

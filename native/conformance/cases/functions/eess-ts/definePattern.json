@@ -1,0 +1,43 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "definePattern",
+ "modules": [
+  "helpers/pattern"
+ ],
+ "cases": [
+  {
+   "key": "517cbb7a8448",
+   "function": "definePattern",
+   "module": "helpers/pattern",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/pattern.test.ts",
+     "test": "definePattern > creates pattern with name and returnShape"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "my-pattern",
+    {
+     "returnShape": {
+      "id": "number",
+      "name": "string"
+     }
+    }
+   ],
+   "output": {
+    "name": "my-pattern",
+    "returnShape": {
+     "id": "number",
+     "name": "string"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

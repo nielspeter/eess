@@ -18,16 +18,19 @@ Enforcement rows are kernel-scoped — row 1 blocks on the kernel root only, and
 internal.
 
 PR #145 added `@nielspeter/eess-md/internal` — the same pattern, one layer down, cited to the same ADR
-by `packages/md/src/internal.ts:1` and by that PR's changeset. Two consequences follow, both structural
+by `packages/md/src/internal.ts:1` and by that PR's changeset. One consequence follows, structural
 rather than broken:
 
 - `scripts/lib/public-surface.mjs:124` skips `subpath === './internal'` for **every** package, not just
   the kernel. It was written generically under a kernel-only clause. A dialect can now shrink its
   undocumented-export census by moving a symbol behind `/internal`, with no clause authorising the
   population it removes.
-- Importing a **sibling's** `/internal` is new in the family. `packages/crossvalidate/src/md-mermaid.ts`
-  and `mermaid-ts.ts` import siblings at runtime, but only from their public roots; `md-gherkin.ts:11`
-  now crosses into another package's declared-private surface.
+
+At the cutover eess-crossvalidate imports eess-md as types only (md-gherkin.ts and mermaid-tag.ts no
+longer import @nielspeter/eess-md/internal; the judging is eess-crossvalidate-native's). The
+[ADR-011](../../adr/011-the-kernels-public-api-is-explicit.md) scope question stands:
+packages/md/src/internal.ts still ships a second /internal, read by the repo's scripts, and
+scripts/lib/public-surface.mjs (about line 124) still skips ./internal for every package.
 
 ## What shipped with PR #145, and what did not
 
@@ -67,5 +70,5 @@ Deferred: none.
 
 - [0287](./fixed/0287-four-copies-of-one-fence-lexer-across-three-packages.md) — the fix that added the
   second `/internal`.
-- [0328](./0328-a-sibling-peer-floor-is-a-manual-release-step.md) — the other half of the same seam:
+- [0328](./fixed/0328-a-sibling-peer-floor-is-a-manual-release-step.md) — the other half of the same seam:
   the version constraint that makes the new import resolvable.

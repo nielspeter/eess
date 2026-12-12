@@ -32,15 +32,21 @@ report the same line.
 
 ## Root cause
 
-`packages/md/src/conditions/table-rows.ts:42` sets `line: row.table.line` when
-building the violation, and `packages/md/src/conditions/table-rows.ts:40`
+At the native cutover row findings are built in eess-md-native: `adrEnforcement` in
+`crates/eess-md-native/src/adr.rs` (about lines 404-425, `row.table_line`) and
+`haveTableRowsSatisfying` in `src/docs_rule.rs` `table_row_findings` (about line 563);
+`packages/md/src/conditions/table-rows.ts` is a recorded stub. The row's own line is already in the
+native model (`src/tables.rs`); the fix uses it there.
+
+`packages/md/src/conditions/table-rows.ts` line 42 at 8595143 sets `line: row.table.line` when
+building the violation, and `packages/md/src/conditions/table-rows.ts` line 40 at 8595143
 composes the element name from `row.rowIndex + 1` — an ordinal — instead of the
 row's own position.
 
 `MdRow` already carries the right value. It is declared at
-`packages/md/src/model/rows.ts:19` with the docstring _"1-based source line of
+`packages/md/src/model/rows.ts:18` with the docstring _"1-based source line of
 this row — the exact file:line for diagnostics"_, and it is correctly populated
-at `packages/md/src/model/rows.ts:95` from the real mdast row positions
+at `packages/md/src/model/rows.ts` line 95 at 8595143 from the real mdast row positions
 (`MdTable.rowLines`, `packages/md/src/model/document.ts:27`), which exist
 precisely so a diagnostic can be exact.
 

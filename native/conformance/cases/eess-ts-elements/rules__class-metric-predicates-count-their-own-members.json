@@ -1,0 +1,247 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/class-metric-predicates-count-their-own-members.test.ts",
+ "projects": {
+  "b81fc2a68a64dd36": {
+   "tsconfigPath": "/src/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./Handlers.ts"
+    ]
+   },
+   "files": {
+    "/src/Handlers.ts": "export class Handlers {\n  onX = (a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }\n  onY = () => 1\n  onZ = () => 2\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "916164d278622658": {
+   "tsconfigPath": "/src/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./Methods.ts"
+    ]
+   },
+   "files": {
+    "/src/Methods.ts": "export class Methods {\n  onX(a: number) { if (a) { return 1 } if (!a) { return 2 } return 3 }\n  onY() { return 1 }\n  onZ() { return 2 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "856c99c54ef7",
+   "tests": [
+    "bug 0311: the class metric predicates and maxMethods count their own members > KNOWN GAP — haveCyclomaticComplexity does not select a class whose complex member is a function-valued property"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCyclomaticComplexity",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "greaterThan": 2
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/src/Handlers.ts",
+      "start": 0,
+      "end": 134,
+      "line": 1,
+      "name": "Handlers"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b81fc2a68a64dd36",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/src/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "3cefe0a019e8",
+   "tests": [
+    "bug 0311: the class metric predicates and maxMethods count their own members > KNOWN GAP — maxMethods and haveMoreMethodsThan count declared methods only"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMoreMethodsThan",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/src/Handlers.ts",
+      "start": 0,
+      "end": 134,
+      "line": 1,
+      "name": "Handlers"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b81fc2a68a64dd36",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/src/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "c72716e478fd",
+   "tests": [
+    "bug 0311: the class metric predicates and maxMethods count their own members > CONTROL — the same members declared as methods are selected and counted"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveCyclomaticComplexity",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "greaterThan": 2
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/src/Methods.ts",
+      "start": 0,
+      "end": 137,
+      "line": 1,
+      "name": "Methods"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "916164d278622658",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/src/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "4f10d60e04e1",
+   "tests": [
+    "bug 0311: the class metric predicates and maxMethods count their own members > CONTROL — the same members declared as methods are selected and counted"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMoreMethodsThan",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "/src/Methods.ts",
+      "start": 0,
+      "end": 137,
+      "line": 1,
+      "name": "Methods"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "916164d278622658",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/src/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  }
+ ]
+}

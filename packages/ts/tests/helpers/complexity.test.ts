@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { Project } from 'ts-morph'
 import type { FunctionDeclaration, ClassDeclaration } from 'ts-morph'
 import path from 'node:path'
-import { cyclomaticComplexity, linesOfCode, methodCount } from '../../src/helpers/complexity.js'
+import { cyclomaticComplexity, linesOfCode } from '../../src/helpers/complexity.js'
 
 const fixturesDir = path.resolve(import.meta.dirname, '../fixtures/metrics')
 const project = new Project({ tsConfigFilePath: path.join(fixturesDir, 'tsconfig.json') })
@@ -261,17 +261,5 @@ describe('linesOfCode', () => {
       // Non-vacuity: the loop must actually have examined something.
       expect(checked).toBeGreaterThan(0)
     })
-  })
-})
-
-describe('methodCount', () => {
-  it('counts methods on a class', () => {
-    const cls = findClass('LargeService')
-    expect(methodCount(cls)).toBe(12)
-  })
-
-  it('counts methods on a small class', () => {
-    const cls = findClass('SmallService')
-    expect(methodCount(cls)).toBe(2)
   })
 })

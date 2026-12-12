@@ -31,11 +31,16 @@ taskItems(c)
 
 ## Root cause
 
-`taskItems()`'s `collectViolations` (`packages/md/src/builders/task-items.ts:72`) appends its
+At the native cutover taskItems() is judged in eess-md-native
+(`crates/eess-md-native/src/tasks_rule.rs`, about lines 352-383), which counts an unread box beside
+a zero-examined finding and declaredEmpty; `builders/task-items.ts` and `builders/unread.ts` only
+call it. The fix goes there.
+
+`taskItems()`'s `collectViolations` (`packages/md/src/builders/task-items.ts` line 72 at 8595143) appends its
 unread-box findings and counts only the predicate causes in `undecided`, not the boxes themselves,
 so the terminal adds the generic finding and `declaredEmpty`. It is the shape
 [bug 0602](./fixed/0602-an-unread-mention-stands-beside-a-zero-examined-finding.md) fixed in
-`mentions()` by the shared helper `withUnread` (`packages/md/src/builders/unread.ts:69`).
+`mentions()` by the shared helper `withUnread` (`packages/md/src/builders/unread.ts` line 69 at 8595143).
 
 ## Fix
 

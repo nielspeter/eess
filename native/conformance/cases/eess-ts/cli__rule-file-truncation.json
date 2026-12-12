@@ -1,0 +1,1107 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/cli/rule-file-truncation.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "b62b7889fd3c",
+   "tests": [
+    "a self-executing rule file that throws partway > reports the truncation, and names the file it happened in",
+    "a self-executing rule file that throws partway > reports each finding exactly once",
+    "the array-export shape is not truncated, and must not be told it was > evaluates both rules and reports no truncation",
+    "the array-export shape is not truncated, and must not be told it was > is the same two rules, so the contrast is the shape and nothing else"
+   ],
+   "terminals": [
+    "warn",
+    "violations"
+   ],
+   "executions": 4,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/no-such-folder-xyz/**"
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveDefaultExport",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/no-such-folder-xyz/**\" should not have a default export",
+     "ruleId": null,
+     "severity": "error",
+     "element": "**/no-such-folder-xyz/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/no-such-folder-xyz/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"**/no-such-folder-xyz/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "warn": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a self-executing rule file that throws partway > reports the truncation, and names the file it happened in",
+      "a self-executing rule file that throws partway > reports each finding exactly once"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a self-executing rule file that throws partway > reports the truncation, and names the file it happened in": 1,
+      "a self-executing rule file that throws partway > reports each finding exactly once": 1
+     }
+    },
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the array-export shape is not truncated, and must not be told it was > evaluates both rules and reports no truncation",
+      "the array-export shape is not truncated, and must not be told it was > is the same two rules, so the contrast is the shape and nothing else"
+     ],
+     "executions": 2,
+     "byTest": {
+      "the array-export shape is not truncated, and must not be told it was > evaluates both rules and reports no truncation": 1,
+      "the array-export shape is not truncated, and must not be told it was > is the same two rules, so the contrast is the shape and nothing else": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "135f7a2918a0",
+   "tests": [
+    "the array-export shape is not truncated, and must not be told it was > evaluates both rules and reports no truncation",
+    "the array-export shape is not truncated, and must not be told it was > is the same two rules, so the contrast is the shape and nothing else",
+    "a rule file that enforces at module scope, under a CLI-side filter > no longer prints its own findings, so no notice is owed",
+    "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline",
+    "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks for checkAll() at module scope either",
+    "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another",
+    "a rule file that enforces at module scope, under a CLI-side filter > does not warn when the rule file lets the CLI do the reporting"
+   ],
+   "terminals": [
+    "violations",
+    "check"
+   ],
+   "executions": 9,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 27,
+     "kind": "violation",
+     "message": "parseConfig should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ],
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the array-export shape is not truncated, and must not be told it was > evaluates both rules and reports no truncation",
+      "the array-export shape is not truncated, and must not be told it was > is the same two rules, so the contrast is the shape and nothing else",
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer prints its own findings, so no notice is owed",
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks for checkAll() at module scope either",
+      "a rule file that enforces at module scope, under a CLI-side filter > does not warn when the rule file lets the CLI do the reporting"
+     ],
+     "executions": 6,
+     "byTest": {
+      "the array-export shape is not truncated, and must not be told it was > evaluates both rules and reports no truncation": 1,
+      "the array-export shape is not truncated, and must not be told it was > is the same two rules, so the contrast is the shape and nothing else": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer prints its own findings, so no notice is owed": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks for checkAll() at module scope either": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > does not warn when the rule file lets the CLI do the reporting": 2
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer prints its own findings, so no notice is owed",
+      "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline",
+      "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another"
+     ],
+     "executions": 3,
+     "byTest": {
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer prints its own findings, so no notice is owed": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d08951987d7f",
+   "tests": [
+    "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks when a preset enforces at module scope either",
+    "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline",
+    "a rule file that enforces at module scope, under a CLI-side filter > clears once the remedy it names is applied, and the rules then load",
+    "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 10,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks when a preset enforces at module scope either",
+      "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline",
+      "a rule file that enforces at module scope, under a CLI-side filter > clears once the remedy it names is applied, and the rules then load",
+      "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another"
+     ],
+     "executions": 4,
+     "byTest": {
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks when a preset enforces at module scope either": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > clears once the remedy it names is applied, and the rules then load": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2822fe3b78c7",
+   "tests": [
+    "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks when a preset enforces at module scope either",
+    "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline",
+    "a rule file that enforces at module scope, under a CLI-side filter > clears once the remedy it names is applied, and the rules then load",
+    "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 10,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks when a preset enforces at module scope either",
+      "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline",
+      "a rule file that enforces at module scope, under a CLI-side filter > clears once the remedy it names is applied, and the rules then load",
+      "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another"
+     ],
+     "executions": 4,
+     "byTest": {
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks when a preset enforces at module scope either": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > clears once the remedy it names is applied, and the rules then load": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "17abe3fbffb0",
+   "tests": [
+    "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks when a preset enforces at module scope either",
+    "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline",
+    "a rule file that enforces at module scope, under a CLI-side filter > clears once the remedy it names is applied, and the rules then load",
+    "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 10,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks when a preset enforces at module scope either",
+      "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline",
+      "a rule file that enforces at module scope, under a CLI-side filter > clears once the remedy it names is applied, and the rules then load",
+      "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another"
+     ],
+     "executions": 4,
+     "byTest": {
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks when a preset enforces at module scope either": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > clears once the remedy it names is applied, and the rules then load": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c59062f4e536",
+   "tests": [
+    "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks when a preset enforces at module scope either",
+    "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline",
+    "a rule file that enforces at module scope, under a CLI-side filter > clears once the remedy it names is applied, and the rules then load",
+    "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 4,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "Controller",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "Controller has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "Injectable",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "Injectable has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "UserRepository.log",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 25,
+     "kind": "violation",
+     "message": "UserRepository.log has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "PlainClass.doSomething",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "PlainClass.doSomething has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "MixedVisibility.loadInternal",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 183,
+     "kind": "violation",
+     "message": "MixedVisibility.loadInternal has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "returnsVoid",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 33,
+     "kind": "violation",
+     "message": "returnsVoid has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 50,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks when a preset enforces at module scope either",
+      "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline",
+      "a rule file that enforces at module scope, under a CLI-side filter > clears once the remedy it names is applied, and the rules then load",
+      "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another"
+     ],
+     "executions": 4,
+     "byTest": {
+      "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks when a preset enforces at module scope either": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > clears once the remedy it names is applied, and the rules then load": 1,
+      "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "a self-executing rule file that throws partway > reports the truncation, and names the file it happened in": [
+   "fn ts:cli/commands/check.ts#runCheck"
+  ],
+  "a self-executing rule file that throws partway > reports each finding exactly once": [
+   "fn ts:cli/commands/check.ts#runCheck"
+  ],
+  "the array-export shape is not truncated, and must not be told it was > evaluates both rules and reports no truncation": [
+   "fn ts:cli/commands/check.ts#runCheck"
+  ],
+  "the array-export shape is not truncated, and must not be told it was > is the same two rules, so the contrast is the shape and nothing else": [
+   "fn ts:cli/commands/check.ts#runCheck"
+  ],
+  "a rule file that enforces at module scope, under a CLI-side filter > no longer prints its own findings, so no notice is owed": [
+   "fn ts:cli/commands/baseline.ts#runBaseline",
+   "fn ts:cli/commands/check.ts#runCheck"
+  ],
+  "a rule file that enforces at module scope, under a CLI-side filter > fires for --changed too, not only --baseline": [
+   "fn ts:cli/commands/check.ts#runCheck"
+  ],
+  "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks for checkAll() at module scope either": [
+   "fn ts:cli/commands/check.ts#runCheck"
+  ],
+  "a rule file that enforces at module scope, under a CLI-side filter > fires when a file both silences one terminal and leaks through another": [
+   "fn ts:cli/commands/check.ts#runCheck"
+  ],
+  "a rule file that enforces at module scope, under a CLI-side filter > does not warn when the rule file lets the CLI do the reporting": [
+   "fn ts:cli/commands/baseline.ts#runBaseline",
+   "fn ts:cli/commands/check.ts#runCheck"
+  ],
+  "a rule file that enforces at module scope, under a CLI-side filter > no longer leaks when a preset enforces at module scope either": [
+   "fn ts:cli/commands/check.ts#runCheck"
+  ],
+  "a rule file that enforces at module scope, under a CLI-side filter > clears once the remedy it names is applied, and the rules then load": [
+   "fn ts:cli/commands/check.ts#runCheck"
+  ]
+ }
+}

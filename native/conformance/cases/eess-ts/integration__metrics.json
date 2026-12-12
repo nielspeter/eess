@@ -1,0 +1,4291 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/metrics.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "5da6cfce8740",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxCyclomaticComplexity passes with high threshold"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           100
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 6,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxCyclomaticComplexity passes with high threshold"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxCyclomaticComplexity passes with high threshold": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c441073cdc6c",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxCyclomaticComplexity fails with low threshold",
+    "metrics — full fluent chain (how users write rules) > .warn() does not throw > warn mode logs but does not fail"
+   ],
+   "terminals": [
+    "check",
+    "warn"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ComplexService.complex",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "ComplexService.complex has cyclomatic complexity 6 (max: 1) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ConfigService.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "ConfigService.constructor has cyclomatic complexity 5 (max: 1) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'",
+     "measured": 5,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ConfigService.value",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "line": 21,
+     "kind": "violation",
+     "message": "ConfigService.value has cyclomatic complexity 3 (max: 1) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }",
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts::ComplexService.complex::complexity",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts::ConfigService.constructor::complexity",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts::ConfigService.value::complexity"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ComplexService.complex has cyclomatic complexity 6 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/complex-class.ts:11 — ComplexService.complex\n\n     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {\n\nArchitecture Violation [2 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ConfigService.constructor has cyclomatic complexity 5 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/constructor-getter.ts:7 — ConfigService.constructor\n\n     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'\n\nArchitecture Violation [3 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ConfigService.value has cyclomatic complexity 3 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/constructor-getter.ts:21 — ConfigService.value\n\n    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ComplexService.complex has cyclomatic complexity 6 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/complex-class.ts:11 — ComplexService.complex\n\n     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {\n\nArchitecture Violation [2 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ConfigService.constructor has cyclomatic complexity 5 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/constructor-getter.ts:7 — ConfigService.constructor\n\n     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'\n\nArchitecture Violation [3 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ConfigService.value has cyclomatic complexity 3 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/constructor-getter.ts:21 — ConfigService.value\n\n    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }\n"
+     ],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxCyclomaticComplexity fails with low threshold"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxCyclomaticComplexity fails with low threshold": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ComplexService.complex has cyclomatic complexity 6 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/complex-class.ts:11 — ComplexService.complex\n\n     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {\n\nArchitecture Violation [2 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ConfigService.constructor has cyclomatic complexity 5 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/constructor-getter.ts:7 — ConfigService.constructor\n\n     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'\n\nArchitecture Violation [3 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ConfigService.value has cyclomatic complexity 3 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/constructor-getter.ts:21 — ConfigService.value\n\n    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ComplexService.complex has cyclomatic complexity 6 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/complex-class.ts:11 — ComplexService.complex\n\n     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {\n\nArchitecture Violation [2 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ConfigService.constructor has cyclomatic complexity 5 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/constructor-getter.ts:7 — ConfigService.constructor\n\n     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'\n\nArchitecture Violation [3 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ConfigService.value has cyclomatic complexity 3 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/constructor-getter.ts:21 — ConfigService.value\n\n    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }\n"
+     ],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > .warn() does not throw > warn mode logs but does not fail"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > .warn() does not throw > warn mode logs but does not fail": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "de93c1d00694",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxCyclomaticComplexity scoped to specific classes"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Simple",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxCyclomaticComplexity scoped to specific classes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxCyclomaticComplexity scoped to specific classes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "54dd12e31c3f",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxClassLines passes with high threshold"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxClassLines",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           1000
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 6,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxClassLines passes with high threshold"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxClassLines passes with high threshold": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fa9df7083c4b",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxClassLines fails with low threshold"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxClassLines",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           2
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ComplexService",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "ComplexService has 16 code lines (max: 2) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // Class with methods of varying complexity.\n    2 | // Expected complexity values documented inline.\n    3 | \n  > 4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n    6 |   simple(): string {\n    7 |     return 'hello'",
+     "measured": 16,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SimpleService",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "line": 24,
+     "kind": "violation",
+     "message": "SimpleService has 8 code lines (max: 2) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    21 |   }\n    22 | }\n    23 | \n  > 24 | export class SimpleService {\n    25 |   // Complexity: 1\n    26 |   greet(name: string): string {\n    27 |     return `Hello, ${name}`",
+     "measured": 8,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ConfigService",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ConfigService has 23 code lines (max: 2) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // Class with complex constructor and getter (tests member coverage)\n    2 | \n  > 3 | export class ConfigService {\n    4 |   private readonly _value: string\n    5 | \n    6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)",
+     "measured": 23,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "LargeService has 38 code lines (max: 2) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // Class with many methods (for maxMethods tests)\n    2 | // and many lines (for maxClassLines tests)\n    3 | \n  > 4 | export class LargeService {\n    5 |   method1(): void {\n    6 |     return\n    7 |   }",
+     "measured": 38,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SmallService",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 43,
+     "kind": "violation",
+     "message": "SmallService has 8 code lines (max: 2) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    40 |   }\n    41 | }\n    42 | \n  > 43 | export class SmallService {\n    44 |   doA(): void {\n    45 |     return\n    46 |   }",
+     "measured": 8,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ParamHeavy",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ParamHeavy has 25 code lines (max: 2) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // Class with methods that have many parameters.\n    2 | \n  > 3 | export class ParamHeavy {\n    4 |   // 8 parameters — should violate maxParameters(4)\n    5 |   create(\n    6 |     name: string,",
+     "measured": 25,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts::ComplexService::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts::SimpleService::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts::ConfigService::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::SmallService::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts::ParamHeavy::lines"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 6]\n\n  Rule: should have no more than 2 code lines\n\n  ComplexService has 16 code lines (max: 2) — consider splitting into focused classes\n  tests/fixtures/metrics/src/complex-class.ts:4 — ComplexService\n\n    1 | // Class with methods of varying complexity.\n    2 | // Expected complexity values documented inline.\n    3 | \n  > 4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n    6 |   simple(): string {\n    7 |     return 'hello'\n\nArchitecture Violation [2 of 6]\n\n  Rule: should have no more than 2 code lines\n\n  SimpleService has 8 code lines (max: 2) — consider splitting into focused classes\n  tests/fixtures/metrics/src/complex-class.ts:24 — SimpleService\n\n    21 |   }\n    22 | }\n    23 | \n  > 24 | export class SimpleService {\n    25 |   // Complexity: 1\n    26 |   greet(name: string): string {\n    27 |     return `Hello, ${name}`\n\nArchitecture Violation [3 of 6]\n\n  Rule: should have no more than 2 code lines\n\n  ConfigService has 23 code lines (max: 2) — consider splitting into focused classes\n  tests/fixtures/metrics/src/constructor-getter.ts:3 — ConfigService\n\n    1 | // Class with complex constructor and getter (tests member coverage)\n    2 | \n  > 3 | export class ConfigService {\n    4 |   private readonly _value: string\n    5 | \n    6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n\nArchitecture Violation [4 of 6]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService has 38 code lines (max: 2) — consider splitting into focused classes\n  tests/fixtures/metrics/src/large-class.ts:4 — LargeService\n\n    1 | // Class with many methods (for maxMethods tests)\n    2 | // and many lines (for maxClassLines tests)\n    3 | \n  > 4 | export class LargeService {\n    5 |   method1(): void {\n    6 |     return\n    7 |   }\n\nArchitecture Violation [5 of 6]\n\n  Rule: should have no more than 2 code lines\n\n  SmallService has 8 code lines (max: 2) — consider splitting into focused classes\n  tests/fixtures/metrics/src/large-class.ts:43 — SmallService\n\n    40 |   }\n    41 | }\n    42 | \n  > 43 | export class SmallService {\n    44 |   doA(): void {\n    45 |     return\n    46 |   }\n\nArchitecture Violation [6 of 6]\n\n  Rule: should have no more than 2 code lines\n\n  ParamHeavy has 25 code lines (max: 2) — consider splitting into focused classes\n  tests/fixtures/metrics/src/many-params.ts:3 — ParamHeavy\n\n    1 | // Class with methods that have many parameters.\n    2 | \n  > 3 | export class ParamHeavy {\n    4 |   // 8 parameters — should violate maxParameters(4)\n    5 |   create(\n    6 |     name: string,\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 6]\n\n  Rule: should have no more than 2 code lines\n\n  ComplexService has 16 code lines (max: 2) — consider splitting into focused classes\n  tests/fixtures/metrics/src/complex-class.ts:4 — ComplexService\n\n    1 | // Class with methods of varying complexity.\n    2 | // Expected complexity values documented inline.\n    3 | \n  > 4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n    6 |   simple(): string {\n    7 |     return 'hello'\n\nArchitecture Violation [2 of 6]\n\n  Rule: should have no more than 2 code lines\n\n  SimpleService has 8 code lines (max: 2) — consider splitting into focused classes\n  tests/fixtures/metrics/src/complex-class.ts:24 — SimpleService\n\n    21 |   }\n    22 | }\n    23 | \n  > 24 | export class SimpleService {\n    25 |   // Complexity: 1\n    26 |   greet(name: string): string {\n    27 |     return `Hello, ${name}`\n\nArchitecture Violation [3 of 6]\n\n  Rule: should have no more than 2 code lines\n\n  ConfigService has 23 code lines (max: 2) — consider splitting into focused classes\n  tests/fixtures/metrics/src/constructor-getter.ts:3 — ConfigService\n\n    1 | // Class with complex constructor and getter (tests member coverage)\n    2 | \n  > 3 | export class ConfigService {\n    4 |   private readonly _value: string\n    5 | \n    6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n\nArchitecture Violation [4 of 6]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService has 38 code lines (max: 2) — consider splitting into focused classes\n  tests/fixtures/metrics/src/large-class.ts:4 — LargeService\n\n    1 | // Class with many methods (for maxMethods tests)\n    2 | // and many lines (for maxClassLines tests)\n    3 | \n  > 4 | export class LargeService {\n    5 |   method1(): void {\n    6 |     return\n    7 |   }\n\nArchitecture Violation [5 of 6]\n\n  Rule: should have no more than 2 code lines\n\n  SmallService has 8 code lines (max: 2) — consider splitting into focused classes\n  tests/fixtures/metrics/src/large-class.ts:43 — SmallService\n\n    40 |   }\n    41 | }\n    42 | \n  > 43 | export class SmallService {\n    44 |   doA(): void {\n    45 |     return\n    46 |   }\n\nArchitecture Violation [6 of 6]\n\n  Rule: should have no more than 2 code lines\n\n  ParamHeavy has 25 code lines (max: 2) — consider splitting into focused classes\n  tests/fixtures/metrics/src/many-params.ts:3 — ParamHeavy\n\n    1 | // Class with methods that have many parameters.\n    2 | \n  > 3 | export class ParamHeavy {\n    4 |   // 8 parameters — should violate maxParameters(4)\n    5 |   create(\n    6 |     name: string,\n"
+     ],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxClassLines fails with low threshold"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxClassLines fails with low threshold": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f4772082f134",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxMethodLines passes with high threshold"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethodLines",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           500
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 6,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxMethodLines passes with high threshold"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxMethodLines passes with high threshold": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3cfd4070b31b",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxMethods passes with high threshold"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           100
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 6,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxMethods passes with high threshold"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxMethods passes with high threshold": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8a299d35399f",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxMethods fails for LargeService"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Large",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethods",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /Large/ should have no more than 5 methods",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "LargeService has 12 methods (max: 5) — consider splitting into focused classes",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // Class with many methods (for maxMethods tests)\n    2 | // and many lines (for maxClassLines tests)\n    3 | \n  > 4 | export class LargeService {\n    5 |   method1(): void {\n    6 |     return\n    7 |   }",
+     "measured": 12,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService::methods"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /Large/ should have no more than 5 methods\n\n  LargeService has 12 methods (max: 5) — consider splitting into focused classes\n  tests/fixtures/metrics/src/large-class.ts:4 — LargeService\n\n    1 | // Class with many methods (for maxMethods tests)\n    2 | // and many lines (for maxClassLines tests)\n    3 | \n  > 4 | export class LargeService {\n    5 |   method1(): void {\n    6 |     return\n    7 |   }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /Large/ should have no more than 5 methods\n\n  LargeService has 12 methods (max: 5) — consider splitting into focused classes\n  tests/fixtures/metrics/src/large-class.ts:4 — LargeService\n\n    1 | // Class with many methods (for maxMethods tests)\n    2 | // and many lines (for maxClassLines tests)\n    3 | \n  > 4 | export class LargeService {\n    5 |   method1(): void {\n    6 |     return\n    7 |   }\n"
+     ],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxMethods fails for LargeService"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxMethods fails for LargeService": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f4b63070c366",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxParameters passes with high threshold"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxParameters",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           20
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 6,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxParameters passes with high threshold"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxParameters passes with high threshold": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9936f8997ddd",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxParameters fails with low threshold on ParamHeavy"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "ParamHeavy",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxParameters",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           4
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /ParamHeavy/ should have no method with more than 4 parameters",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ParamHeavy.create",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "ParamHeavy.create has 8 parameters (max: 4) — use an options object",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | export class ParamHeavy {\n    4 |   // 8 parameters — should violate maxParameters(4)\n  > 5 |   create(\n    6 |     name: string,\n    7 |     email: string,\n    8 |     age: number,",
+     "measured": 8,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /ParamHeavy/ should have no method with more than 4 parameters",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ParamHeavy.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+     "line": 24,
+     "kind": "violation",
+     "message": "ParamHeavy.constructor has 6 parameters (max: 4) — use an options object",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    21 |   }\n    22 | \n    23 |   // Constructor with 6 parameters — should violate maxParameters(4)\n  > 24 |   constructor(\n    25 |     public readonly id: string,\n    26 |     public readonly name: string,\n    27 |     public readonly email: string,",
+     "measured": 6,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts::ParamHeavy.create::parameters",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts::ParamHeavy.constructor::parameters"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that have name matching /ParamHeavy/ should have no method with more than 4 parameters\n\n  ParamHeavy.create has 8 parameters (max: 4) — use an options object\n  tests/fixtures/metrics/src/many-params.ts:5 — ParamHeavy.create\n\n    2 | \n    3 | export class ParamHeavy {\n    4 |   // 8 parameters — should violate maxParameters(4)\n  > 5 |   create(\n    6 |     name: string,\n    7 |     email: string,\n    8 |     age: number,\n\nArchitecture Violation [2 of 2]\n\n  Rule: that have name matching /ParamHeavy/ should have no method with more than 4 parameters\n\n  ParamHeavy.constructor has 6 parameters (max: 4) — use an options object\n  tests/fixtures/metrics/src/many-params.ts:24 — ParamHeavy.constructor\n\n    21 |   }\n    22 | \n    23 |   // Constructor with 6 parameters — should violate maxParameters(4)\n  > 24 |   constructor(\n    25 |     public readonly id: string,\n    26 |     public readonly name: string,\n    27 |     public readonly email: string,\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that have name matching /ParamHeavy/ should have no method with more than 4 parameters\n\n  ParamHeavy.create has 8 parameters (max: 4) — use an options object\n  tests/fixtures/metrics/src/many-params.ts:5 — ParamHeavy.create\n\n    2 | \n    3 | export class ParamHeavy {\n    4 |   // 8 parameters — should violate maxParameters(4)\n  > 5 |   create(\n    6 |     name: string,\n    7 |     email: string,\n    8 |     age: number,\n\nArchitecture Violation [2 of 2]\n\n  Rule: that have name matching /ParamHeavy/ should have no method with more than 4 parameters\n\n  ParamHeavy.constructor has 6 parameters (max: 4) — use an options object\n  tests/fixtures/metrics/src/many-params.ts:24 — ParamHeavy.constructor\n\n    21 |   }\n    22 | \n    23 |   // Constructor with 6 parameters — should violate maxParameters(4)\n  > 24 |   constructor(\n    25 |     public readonly id: string,\n    26 |     public readonly name: string,\n    27 |     public readonly email: string,\n"
+     ],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxParameters fails with low threshold on ParamHeavy"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > class-level conditions via .should().satisfy() > maxParameters fails with low threshold on ParamHeavy": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bc9a761f114b",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > class-level predicates via .that().satisfy() > haveCyclomaticComplexity filters then asserts"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "greaterThan": 100
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > class-level predicates via .that().satisfy() > haveCyclomaticComplexity filters then asserts"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > class-level predicates via .that().satisfy() > haveCyclomaticComplexity filters then asserts": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b4f2cecbdcf3",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > class-level predicates via .that().satisfy() > haveCyclomaticComplexity catches complex classes"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "greaterThan": 3
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have a method with cyclomatic complexity > 3 should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ComplexService",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "ComplexService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // Class with methods of varying complexity.\n    2 | // Expected complexity values documented inline.\n    3 | \n  > 4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n    6 |   simple(): string {\n    7 |     return 'hello'",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have a method with cyclomatic complexity > 3 should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ConfigService",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ConfigService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // Class with complex constructor and getter (tests member coverage)\n    2 | \n  > 3 | export class ConfigService {\n    4 |   private readonly _value: string\n    5 | \n    6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that have a method with cyclomatic complexity > 3 should not exist\n\n  ComplexService should not exist\n  tests/fixtures/metrics/src/complex-class.ts:4 — ComplexService\n\n    1 | // Class with methods of varying complexity.\n    2 | // Expected complexity values documented inline.\n    3 | \n  > 4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n    6 |   simple(): string {\n    7 |     return 'hello'\n\nArchitecture Violation [2 of 2]\n\n  Rule: that have a method with cyclomatic complexity > 3 should not exist\n\n  ConfigService should not exist\n  tests/fixtures/metrics/src/constructor-getter.ts:3 — ConfigService\n\n    1 | // Class with complex constructor and getter (tests member coverage)\n    2 | \n  > 3 | export class ConfigService {\n    4 |   private readonly _value: string\n    5 | \n    6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that have a method with cyclomatic complexity > 3 should not exist\n\n  ComplexService should not exist\n  tests/fixtures/metrics/src/complex-class.ts:4 — ComplexService\n\n    1 | // Class with methods of varying complexity.\n    2 | // Expected complexity values documented inline.\n    3 | \n  > 4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n    6 |   simple(): string {\n    7 |     return 'hello'\n\nArchitecture Violation [2 of 2]\n\n  Rule: that have a method with cyclomatic complexity > 3 should not exist\n\n  ConfigService should not exist\n  tests/fixtures/metrics/src/constructor-getter.ts:3 — ConfigService\n\n    1 | // Class with complex constructor and getter (tests member coverage)\n    2 | \n  > 3 | export class ConfigService {\n    4 |   private readonly _value: string\n    5 | \n    6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n"
+     ],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > class-level predicates via .that().satisfy() > haveCyclomaticComplexity catches complex classes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > class-level predicates via .that().satisfy() > haveCyclomaticComplexity catches complex classes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0ddf106e86d7",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > class-level predicates via .that().satisfy() > haveMoreMethodsThan combined with condition"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMoreMethodsThan",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           10
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have more than 10 methods should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "LargeService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // Class with many methods (for maxMethods tests)\n    2 | // and many lines (for maxClassLines tests)\n    3 | \n  > 4 | export class LargeService {\n    5 |   method1(): void {\n    6 |     return\n    7 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have more than 10 methods should not exist\n\n  LargeService should not exist\n  tests/fixtures/metrics/src/large-class.ts:4 — LargeService\n\n    1 | // Class with many methods (for maxMethods tests)\n    2 | // and many lines (for maxClassLines tests)\n    3 | \n  > 4 | export class LargeService {\n    5 |   method1(): void {\n    6 |     return\n    7 |   }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have more than 10 methods should not exist\n\n  LargeService should not exist\n  tests/fixtures/metrics/src/large-class.ts:4 — LargeService\n\n    1 | // Class with many methods (for maxMethods tests)\n    2 | // and many lines (for maxClassLines tests)\n    3 | \n  > 4 | export class LargeService {\n    5 |   method1(): void {\n    6 |     return\n    7 |   }\n"
+     ],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > class-level predicates via .that().satisfy() > haveMoreMethodsThan combined with condition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > class-level predicates via .that().satisfy() > haveMoreMethodsThan combined with condition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fd9f4bf76773",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionComplexity passes with high threshold"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           100
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 35,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionComplexity passes with high threshold"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionComplexity passes with high threshold": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e0a9d1350be8",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionComplexity fails with low threshold"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ComplexService.complex",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "ComplexService.complex has cyclomatic complexity 6 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "processItems",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "processItems has cyclomatic complexity 7 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // Standalone functions and arrow functions with varying complexity.\n    2 | \n    3 | // Complexity: 5 (if + for + if + || + ??)\n  > 4 | export function processItems(items: string[], defaultVal: string | null): string[] {\n    5 |   const result: string[] = []\n    6 |   if (items.length > 0) {\n    7 |     for (const item of items) {",
+     "measured": 7,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "validate",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+     "line": 23,
+     "kind": "violation",
+     "message": "validate has cyclomatic complexity 4 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    20 | }\n    21 | \n    22 | // Arrow function — Complexity: 3 (if + && + ternary)\n  > 23 | export const validate = (value: string, strict: boolean): boolean => {\n    24 |   if (value.length > 0 && strict) {\n    25 |     return value.length > 3 ? true : false\n    26 |   }",
+     "measured": 4,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ConfigService.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "ConfigService.constructor has cyclomatic complexity 5 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'",
+     "measured": 5,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have cyclomatic complexity <= 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ConfigService.get value",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "line": 21,
+     "kind": "violation",
+     "message": "ConfigService.get value has cyclomatic complexity 3 (max: 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }",
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 35,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts::ComplexService.complex::complexity",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts::processItems::complexity",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts::validate::complexity",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts::ConfigService.constructor::complexity",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts::ConfigService.get value::complexity"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 5]\n\n  Rule: should have cyclomatic complexity <= 1\n\n  ComplexService.complex has cyclomatic complexity 6 (max: 1)\n  tests/fixtures/metrics/src/complex-class.ts:11 — ComplexService.complex\n\n     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {\n\nArchitecture Violation [2 of 5]\n\n  Rule: should have cyclomatic complexity <= 1\n\n  processItems has cyclomatic complexity 7 (max: 1)\n  tests/fixtures/metrics/src/complex-function.ts:4 — processItems\n\n    1 | // Standalone functions and arrow functions with varying complexity.\n    2 | \n    3 | // Complexity: 5 (if + for + if + || + ??)\n  > 4 | export function processItems(items: string[], defaultVal: string | null): string[] {\n    5 |   const result: string[] = []\n    6 |   if (items.length > 0) {\n    7 |     for (const item of items) {\n\nArchitecture Violation [3 of 5]\n\n  Rule: should have cyclomatic complexity <= 1\n\n  validate has cyclomatic complexity 4 (max: 1)\n  tests/fixtures/metrics/src/complex-function.ts:23 — validate\n\n    20 | }\n    21 | \n    22 | // Arrow function — Complexity: 3 (if + && + ternary)\n  > 23 | export const validate = (value: string, strict: boolean): boolean => {\n    24 |   if (value.length > 0 && strict) {\n    25 |     return value.length > 3 ? true : false\n    26 |   }\n\nArchitecture Violation [4 of 5]\n\n  Rule: should have cyclomatic complexity <= 1\n\n  ConfigService.constructor has cyclomatic complexity 5 (max: 1)\n  tests/fixtures/metrics/src/constructor-getter.ts:7 — ConfigService.constructor\n\n     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'\n\nArchitecture Violation [5 of 5]\n\n  Rule: should have cyclomatic complexity <= 1\n\n  ConfigService.get value has cyclomatic complexity 3 (max: 1)\n  tests/fixtures/metrics/src/constructor-getter.ts:21 — ConfigService.get value\n\n    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 5]\n\n  Rule: should have cyclomatic complexity <= 1\n\n  ComplexService.complex has cyclomatic complexity 6 (max: 1)\n  tests/fixtures/metrics/src/complex-class.ts:11 — ComplexService.complex\n\n     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {\n\nArchitecture Violation [2 of 5]\n\n  Rule: should have cyclomatic complexity <= 1\n\n  processItems has cyclomatic complexity 7 (max: 1)\n  tests/fixtures/metrics/src/complex-function.ts:4 — processItems\n\n    1 | // Standalone functions and arrow functions with varying complexity.\n    2 | \n    3 | // Complexity: 5 (if + for + if + || + ??)\n  > 4 | export function processItems(items: string[], defaultVal: string | null): string[] {\n    5 |   const result: string[] = []\n    6 |   if (items.length > 0) {\n    7 |     for (const item of items) {\n\nArchitecture Violation [3 of 5]\n\n  Rule: should have cyclomatic complexity <= 1\n\n  validate has cyclomatic complexity 4 (max: 1)\n  tests/fixtures/metrics/src/complex-function.ts:23 — validate\n\n    20 | }\n    21 | \n    22 | // Arrow function — Complexity: 3 (if + && + ternary)\n  > 23 | export const validate = (value: string, strict: boolean): boolean => {\n    24 |   if (value.length > 0 && strict) {\n    25 |     return value.length > 3 ? true : false\n    26 |   }\n\nArchitecture Violation [4 of 5]\n\n  Rule: should have cyclomatic complexity <= 1\n\n  ConfigService.constructor has cyclomatic complexity 5 (max: 1)\n  tests/fixtures/metrics/src/constructor-getter.ts:7 — ConfigService.constructor\n\n     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'\n\nArchitecture Violation [5 of 5]\n\n  Rule: should have cyclomatic complexity <= 1\n\n  ConfigService.get value has cyclomatic complexity 3 (max: 1)\n  tests/fixtures/metrics/src/constructor-getter.ts:21 — ConfigService.get value\n\n    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }\n"
+     ],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionComplexity fails with low threshold"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionComplexity fails with low threshold": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "65bb23b2ae97",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionComplexity scoped to specific folder"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/metrics/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           100
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 35,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionComplexity scoped to specific folder"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionComplexity scoped to specific folder": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f527f71a09b6",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionLines passes with high threshold"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionLines",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           500
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 35,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionLines passes with high threshold"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionLines passes with high threshold": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "484d629c0499",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionLines fails with low threshold"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionLines",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           2
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ComplexService.simple",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "ComplexService.simple has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | \n    4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n  > 6 |   simple(): string {\n    7 |     return 'hello'\n    8 |   }\n    9 | ",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ComplexService.complex",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "ComplexService.complex has 11 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {",
+     "measured": 11,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SimpleService.greet",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "line": 26,
+     "kind": "violation",
+     "message": "SimpleService.greet has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    23 | \n    24 | export class SimpleService {\n    25 |   // Complexity: 1\n  > 26 |   greet(name: string): string {\n    27 |     return `Hello, ${name}`\n    28 |   }\n    29 | ",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SimpleService.add",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "line": 31,
+     "kind": "violation",
+     "message": "SimpleService.add has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    28 |   }\n    29 | \n    30 |   // Complexity: 1\n  > 31 |   add(a: number, b: number): number {\n    32 |     return a + b\n    33 |   }\n    34 | }",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "processItems",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "processItems has 12 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // Standalone functions and arrow functions with varying complexity.\n    2 | \n    3 | // Complexity: 5 (if + for + if + || + ??)\n  > 4 | export function processItems(items: string[], defaultVal: string | null): string[] {\n    5 |   const result: string[] = []\n    6 |   if (items.length > 0) {\n    7 |     for (const item of items) {",
+     "measured": 12,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "identity",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+     "line": 18,
+     "kind": "violation",
+     "message": "identity has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    15 | }\n    16 | \n    17 | // Complexity: 1 (no decision points)\n  > 18 | export function identity(x: number): number {\n    19 |   return x\n    20 | }\n    21 | ",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "createRecord",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+     "line": 31,
+     "kind": "violation",
+     "message": "createRecord has 10 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    28 | }\n    29 | \n    30 | // Many parameters — 6 params\n  > 31 | export function createRecord(\n    32 |   name: string,\n    33 |   email: string,\n    34 |   age: number,",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "validate",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+     "line": 23,
+     "kind": "violation",
+     "message": "validate has 6 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    20 | }\n    21 | \n    22 | // Arrow function — Complexity: 3 (if + && + ternary)\n  > 23 | export const validate = (value: string, strict: boolean): boolean => {\n    24 |   if (value.length > 0 && strict) {\n    25 |     return value.length > 3 ? true : false\n    26 |   }",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ConfigService.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "ConfigService.constructor has 12 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'",
+     "measured": 12,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ConfigService.get value",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "line": 21,
+     "kind": "violation",
+     "message": "ConfigService.get value has 6 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService.method1",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "LargeService.method1 has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | // and many lines (for maxClassLines tests)\n    3 | \n    4 | export class LargeService {\n  > 5 |   method1(): void {\n    6 |     return\n    7 |   }\n    8 |   method2(): void {",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService.method2",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "LargeService.method2 has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 |   method1(): void {\n     6 |     return\n     7 |   }\n  >  8 |   method2(): void {\n     9 |     return\n    10 |   }\n    11 |   method3(): void {",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService.method3",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "LargeService.method3 has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     8 |   method2(): void {\n     9 |     return\n    10 |   }\n  > 11 |   method3(): void {\n    12 |     return\n    13 |   }\n    14 |   method4(): void {",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService.method4",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 14,
+     "kind": "violation",
+     "message": "LargeService.method4 has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    11 |   method3(): void {\n    12 |     return\n    13 |   }\n  > 14 |   method4(): void {\n    15 |     return\n    16 |   }\n    17 |   method5(): void {",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService.method5",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 17,
+     "kind": "violation",
+     "message": "LargeService.method5 has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    14 |   method4(): void {\n    15 |     return\n    16 |   }\n  > 17 |   method5(): void {\n    18 |     return\n    19 |   }\n    20 |   method6(): void {",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService.method6",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 20,
+     "kind": "violation",
+     "message": "LargeService.method6 has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    17 |   method5(): void {\n    18 |     return\n    19 |   }\n  > 20 |   method6(): void {\n    21 |     return\n    22 |   }\n    23 |   method7(): void {",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService.method7",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 23,
+     "kind": "violation",
+     "message": "LargeService.method7 has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    20 |   method6(): void {\n    21 |     return\n    22 |   }\n  > 23 |   method7(): void {\n    24 |     return\n    25 |   }\n    26 |   method8(): void {",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService.method8",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 26,
+     "kind": "violation",
+     "message": "LargeService.method8 has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    23 |   method7(): void {\n    24 |     return\n    25 |   }\n  > 26 |   method8(): void {\n    27 |     return\n    28 |   }\n    29 |   method9(): void {",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService.method9",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "LargeService.method9 has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    26 |   method8(): void {\n    27 |     return\n    28 |   }\n  > 29 |   method9(): void {\n    30 |     return\n    31 |   }\n    32 |   method10(): void {",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService.method10",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 32,
+     "kind": "violation",
+     "message": "LargeService.method10 has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    29 |   method9(): void {\n    30 |     return\n    31 |   }\n  > 32 |   method10(): void {\n    33 |     return\n    34 |   }\n    35 |   method11(): void {",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService.method11",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 35,
+     "kind": "violation",
+     "message": "LargeService.method11 has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    32 |   method10(): void {\n    33 |     return\n    34 |   }\n  > 35 |   method11(): void {\n    36 |     return\n    37 |   }\n    38 |   method12(): void {",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "LargeService.method12",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 38,
+     "kind": "violation",
+     "message": "LargeService.method12 has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    35 |   method11(): void {\n    36 |     return\n    37 |   }\n  > 38 |   method12(): void {\n    39 |     return\n    40 |   }\n    41 | }",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SmallService.doA",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 44,
+     "kind": "violation",
+     "message": "SmallService.doA has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    41 | }\n    42 | \n    43 | export class SmallService {\n  > 44 |   doA(): void {\n    45 |     return\n    46 |   }\n    47 |   doB(): void {",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SmallService.doB",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts",
+     "line": 47,
+     "kind": "violation",
+     "message": "SmallService.doB has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    44 |   doA(): void {\n    45 |     return\n    46 |   }\n  > 47 |   doB(): void {\n    48 |     return\n    49 |   }\n    50 | }",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ParamHeavy.create",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "ParamHeavy.create has 12 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | export class ParamHeavy {\n    4 |   // 8 parameters — should violate maxParameters(4)\n  > 5 |   create(\n    6 |     name: string,\n    7 |     email: string,\n    8 |     age: number,",
+     "measured": 12,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ParamHeavy.update",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "ParamHeavy.update has 3 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    16 |   }\n    17 | \n    18 |   // 2 parameters — should pass\n  > 19 |   update(id: string, data: Record<string, unknown>): void {\n    20 |     void [id, data]\n    21 |   }\n    22 | ",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ParamHeavy.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+     "line": 24,
+     "kind": "violation",
+     "message": "ParamHeavy.constructor has 8 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    21 |   }\n    22 | \n    23 |   // Constructor with 6 parameters — should violate maxParameters(4)\n  > 24 |   constructor(\n    25 |     public readonly id: string,\n    26 |     public readonly name: string,\n    27 |     public readonly email: string,",
+     "measured": 8,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeAlpha",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 25,
+     "kind": "violation",
+     "message": "makeAlpha has 25 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    22 |  *    enclosing function's. An `own === scope` short-circuit reads that as \"the\n    23 |  *    scope is me\" and drops the prefix, re-creating the original collision.\n    24 |  */\n  > 25 | export function makeAlpha(\n    26 |   a: number,\n    27 |   b: number,\n    28 |   c: number,",
+     "measured": 25,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "takesFive",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 51,
+     "kind": "violation",
+     "message": "takesFive has 5 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    48 |   }\n    49 | }\n    50 | \n  > 51 | export function takesFive(a: number, b: number, c: number, d: number, e: number): number {\n    52 |   const sum = a + b + c\n    53 |   const rest = d + e\n    54 |   return sum + rest",
+     "measured": 5,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeBeta",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 57,
+     "kind": "violation",
+     "message": "makeBeta has 10 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    54 |   return sum + rest\n    55 | }\n    56 | \n  > 57 | export function makeBeta(): { build: (n: number) => string } {\n    58 |   return {\n    59 |     build: (n: number): string => {\n    60 |       const one = String(n) + 'b'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeGamma",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 68,
+     "kind": "violation",
+     "message": "makeGamma has 10 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    65 |   }\n    66 | }\n    67 | \n  > 68 | export function makeGamma(): { build: (n: number) => string } {\n    69 |   return {\n    70 |     build: (n: number): string => {\n    71 |       const one = String(n) + 'g'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeDelta",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 79,
+     "kind": "violation",
+     "message": "makeDelta has 10 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    76 |   }\n    77 | }\n    78 | \n  > 79 | export function makeDelta(): { build: (n: number) => string } {\n    80 |   return {\n    81 |     build(n: number): string {\n    82 |       const one = String(n) + 'd'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeEpsilon",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 90,
+     "kind": "violation",
+     "message": "makeEpsilon has 10 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    87 |   }\n    88 | }\n    89 | \n  > 90 | export function makeEpsilon(): { build: (n: number) => string } {\n    91 |   return {\n    92 |     build(n: number): string {\n    93 |       const one = String(n) + 'e'",
+     "measured": 10,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 2 code lines",
+     "ruleId": null,
+     "severity": "error",
+     "element": "save",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 101,
+     "kind": "violation",
+     "message": "save has 10 code lines (max: 2)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     98 |   }\n     99 | }\n    100 | \n  > 101 | export function save(): { save: (n: number) => string } {\n    102 |   return {\n    103 |     save: (n: number): string => {\n    104 |       const one = String(n) + 's'",
+     "measured": 10,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 35,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts::ComplexService.simple::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts::ComplexService.complex::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts::SimpleService.greet::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts::SimpleService.add::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts::processItems::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts::identity::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts::createRecord::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts::validate::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts::ConfigService.constructor::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts::ConfigService.get value::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService.method1::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService.method2::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService.method3::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService.method4::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService.method5::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService.method6::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService.method7::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService.method8::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService.method9::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService.method10::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService.method11::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::LargeService.method12::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::SmallService.doA::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/large-class.ts::SmallService.doB::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts::ParamHeavy.create::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts::ParamHeavy.update::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts::ParamHeavy.constructor::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeAlpha::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::takesFive::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeBeta::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeGamma::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeDelta::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeEpsilon::lines",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::save::lines"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ComplexService.simple has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-class.ts:6 — ComplexService.simple\n\n    3 | \n    4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n  > 6 |   simple(): string {\n    7 |     return 'hello'\n    8 |   }\n    9 | \n\nArchitecture Violation [2 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ComplexService.complex has 11 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-class.ts:11 — ComplexService.complex\n\n     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {\n\nArchitecture Violation [3 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  SimpleService.greet has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-class.ts:26 — SimpleService.greet\n\n    23 | \n    24 | export class SimpleService {\n    25 |   // Complexity: 1\n  > 26 |   greet(name: string): string {\n    27 |     return `Hello, ${name}`\n    28 |   }\n    29 | \n\nArchitecture Violation [4 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  SimpleService.add has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-class.ts:31 — SimpleService.add\n\n    28 |   }\n    29 | \n    30 |   // Complexity: 1\n  > 31 |   add(a: number, b: number): number {\n    32 |     return a + b\n    33 |   }\n    34 | }\n\nArchitecture Violation [5 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  processItems has 12 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-function.ts:4 — processItems\n\n    1 | // Standalone functions and arrow functions with varying complexity.\n    2 | \n    3 | // Complexity: 5 (if + for + if + || + ??)\n  > 4 | export function processItems(items: string[], defaultVal: string | null): string[] {\n    5 |   const result: string[] = []\n    6 |   if (items.length > 0) {\n    7 |     for (const item of items) {\n\nArchitecture Violation [6 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  identity has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-function.ts:18 — identity\n\n    15 | }\n    16 | \n    17 | // Complexity: 1 (no decision points)\n  > 18 | export function identity(x: number): number {\n    19 |   return x\n    20 | }\n    21 | \n\nArchitecture Violation [7 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  createRecord has 10 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-function.ts:31 — createRecord\n\n    28 | }\n    29 | \n    30 | // Many parameters — 6 params\n  > 31 | export function createRecord(\n    32 |   name: string,\n    33 |   email: string,\n    34 |   age: number,\n\nArchitecture Violation [8 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  validate has 6 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-function.ts:23 — validate\n\n    20 | }\n    21 | \n    22 | // Arrow function — Complexity: 3 (if + && + ternary)\n  > 23 | export const validate = (value: string, strict: boolean): boolean => {\n    24 |   if (value.length > 0 && strict) {\n    25 |     return value.length > 3 ? true : false\n    26 |   }\n\nArchitecture Violation [9 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ConfigService.constructor has 12 code lines (max: 2)\n  tests/fixtures/metrics/src/constructor-getter.ts:7 — ConfigService.constructor\n\n     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'\n\nArchitecture Violation [10 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ConfigService.get value has 6 code lines (max: 2)\n  tests/fixtures/metrics/src/constructor-getter.ts:21 — ConfigService.get value\n\n    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }\n\nArchitecture Violation [11 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method1 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:5 — LargeService.method1\n\n    2 | // and many lines (for maxClassLines tests)\n    3 | \n    4 | export class LargeService {\n  > 5 |   method1(): void {\n    6 |     return\n    7 |   }\n    8 |   method2(): void {\n\nArchitecture Violation [12 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method2 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:8 — LargeService.method2\n\n     5 |   method1(): void {\n     6 |     return\n     7 |   }\n  >  8 |   method2(): void {\n     9 |     return\n    10 |   }\n    11 |   method3(): void {\n\nArchitecture Violation [13 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method3 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:11 — LargeService.method3\n\n     8 |   method2(): void {\n     9 |     return\n    10 |   }\n  > 11 |   method3(): void {\n    12 |     return\n    13 |   }\n    14 |   method4(): void {\n\nArchitecture Violation [14 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method4 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:14 — LargeService.method4\n\n    11 |   method3(): void {\n    12 |     return\n    13 |   }\n  > 14 |   method4(): void {\n    15 |     return\n    16 |   }\n    17 |   method5(): void {\n\nArchitecture Violation [15 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method5 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:17 — LargeService.method5\n\n    14 |   method4(): void {\n    15 |     return\n    16 |   }\n  > 17 |   method5(): void {\n    18 |     return\n    19 |   }\n    20 |   method6(): void {\n\nArchitecture Violation [16 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method6 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:20 — LargeService.method6\n\n    17 |   method5(): void {\n    18 |     return\n    19 |   }\n  > 20 |   method6(): void {\n    21 |     return\n    22 |   }\n    23 |   method7(): void {\n\nArchitecture Violation [17 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method7 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:23 — LargeService.method7\n\n    20 |   method6(): void {\n    21 |     return\n    22 |   }\n  > 23 |   method7(): void {\n    24 |     return\n    25 |   }\n    26 |   method8(): void {\n\nArchitecture Violation [18 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method8 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:26 — LargeService.method8\n\n    23 |   method7(): void {\n    24 |     return\n    25 |   }\n  > 26 |   method8(): void {\n    27 |     return\n    28 |   }\n    29 |   method9(): void {\n\nArchitecture Violation [19 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method9 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:29 — LargeService.method9\n\n    26 |   method8(): void {\n    27 |     return\n    28 |   }\n  > 29 |   method9(): void {\n    30 |     return\n    31 |   }\n    32 |   method10(): void {\n\nArchitecture Violation [20 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method10 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:32 — LargeService.method10\n\n    29 |   method9(): void {\n    30 |     return\n    31 |   }\n  > 32 |   method10(): void {\n    33 |     return\n    34 |   }\n    35 |   method11(): void {\n\nArchitecture Violation [21 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method11 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:35 — LargeService.method11\n\n    32 |   method10(): void {\n    33 |     return\n    34 |   }\n  > 35 |   method11(): void {\n    36 |     return\n    37 |   }\n    38 |   method12(): void {\n\nArchitecture Violation [22 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method12 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:38 — LargeService.method12\n\n    35 |   method11(): void {\n    36 |     return\n    37 |   }\n  > 38 |   method12(): void {\n    39 |     return\n    40 |   }\n    41 | }\n\nArchitecture Violation [23 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  SmallService.doA has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:44 — SmallService.doA\n\n    41 | }\n    42 | \n    43 | export class SmallService {\n  > 44 |   doA(): void {\n    45 |     return\n    46 |   }\n    47 |   doB(): void {\n\nArchitecture Violation [24 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  SmallService.doB has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:47 — SmallService.doB\n\n    44 |   doA(): void {\n    45 |     return\n    46 |   }\n  > 47 |   doB(): void {\n    48 |     return\n    49 |   }\n    50 | }\n\nArchitecture Violation [25 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ParamHeavy.create has 12 code lines (max: 2)\n  tests/fixtures/metrics/src/many-params.ts:5 — ParamHeavy.create\n\n    2 | \n    3 | export class ParamHeavy {\n    4 |   // 8 parameters — should violate maxParameters(4)\n  > 5 |   create(\n    6 |     name: string,\n    7 |     email: string,\n    8 |     age: number,\n\nArchitecture Violation [26 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ParamHeavy.update has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/many-params.ts:19 — ParamHeavy.update\n\n    16 |   }\n    17 | \n    18 |   // 2 parameters — should pass\n  > 19 |   update(id: string, data: Record<string, unknown>): void {\n    20 |     void [id, data]\n    21 |   }\n    22 | \n\nArchitecture Violation [27 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ParamHeavy.constructor has 8 code lines (max: 2)\n  tests/fixtures/metrics/src/many-params.ts:24 — ParamHeavy.constructor\n\n    21 |   }\n    22 | \n    23 |   // Constructor with 6 parameters — should violate maxParameters(4)\n  > 24 |   constructor(\n    25 |     public readonly id: string,\n    26 |     public readonly name: string,\n    27 |     public readonly email: string,\n\nArchitecture Violation [28 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  makeAlpha has 25 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:25 — makeAlpha\n\n    22 |  *    enclosing function's. An `own === scope` short-circuit reads that as \"the\n    23 |  *    scope is me\" and drops the prefix, re-creating the original collision.\n    24 |  */\n  > 25 | export function makeAlpha(\n    26 |   a: number,\n    27 |   b: number,\n    28 |   c: number,\n\nArchitecture Violation [29 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  takesFive has 5 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:51 — takesFive\n\n    48 |   }\n    49 | }\n    50 | \n  > 51 | export function takesFive(a: number, b: number, c: number, d: number, e: number): number {\n    52 |   const sum = a + b + c\n    53 |   const rest = d + e\n    54 |   return sum + rest\n\nArchitecture Violation [30 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  makeBeta has 10 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:57 — makeBeta\n\n    54 |   return sum + rest\n    55 | }\n    56 | \n  > 57 | export function makeBeta(): { build: (n: number) => string } {\n    58 |   return {\n    59 |     build: (n: number): string => {\n    60 |       const one = String(n) + 'b'\n\nArchitecture Violation [31 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  makeGamma has 10 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:68 — makeGamma\n\n    65 |   }\n    66 | }\n    67 | \n  > 68 | export function makeGamma(): { build: (n: number) => string } {\n    69 |   return {\n    70 |     build: (n: number): string => {\n    71 |       const one = String(n) + 'g'\n\nArchitecture Violation [32 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  makeDelta has 10 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:79 — makeDelta\n\n    76 |   }\n    77 | }\n    78 | \n  > 79 | export function makeDelta(): { build: (n: number) => string } {\n    80 |   return {\n    81 |     build(n: number): string {\n    82 |       const one = String(n) + 'd'\n\nArchitecture Violation [33 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  makeEpsilon has 10 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:90 — makeEpsilon\n\n    87 |   }\n    88 | }\n    89 | \n  > 90 | export function makeEpsilon(): { build: (n: number) => string } {\n    91 |   return {\n    92 |     build(n: number): string {\n    93 |       const one = String(n) + 'e'\n\nArchitecture Violation [34 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  save has 10 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:101 — save\n\n     98 |   }\n     99 | }\n    100 | \n  > 101 | export function save(): { save: (n: number) => string } {\n    102 |   return {\n    103 |     save: (n: number): string => {\n    104 |       const one = String(n) + 's'\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ComplexService.simple has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-class.ts:6 — ComplexService.simple\n\n    3 | \n    4 | export class ComplexService {\n    5 |   // Complexity: 1 (no decision points)\n  > 6 |   simple(): string {\n    7 |     return 'hello'\n    8 |   }\n    9 | \n\nArchitecture Violation [2 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ComplexService.complex has 11 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-class.ts:11 — ComplexService.complex\n\n     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {\n\nArchitecture Violation [3 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  SimpleService.greet has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-class.ts:26 — SimpleService.greet\n\n    23 | \n    24 | export class SimpleService {\n    25 |   // Complexity: 1\n  > 26 |   greet(name: string): string {\n    27 |     return `Hello, ${name}`\n    28 |   }\n    29 | \n\nArchitecture Violation [4 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  SimpleService.add has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-class.ts:31 — SimpleService.add\n\n    28 |   }\n    29 | \n    30 |   // Complexity: 1\n  > 31 |   add(a: number, b: number): number {\n    32 |     return a + b\n    33 |   }\n    34 | }\n\nArchitecture Violation [5 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  processItems has 12 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-function.ts:4 — processItems\n\n    1 | // Standalone functions and arrow functions with varying complexity.\n    2 | \n    3 | // Complexity: 5 (if + for + if + || + ??)\n  > 4 | export function processItems(items: string[], defaultVal: string | null): string[] {\n    5 |   const result: string[] = []\n    6 |   if (items.length > 0) {\n    7 |     for (const item of items) {\n\nArchitecture Violation [6 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  identity has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-function.ts:18 — identity\n\n    15 | }\n    16 | \n    17 | // Complexity: 1 (no decision points)\n  > 18 | export function identity(x: number): number {\n    19 |   return x\n    20 | }\n    21 | \n\nArchitecture Violation [7 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  createRecord has 10 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-function.ts:31 — createRecord\n\n    28 | }\n    29 | \n    30 | // Many parameters — 6 params\n  > 31 | export function createRecord(\n    32 |   name: string,\n    33 |   email: string,\n    34 |   age: number,\n\nArchitecture Violation [8 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  validate has 6 code lines (max: 2)\n  tests/fixtures/metrics/src/complex-function.ts:23 — validate\n\n    20 | }\n    21 | \n    22 | // Arrow function — Complexity: 3 (if + && + ternary)\n  > 23 | export const validate = (value: string, strict: boolean): boolean => {\n    24 |   if (value.length > 0 && strict) {\n    25 |     return value.length > 3 ? true : false\n    26 |   }\n\nArchitecture Violation [9 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ConfigService.constructor has 12 code lines (max: 2)\n  tests/fixtures/metrics/src/constructor-getter.ts:7 — ConfigService.constructor\n\n     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'\n\nArchitecture Violation [10 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ConfigService.get value has 6 code lines (max: 2)\n  tests/fixtures/metrics/src/constructor-getter.ts:21 — ConfigService.get value\n\n    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }\n\nArchitecture Violation [11 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method1 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:5 — LargeService.method1\n\n    2 | // and many lines (for maxClassLines tests)\n    3 | \n    4 | export class LargeService {\n  > 5 |   method1(): void {\n    6 |     return\n    7 |   }\n    8 |   method2(): void {\n\nArchitecture Violation [12 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method2 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:8 — LargeService.method2\n\n     5 |   method1(): void {\n     6 |     return\n     7 |   }\n  >  8 |   method2(): void {\n     9 |     return\n    10 |   }\n    11 |   method3(): void {\n\nArchitecture Violation [13 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method3 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:11 — LargeService.method3\n\n     8 |   method2(): void {\n     9 |     return\n    10 |   }\n  > 11 |   method3(): void {\n    12 |     return\n    13 |   }\n    14 |   method4(): void {\n\nArchitecture Violation [14 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method4 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:14 — LargeService.method4\n\n    11 |   method3(): void {\n    12 |     return\n    13 |   }\n  > 14 |   method4(): void {\n    15 |     return\n    16 |   }\n    17 |   method5(): void {\n\nArchitecture Violation [15 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method5 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:17 — LargeService.method5\n\n    14 |   method4(): void {\n    15 |     return\n    16 |   }\n  > 17 |   method5(): void {\n    18 |     return\n    19 |   }\n    20 |   method6(): void {\n\nArchitecture Violation [16 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method6 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:20 — LargeService.method6\n\n    17 |   method5(): void {\n    18 |     return\n    19 |   }\n  > 20 |   method6(): void {\n    21 |     return\n    22 |   }\n    23 |   method7(): void {\n\nArchitecture Violation [17 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method7 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:23 — LargeService.method7\n\n    20 |   method6(): void {\n    21 |     return\n    22 |   }\n  > 23 |   method7(): void {\n    24 |     return\n    25 |   }\n    26 |   method8(): void {\n\nArchitecture Violation [18 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method8 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:26 — LargeService.method8\n\n    23 |   method7(): void {\n    24 |     return\n    25 |   }\n  > 26 |   method8(): void {\n    27 |     return\n    28 |   }\n    29 |   method9(): void {\n\nArchitecture Violation [19 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method9 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:29 — LargeService.method9\n\n    26 |   method8(): void {\n    27 |     return\n    28 |   }\n  > 29 |   method9(): void {\n    30 |     return\n    31 |   }\n    32 |   method10(): void {\n\nArchitecture Violation [20 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method10 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:32 — LargeService.method10\n\n    29 |   method9(): void {\n    30 |     return\n    31 |   }\n  > 32 |   method10(): void {\n    33 |     return\n    34 |   }\n    35 |   method11(): void {\n\nArchitecture Violation [21 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method11 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:35 — LargeService.method11\n\n    32 |   method10(): void {\n    33 |     return\n    34 |   }\n  > 35 |   method11(): void {\n    36 |     return\n    37 |   }\n    38 |   method12(): void {\n\nArchitecture Violation [22 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  LargeService.method12 has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:38 — LargeService.method12\n\n    35 |   method11(): void {\n    36 |     return\n    37 |   }\n  > 38 |   method12(): void {\n    39 |     return\n    40 |   }\n    41 | }\n\nArchitecture Violation [23 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  SmallService.doA has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:44 — SmallService.doA\n\n    41 | }\n    42 | \n    43 | export class SmallService {\n  > 44 |   doA(): void {\n    45 |     return\n    46 |   }\n    47 |   doB(): void {\n\nArchitecture Violation [24 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  SmallService.doB has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/large-class.ts:47 — SmallService.doB\n\n    44 |   doA(): void {\n    45 |     return\n    46 |   }\n  > 47 |   doB(): void {\n    48 |     return\n    49 |   }\n    50 | }\n\nArchitecture Violation [25 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ParamHeavy.create has 12 code lines (max: 2)\n  tests/fixtures/metrics/src/many-params.ts:5 — ParamHeavy.create\n\n    2 | \n    3 | export class ParamHeavy {\n    4 |   // 8 parameters — should violate maxParameters(4)\n  > 5 |   create(\n    6 |     name: string,\n    7 |     email: string,\n    8 |     age: number,\n\nArchitecture Violation [26 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ParamHeavy.update has 3 code lines (max: 2)\n  tests/fixtures/metrics/src/many-params.ts:19 — ParamHeavy.update\n\n    16 |   }\n    17 | \n    18 |   // 2 parameters — should pass\n  > 19 |   update(id: string, data: Record<string, unknown>): void {\n    20 |     void [id, data]\n    21 |   }\n    22 | \n\nArchitecture Violation [27 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  ParamHeavy.constructor has 8 code lines (max: 2)\n  tests/fixtures/metrics/src/many-params.ts:24 — ParamHeavy.constructor\n\n    21 |   }\n    22 | \n    23 |   // Constructor with 6 parameters — should violate maxParameters(4)\n  > 24 |   constructor(\n    25 |     public readonly id: string,\n    26 |     public readonly name: string,\n    27 |     public readonly email: string,\n\nArchitecture Violation [28 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  makeAlpha has 25 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:25 — makeAlpha\n\n    22 |  *    enclosing function's. An `own === scope` short-circuit reads that as \"the\n    23 |  *    scope is me\" and drops the prefix, re-creating the original collision.\n    24 |  */\n  > 25 | export function makeAlpha(\n    26 |   a: number,\n    27 |   b: number,\n    28 |   c: number,\n\nArchitecture Violation [29 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  takesFive has 5 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:51 — takesFive\n\n    48 |   }\n    49 | }\n    50 | \n  > 51 | export function takesFive(a: number, b: number, c: number, d: number, e: number): number {\n    52 |   const sum = a + b + c\n    53 |   const rest = d + e\n    54 |   return sum + rest\n\nArchitecture Violation [30 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  makeBeta has 10 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:57 — makeBeta\n\n    54 |   return sum + rest\n    55 | }\n    56 | \n  > 57 | export function makeBeta(): { build: (n: number) => string } {\n    58 |   return {\n    59 |     build: (n: number): string => {\n    60 |       const one = String(n) + 'b'\n\nArchitecture Violation [31 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  makeGamma has 10 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:68 — makeGamma\n\n    65 |   }\n    66 | }\n    67 | \n  > 68 | export function makeGamma(): { build: (n: number) => string } {\n    69 |   return {\n    70 |     build: (n: number): string => {\n    71 |       const one = String(n) + 'g'\n\nArchitecture Violation [32 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  makeDelta has 10 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:79 — makeDelta\n\n    76 |   }\n    77 | }\n    78 | \n  > 79 | export function makeDelta(): { build: (n: number) => string } {\n    80 |   return {\n    81 |     build(n: number): string {\n    82 |       const one = String(n) + 'd'\n\nArchitecture Violation [33 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  makeEpsilon has 10 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:90 — makeEpsilon\n\n    87 |   }\n    88 | }\n    89 | \n  > 90 | export function makeEpsilon(): { build: (n: number) => string } {\n    91 |   return {\n    92 |     build(n: number): string {\n    93 |       const one = String(n) + 'e'\n\nArchitecture Violation [34 of 34]\n\n  Rule: should have no more than 2 code lines\n\n  save has 10 code lines (max: 2)\n  tests/fixtures/metrics/src/nested-object-literal.ts:101 — save\n\n     98 |   }\n     99 | }\n    100 | \n  > 101 | export function save(): { save: (n: number) => string } {\n    102 |   return {\n    103 |     save: (n: number): string => {\n    104 |       const one = String(n) + 's'\n"
+     ],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionLines fails with low threshold"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionLines fails with low threshold": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "32bae652e5c3",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionParameters passes with high threshold"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionParameters",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           20
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 35,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionParameters passes with high threshold"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionParameters passes with high threshold": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "29d2a2af5ca2",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionParameters fails with low threshold"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxFunctionParameters",
+          "from": "@nielspeter/eess-ts/rules/metrics-function",
+          "args": [
+           3
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no more than 3 parameters",
+     "ruleId": null,
+     "severity": "error",
+     "element": "createRecord",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+     "line": 31,
+     "kind": "violation",
+     "message": "createRecord has 6 parameters (max: 3) — use an options object",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    28 | }\n    29 | \n    30 | // Many parameters — 6 params\n  > 31 | export function createRecord(\n    32 |   name: string,\n    33 |   email: string,\n    34 |   age: number,",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 3 parameters",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ParamHeavy.create",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "ParamHeavy.create has 8 parameters (max: 3) — use an options object",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | export class ParamHeavy {\n    4 |   // 8 parameters — should violate maxParameters(4)\n  > 5 |   create(\n    6 |     name: string,\n    7 |     email: string,\n    8 |     age: number,",
+     "measured": 8,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 3 parameters",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ParamHeavy.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts",
+     "line": 24,
+     "kind": "violation",
+     "message": "ParamHeavy.constructor has 6 parameters (max: 3) — use an options object",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    21 |   }\n    22 | \n    23 |   // Constructor with 6 parameters — should violate maxParameters(4)\n  > 24 |   constructor(\n    25 |     public readonly id: string,\n    26 |     public readonly name: string,\n    27 |     public readonly email: string,",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 3 parameters",
+     "ruleId": null,
+     "severity": "error",
+     "element": "makeAlpha",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 25,
+     "kind": "violation",
+     "message": "makeAlpha has 5 parameters (max: 3) — use an options object",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    22 |  *    enclosing function's. An `own === scope` short-circuit reads that as \"the\n    23 |  *    scope is me\" and drops the prefix, re-creating the original collision.\n    24 |  */\n  > 25 | export function makeAlpha(\n    26 |   a: number,\n    27 |   b: number,\n    28 |   c: number,",
+     "measured": 5,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no more than 3 parameters",
+     "ruleId": null,
+     "severity": "error",
+     "element": "takesFive",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts",
+     "line": 51,
+     "kind": "violation",
+     "message": "takesFive has 5 parameters (max: 3) — use an options object",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    48 |   }\n    49 | }\n    50 | \n  > 51 | export function takesFive(a: number, b: number, c: number, d: number, e: number): number {\n    52 |   const sum = a + b + c\n    53 |   const rest = d + e\n    54 |   return sum + rest",
+     "measured": 5,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 35,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts::createRecord::parameters",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts::ParamHeavy.create::parameters",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/many-params.ts::ParamHeavy.constructor::parameters",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::makeAlpha::parameters",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/nested-object-literal.ts::takesFive::parameters"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 5]\n\n  Rule: should have no more than 3 parameters\n\n  createRecord has 6 parameters (max: 3) — use an options object\n  tests/fixtures/metrics/src/complex-function.ts:31 — createRecord\n\n    28 | }\n    29 | \n    30 | // Many parameters — 6 params\n  > 31 | export function createRecord(\n    32 |   name: string,\n    33 |   email: string,\n    34 |   age: number,\n\nArchitecture Violation [2 of 5]\n\n  Rule: should have no more than 3 parameters\n\n  ParamHeavy.create has 8 parameters (max: 3) — use an options object\n  tests/fixtures/metrics/src/many-params.ts:5 — ParamHeavy.create\n\n    2 | \n    3 | export class ParamHeavy {\n    4 |   // 8 parameters — should violate maxParameters(4)\n  > 5 |   create(\n    6 |     name: string,\n    7 |     email: string,\n    8 |     age: number,\n\nArchitecture Violation [3 of 5]\n\n  Rule: should have no more than 3 parameters\n\n  ParamHeavy.constructor has 6 parameters (max: 3) — use an options object\n  tests/fixtures/metrics/src/many-params.ts:24 — ParamHeavy.constructor\n\n    21 |   }\n    22 | \n    23 |   // Constructor with 6 parameters — should violate maxParameters(4)\n  > 24 |   constructor(\n    25 |     public readonly id: string,\n    26 |     public readonly name: string,\n    27 |     public readonly email: string,\n\nArchitecture Violation [4 of 5]\n\n  Rule: should have no more than 3 parameters\n\n  makeAlpha has 5 parameters (max: 3) — use an options object\n  tests/fixtures/metrics/src/nested-object-literal.ts:25 — makeAlpha\n\n    22 |  *    enclosing function's. An `own === scope` short-circuit reads that as \"the\n    23 |  *    scope is me\" and drops the prefix, re-creating the original collision.\n    24 |  */\n  > 25 | export function makeAlpha(\n    26 |   a: number,\n    27 |   b: number,\n    28 |   c: number,\n\nArchitecture Violation [5 of 5]\n\n  Rule: should have no more than 3 parameters\n\n  takesFive has 5 parameters (max: 3) — use an options object\n  tests/fixtures/metrics/src/nested-object-literal.ts:51 — takesFive\n\n    48 |   }\n    49 | }\n    50 | \n  > 51 | export function takesFive(a: number, b: number, c: number, d: number, e: number): number {\n    52 |   const sum = a + b + c\n    53 |   const rest = d + e\n    54 |   return sum + rest\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 5]\n\n  Rule: should have no more than 3 parameters\n\n  createRecord has 6 parameters (max: 3) — use an options object\n  tests/fixtures/metrics/src/complex-function.ts:31 — createRecord\n\n    28 | }\n    29 | \n    30 | // Many parameters — 6 params\n  > 31 | export function createRecord(\n    32 |   name: string,\n    33 |   email: string,\n    34 |   age: number,\n\nArchitecture Violation [2 of 5]\n\n  Rule: should have no more than 3 parameters\n\n  ParamHeavy.create has 8 parameters (max: 3) — use an options object\n  tests/fixtures/metrics/src/many-params.ts:5 — ParamHeavy.create\n\n    2 | \n    3 | export class ParamHeavy {\n    4 |   // 8 parameters — should violate maxParameters(4)\n  > 5 |   create(\n    6 |     name: string,\n    7 |     email: string,\n    8 |     age: number,\n\nArchitecture Violation [3 of 5]\n\n  Rule: should have no more than 3 parameters\n\n  ParamHeavy.constructor has 6 parameters (max: 3) — use an options object\n  tests/fixtures/metrics/src/many-params.ts:24 — ParamHeavy.constructor\n\n    21 |   }\n    22 | \n    23 |   // Constructor with 6 parameters — should violate maxParameters(4)\n  > 24 |   constructor(\n    25 |     public readonly id: string,\n    26 |     public readonly name: string,\n    27 |     public readonly email: string,\n\nArchitecture Violation [4 of 5]\n\n  Rule: should have no more than 3 parameters\n\n  makeAlpha has 5 parameters (max: 3) — use an options object\n  tests/fixtures/metrics/src/nested-object-literal.ts:25 — makeAlpha\n\n    22 |  *    enclosing function's. An `own === scope` short-circuit reads that as \"the\n    23 |  *    scope is me\" and drops the prefix, re-creating the original collision.\n    24 |  */\n  > 25 | export function makeAlpha(\n    26 |   a: number,\n    27 |   b: number,\n    28 |   c: number,\n\nArchitecture Violation [5 of 5]\n\n  Rule: should have no more than 3 parameters\n\n  takesFive has 5 parameters (max: 3) — use an options object\n  tests/fixtures/metrics/src/nested-object-literal.ts:51 — takesFive\n\n    48 |   }\n    49 | }\n    50 | \n  > 51 | export function takesFive(a: number, b: number, c: number, d: number, e: number): number {\n    52 |   const sum = a + b + c\n    53 |   const rest = d + e\n    54 |   return sum + rest\n"
+     ],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionParameters fails with low threshold"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > function-level conditions via functions(p).should().satisfy() > maxFunctionParameters fails with low threshold": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "41a8cd7ba896",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > function-level predicates via .that().satisfy() > haveComplexity filters complex functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveComplexity",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "greaterThan": 3
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have cyclomatic complexity > 3 should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ComplexService.complex",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "ComplexService.complex should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have cyclomatic complexity > 3 should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "processItems",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "processItems should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have cyclomatic complexity > 3 should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "validate",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-function.ts",
+     "line": 23,
+     "kind": "violation",
+     "message": "validate should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have cyclomatic complexity > 3 should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ConfigService.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "ConfigService.constructor should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 4]\n\n  Rule: that have cyclomatic complexity > 3 should not exist\n\n  ComplexService.complex should not exist\n  tests/fixtures/metrics/src/complex-class.ts:11 — ComplexService.complex\n\nArchitecture Violation [2 of 4]\n\n  Rule: that have cyclomatic complexity > 3 should not exist\n\n  processItems should not exist\n  tests/fixtures/metrics/src/complex-function.ts:4 — processItems\n\nArchitecture Violation [3 of 4]\n\n  Rule: that have cyclomatic complexity > 3 should not exist\n\n  validate should not exist\n  tests/fixtures/metrics/src/complex-function.ts:23 — validate\n\nArchitecture Violation [4 of 4]\n\n  Rule: that have cyclomatic complexity > 3 should not exist\n\n  ConfigService.constructor should not exist\n  tests/fixtures/metrics/src/constructor-getter.ts:7 — ConfigService.constructor\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 4]\n\n  Rule: that have cyclomatic complexity > 3 should not exist\n\n  ComplexService.complex should not exist\n  tests/fixtures/metrics/src/complex-class.ts:11 — ComplexService.complex\n\nArchitecture Violation [2 of 4]\n\n  Rule: that have cyclomatic complexity > 3 should not exist\n\n  processItems should not exist\n  tests/fixtures/metrics/src/complex-function.ts:4 — processItems\n\nArchitecture Violation [3 of 4]\n\n  Rule: that have cyclomatic complexity > 3 should not exist\n\n  validate should not exist\n  tests/fixtures/metrics/src/complex-function.ts:23 — validate\n\nArchitecture Violation [4 of 4]\n\n  Rule: that have cyclomatic complexity > 3 should not exist\n\n  ConfigService.constructor should not exist\n  tests/fixtures/metrics/src/constructor-getter.ts:7 — ConfigService.constructor\n"
+     ],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > function-level predicates via .that().satisfy() > haveComplexity filters complex functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > function-level predicates via .that().satisfy() > haveComplexity filters complex functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "de6cfb47fee9",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > function-level predicates via .that().satisfy() > haveComplexity with high threshold finds nothing"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveComplexity",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "greaterThan": 100
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > function-level predicates via .that().satisfy() > haveComplexity with high threshold finds nothing"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > function-level predicates via .that().satisfy() > haveComplexity with high threshold finds nothing": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ad6eed601ecd",
+   "tests": [
+    "metrics — full fluent chain (how users write rules) > .because() attaches reason > violation message includes the because reason"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "complex methods are hard to test"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/metrics/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ComplexService.complex",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "ComplexService.complex has cyclomatic complexity 6 (max: 1) — split into smaller methods",
+     "because": "complex methods are hard to test",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {",
+     "measured": 6,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ConfigService.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "ConfigService.constructor has cyclomatic complexity 5 (max: 1) — split into smaller methods",
+     "because": "complex methods are hard to test",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'",
+     "measured": 5,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ConfigService.value",
+     "file": "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts",
+     "line": 21,
+     "kind": "violation",
+     "message": "ConfigService.value has cyclomatic complexity 3 (max: 1) — split into smaller methods",
+     "because": "complex methods are hard to test",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }",
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/complex-class.ts::ComplexService.complex::complexity",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts::ConfigService.constructor::complexity",
+    "<EESS>/packages/ts/tests/fixtures/metrics/src/constructor-getter.ts::ConfigService.value::complexity"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ComplexService.complex has cyclomatic complexity 6 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/complex-class.ts:11 — ComplexService.complex\n\n     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {\n  Why: complex methods are hard to test\n\nArchitecture Violation [2 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ConfigService.constructor has cyclomatic complexity 5 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/constructor-getter.ts:7 — ConfigService.constructor\n\n     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'\n  Why: complex methods are hard to test\n\nArchitecture Violation [3 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ConfigService.value has cyclomatic complexity 3 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/constructor-getter.ts:21 — ConfigService.value\n\n    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }\n  Why: complex methods are hard to test\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ComplexService.complex has cyclomatic complexity 6 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/complex-class.ts:11 — ComplexService.complex\n\n     8 |   }\n     9 | \n    10 |   // Complexity: 6 (if + for + if + && + ternary)\n  > 11 |   complex(items: string[], flag: boolean): number {\n    12 |     let count = 0\n    13 |     if (flag) {\n    14 |       for (const item of items) {\n  Why: complex methods are hard to test\n\nArchitecture Violation [2 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ConfigService.constructor has cyclomatic complexity 5 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/constructor-getter.ts:7 — ConfigService.constructor\n\n     4 |   private readonly _value: string\n     5 | \n     6 |   // Constructor complexity: 4 (if + else-if + else-if + ??)\n  >  7 |   constructor(input: string | undefined, fallback: string | undefined) {\n     8 |     const resolved = input ?? fallback\n     9 |     if (resolved === 'production') {\n    10 |       this._value = 'prod-config'\n  Why: complex methods are hard to test\n\nArchitecture Violation [3 of 3]\n\n  Rule: should have no method with cyclomatic complexity > 1\n\n  ConfigService.value has cyclomatic complexity 3 (max: 1) — split into smaller methods\n  tests/fixtures/metrics/src/constructor-getter.ts:21 — ConfigService.value\n\n    18 |   }\n    19 | \n    20 |   // Getter complexity: 3 (if + &&)\n  > 21 |   get value(): string {\n    22 |     if (this._value.length > 0 && this._value !== 'default-config') {\n    23 |       return this._value.toUpperCase()\n    24 |     }\n  Why: complex methods are hard to test\n"
+     ],
+     "tests": [
+      "metrics — full fluent chain (how users write rules) > .because() attaches reason > violation message includes the because reason"
+     ],
+     "executions": 1,
+     "byTest": {
+      "metrics — full fluent chain (how users write rules) > .because() attaches reason > violation message includes the because reason": 1
+     }
+    }
+   ]
+  }
+ ]
+}

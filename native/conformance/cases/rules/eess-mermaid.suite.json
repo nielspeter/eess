@@ -1,0 +1,31 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "mermaid",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "seams": [
+  "rule execution"
+ ],
+ "command": "node proto/conformance/record/dialect-rules-merge.mjs <recording> mermaid",
+ "reported": {
+  "files": 14,
+  "tests": 173,
+  "passed": 173,
+  "failed": 0
+ },
+ "testsAssigned": 29,
+ "testsSeen": 29,
+ "testsWithACase": 29,
+ "testsNamed": 29,
+ "notNamed": [],
+ "testsWithNoCase": [],
+ "recordedLines": 58,
+ "linesOutsideATest": 0,
+ "linesOfOtherSeams": 28,
+ "casesAfterDeduplication": 30,
+ "caseFiles": 3,
+ "bytes": 109027,
+ "recorderErrors": 0
+}

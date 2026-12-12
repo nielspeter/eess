@@ -1,0 +1,119 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/corpus-from-text.test.ts",
+ "corpora": {
+  "a4463afd990a9e89": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "See `legacy-src/Thing.groovy:1`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8f32e2e3344b899d",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "2cde0191b0b3",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a pointer rule with externalRoots over a text corpus"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a4463afd990a9e89"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "externalRoots": [
+         "<EESS>/packages/md/tests/fixtures/external-root/legacy"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "PointerRuleBuilder",
+   "threw": "ArchConfigError: pointers().resolve({ externalRoots }) over a corpus built by corpusFromText: external roots are read from the real disk, so the test would ground on one checkout and skip on another. Test external roots with corpus() over a fixture.",
+   "corpora": [
+    "a4463afd990a9e89"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "9e2e1e2b5cd7",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/corpus-from-text.test.ts",
+     "test": "corpusFromText: what cannot behave as on disk is refused > refuses a pointer rule with externalRoots over a text corpus"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a4463afd990a9e89"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "externalRoots": [
+         "/tmp"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "PointerRuleBuilder",
+   "threw": "ArchConfigError: pointers().resolve({ externalRoots }) over a corpus built by corpusFromText: external roots are read from the real disk, so the test would ground on one checkout and skip on another. Test external roots with corpus() over a fixture.",
+   "corpora": [
+    "a4463afd990a9e89"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

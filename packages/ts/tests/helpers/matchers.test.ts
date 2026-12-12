@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest'
 import { Project, SyntaxKind } from 'ts-morph'
 import path from 'node:path'
 import { call, access, newExpr, expression } from '../../src/helpers/matchers.js'
-import { findMatchesInCode } from '../../src/helpers/body-traversal.js'
 
 const fixturesDir = path.resolve(import.meta.dirname, '../fixtures/poc')
 
@@ -141,40 +140,6 @@ describe('ExpressionMatcher helpers', () => {
 
     it('has meaningful description for regex', () => {
       expect(expression(/eval/).description).toBe('expression matching /eval/')
-    })
-  })
-
-  describe('expression() ancestor deduplication (plan 0037)', () => {
-    it('produces one match for reply.code(400).send({}), not multiple ancestors', () => {
-      const p = new Project({ useInMemoryFileSystem: true })
-      const sf = p.createSourceFile('test.ts', `function handler() { reply.code(400).send({}) }`)
-      const fn = sf.getFunctions()[0]!
-      const body = fn.getBody()!
-      const matches = findMatchesInCode(body, expression(/reply\.code\(400\)/))
-      // Should match the deepest node containing the pattern, not every ancestor
-      expect(matches.length).toBe(1)
-    })
-
-    it('preserves sibling matches on the same line', () => {
-      const p = new Project({ useInMemoryFileSystem: true })
-      const sf = p.createSourceFile('test.ts', `function f() { foo(); bar() }`)
-      const fn = sf.getFunctions()[0]!
-      const body = fn.getBody()!
-      const matches = findMatchesInCode(body, expression(/foo|bar/))
-      // Both siblings BY NAME: matching foo() twice also had length 2.
-      expect(matches.map((m) => m.node.getText()).sort()).toEqual(['bar', 'foo'])
-    })
-
-    it('does not affect targeted matchers (call uses syntaxKinds path)', () => {
-      const p = new Project({ useInMemoryFileSystem: true })
-      const sf = p.createSourceFile('test.ts', `function f() { parseInt('42', 10) }`)
-      const fn = sf.getFunctions()[0]!
-      const body = fn.getBody()!
-      // call() uses syntaxKinds — goes through targeted path, not broad+dedup
-      const callMatches = findMatchesInCode(body, call('parseInt'))
-      // Identity here too: the sibling at :155 was class C for the same reason,
-      // and this block shares its helper.
-      expect(callMatches.map((m) => m.node.getText())).toEqual(["parseInt('42', 10)"])
     })
   })
 })

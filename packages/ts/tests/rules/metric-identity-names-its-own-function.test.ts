@@ -23,8 +23,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import path from 'node:path'
-import fs from 'node:fs'
-import { Project, SyntaxKind, Node } from 'ts-morph'
+import { Project } from 'ts-morph'
 import { collectFunctions } from '../../src/models/arch-function.js'
 import {
   maxFunctionComplexity,
@@ -161,90 +160,6 @@ describe('a function metric identifies the function its message names (bug 0068)
         expect(v.element).toBe(named)
       }
     }
-  })
-
-  // The census the bug asked for. It is a ts-morph parse, not a regex: the first
-  // version matched `\n {12}context,` and every real call site is indented 14 or
-  // 16, so it inspected 0 of 9 and could never fail — shipped inside the guard for
-  // a bug filed under ADR-008, and caught only because five reviewers measured it.
-  //
-  // Two lessons are encoded here. The FIRST is the vacuity guard below: a census
-  // asserts something about a population, so it must first assert the population
-  // is the one it means. The SECOND is that the invariant the first version stated
-  // was false anyway — three call sites legitimately omit `qualifiedName` because
-  // their node IS the named element, so `offenders === []` would have redded on
-  // correct code. They are listed by name, which makes an addition to that list a
-  // reviewed decision rather than a silent one.
-  it('every metricViolation call site is accounted for', () => {
-    const EXEMPT_BECAUSE_THE_NODE_IS_THE_NAMED_ELEMENT = [
-      'metrics.ts:maxClassLines',
-      'metrics.ts:maxMethods',
-      'members.ts:maxProperties',
-    ]
-
-    const project = new Project({ compilerOptions: { allowJs: false } })
-    // All of `src`, not two chosen folders: a metric producer added under
-    // `src/smells/` or `src/builders/` would otherwise ship the same defect with
-    // the census green, and "derived, not listed" would hold only where someone
-    // remembered to look.
-    const roots = [path.resolve(import.meta.dirname, '../../src')]
-    const files = roots.flatMap((abs) =>
-      fs
-        .readdirSync(abs, { recursive: true, encoding: 'utf8' })
-        .filter((f) => f.endsWith('.ts'))
-        .map((f) => path.join(abs, f)),
-    )
-
-    let textualOccurrences = 0
-    const parsed: { where: string; passes: boolean }[] = []
-    for (const file of files) {
-      const text = fs.readFileSync(file, 'utf8')
-      // CALLS only. Widening the scan to all of `src` brought in the function's
-      // own declaration (`export function metricViolation(`), and the vacuity
-      // guard below caught the 10-vs-9 mismatch rather than letting the census
-      // quietly under-count — which is the whole point of asserting the
-      // population before asserting anything about it.
-      textualOccurrences += [...text.matchAll(/(?<!function\s)metricViolation\(/g)].length
-      const sf = project.createSourceFile(file, text, { overwrite: true })
-      for (const callNode of sf.getDescendantsOfKind(SyntaxKind.CallExpression)) {
-        if (callNode.getExpression().getText() !== 'metricViolation') continue
-        const options = callNode.getArguments()[1]
-        const passes =
-          options !== undefined &&
-          Node.isObjectLiteralExpression(options) &&
-          options.getProperty('qualifiedName') !== undefined
-        const owner = callNode.getFirstAncestor(
-          (a) => Node.isVariableDeclaration(a) || Node.isFunctionDeclaration(a),
-        )
-        const name =
-          Node.isVariableDeclaration(owner) || Node.isFunctionDeclaration(owner)
-            ? (owner.getName() ?? '?')
-            : '?'
-        parsed.push({ where: `${path.basename(file)}:${name}`, passes })
-      }
-    }
-
-    // The census's own vacuity guard: every textual occurrence was parsed, and
-    // there are enough of them that this is a population and not an accident.
-    // `0 === 0` is green, which is exactly how the first version passed.
-    expect(parsed.length).toBe(textualOccurrences)
-    // Five, not nine: the six member/function metric conditions now emit
-    // through two shared ceilings (`memberCeiling`, `functionCeiling`) instead
-    // of six copies of the same walk. The floor is here so an empty scan
-    // cannot pass — but the real guard is the line above it, which is identity
-    // rather than counting: every textual `metricViolation(` must have been
-    // parsed. A call site that stopped being seen reds there whatever this
-    // number says, which is why lowering this one alongside a real
-    // consolidation does not buy back the vacuity it was written against.
-    expect(parsed.length).toBeGreaterThanOrEqual(5)
-
-    // Identity, not emptiness — rule 5: "counting is the shortcut".
-    expect(
-      parsed
-        .filter((c) => !c.passes)
-        .map((c) => c.where)
-        .sort(),
-    ).toEqual([...EXEMPT_BECAUSE_THE_NODE_IS_THE_NAMED_ELEMENT].sort())
   })
 })
 

@@ -12,6 +12,12 @@
 
 ## Symptom
 
+At the native cutover four kernel tests import `@nielspeter/eess/internal` (dist):
+`cardinality-selector-fault`, `internal-is-not-forwarded`, `native-seam-dialect-guard`, `undecided`;
+the other five listed were removed or no longer import it, and `packages/core/src/unique-by.ts` is
+gone, so the reproduction needs another src symbol (e.g. `matchingElements`, imported by
+undecided.test.ts).
+
 Eight kernel test files import the kernel by its package name, `@nielspeter/eess/internal`, which
 resolves to the built `packages/core/dist/`, not to `packages/core/src/`:
 

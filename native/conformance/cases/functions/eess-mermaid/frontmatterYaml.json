@@ -1,0 +1,94 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-mermaid",
+ "function": "frontmatterYaml",
+ "modules": [
+  "parser/mermaid-line-map"
+ ],
+ "cases": [
+  {
+   "key": "3bd654df043d",
+   "function": "frontmatterYaml",
+   "module": "parser/mermaid-line-map",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/mermaid-parser.test.ts",
+     "test": "mermaidParser(), the real mermaid in a worker > reads frontmatter Mermaid cannot read as YAML as invalid, on the YAML line"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "---\ntitle: [x\n---\nflowchart TD\n  A --> B"
+   ],
+   "output": "title: [x",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "96aa41ab6b18",
+   "function": "frontmatterYaml",
+   "module": "parser/mermaid-line-map",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/mermaid-parser.test.ts",
+     "test": "mermaidParser(), the real mermaid in a worker > claims no frontmatter line for YAML that is not the frontmatter"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "flowchart TD\n  A --> B\n  B --> C\n  C --> D\n  D --> E\n  E --> F\n  G@{ shape: [ }"
+   ],
+   "output": null,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b590892002fa",
+   "function": "frontmatterYaml",
+   "module": "parser/mermaid-line-map",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/mermaid-parser.test.ts",
+     "test": "mermaidParser(), the real mermaid in a worker > reads frontmatter Mermaid cannot read as YAML as invalid, on the YAML line"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "---\na: 1\n  b: 2\n---\nflowchart TD\n  A --> B"
+   ],
+   "output": "a: 1\n  b: 2",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eae601a21f10",
+   "function": "frontmatterYaml",
+   "module": "parser/mermaid-line-map",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/mermaid-parser.test.ts",
+     "test": "mermaidParser(), the real mermaid in a worker > claims no frontmatter line for YAML that is not the frontmatter"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "\n---\ntitle: [x\n---\nflowchart TD\n  A --> B"
+   ],
+   "output": null,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

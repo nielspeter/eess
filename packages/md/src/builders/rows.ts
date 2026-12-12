@@ -1,7 +1,8 @@
-import { atLine, type MdLocation } from '../conditions/not-exist.js'
 import { CorpusRuleBuilder } from './corpus-rule-builder.js'
+import { nativeSteps } from '@nielspeter/eess/internal'
+import { recordBuilder } from '../native-record.js' // one line: eess's line numbers stay
 import type { Corpus } from '../corpus.js'
-import { matchTableRows, type MdRow, type RowMatchOptions } from '../model/rows.js'
+import type { MdRow, RowMatchOptions } from '../model/rows.js'
 
 /**
  * Rule builder over table rows drawn from the corpus.
@@ -17,25 +18,12 @@ import { matchTableRows, type MdRow, type RowMatchOptions } from '../model/rows.
  * inherited, so rows are also directly rule-able.
  */
 export class RowsRuleBuilder extends CorpusRuleBuilder<MdRow> {
-  protected readonly noun = 'rows'
-
-  constructor(
-    corpus: Corpus,
-    private readonly opts: RowMatchOptions,
-  ) {
+  constructor(corpus: Corpus, opts: RowMatchOptions) {
     super(corpus)
+    recordBuilder(this, 'rows', [corpus, opts]) // ADR-025 clause 2: a builder records its plan as it is made
   }
-
-  protected getElements(): MdRow[] {
-    return this.project.documents().flatMap((doc) => matchTableRows(doc, this.opts))
-  }
-  protected locate(e: MdRow): MdLocation {
-    return atLine(e)
-  }
-
-  // `RowMatchOptions` is carried as an own property, so the base `fork()`
-  // (Object.assign) preserves it across `.should()`. A test asserts this.
 }
+nativeSteps(RowsRuleBuilder)
 
 /**
  * Entry point: build rules over table rows in the corpus.

@@ -128,7 +128,9 @@ export const LEFT_OUT = [
   },
   {
     path: 'work/fold-audit-2026-08-19.md',
-    sha256: '918db6cb2b4ce170959cf2241d210546f90e06050f50e03f7bcb5ce451577306',
+    // Re-pinned at the native cutover: its three live code pointers into the deleted TypeScript
+    // engine became dated citations at 8595143. No mention was added or changed.
+    sha256: 'e2d1e4c648fffdfbc4a09e4c9d569bf8140b5b016ae9be131add57432b4dffdc',
   },
   {
     path: 'work/spikes/0001-eess-over-ts-archunit/README.md',

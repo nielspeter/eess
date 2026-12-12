@@ -1,6 +1,9 @@
-import type { Predicate } from '@nielspeter/eess'
+import { refusedAsJavaScriptRefuses } from '../string-pattern.js'
+import { nativePassed } from '@nielspeter/eess/internal'
+import { recordedPredicate } from '../core/recorded.js'
 import { ArchConfigError } from '@nielspeter/eess'
-import { functionKindOf, type ArchFunction, type FunctionKind } from '../models/arch-function.js'
+import type { Predicate } from '@nielspeter/eess'
+import { type ArchFunction, type FunctionKind } from '../models/arch-function.js'
 import type { TypeMatcher } from '../helpers/type-matchers.js'
 
 // --- Visibility predicates (plan 0032) ---
@@ -12,10 +15,7 @@ import type { TypeMatcher } from '../helpers/type-matchers.js'
  * - Standalone functions / arrow functions: always match (module-level, no visibility concept).
  */
 export function arePublic(): Predicate<ArchFunction> {
-  return {
-    description: 'are public',
-    test: (fn) => fn.getScope() === 'public',
-  }
+  return recordedPredicate('arePublic', '@nielspeter/eess-ts', [])
 }
 
 /**
@@ -24,10 +24,7 @@ export function arePublic(): Predicate<ArchFunction> {
  * Standalone functions and arrow functions never match (they have no visibility modifier).
  */
 export function areProtected(): Predicate<ArchFunction> {
-  return {
-    description: 'are protected',
-    test: (fn) => fn.getScope() === 'protected',
-  }
+  return recordedPredicate('areProtected', '@nielspeter/eess-ts', [])
 }
 
 /**
@@ -36,59 +33,18 @@ export function areProtected(): Predicate<ArchFunction> {
  * Standalone functions and arrow functions never match (they have no visibility modifier).
  */
 export function arePrivate(): Predicate<ArchFunction> {
-  return {
-    description: 'are private',
-    test: (fn) => fn.getScope() === 'private',
-  }
+  return recordedPredicate('arePrivate', '@nielspeter/eess-ts', [])
 }
 
 // --- Kind predicates (bug 0315) ---
-
-/** Every kind, checked by the compiler against `FunctionKind` so the two cannot drift apart. */
-const KINDS = {
-  function: true,
-  method: true,
-  constructor: true,
-  getter: true,
-  setter: true,
-  property: true,
-} satisfies Record<FunctionKind, true>
-
-const KNOWN_KINDS: ReadonlySet<string> = new Set(Object.keys(KINDS))
-
-/**
- * The kinds a kind predicate names. Naming none is refused, and so is a string that is not a kind: the
- * `FunctionKind` type stops a typo only where the rule file is type-checked, and without this a rule
- * file loaded unchecked would narrow the rule to the kinds it spelled right, and say nothing.
- */
-function namedKinds(predicate: string, kinds: readonly FunctionKind[]): ReadonlySet<FunctionKind> {
-  if (kinds.length === 0) {
-    throw new ArchConfigError(
-      predicate,
-      'name at least one kind, e.g. constructor, getter or setter',
-    )
-  }
-  for (const kind of kinds) {
-    if (!KNOWN_KINDS.has(kind)) {
-      throw new ArchConfigError(
-        predicate,
-        `'${kind}' is not a function kind; the kinds are ${[...KNOWN_KINDS].join(', ')}`,
-      )
-    }
-  }
-  return new Set(kinds)
-}
 
 /**
  * Matches functions of any of the given kinds: `'function'`, `'method'`, `'constructor'`,
  * `'getter'`, `'setter'` or `'property'` (see {@link FunctionKind}).
  */
-export function areOfKind(...kinds: FunctionKind[]): Predicate<ArchFunction> {
-  const named = namedKinds('areOfKind', kinds)
-  return {
-    description: `are of kind ${kinds.join(', ')}`,
-    test: (fn) => named.has(functionKindOf(fn)),
-  }
+export function areOfKind(..._kinds: FunctionKind[]): Predicate<ArchFunction> {
+  namedKinds('areOfKind', _kinds)
+  return recordedPredicate('areOfKind', '@nielspeter/eess-ts', _kinds)
 }
 
 /**
@@ -97,12 +53,9 @@ export function areOfKind(...kinds: FunctionKind[]): Predicate<ArchFunction> {
  * `beAsync()`, `contain(call(...))` — keeps to the functions that can with
  * `areNotOfKind('constructor', 'getter', 'setter')`.
  */
-export function areNotOfKind(...kinds: FunctionKind[]): Predicate<ArchFunction> {
-  const named = namedKinds('areNotOfKind', kinds)
-  return {
-    description: `are not of kind ${kinds.join(', ')}`,
-    test: (fn) => !named.has(functionKindOf(fn)),
-  }
+export function areNotOfKind(..._kinds: FunctionKind[]): Predicate<ArchFunction> {
+  namedKinds('areNotOfKind', _kinds)
+  return recordedPredicate('areNotOfKind', '@nielspeter/eess-ts', _kinds)
 }
 
 // --- Async predicates ---
@@ -111,60 +64,46 @@ export function areNotOfKind(...kinds: FunctionKind[]): Predicate<ArchFunction> 
  * Matches async functions (declared with the `async` keyword).
  */
 export function areAsync(): Predicate<ArchFunction> {
-  return {
-    description: 'are async',
-    test: (fn) => fn.isAsync(),
-  }
+  return recordedPredicate('areAsync', '@nielspeter/eess-ts', [])
 }
 
 /**
  * Matches functions that are NOT async.
  */
 export function areNotAsync(): Predicate<ArchFunction> {
-  return {
-    description: 'are not async',
-    test: (fn) => !fn.isAsync(),
-  }
+  return recordedPredicate('areNotAsync', '@nielspeter/eess-ts', [])
 }
 
 /**
  * Matches functions with exactly `n` parameters.
  */
-export function haveParameterCount(n: number): Predicate<ArchFunction> {
-  return {
-    description: `have ${String(n)} parameter${n === 1 ? '' : 's'}`,
-    test: (fn) => fn.getParameters().length === n,
-  }
+export function haveParameterCount(_n: number): Predicate<ArchFunction> {
+  return recordedPredicate('haveParameterCount', '@nielspeter/eess-ts', nativePassed([_n]))
 }
 
 /**
  * Matches functions with more than `n` parameters.
  */
-export function haveParameterCountGreaterThan(n: number): Predicate<ArchFunction> {
-  return {
-    description: `have more than ${String(n)} parameter${n === 1 ? '' : 's'}`,
-    test: (fn) => fn.getParameters().length > n,
-  }
+export function haveParameterCountGreaterThan(_n: number): Predicate<ArchFunction> {
+  return recordedPredicate(
+    'haveParameterCountGreaterThan',
+    '@nielspeter/eess-ts',
+    nativePassed([_n]),
+  )
 }
 
 /**
  * Matches functions with fewer than `n` parameters.
  */
-export function haveParameterCountLessThan(n: number): Predicate<ArchFunction> {
-  return {
-    description: `have fewer than ${String(n)} parameter${n === 1 ? '' : 's'}`,
-    test: (fn) => fn.getParameters().length < n,
-  }
+export function haveParameterCountLessThan(_n: number): Predicate<ArchFunction> {
+  return recordedPredicate('haveParameterCountLessThan', '@nielspeter/eess-ts', nativePassed([_n]))
 }
 
 /**
  * Matches functions that have a parameter with the given name.
  */
-export function haveParameterNamed(name: string): Predicate<ArchFunction> {
-  return {
-    description: `have a parameter named "${name}"`,
-    test: (fn) => fn.getParameters().some((p) => p.getName() === name),
-  }
+export function haveParameterNamed(_name: string): Predicate<ArchFunction> {
+  return recordedPredicate('haveParameterNamed', '@nielspeter/eess-ts', nativePassed([_name]))
 }
 
 /**
@@ -173,24 +112,19 @@ export function haveParameterNamed(name: string): Predicate<ArchFunction> {
  * The pattern is matched against the type checker's text representation
  * of the return type (e.g. "Promise<number>", "string", "void").
  *
- * @param pattern - RegExp or string (converted to RegExp)
+ * @param _pattern - RegExp or string (converted to RegExp)
+ 
  */
-export function haveReturnType(pattern: RegExp | string): Predicate<ArchFunction> {
-  const regex = typeof pattern === 'string' ? new RegExp(pattern) : pattern
-  return {
-    description: `have return type matching ${String(regex)}`,
-    test: (fn) => regex.test(fn.getReturnType().getText()),
-  }
+export function haveReturnType(_pattern: RegExp | string): Predicate<ArchFunction> {
+  refusedAsJavaScriptRefuses(_pattern)
+  return recordedPredicate('haveReturnType', '@nielspeter/eess-ts', nativePassed([_pattern]))
 }
 
 /**
  * Matches functions that have at least one rest parameter (...args).
  */
 export function haveRestParameter(): Predicate<ArchFunction> {
-  return {
-    description: 'have a rest parameter',
-    test: (fn) => fn.getParameters().some((p) => p.isRestParameter()),
-  }
+  return recordedPredicate('haveRestParameter', '@nielspeter/eess-ts', [])
 }
 
 /**
@@ -199,10 +133,7 @@ export function haveRestParameter(): Predicate<ArchFunction> {
  * Includes both `x?: string` (optional) and `x = 10` (default value).
  */
 export function haveOptionalParameter(): Predicate<ArchFunction> {
-  return {
-    description: 'have an optional or default-valued parameter',
-    test: (fn) => fn.getParameters().some((p) => p.isOptional() || p.hasInitializer()),
-  }
+  return recordedPredicate('haveOptionalParameter', '@nielspeter/eess-ts', [])
 }
 
 /**
@@ -214,25 +145,54 @@ export function haveOptionalParameter(): Predicate<ArchFunction> {
  * For optional parameters (x?: string), TypeMatcher strips undefined automatically.
  * Out-of-bounds or negative indices return false.
  */
-export function haveParameterOfType(index: number, matcher: TypeMatcher): Predicate<ArchFunction> {
-  return {
-    description: `have parameter at index ${String(index)} with matching type`,
-    test: (fn) => {
-      const params = fn.getParameters()
-      const param = params[index]
-      if (!param) return false
-      return matcher(param.getType())
-    },
-  }
+export function haveParameterOfType(
+  _index: number,
+  _matcher: TypeMatcher,
+): Predicate<ArchFunction> {
+  return recordedPredicate(
+    'haveParameterOfType',
+    '@nielspeter/eess-ts',
+    nativePassed([_index, _matcher]),
+  )
 }
 
 /**
  * Matches functions that have a parameter whose name matches the given regex.
  * Unlike haveParameterNamed (exact match), this accepts a regex.
  */
-export function haveParameterNameMatching(pattern: RegExp): Predicate<ArchFunction> {
-  return {
-    description: `have a parameter name matching ${String(pattern)}`,
-    test: (fn) => fn.getParameters().some((p) => pattern.test(p.getName())),
+export function haveParameterNameMatching(_pattern: RegExp): Predicate<ArchFunction> {
+  return recordedPredicate(
+    'haveParameterNameMatching',
+    '@nielspeter/eess-ts',
+    nativePassed([_pattern]),
+  )
+}
+
+/** Every function kind, in eess-ts's order (`FunctionKind`). */
+const KNOWN_KINDS: ReadonlySet<string> = new Set([
+  'function',
+  'method',
+  'constructor',
+  'getter',
+  'setter',
+  'property',
+] satisfies FunctionKind[])
+
+/**
+ * The kinds a kind predicate names, checked when it is called as eess-ts checks them (finding 5205):
+ * naming none is refused, and so is a string that is not a kind (a rule file loaded unchecked).
+ */
+function namedKinds(predicate: string, kinds: readonly string[]): void {
+  if (kinds.length === 0)
+    throw new ArchConfigError(
+      predicate,
+      'name at least one kind, e.g. constructor, getter or setter',
+    )
+  for (const kind of kinds) {
+    if (!KNOWN_KINDS.has(kind))
+      throw new ArchConfigError(
+        predicate,
+        `'${kind}' is not a function kind; the kinds are ${[...KNOWN_KINDS].join(', ')}`,
+      )
   }
 }

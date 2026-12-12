@@ -1,0 +1,29 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/graphql__resolvers-skip-constructors-and-accessors.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "3f9fe1389cf0",
+      "rulesFile": "// eess-ts rule case graphql__resolvers-skip-constructors-and-accessors#3f9fe1389cf0, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, call } from \"@nielspeter/eess-ts\"\nimport { resolvers } from \"@nielspeter/eess-ts/graphql\"\n\nexport default [\n  resolvers(project(\"<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json\"), \"src/**/class-based-0315.ts\")\n    .should()\n    .notContain(call(\"loader.load\"))\n    .rule({ \"id\": \"test/0315-resolver-subjects\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"resolvers should not contain call to 'loader.load'\",\n      \"ruleId\": \"test/0315-resolver-subjects\",\n      \"severity\": \"error\",\n      \"element\": \"AssetResolver.asset\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/graphql/src/class-based-0315.ts\",\n      \"line\": 19,\n      \"kind\": \"violation\",\n      \"message\": \"AssetResolver.asset contains call to 'loader.load' at line 20\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"resolvers should not contain call to 'loader.load'\",\n      \"ruleId\": \"test/0315-resolver-subjects\",\n      \"severity\": \"error\",\n      \"element\": \"AssetResolver.related\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/graphql/src/class-based-0315.ts\",\n      \"line\": 23,\n      \"kind\": \"violation\",\n      \"message\": \"AssetResolver.related contains call to 'loader.load' at line 23\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

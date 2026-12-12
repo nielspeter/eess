@@ -1,0 +1,1846 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/a-cardinality-rule-sees-a-dead-selector.test.ts",
+ "projects": {
+  "1da7145adb18fda0": {
+   "tsconfigPath": "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/repo/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  },
+  "58e0fc7ca2d52cee": {
+   "tsconfigPath": "/tmp/eess-0355-jUVmgb/partial/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/partial/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/partial/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/repo/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  },
+  "e0cf31c7ba917f04": {
+   "tsconfigPath": "/tmp/eess-0355-jUVmgb/nothing/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {},
+   "extra": {
+    "/tmp/eess-0355-jUVmgb/nothing/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[]}",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/nothing/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/partial/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/partial/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/repo/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  },
+  "c9796b083e402899": {
+   "tsconfigPath": "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[]}",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/nothing/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/partial/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/partial/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/repo/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  },
+  "fead445c4d8e3b68": {
+   "tsconfigPath": "/tmp/eess-0355-jUVmgb/jsx/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0355-jUVmgb/jsx/tests/keep.ts": "export const keep = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0355-jUVmgb/jsx/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"react-jsx\"},\"include\":[\"tests\"]}",
+    "/tmp/eess-0355-jUVmgb/jsx/package.json": "{\"name\":\"ui\"}",
+    "/tmp/eess-0355-jUVmgb/jsx/src/Widget.tsx": "export const W = (): unknown => <button type=\"button\">x</button>\n",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[]}",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/nothing/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/partial/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/partial/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/repo/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  },
+  "27c8017830f07e48": {
+   "tsconfigPath": "/tmp/eess-0355-jUVmgb/sibling/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0355-jUVmgb/sibling/apps/api/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0355-jUVmgb/sibling/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/jsx/package.json": "{\"name\":\"ui\"}",
+    "/tmp/eess-0355-jUVmgb/jsx/src/Widget.tsx": "export const W = (): unknown => <button type=\"button\">x</button>\n",
+    "/tmp/eess-0355-jUVmgb/jsx/tests/keep.ts": "export const keep = 1\n",
+    "/tmp/eess-0355-jUVmgb/jsx/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"react-jsx\"},\"include\":[\"tests\"]}",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[]}",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/nothing/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/partial/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/partial/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/repo/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/sibling/apps/other/legacy/old.ts": "export const o = 1\n",
+    "/tmp/eess-0355-jUVmgb/sibling/package.json": "{\"name\":\"r\",\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  },
+  "3febcdf4d1746b63": {
+   "tsconfigPath": "/tmp/eess-0355-jUVmgb/own/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0355-jUVmgb/own/apps/api/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0355-jUVmgb/own/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/jsx/package.json": "{\"name\":\"ui\"}",
+    "/tmp/eess-0355-jUVmgb/jsx/src/Widget.tsx": "export const W = (): unknown => <button type=\"button\">x</button>\n",
+    "/tmp/eess-0355-jUVmgb/jsx/tests/keep.ts": "export const keep = 1\n",
+    "/tmp/eess-0355-jUVmgb/jsx/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"react-jsx\"},\"include\":[\"tests\"]}",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[]}",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/nothing/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/own/apps/api/legacy/old.ts": "export const o = 1\n",
+    "/tmp/eess-0355-jUVmgb/own/package.json": "{\"name\":\"r\",\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/partial/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/partial/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/repo/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/sibling/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/sibling/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/sibling/apps/other/legacy/old.ts": "export const o = 1\n",
+    "/tmp/eess-0355-jUVmgb/sibling/package.json": "{\"name\":\"r\",\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  },
+  "dc2468099fa43221": {
+   "tsconfigPath": "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/jsx/package.json": "{\"name\":\"ui\"}",
+    "/tmp/eess-0355-jUVmgb/jsx/src/Widget.tsx": "export const W = (): unknown => <button type=\"button\">x</button>\n",
+    "/tmp/eess-0355-jUVmgb/jsx/tests/keep.ts": "export const keep = 1\n",
+    "/tmp/eess-0355-jUVmgb/jsx/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"react-jsx\"},\"include\":[\"tests\"]}",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[]}",
+    "/tmp/eess-0355-jUVmgb/nothing/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/nothing/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/own/apps/api/legacy/old.ts": "export const o = 1\n",
+    "/tmp/eess-0355-jUVmgb/own/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/own/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/own/package.json": "{\"name\":\"r\",\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/partial/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/partial/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/partial/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/repo/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-jUVmgb/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0355-jUVmgb/sibling/apps/api/src/a.ts": "export const a = 1\n",
+    "/tmp/eess-0355-jUVmgb/sibling/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-jUVmgb/sibling/apps/other/legacy/old.ts": "export const o = 1\n",
+    "/tmp/eess-0355-jUVmgb/sibling/package.json": "{\"name\":\"r\",\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "2f9068f6a0c8",
+   "tests": [
+    "bug 0355: a cardinality rule sees a dead selector > reports when the path it asserts about holds TypeScript on disk"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0355",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0355"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1da7145adb18fda0",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0355",
+     "ruleId": "test/0355",
+     "severity": "error",
+     "element": "**/apps/legacy/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/**\" can never match anything in this project, so the absence it asserts was never actually checked — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0355: a cardinality rule sees a dead selector > reports when the path it asserts about holds TypeScript on disk"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0355: a cardinality rule sees a dead selector > reports when the path it asserts about holds TypeScript on disk": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fabb79eca2f0",
+   "tests": [
+    "bug 0355: a cardinality rule sees a dead selector > CONTROL: stays green when the path is genuinely absent — the ratchet holding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0355",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/deleted-long-ago/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0355"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1da7145adb18fda0",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0355: a cardinality rule sees a dead selector > CONTROL: stays green when the path is genuinely absent — the ratchet holding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0355: a cardinality rule sees a dead selector > CONTROL: stays green when the path is genuinely absent — the ratchet holding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4ff3dc0ae397",
+   "tests": [
+    "bug 0355: a cardinality rule sees a dead selector > reports when a tsconfig include stops covering the path — the adopter shape"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0355",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-jUVmgb/partial/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0355"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "58e0fc7ca2d52cee",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0355",
+     "ruleId": "test/0355",
+     "severity": "error",
+     "element": "**/apps/legacy/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/**\" can never match anything in this project, so the absence it asserts was never actually checked — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0355: a cardinality rule sees a dead selector > reports when a tsconfig include stops covering the path — the adopter shape"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0355: a cardinality rule sees a dead selector > reports when a tsconfig include stops covering the path — the adopter shape": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "30fff808351c",
+   "tests": [
+    "bug 0355: a cardinality rule sees a dead selector > reports when a tsconfig include stops covering the path — the adopter shape"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0355",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-jUVmgb/nothing/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0355"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e0cf31c7ba917f04",
+     "sourceFiles": 0
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0355",
+     "ruleId": "test/0355",
+     "severity": "error",
+     "element": "test/0355",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "The project loaded 0 source files (/tmp/eess-0355-jUVmgb/nothing/apps/api/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "The project loaded 0 source files (/tmp/eess-0355-jUVmgb/nothing/apps/api/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0355: a cardinality rule sees a dead selector > reports when a tsconfig include stops covering the path — the adopter shape"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0355: a cardinality rule sees a dead selector > reports when a tsconfig include stops covering the path — the adopter shape": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cc32dd5fcee4",
+   "tests": [
+    "bug 0355: a cardinality rule sees a dead selector > never tells the reader to delete the ratchet"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0355",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0355"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c9796b083e402899",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0355",
+     "ruleId": "test/0355",
+     "severity": "error",
+     "element": "**/apps/legacy/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/**\" can never match anything in this project, so the absence it asserts was never actually checked — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0355: a cardinality rule sees a dead selector > never tells the reader to delete the ratchet"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0355: a cardinality rule sees a dead selector > never tells the reader to delete the ratchet": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "76536a6acb69",
+   "tests": [
+    "bug 0355: a cardinality rule sees a dead selector > CONTROL: a positive-assertion rule keeps the old remedy"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0355",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notImportFrom",
+          "from": "internal:conditions/dependency.ts",
+          "args": [
+           "**/no-such-package/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0355"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c9796b083e402899",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0355",
+     "ruleId": "test/0355",
+     "severity": "error",
+     "element": "**/apps/legacy/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/**\" can never match anything in this project, so it has no subjects and cannot fail — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"**/apps/legacy/**\" can never match anything in this project, so it has no subjects and cannot fail — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0355: a cardinality rule sees a dead selector > CONTROL: a positive-assertion rule keeps the old remedy"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0355: a cardinality rule sees a dead selector > CONTROL: a positive-assertion rule keeps the old remedy": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a13de6cfae90",
+   "tests": [
+    "bug 0355: a cardinality rule sees a dead selector > reaches a JSX rule too, not only modules() — the builder-independence claim"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0355-jsx",
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-jUVmgb/jsx/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "areHtmlElements",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "button"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0355-jsx"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "fead445c4d8e3b68",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0355-jsx",
+     "ruleId": "test/0355-jsx",
+     "severity": "error",
+     "element": "**/src/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/src/**\" can never match anything in this project, so the absence it asserts was never actually checked — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0355: a cardinality rule sees a dead selector > reaches a JSX rule too, not only modules() — the builder-independence claim"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0355: a cardinality rule sees a dead selector > reaches a JSX rule too, not only modules() — the builder-independence claim": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "869228aa796f",
+   "tests": [
+    "bug 0355: a cardinality rule sees a dead selector > the glob spelling decides how much of the repository counts as evidence"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0355",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-jUVmgb/sibling/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0355"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "27c8017830f07e48",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0355",
+     "ruleId": "test/0355",
+     "severity": "error",
+     "element": "**/legacy/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/legacy/**\" can never match anything in this project, so the absence it asserts was never actually checked — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0355: a cardinality rule sees a dead selector > the glob spelling decides how much of the repository counts as evidence"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0355: a cardinality rule sees a dead selector > the glob spelling decides how much of the repository counts as evidence": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9f273fa87bf3",
+   "tests": [
+    "bug 0355: a cardinality rule sees a dead selector > the glob spelling decides how much of the repository counts as evidence"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0355",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-jUVmgb/sibling/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0355"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "27c8017830f07e48",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0355: a cardinality rule sees a dead selector > the glob spelling decides how much of the repository counts as evidence"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0355: a cardinality rule sees a dead selector > the glob spelling decides how much of the repository counts as evidence": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6d83a317232a",
+   "tests": [
+    "bug 0355: a cardinality rule sees a dead selector > the glob spelling decides how much of the repository counts as evidence"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0355",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-jUVmgb/own/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0355"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3febcdf4d1746b63",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0355",
+     "ruleId": "test/0355",
+     "severity": "error",
+     "element": "**/legacy/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/legacy/**\" can never match anything in this project, so the absence it asserts was never actually checked — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0355: a cardinality rule sees a dead selector > the glob spelling decides how much of the repository counts as evidence"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0355: a cardinality rule sees a dead selector > the glob spelling decides how much of the repository counts as evidence": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e19b2297cb73",
+   "tests": [
+    "bug 0355: a cardinality rule sees a dead selector > the glob spelling decides how much of the repository counts as evidence"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0355",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-jUVmgb/own/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0355"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3febcdf4d1746b63",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0355",
+     "ruleId": "test/0355",
+     "severity": "error",
+     "element": "legacy/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"legacy/**\" can never match anything in this project, so the absence it asserts was never actually checked — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0355: a cardinality rule sees a dead selector > the glob spelling decides how much of the repository counts as evidence"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0355: a cardinality rule sees a dead selector > the glob spelling decides how much of the repository counts as evidence": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9446e0ba048f",
+   "tests": [
+    "bug 0355: a cardinality rule sees a dead selector > CONTROL: a positive-assertion condition still reports, as it always did"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0355",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notImportFrom",
+          "from": "internal:conditions/dependency.ts",
+          "args": [
+           "**/no-such-package/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0355"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dc2468099fa43221",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0355",
+     "ruleId": "test/0355",
+     "severity": "error",
+     "element": "**/apps/legacy/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/**\" can never match anything in this project, so it has no subjects and cannot fail — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"**/apps/legacy/**\" can never match anything in this project, so it has no subjects and cannot fail — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0355: a cardinality rule sees a dead selector > CONTROL: a positive-assertion condition still reports, as it always did"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0355: a cardinality rule sees a dead selector > CONTROL: a positive-assertion condition still reports, as it always did": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "edc604b64b31",
+   "tests": [
+    "bug 0355: a cardinality rule sees a dead selector > CONTROL: a live selector is untouched, and the rule still fails on real subjects"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0355",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-jUVmgb/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/api/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0355"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dc2468099fa43221",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/apps/api/src/**\" should not exist",
+     "ruleId": "test/0355",
+     "severity": "error",
+     "element": "SourceFile",
+     "file": "/tmp/eess-0355-jUVmgb/repo/apps/api/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "SourceFile should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export const a = 1\n    2 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0355: a cardinality rule sees a dead selector > CONTROL: a live selector is untouched, and the rule still fails on real subjects"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0355: a cardinality rule sees a dead selector > CONTROL: a live selector is untouched, and the rule still fails on real subjects": 1
+     }
+    }
+   ]
+  }
+ ]
+}

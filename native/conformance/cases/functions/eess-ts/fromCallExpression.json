@@ -1,0 +1,67 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "fromCallExpression",
+ "modules": [
+  "models/arch-call"
+ ],
+ "cases": [
+  {
+   "key": "eb5eca23af3f",
+   "function": "fromCallExpression",
+   "module": "models/arch-call",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/call.test.ts",
+     "test": "call conditions > notExist > returns a violation for each matching call"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of CallExpression"
+    }
+   ],
+   "output": {
+    "$members": {
+     "getName": {
+      "$fn": true
+     },
+     "getSourceFile": {
+      "$fn": true
+     },
+     "getObjectName": {
+      "$fn": true
+     },
+     "getMethodName": {
+      "$fn": true
+     },
+     "getArguments": {
+      "$fn": true
+     },
+     "getNode": {
+      "$fn": true
+     },
+     "getStartLineNumber": {
+      "$fn": true
+     }
+    }
+   },
+   "inputNotData": [
+    "instance of CallExpression"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "getObjectName",
+     "input": [],
+     "output": "app"
+    }
+   ]
+  }
+ ]
+}

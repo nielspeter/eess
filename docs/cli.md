@@ -150,10 +150,12 @@ npx eess-ts check arch.rules.ts --watch
 - Clears screen between runs, preserving scrollback
 - Only triggers on `.ts` / `.tsx` / `.mts` / `.cts` file changes
 - Queues re-runs if a change arrives during an active check
+- Ends at once, exit 1, where no native library loads, printing the refusal as `check` does: no edit
+  brings the library. A rule the engine refuses is reported in the run, and the watch goes on
 
 ### Large projects
 
-Every run, watch or not, reloads the project: ts-morph parses every file the tsconfig includes at construction, and the first rule that resolves an import builds the type checker on top of that. Those two stages are the cost, and they scale with the files you hand the rules, not with the rules you write. A suite of purely syntactic rules never pays the second stage; one dependency rule pays it once per process.
+Every run, watch or not, reloads the project: eess's native engine parses every file the tsconfig includes, and the first rule that reads a type (a type condition such as `haveReturnTypeMatching()`, or your own function calling `getType()`) builds TypeScript's checker on top of that. Those two stages are the cost, and they scale with the files you hand the rules, not with the rules you write. A suite of rules that reads no type never pays the second stage; import and dependency rules are resolved by the engine without it.
 
 `--changed` does not reduce either stage. It filters the report to files touched since the base branch; evaluation stays whole-project, because cross-file rules need the graph.
 

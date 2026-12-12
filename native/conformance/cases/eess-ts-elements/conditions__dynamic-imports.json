@@ -1,0 +1,244 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/dynamic-imports.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "5705fac3da5d",
+   "tests": [
+    "dynamic import detection (Phase 1: beImported) > detects modules imported only via dynamic import()"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beImported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/dynamic-imports/src/target.ts",
+      "start": 80,
+      "end": 146,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/dynamic-imports/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/dynamic-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "9c085cea4456",
+   "tests": [
+    "dynamic import detection (Phase 1: beImported) > still detects genuinely dead modules"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beImported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/dynamic-imports/src/orphan.ts",
+      "start": 50,
+      "end": 98,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/dynamic-imports/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/dynamic-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "orphan.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/dynamic-imports/src/orphan.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "orphan.ts is not imported by any other module",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "5416d33258ae",
+   "tests": [
+    "dynamic import detection (Phase 1: beImported) > resolves template literal specifiers (no substitutions)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beImported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/dynamic-imports/src/template-only-target.ts",
+      "start": 87,
+      "end": 161,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/dynamic-imports/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/dynamic-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "5ba67d0d9923",
+   "tests": [
+    "dynamic import detection (Phase 1: beImported) > still detects statically imported modules"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beImported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/dynamic-imports/src/static-only.ts",
+      "start": 66,
+      "end": 134,
+      "line": 2
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/dynamic-imports/tsconfig.json"
+     ],
+     "sourceFiles": 6,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/dynamic-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  }
+ ]
+}

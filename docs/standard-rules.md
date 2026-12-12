@@ -281,7 +281,7 @@ modules(p)
 
 ### Unused export detection
 
-`noUnusedExports()` checks each named export for external references using ts-morph's language service. More expensive than file-level checks — scope with predicates:
+`noUnusedExports()` checks each named export for references from other files: eess's native engine follows every import and re-export to the declaration it names, once per project, without the type checker. Scope it with predicates:
 
 ```typescript
 modules(p).that().resideInFolder('src/**').should().satisfy(noUnusedExports()).check()

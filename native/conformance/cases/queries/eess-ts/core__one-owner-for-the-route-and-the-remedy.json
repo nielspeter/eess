@@ -1,0 +1,603 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/one-owner-for-the-route-and-the-remedy.test.ts",
+ "projects": {
+  "b83dad6fd67d57c8": {
+   "tsconfigPath": "/tmp/eess-0363-zrUsgI/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0363-zrUsgI/repo/apps/api/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0363-zrUsgI/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0363-zrUsgI/repo/apps/legacy/dist/old.ts": "export const d = 1\n",
+    "/tmp/eess-0363-zrUsgI/repo/apps/legacy/notes.md": "# notes\n",
+    "/tmp/eess-0363-zrUsgI/repo/apps/legacy/src/old.ts": "export const o = 1\n",
+    "/tmp/eess-0363-zrUsgI/repo/apps/legacy/vendor/v.ts": "export const v = 1\n",
+    "/tmp/eess-0363-zrUsgI/repo/apps/legacy/vendor-notes.ts": "export const n = 1\n",
+    "/tmp/eess-0363-zrUsgI/repo/package.json": "{\"name\":\"repo\"}",
+    "/tmp/eess-0363-zrUsgI/repo/real-target/old.ts": "export const o = 1\n"
+   },
+   "links": {
+    "/tmp/eess-0363-zrUsgI/repo/apps/shared": "/tmp/eess-0363-zrUsgI/repo/real-target"
+   },
+   "memory": false
+  },
+  "9afec7a3fe519ec9": {
+   "tsconfigPath": "/tmp/eess-0363-9RenJw/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0363-9RenJw/repo/apps/api/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0363-9RenJw/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0363-9RenJw/repo/apps/legacy/dist/old.ts": "export const d = 1\n",
+    "/tmp/eess-0363-9RenJw/repo/apps/legacy/notes.md": "# notes\n",
+    "/tmp/eess-0363-9RenJw/repo/apps/legacy/src/old.ts": "export const o = 1\n",
+    "/tmp/eess-0363-9RenJw/repo/apps/legacy/vendor/v.ts": "export const v = 1\n",
+    "/tmp/eess-0363-9RenJw/repo/apps/legacy/vendor-notes.ts": "export const n = 1\n",
+    "/tmp/eess-0363-9RenJw/repo/package.json": "{\"name\":\"repo\"}",
+    "/tmp/eess-0363-9RenJw/repo/real-target/old.ts": "export const o = 1\n"
+   },
+   "links": {
+    "/tmp/eess-0363-9RenJw/repo/apps/shared": "/tmp/eess-0363-9RenJw/repo/real-target"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "6965fb764589",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/one-owner-for-the-route-and-the-remedy.test.ts",
+     "test": "bugs 0363 + 0364: one owner for the route and the remedy > doctor carries the remedy, not only the cause"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/eess-0363-zrUsgI/repo/apps/api/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/apps/legacy/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "satisfy",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "notExist",
+            "from": "@nielspeter/eess-ts",
+            "args": []
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "test/0363"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "test/0363",
+     "origin": "reside in folder matching \"**/apps/legacy/**\"",
+     "glob": "**/apps/legacy/**",
+     "position": "selector",
+     "fault": "no-match",
+     "onDisk": "holds-typescript",
+     "advice": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b83dad6fd67d57c8",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "9abed355328f",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/one-owner-for-the-route-and-the-remedy.test.ts",
+     "test": "bugs 0363 + 0364: one owner for the route and the remedy > doctor does not hand the cardinality remedy to a positive-assertion rule"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/eess-0363-zrUsgI/repo/apps/api/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/apps/legacy/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/no-such-package/**"
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "test/0363-positive"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "test/0363-positive",
+     "origin": "reside in folder matching \"**/apps/legacy/**\"",
+     "glob": "**/apps/legacy/**",
+     "position": "selector",
+     "fault": "no-match",
+     "onDisk": "holds-typescript",
+     "advice": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b83dad6fd67d57c8",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "407a6c62f005",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/one-owner-for-the-route-and-the-remedy.test.ts",
+     "test": "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check give the SAME remedy on each route"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/eess-0363-9RenJw/repo/apps/api/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/apps/legacy/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "satisfy",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "notExist",
+            "from": "@nielspeter/eess-ts",
+            "args": []
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "test/0363"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "test/0363",
+     "origin": "reside in folder matching \"**/apps/legacy/**\"",
+     "glob": "**/apps/legacy/**",
+     "position": "selector",
+     "fault": "no-match",
+     "onDisk": "holds-typescript",
+     "advice": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9afec7a3fe519ec9",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "9fde92383495",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/one-owner-for-the-route-and-the-remedy.test.ts",
+     "test": "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check give the SAME remedy on each route"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/eess-0363-9RenJw/repo/apps/api/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/apps/legacy/src/old**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "satisfy",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "notExist",
+            "from": "@nielspeter/eess-ts",
+            "args": []
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "test/0363"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "test/0363",
+     "origin": "reside in folder matching \"**/apps/legacy/src/old**\"",
+     "glob": "**/apps/legacy/src/old**",
+     "position": "selector",
+     "fault": "file-not-folder",
+     "onDisk": {
+      "$undefined": true
+     },
+     "advice": "this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Apply whichever of those two fixes you meant — this rule has not been enforcing anything. Do not delete it."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9afec7a3fe519ec9",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "699022362986",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/one-owner-for-the-route-and-the-remedy.test.ts",
+     "test": "bugs 0363 + 0364: one owner for the route and the remedy > doctor carries the remedy on the SYNTACTIC route too, not only the disk ones"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/eess-0363-9RenJw/repo/apps/api/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "./src/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "satisfy",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "notExist",
+            "from": "@nielspeter/eess-ts",
+            "args": []
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "test/0363-syntactic"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "test/0363-syntactic",
+     "origin": "reside in folder matching \"./src/**\"",
+     "glob": "./src/**",
+     "position": "selector",
+     "fault": "dot-segment",
+     "onDisk": {
+      "$undefined": true
+     },
+     "advice": "a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\"). Correct the selector — this rule has not been enforcing anything. Do not delete it."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9afec7a3fe519ec9",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "027ebc58da28",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/one-owner-for-the-route-and-the-remedy.test.ts",
+     "test": "bugs 0363 + 0364: one owner for the route and the remedy > doctor does not hand the cardinality remedy to a positive-assertion rule"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "/tmp/eess-0363-9RenJw/repo/apps/api/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/apps/legacy/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/no-such-package/**"
+        ]
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "test/0363-positive"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "dead-glob",
+     "rule": "test/0363-positive",
+     "origin": "reside in folder matching \"**/apps/legacy/**\"",
+     "glob": "**/apps/legacy/**",
+     "position": "selector",
+     "fault": "no-match",
+     "onDisk": "holds-typescript",
+     "advice": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9afec7a3fe519ec9",
+     "sourceFiles": 1
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "subjectOf",
+ "module": "violation",
+ "cases": [
+  {
+   "key": "87a0ca476662",
+   "function": "subjectOf",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "subjectOf and portableSubjectOf > the subject is the identity, else element and message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order.total",
+     "file": "/work/shop/src/order.ts",
+     "line": 12,
+     "message": "Order.total calls parseInt"
+    }
+   ],
+   "output": "Order.total::Order.total calls parseInt",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9d16f34fd39a",
+   "function": "subjectOf",
+   "module": "violation",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "subjectOf and portableSubjectOf > the subject is the identity, else element and message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order.total",
+     "file": "/work/shop/src/order.ts",
+     "line": 12,
+     "message": "Order.total calls parseInt",
+     "identity": "Order.total#parseInt"
+    }
+   ],
+   "output": "Order.total#parseInt",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -35,6 +35,7 @@ export default defineConfig({
         // them arrive every time a train carries breaks.
         text: 'Releases & migration',
         items: [
+          { text: 'Migrating to 1.0', link: '/migrating-to-1.0' },
           { text: 'Migrating to 0.22', link: '/migrating-to-0.22' },
           { text: 'Migrating to 0.17', link: '/migrating-to-0.17' },
           { text: 'Migrating to 0.15', link: '/migrating-to-0.15' },
@@ -64,7 +65,7 @@ export default defineConfig({
           { text: 'Pattern Templates', link: '/patterns' },
           { text: 'Slices & Layers', link: '/slices' },
           { text: 'Cross-Project Validation', link: '/cross-project' },
-          { text: 'Cross-Layer Validation (deprecated)', link: '/cross-layer' },
+          { text: 'Cross-Layer Validation', link: '/cross-layer' },
           { text: 'Smell Detection', link: '/smell-detection' },
           { text: 'GraphQL Rules', link: '/graphql' },
           { text: 'Standard Rules', link: '/standard-rules' },

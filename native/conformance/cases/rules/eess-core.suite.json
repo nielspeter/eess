@@ -1,0 +1,310 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "core",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "seams": [
+  "rule execution"
+ ],
+ "command": "node proto/conformance/record/dialect-rules-merge.mjs <recording> core",
+ "reported": {
+  "files": 47,
+  "tests": 447,
+  "passed": 447,
+  "failed": 0
+ },
+ "testsAssigned": 92,
+ "testsSeen": 92,
+ "testsWithACase": 92,
+ "testsNamed": 47,
+ "notNamed": [
+  {
+   "test": "packages/core/tests/assertion-less-rules.test.ts > an assertion-less rule fails (bug 0155) > VACUITY: the fixture really selects subjects",
+   "calls": [
+    "fn core:cardinality#marksAssertsCardinality"
+   ]
+  },
+  {
+   "test": "packages/core/tests/assertion-less-rules.test.ts > an assertion-less rule fails (bug 0155) > CONTROL: a rule that asserts something is unaffected",
+   "calls": [
+    "fn core:cardinality#marksAssertsCardinality"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence-source-empty.test.ts > a correspondence over a side whose source loaded nothing (spike 0640) > CONTROL: two loaded sides that select nothing pass, as an absence join over nothing does",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence-source-empty.test.ts > a correspondence over a side whose source loaded nothing (spike 0640) > both sides empty from an empty source: one finding, under the rule, unsuppressable",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence-source-empty.test.ts > a correspondence over a side whose source loaded nothing (spike 0640) > one side empty from an empty source, beside a side that examined: the empty source is still reported",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence-source-empty.test.ts > a correspondence over a side whose source loaded nothing (spike 0640) > both sides flagged empty beside a non-zero examined: one emitter/source-empty, not two (plan 0652)",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence-source-empty.test.ts > a correspondence over a side whose source loaded nothing (spike 0640) > the LEFT side empty from an empty source, read one way, is reported under the rule",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > carries because, suggestion, docs and ruleId onto EVERY violation from .violations()",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > carries the rationale into --format json, which returned null before",
+   "calls": [
+    "fn core:correspondence#correspondence",
+    "fn core:format-json#formatViolationsJson"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > stamps because without .rule() — .because() alone is enough",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > suggest folds into the message and never becomes v.suggestion",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > stamps one rule-level suggestion onto every branch, including opposite ones",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > beComplete passes when both sets match by key",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > flags a left element with no right counterpart",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > flags a right element with no left counterpart",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > direction left-to-right ignores unmatched right elements",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > detects ambiguous many-to-one matches",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > matchBy fallback works when there is no shared key",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > preserveRelations flags a relation missing on the counterpart",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > is a TerminalBuilder — because/rule/excluding/warn available",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > keys by each side identify().name when keyBy is omitted",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > accepts a { left, right } pair — each side keyed by its own type, no union code",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > joins on the key even when it differs from the display name",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > ADR-010 cardinality exemption — per-check, not blanket (plan 0088 review) > beComplete() over two empty sides passes — an absence assertion with nothing to be absent",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > ADR-010 cardinality exemption — per-check, not blanket (plan 0088 review) > preserveRelations() over two empty sides passes too — the exemption is not beComplete()-only",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > ADR-010 cardinality exemption — per-check, not blanket (plan 0088 review) > with no check chained at all, two empty sides is NOT exempt — an empty check list asserts nothing",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > a one-way check counts only the side it reads (bug 0400) > a left-to-right beComplete() over an empty left side reds its expectNonEmpty() declaration",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > a one-way check counts only the side it reads (bug 0400) > a right-to-left beComplete() over an empty right side reds its expectNonEmpty() declaration",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > a one-way check counts only the side it reads (bug 0400) > expectEmpty() on a one-way check does not expire because the side it never reads holds something",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > a one-way check counts only the side it reads (bug 0400) > a one-way beComplete() over an empty checked side, declaring nothing, passes as an absence assertion",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > a one-way check counts only the side it reads (bug 0400) > beComplete() in both directions over two empty sides reds its expectNonEmpty() declaration",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > a one-way check counts only the side it reads (bug 0400) > beComplete() in both directions still counts both sides",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > a one-way check counts only the side it reads (bug 0400) > preserveRelations() over two sides that share no key examined nothing, so expectNonEmpty() reds",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > a one-way check counts only the side it reads (bug 0400) > with no check chained, non-empty sides examined nothing — nothing was asserted over them",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/correspondence.test.ts > correspondence() > a one-way check counts only the side it reads (bug 0400) > preserveRelations() counts each left element it compared",
+   "calls": [
+    "fn core:correspondence#correspondence"
+   ]
+  },
+  {
+   "test": "packages/core/tests/expect-non-empty-on-not-exist.test.ts > .expectNonEmpty() on a notExist() rule can never pass (bug 0466) > an empty selection fails the declaration",
+   "calls": [
+    "fn core:cardinality#marksAssertsCardinality"
+   ]
+  },
+  {
+   "test": "packages/core/tests/expect-non-empty-on-not-exist.test.ts > .expectNonEmpty() on a notExist() rule can never pass (bug 0466) > a non-empty selection fails the condition",
+   "calls": [
+    "fn core:cardinality#marksAssertsCardinality"
+   ]
+  },
+  {
+   "test": "packages/core/tests/expect-non-empty-on-not-exist.test.ts > .expectNonEmpty() on a notExist() rule can never pass (bug 0466) > without the declaration, the empty selection passes",
+   "calls": [
+    "fn core:cardinality#marksAssertsCardinality"
+   ]
+  },
+  {
+   "test": "packages/core/tests/source-text-registry.test.ts > a kernel correspondence over registered text (ADR-024 clauses 1, 5) > CONTROL: without the directive, the finding is reported, and the rule examined something",
+   "calls": [
+    "fn core:correspondence#correspondence",
+    "fn core:source-roots#registerSourceText",
+    "fn core:stderr#resetStderrGuardForTests"
+   ]
+  },
+  {
+   "test": "packages/core/tests/source-text-registry.test.ts > a kernel correspondence over registered text (ADR-024 clauses 1, 5) > the waiver in the registered text waives a kernel correspondence finding",
+   "calls": [
+    "fn core:correspondence#correspondence",
+    "fn core:source-roots#registerSourceText",
+    "fn core:stderr#resetStderrGuardForTests"
+   ]
+  },
+  {
+   "test": "packages/core/tests/source-text-registry.test.ts > a kernel correspondence over registered text (ADR-024 clauses 1, 5) > a miss is an error even under .warn(): the rule throws",
+   "calls": [
+    "fn core:correspondence#correspondence",
+    "fn core:source-roots#registerSourceText",
+    "fn core:stderr#resetStderrGuardForTests"
+   ]
+  },
+  {
+   "test": "packages/core/tests/undecided.test.ts > a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > reports the cause once, unsuppressable, and selects only decided subjects",
+   "calls": [
+    "fn core:combinators#not"
+   ]
+  },
+  {
+   "test": "packages/core/tests/undecided.test.ts > a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a subject another input decides is not reported",
+   "calls": [
+    "fn core:combinators#and",
+    "fn core:combinators#or"
+   ]
+  },
+  {
+   "test": "packages/core/tests/undecided.test.ts > a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a condition finding with the same text does not stand in for the cause",
+   "calls": [
+    "fn core:combinators#not"
+   ]
+  },
+  {
+   "test": "packages/core/tests/unique-by.test.ts > uniqueByCondition (plan 0459) > a key that throws propagates rather than passing",
+   "calls": [
+    "method Error.toString"
+   ]
+  }
+ ],
+ "testsWithNoCase": [],
+ "recordedLines": 183,
+ "linesOutsideATest": 0,
+ "linesOfOtherSeams": 77,
+ "casesAfterDeduplication": 97,
+ "caseFiles": 10,
+ "bytes": 322856,
+ "recorderErrors": 0
+}

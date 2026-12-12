@@ -1,0 +1,1595 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "crossvalidate",
+ "testFile": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "2c6d22d3245e",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > passes when every citing test resolves to a real scenario (green)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestsResolve",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "780b3d0a3d44",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > is non-vacuous — the green project carries real citations (incl. a template literal)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestStats",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestStats",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "citations": 2,
+    "scenarios": 4
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "d96a18010c62",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > fails on a dangling path, an ambiguous suffix, and a missing scenario (red ×3)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestsResolve",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (3 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "tests that cite a scenario should cite one that exists",
+        "ruleId": "crossval/scenario-tests-resolve",
+        "element": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/ambiguous.cases.ts:4",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/ambiguous.cases.ts",
+        "line": 4,
+        "message": "cites `dup.feature` — ambiguous, matches 2 feature files (features/dup.feature, features/nested/dup.feature)",
+        "because": "an ambiguous citation cannot be mechanically resolved; cite a longer suffix"
+       },
+       {
+        "rule": "tests that cite a scenario should cite one that exists",
+        "ruleId": "crossval/scenario-tests-resolve",
+        "element": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/bad-title.cases.ts:4",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/bad-title.cases.ts",
+        "line": 4,
+        "message": "cites 'No Such Scenario' in `features/checkout.feature` — no such scenario in that feature file",
+        "because": "a renamed or deleted scenario must not silently orphan the test that proves it"
+       },
+       {
+        "rule": "tests that cite a scenario should cite one that exists",
+        "ruleId": "crossval/scenario-tests-resolve",
+        "element": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/dangling.cases.ts:4",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/dangling.cases.ts",
+        "line": 4,
+        "message": "cites `ghost.feature` — no such feature file in the set",
+        "because": "a test citing a missing behavior spec is a dangling reference"
+       }
+      ],
+      "props": {
+       "examined": 3
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 3]\n\n  Rule: crossval/scenario-tests-resolve — tests that cite a scenario should cite one that exists\n\n  cites `dup.feature` — ambiguous, matches 2 feature files (features/dup.feature, features/nested/dup.feature)\n  tests/fixtures/gherkin-ts/red/ambiguous.cases.ts:4 — <EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/ambiguous.cases.ts:4\n  Why: an ambiguous citation cannot be mechanically resolved; cite a longer suffix\n\nArchitecture Violation [2 of 3]\n\n  Rule: crossval/scenario-tests-resolve — tests that cite a scenario should cite one that exists\n\n  cites 'No Such Scenario' in `features/checkout.feature` — no such scenario in that feature file\n  tests/fixtures/gherkin-ts/red/bad-title.cases.ts:4 — <EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/bad-title.cases.ts:4\n  Why: a renamed or deleted scenario must not silently orphan the test that proves it\n\nArchitecture Violation [3 of 3]\n\n  Rule: crossval/scenario-tests-resolve — tests that cite a scenario should cite one that exists\n\n  cites `ghost.feature` — no such feature file in the set\n  tests/fixtures/gherkin-ts/red/dangling.cases.ts:4 — <EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/dangling.cases.ts:4\n  Why: a test citing a missing behavior spec is a dangling reference\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 3]\n\n  Rule: crossval/scenario-tests-resolve — tests that cite a scenario should cite one that exists\n\n  cites `dup.feature` — ambiguous, matches 2 feature files (features/dup.feature, features/nested/dup.feature)\n  tests/fixtures/gherkin-ts/red/ambiguous.cases.ts:4 — <EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/ambiguous.cases.ts:4\n  Why: an ambiguous citation cannot be mechanically resolved; cite a longer suffix\n\nArchitecture Violation [2 of 3]\n\n  Rule: crossval/scenario-tests-resolve — tests that cite a scenario should cite one that exists\n\n  cites 'No Such Scenario' in `features/checkout.feature` — no such scenario in that feature file\n  tests/fixtures/gherkin-ts/red/bad-title.cases.ts:4 — <EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/bad-title.cases.ts:4\n  Why: a renamed or deleted scenario must not silently orphan the test that proves it\n\nArchitecture Violation [3 of 3]\n\n  Rule: crossval/scenario-tests-resolve — tests that cite a scenario should cite one that exists\n\n  cites `ghost.feature` — no such feature file in the set\n  tests/fixtures/gherkin-ts/red/dangling.cases.ts:4 — <EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/dangling.cases.ts:4\n  Why: a test citing a missing behavior spec is a dangling reference\n"
+   ]
+  },
+  {
+   "key": "a99124ffe9a9",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > sees it.only and the test() alias, not just plain it()"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestStats",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestStats",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/aliases/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "citations": 2,
+    "scenarios": 4
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "2c03415802e4",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > sees it.only and the test() alias, not just plain it()"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestsResolve",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/aliases/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "95981070b10f",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > report: return hands violations back without writing to stderr (ADR-008)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestsResolve",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "tests that cite a scenario should cite one that exists",
+      "ruleId": "crossval/scenario-tests-resolve",
+      "element": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/ambiguous.cases.ts:4",
+      "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/ambiguous.cases.ts",
+      "line": 4,
+      "message": "cites `dup.feature` — ambiguous, matches 2 feature files (features/dup.feature, features/nested/dup.feature)",
+      "because": "an ambiguous citation cannot be mechanically resolved; cite a longer suffix"
+     },
+     {
+      "rule": "tests that cite a scenario should cite one that exists",
+      "ruleId": "crossval/scenario-tests-resolve",
+      "element": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/bad-title.cases.ts:4",
+      "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/bad-title.cases.ts",
+      "line": 4,
+      "message": "cites 'No Such Scenario' in `features/checkout.feature` — no such scenario in that feature file",
+      "because": "a renamed or deleted scenario must not silently orphan the test that proves it"
+     },
+     {
+      "rule": "tests that cite a scenario should cite one that exists",
+      "ruleId": "crossval/scenario-tests-resolve",
+      "element": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/dangling.cases.ts:4",
+      "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/dangling.cases.ts",
+      "line": 4,
+      "message": "cites `ghost.feature` — no such feature file in the set",
+      "because": "a test citing a missing behavior spec is a dangling reference"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "744625619579",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > honors a custom extract override"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestStats",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestStats",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "extract": {
+         "opaque": "function",
+         "source": "(t) => {\n\t\t\tconst m = /^FEATURE (\\S+\\.feature) (.+)$/.exec(t);\n\t\t\tif (m?.[1] === undefined || m[2] === undefined) return undefined;\n\t\t\treturn {\n\t\t\t\tpath: m[1],\n\t\t\t\ttitle: m[2]\n\t\t\t};\n\t\t}"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "citations": 0,
+    "scenarios": 4
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "792245bee3e9",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > resolves a citation whose scenario title contains a backtick (bug 0104)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestsResolve",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "quoted-features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "e17cc28902b6",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > resolves a citation whose scenario title contains a backtick (bug 0104)"
+    },
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > counts a backticked scenario as covered by the test that cites it"
+    }
+   ],
+   "executions": 2,
+   "kind": "call",
+   "function": "scenarioTestStats",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestStats",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "quoted-features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "citations": 1,
+    "scenarios": 1
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "cd1f0d512323",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioTestsResolve() — gherkin↔ts > counts a backticked scenario as covered by the test that cites it"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenariosCovered",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenariosCovered",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "quoted-features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "86660edb74cb",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenariosCovered() — the coverage direction > fails for scenarios no test cites (red)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenariosCovered",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenariosCovered",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (2 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "every scenario should be proven by a citing test",
+        "ruleId": "crossval/scenarios-covered",
+        "element": "features/dup.feature › A dup scenario",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/dup.feature",
+        "line": 2,
+        "message": "no test cites this scenario",
+        "because": "an unproven use-case flow is a spec with no gate behind it"
+       },
+       {
+        "rule": "every scenario should be proven by a citing test",
+        "ruleId": "crossval/scenarios-covered",
+        "element": "features/nested/dup.feature › Another dup scenario",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/nested/dup.feature",
+        "line": 3,
+        "message": "no test cites this scenario",
+        "because": "an unproven use-case flow is a spec with no gate behind it"
+       }
+      ],
+      "props": {
+       "examined": 4
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 2]\n\n  Rule: crossval/scenarios-covered — every scenario should be proven by a citing test\n\n  no test cites this scenario\n  tests/fixtures/gherkin-ts/features/dup.feature:2 — features/dup.feature › A dup scenario\n  Why: an unproven use-case flow is a spec with no gate behind it\n\nArchitecture Violation [2 of 2]\n\n  Rule: crossval/scenarios-covered — every scenario should be proven by a citing test\n\n  no test cites this scenario\n  tests/fixtures/gherkin-ts/features/nested/dup.feature:3 — features/nested/dup.feature › Another dup scenario\n  Why: an unproven use-case flow is a spec with no gate behind it\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 2]\n\n  Rule: crossval/scenarios-covered — every scenario should be proven by a citing test\n\n  no test cites this scenario\n  tests/fixtures/gherkin-ts/features/dup.feature:2 — features/dup.feature › A dup scenario\n  Why: an unproven use-case flow is a spec with no gate behind it\n\nArchitecture Violation [2 of 2]\n\n  Rule: crossval/scenarios-covered — every scenario should be proven by a citing test\n\n  no test cites this scenario\n  tests/fixtures/gherkin-ts/features/nested/dup.feature:3 — features/nested/dup.feature › Another dup scenario\n  Why: an unproven use-case flow is a spec with no gate behind it\n"
+   ]
+  },
+  {
+   "key": "74141a9c8ffb",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenariosCovered() — the coverage direction > include filter excludes @wip scenarios from the coverage requirement"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenariosCovered",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenariosCovered",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "include": {
+         "opaque": "function",
+         "source": "(s) => !s.tags.includes(\"wip\")"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "every scenario should be proven by a citing test",
+      "ruleId": "crossval/scenarios-covered",
+      "element": "features/dup.feature › A dup scenario",
+      "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/dup.feature",
+      "line": 2,
+      "message": "no test cites this scenario",
+      "because": "an unproven use-case flow is a spec with no gate behind it"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "b9abe8526dba",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenariosCovered() — the coverage direction > passes when every scenario is cited (green, non-vacuous)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenariosCovered",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenariosCovered",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 4
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "fe237d582039",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenariosCovered() — the coverage direction > passes when every scenario is cited (green, non-vacuous)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioTestStats",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioTestStats",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "citations": 4,
+    "scenarios": 4
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "7faf88eaa86e",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "citedScenarioSites() — plan 0145 > maps a cited scenario to the site of the test that cites it"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "citedScenarioSites",
+   "plan": {
+    "chain": [
+     {
+      "name": "citedScenarioSites",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "function defaultExtract(itTitle) {\n\tconst m = IT_CITE_RE.exec(itTitle);\n\tconst path = m?.groups?.path;\n\tconst title = m?.groups?.title;\n\tif (path === undefined || title === undefined) return undefined;\n\treturn {\n\t\tpath,\n\t\ttitle\n\t};\n}"
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$map": [
+     [
+      "features/checkout.feature Apply a valid code",
+      {
+       "title": "checkout.feature › Apply a valid code",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/all.cases.ts",
+       "line": 5
+      }
+     ],
+     [
+      "features/checkout.feature Reject an already-used code",
+      {
+       "title": "checkout.feature › Reject an already-used code",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/all.cases.ts",
+       "line": 6
+      }
+     ],
+     [
+      "features/dup.feature A dup scenario",
+      {
+       "title": "features/dup.feature › A dup scenario",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/all.cases.ts",
+       "line": 7
+      }
+     ],
+     [
+      "features/nested/dup.feature Another dup scenario",
+      {
+       "title": "features/nested/dup.feature › Another dup scenario",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/all.cases.ts",
+       "line": 8
+      }
+     ]
+    ]
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "0b8a11097a56",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "citedScenarioSites() — plan 0145 > omits a scenario no test cites"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "citedScenarioSites",
+   "plan": {
+    "chain": [
+     {
+      "name": "citedScenarioSites",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "function defaultExtract(itTitle) {\n\tconst m = IT_CITE_RE.exec(itTitle);\n\tconst path = m?.groups?.path;\n\tconst title = m?.groups?.title;\n\tif (path === undefined || title === undefined) return undefined;\n\treturn {\n\t\tpath,\n\t\ttitle\n\t};\n}"
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$map": [
+     [
+      "features/checkout.feature Apply a valid code",
+      {
+       "title": "checkout.feature › Apply a valid code",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/all-resolve.cases.ts",
+       "line": 7
+      }
+     ],
+     [
+      "features/checkout.feature Reject an already-used code",
+      {
+       "title": "checkout.feature › Reject an already-used code",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/all-resolve.cases.ts",
+       "line": 10
+      }
+     ]
+    ]
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "363e089ab312",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioExemptionsCurrent() — plan 0145 (proposal 005) > fires when an exempt scenario already has a citing test (stale exemption)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioExemptionsCurrent",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioExemptionsCurrent",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "isExempt": {
+         "opaque": "function",
+         "source": "(s) => s.tags.includes(\"wip\")"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "an exempt scenario should have its exemption removed once a test cites it",
+        "ruleId": "crossval/scenario-exemption-stale",
+        "element": "features/nested/dup.feature › Another dup scenario",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/nested/dup.feature",
+        "line": 3,
+        "message": "scenario \"Another dup scenario\" is exempt but tests/fixtures/gherkin-ts/covered/all.cases.ts:8 already cites it",
+        "because": "an exemption that has outlived its reason is a silent hole in the coverage gate",
+        "suggestion": "if the scenario is genuinely done, remove the exempting tag; if the exemption is still intentional (flaky, partial, tracked elsewhere), narrow isExempt to exclude it"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/scenario-exemption-stale — an exempt scenario should have its exemption removed once a test cites it\n\n  scenario \"Another dup scenario\" is exempt but tests/fixtures/gherkin-ts/covered/all.cases.ts:8 already cites it\n  tests/fixtures/gherkin-ts/features/nested/dup.feature:3 — features/nested/dup.feature › Another dup scenario\n  Why: an exemption that has outlived its reason is a silent hole in the coverage gate\n  Fix: if the scenario is genuinely done, remove the exempting tag; if the exemption is still intentional (flaky, partial, tracked elsewhere), narrow isExempt to exclude it\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/scenario-exemption-stale — an exempt scenario should have its exemption removed once a test cites it\n\n  scenario \"Another dup scenario\" is exempt but tests/fixtures/gherkin-ts/covered/all.cases.ts:8 already cites it\n  tests/fixtures/gherkin-ts/features/nested/dup.feature:3 — features/nested/dup.feature › Another dup scenario\n  Why: an exemption that has outlived its reason is a silent hole in the coverage gate\n  Fix: if the scenario is genuinely done, remove the exempting tag; if the exemption is still intentional (flaky, partial, tracked elsewhere), narrow isExempt to exclude it\n"
+   ]
+  },
+  {
+   "key": "3a1404d16334",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioExemptionsCurrent() — plan 0145 (proposal 005) > is silent when the exempt scenario has no citing test yet (green)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioExemptionsCurrent",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioExemptionsCurrent",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "isExempt": {
+         "opaque": "function",
+         "source": "(s) => s.tags.includes(\"wip\")"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "520fe0a21414",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioExemptionsCurrent() — plan 0145 (proposal 005) > is silent for a non-exempt scenario regardless of citation (isExempt scopes the check)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioExemptionsCurrent",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioExemptionsCurrent",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "isExempt": {
+         "opaque": "function",
+         "source": "() => false"
+        },
+        "expectEmpty": true
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "f3d478be0217",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/gherkin-ts.test.ts",
+     "test": "scenarioExemptionsCurrent() — plan 0145 (proposal 005) > report: return hands violations back without writing to stderr (ADR-008)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "scenarioExemptionsCurrent",
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarioExemptionsCurrent",
+      "from": "crossvalidate:gherkin-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "gherkin:load",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+            "roots": [
+             "features/**"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "isExempt": {
+         "opaque": "function",
+         "source": "(s) => s.tags.includes(\"wip\")"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "an exempt scenario should have its exemption removed once a test cites it",
+      "ruleId": "crossval/scenario-exemption-stale",
+      "element": "features/nested/dup.feature › Another dup scenario",
+      "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/nested/dup.feature",
+      "line": 3,
+      "message": "scenario \"Another dup scenario\" is exempt but tests/fixtures/gherkin-ts/covered/all.cases.ts:8 already cites it",
+      "because": "an exemption that has outlived its reason is a silent hole in the coverage gate",
+      "suggestion": "if the scenario is genuinely done, remove the exempting tag; if the exemption is still intentional (flaky, partial, tracked elsewhere), narrow isExempt to exclude it"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  }
+ ]
+}

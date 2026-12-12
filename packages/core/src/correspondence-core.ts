@@ -1,4 +1,9 @@
-/**
+import {
+  called as nativeCalled,
+  passed as nativePassed,
+  kernelCall,
+  member,
+} from './native-seam.js' /**
  * F2 — the shared set-difference + non-vacuity core.
  *
  * Pure and engine-neutral: it compares two key sets by **identity** and reports
@@ -37,18 +42,18 @@ export function setCorrespondence(
   aKeys: Iterable<string>,
   bKeys: Iterable<string>,
 ): CorrespondenceResult {
-  const a = new Set(aKeys)
-  const b = new Set(bKeys)
-
-  const missing: string[] = []
-  for (const key of a) {
-    if (!b.has(key)) missing.push(key)
-  }
-
-  const orphans: string[] = []
-  for (const key of b) {
-    if (!a.has(key)) orphans.push(key)
-  }
-
-  return { missing, orphans, aEmpty: a.size === 0, bEmpty: b.size === 0 }
+  return nativeCalled('setCorrespondence', '@nielspeter/eess', nativePassed([aKeys, bKeys]), () => {
+    // The comparison is the kernel's (finding 5956): each side's keys handed over in their order.
+    const r = kernelCall('setCorrespondence', [Array.from(aKeys), Array.from(bKeys)])
+    const keys = (k: string): string[] => {
+      const v = member(r, k)
+      return Array.isArray(v) ? v.map(String) : []
+    }
+    return {
+      missing: keys('missing'),
+      orphans: keys('orphans'),
+      aEmpty: member(r, 'aEmpty') === true,
+      bEmpty: member(r, 'bEmpty') === true,
+    }
+  })
 }

@@ -1,0 +1,94 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# The vendored, patched `markdown` sits inside a crate's folder, so as a path dependency it would
+# be a member: it is not ours, and gets no lints and no formatting (finding 0027).
+exclude = ["crates/eess-md-native/vendor/markdown"]
+# The host libraries (eess-seam-node, eess-seam-python) are built by name, in the `binding` profile:
+# a plain `cargo build --release` builds the command lines and leaves out their two fat-LTO links.
+default-members = [
+  "crates/eess-crossvalidate-native",
+  "crates/eess-gherkin-native",
+  "crates/eess-kernel-native",
+  "crates/eess-md-native",
+  "crates/eess-mermaid-native",
+  "crates/eess-seam",
+  "crates/eess-ts-native",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# The compiler every crate is built with, pinned in rust-toolchain.toml (and CI's RUST_TOOLCHAIN).
+rust-version = "1.100"
+# Shipped through npm and PyPI, never crates.io (cargo-deny does not judge a private crate's license).
+publish = false
+# The license of the whole eess family (eess's own packages are MIT; decided by the owner on 2026-12-06).
+license = "MIT"
+
+# Every crate of ours opts in with `[lints] workspace = true`; the vendored crates do not. `clippy.toml`
+# lets tests unwrap, expect and panic (finding 0027).
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+
+[workspace.dependencies]
+eess-kernel-native = { path = "crates/eess-kernel-native" }
+regress = { version = "0.12.0", features = ["utf16"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+sha2 = "0.10.9"
+rayon = "1.12.0"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
+# The dev profile is lightly optimised, and every dependency fully: the gate-mutation replays
+# (726 runs) then take about as long as with `--profile quick` instead of nine times longer, so plain
+# `cargo test` replays them instead of skipping (finding 1103). Measured on one corpus-gate run:
+# plain dev 9.5 s, this profile 1.4 s, quick 1.2 s; the crate's dev rebuild 12 s -> 20 s.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# For iterating: the release program without the whole-program pass. `--profile quick`.
+[profile.quick]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+
+# The host libraries' release (ADR-025 clause 15): a library runs inside Node or Python, so a panic
+# must unwind to the seam's catch, where the command lines' profile aborts (an abort would end the
+# host's process). `--profile binding`; each library's `version()` says whether it unwinds, and the
+# loaders refuse one that does not.
+[profile.binding]
+inherits = "release"
+panic = "unwind"
+strip = "symbols"
+
+# The same, for iterating and for the proofs' variant builds: no whole-program pass.
+[profile.binding-quick]
+inherits = "quick"
+panic = "unwind"
+
+# eess-native patch 1 (vendor/regress/src/js_canon.rs): case-insensitive matching without `u` or `v`
+# canonicalises as JavaScript does, for literals, back references and classes alike.
+# eess-native patch 2 (vendor/regress/src/parse.rs, `consume_term`): `\b` and `\B` take no
+# quantifier, as JavaScript refuses `/\b+/` ("Nothing to repeat"; finding 5626).
+# eess-native patch 3 (vendor/regress/src/parse.rs, `consume_character_escape`): without `u` or `v`,
+# `\u{…}` is `u` and a brace, not a code point escape, as JavaScript reads it (finding 6179).
+[patch.crates-io]
+regress = { path = "vendor/regress" }

@@ -1,0 +1,326 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "diagnoseGlob",
+ "modules": [
+  "core/glob-diagnosis"
+ ],
+ "cases": [
+  {
+   "key": "72fce1614ff9",
+   "function": "diagnoseGlob",
+   "module": "core/glob-diagnosis",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "file-not-folder > a glob that matches nothing at all is no-match, not file-not-folder"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "**/definitely-not-here/**",
+     "kind": "file-path",
+     "position": "selector",
+     "origin": "test(\"**/definitely-not-here/**\")"
+    },
+    {
+     "filePaths": [
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/mixed-import.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/non-type-import.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-star-infra.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-type-domain.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/infra/api-client.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/infra/database.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/shared/logger.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/shared/utils.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/shared/validation.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts"
+     ],
+     "parentDirs": [
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/domain",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/infra",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/shared",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/bad/aliased-import.ts",
+      "src/bad/leaky-domain.ts",
+      "src/bad/mixed-import.ts",
+      "src/bad/non-type-import.ts",
+      "src/bad/reexport-infra.ts",
+      "src/bad/reexport-star-infra.ts",
+      "src/bad/reexport-type-domain.ts",
+      "src/domain/entity.ts",
+      "src/domain/order.ts",
+      "src/domain/typed-service.ts",
+      "src/infra/api-client.ts",
+      "src/infra/database.ts",
+      "src/shared/logger.ts",
+      "src/shared/utils.ts",
+      "src/shared/validation.ts",
+      "src/vendor/nested/src/domain/copy.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/bad",
+      "src/domain",
+      "src/infra",
+      "src/shared",
+      "src/vendor/nested/src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/mixed-import.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/non-type-import.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/reexport-star-infra.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/reexport-type-domain.ts",
+      "packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+      "packages/ts/tests/fixtures/modules/src/domain/order.ts",
+      "packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+      "packages/ts/tests/fixtures/modules/src/infra/api-client.ts",
+      "packages/ts/tests/fixtures/modules/src/infra/database.ts",
+      "packages/ts/tests/fixtures/modules/src/shared/logger.ts",
+      "packages/ts/tests/fixtures/modules/src/shared/utils.ts",
+      "packages/ts/tests/fixtures/modules/src/shared/validation.ts",
+      "packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "packages/ts/tests/fixtures/modules/src/bad",
+      "packages/ts/tests/fixtures/modules/src/domain",
+      "packages/ts/tests/fixtures/modules/src/infra",
+      "packages/ts/tests/fixtures/modules/src/shared",
+      "packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain"
+     ]
+    }
+   ],
+   "output": {
+    "fault": "no-match",
+    "onDisk": "not-determined"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7fbf683ba949",
+   "function": "diagnoseGlob",
+   "module": "core/glob-diagnosis",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "file-not-folder > and the reverse: a file-path glob that matches only a directory"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "**/bad",
+     "kind": "file-path",
+     "position": "selector",
+     "origin": "test(\"**/bad\")"
+    },
+    {
+     "filePaths": [
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/mixed-import.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/non-type-import.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-star-infra.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-type-domain.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/infra/api-client.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/infra/database.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/shared/logger.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/shared/utils.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/shared/validation.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts"
+     ],
+     "parentDirs": [
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/domain",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/infra",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/shared",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/bad/aliased-import.ts",
+      "src/bad/leaky-domain.ts",
+      "src/bad/mixed-import.ts",
+      "src/bad/non-type-import.ts",
+      "src/bad/reexport-infra.ts",
+      "src/bad/reexport-star-infra.ts",
+      "src/bad/reexport-type-domain.ts",
+      "src/domain/entity.ts",
+      "src/domain/order.ts",
+      "src/domain/typed-service.ts",
+      "src/infra/api-client.ts",
+      "src/infra/database.ts",
+      "src/shared/logger.ts",
+      "src/shared/utils.ts",
+      "src/shared/validation.ts",
+      "src/vendor/nested/src/domain/copy.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/bad",
+      "src/domain",
+      "src/infra",
+      "src/shared",
+      "src/vendor/nested/src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/mixed-import.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/non-type-import.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/reexport-star-infra.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/reexport-type-domain.ts",
+      "packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+      "packages/ts/tests/fixtures/modules/src/domain/order.ts",
+      "packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+      "packages/ts/tests/fixtures/modules/src/infra/api-client.ts",
+      "packages/ts/tests/fixtures/modules/src/infra/database.ts",
+      "packages/ts/tests/fixtures/modules/src/shared/logger.ts",
+      "packages/ts/tests/fixtures/modules/src/shared/utils.ts",
+      "packages/ts/tests/fixtures/modules/src/shared/validation.ts",
+      "packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "packages/ts/tests/fixtures/modules/src/bad",
+      "packages/ts/tests/fixtures/modules/src/domain",
+      "packages/ts/tests/fixtures/modules/src/infra",
+      "packages/ts/tests/fixtures/modules/src/shared",
+      "packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain"
+     ]
+    }
+   ],
+   "output": {
+    "fault": "file-not-folder"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fde236a439a2",
+   "function": "diagnoseGlob",
+   "module": "core/glob-diagnosis",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "file-not-folder > a parent-dir glob that matches a file and no directory"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "glob": "**/aliased-import.ts",
+     "kind": "parent-dir",
+     "position": "selector",
+     "origin": "test(\"**/aliased-import.ts\")"
+    },
+    {
+     "filePaths": [
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/mixed-import.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/non-type-import.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-star-infra.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad/reexport-type-domain.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/infra/api-client.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/infra/database.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/shared/logger.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/shared/utils.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/shared/validation.ts",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts"
+     ],
+     "parentDirs": [
+      "<EESS>/packages/ts/tests/fixtures/modules/src/bad",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/domain",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/infra",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/shared",
+      "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/bad/aliased-import.ts",
+      "src/bad/leaky-domain.ts",
+      "src/bad/mixed-import.ts",
+      "src/bad/non-type-import.ts",
+      "src/bad/reexport-infra.ts",
+      "src/bad/reexport-star-infra.ts",
+      "src/bad/reexport-type-domain.ts",
+      "src/domain/entity.ts",
+      "src/domain/order.ts",
+      "src/domain/typed-service.ts",
+      "src/infra/api-client.ts",
+      "src/infra/database.ts",
+      "src/shared/logger.ts",
+      "src/shared/utils.ts",
+      "src/shared/validation.ts",
+      "src/vendor/nested/src/domain/copy.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/bad",
+      "src/domain",
+      "src/infra",
+      "src/shared",
+      "src/vendor/nested/src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "packages/ts/tests/fixtures/modules/src/bad/aliased-import.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/leaky-domain.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/mixed-import.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/non-type-import.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/reexport-infra.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/reexport-star-infra.ts",
+      "packages/ts/tests/fixtures/modules/src/bad/reexport-type-domain.ts",
+      "packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+      "packages/ts/tests/fixtures/modules/src/domain/order.ts",
+      "packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+      "packages/ts/tests/fixtures/modules/src/infra/api-client.ts",
+      "packages/ts/tests/fixtures/modules/src/infra/database.ts",
+      "packages/ts/tests/fixtures/modules/src/shared/logger.ts",
+      "packages/ts/tests/fixtures/modules/src/shared/utils.ts",
+      "packages/ts/tests/fixtures/modules/src/shared/validation.ts",
+      "packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "packages/ts/tests/fixtures/modules/src/bad",
+      "packages/ts/tests/fixtures/modules/src/domain",
+      "packages/ts/tests/fixtures/modules/src/infra",
+      "packages/ts/tests/fixtures/modules/src/shared",
+      "packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain"
+     ]
+    }
+   ],
+   "output": {
+    "fault": "file-not-folder"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

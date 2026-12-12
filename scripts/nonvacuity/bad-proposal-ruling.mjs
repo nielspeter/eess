@@ -16,6 +16,9 @@
  *   0 = at least one direction failed — the module regressed
  *   2 = unexpected error, or the fixture's own premise broke
  */
+// eess-md's root first, as `check-corpus.mjs` imports it before this module: it loads eess-md's
+// seam, through which the native engine answers the `/internal` reads this module makes.
+import '@nielspeter/eess-md'
 import {
   operativeRuling,
   hasUnparseableRuling,

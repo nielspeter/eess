@@ -1,0 +1,477 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/integration/call-entry-point.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "856d25c6932a",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/call-entry-point.test.ts",
+     "test": "an object-literal callback keeps its name (plan 0082) > VACUITY: the fixture really has callbacks, measured WITHOUT using names"
+    },
+    {
+     "file": "packages/ts/tests/integration/call-entry-point.test.ts",
+     "test": "an object-literal callback keeps its name (plan 0082) > ONLY the handler: its sibling on the same object literal is excluded"
+    }
+   ],
+   "calls": 2,
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 19,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 26,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 32,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 13,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 16,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 23,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 24,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 41,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 54,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 68,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 84,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 12,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 19,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 26,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "hooks.onRequest",
+      "line": 34,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 38,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 44,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 57,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "preHandler",
+      "line": 68,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 71,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 80,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 6,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 18,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 27,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 31,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 40,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 50,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": {
+       "$undefined": true
+      },
+      "line": 54,
+      "async": false,
+      "exported": false
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "81ef513b934b",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/call-entry-point.test.ts",
+     "test": "an object-literal callback keeps its name (plan 0082) > the motivating rule selects the handler, and NOT its sibling"
+    },
+    {
+     "file": "packages/ts/tests/integration/call-entry-point.test.ts",
+     "test": "an object-literal callback keeps its name (plan 0082) > ONLY the handler: its sibling on the same object literal is excluded"
+    }
+   ],
+   "calls": 2,
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^handler$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$function": {
+      "name": "handler",
+      "line": 23,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 12,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 19,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 26,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 38,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 57,
+      "async": true,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 71,
+      "async": false,
+      "exported": false
+     }
+    },
+    {
+     "$function": {
+      "name": "handler",
+      "line": 80,
+      "async": false,
+      "exported": false
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  }
+ ]
+}

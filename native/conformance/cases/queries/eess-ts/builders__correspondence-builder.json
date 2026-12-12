@@ -1,0 +1,164 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/builders/correspondence-builder.test.ts",
+ "projects": {
+  "61dd657814163e71": {
+   "tsconfigPath": "/stub/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./a.ts",
+     "./b.ts"
+    ]
+   },
+   "files": {
+    "/stub/a.ts": "export const a = 1\n",
+    "/stub/b.ts": "export const b = 2\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "03cbf8254740",
+   "function": "expectEmpty",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/correspondence-builder.test.ts",
+     "test": "crossProject() > non-vacuity (ADR-008) > the zero-argument form is refused at build time — plan 0097"
+    }
+   ],
+   "calls": 1,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       []
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       []
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "threw": {
+    "$error": "TypeError",
+    "message": "crossProject() declares emptiness per side: call .expectEmpty(sideName) for each side you expect to be empty. A crossProject compares two named sides, so a whole-rule declaration would suppress both and expire on neither."
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "61dd657814163e71",
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "077a5aaad885",
+   "function": "side",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/correspondence-builder.test.ts",
+     "test": "crossProject() > terminals + errors > a selection side requires a keyFn"
+    }
+   ],
+   "calls": 1,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/stub/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "s",
+    {
+     "chain": [
+      {
+       "name": "(built outside the recorder)",
+       "opaque": "TestRuleBuilder"
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "withPredicate",
+       "args": [
+        {
+         "description": "name matches /Service$/",
+         "test": {
+          "opaque": "function",
+          "source": "(el) => pattern.test(el.name)"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "threw": {
+    "$error": "TypeError",
+    "message": "crossProject side 's' from a selection requires a keyFn (subject -> key)."
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "61dd657814163e71",
+     "sourceFiles": 2
+    }
+   ],
+   "notData": [
+    "function"
+   ],
+   "unrecorded": [
+    "TestRuleBuilder"
+   ]
+  }
+ ]
+}

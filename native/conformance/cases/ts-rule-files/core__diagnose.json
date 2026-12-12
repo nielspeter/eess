@@ -1,0 +1,79 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/core__diagnose.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "5c0b926338ee",
+      "rulesFile": "// eess-ts rule case core__diagnose#5c0b926338ee, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .matching(\"src/core/*\")\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6e828e1af3ab",
+      "rulesFile": "// eess-ts rule case core__diagnose#6e828e1af3ab, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tsconfig.json\"))\n    .matching(\"*\")\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"matching(\\\"*\\\") has no literal directory prefix, so there is nothing to locate in your file paths. It needs at least one plain directory segment before the wildcard, e.g. \\\"src/features/*\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "4ba88a684f91",
+      "rulesFile": "// eess-ts rule case core__diagnose#4ba88a684f91, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json\"))\n    .matching(\"src/features/*\")\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6297b7668838",
+      "rulesFile": "// eess-ts rule case core__diagnose#6297b7668838, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json\"))\n    .matching(\"src/features/*/\")\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6164352b31f8",
+      "rulesFile": "// eess-ts rule case core__diagnose#6164352b31f8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json\"))\n    .matching(\"./src/features/*\")\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "724277d9d845",
+      "rulesFile": "// eess-ts rule case core__diagnose#724277d9d845, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json\"))\n    .matching(\"**/src/features/*\")\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

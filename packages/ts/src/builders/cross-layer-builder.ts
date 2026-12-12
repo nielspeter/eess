@@ -1,60 +1,13 @@
-import { collectResult } from '@nielspeter/eess'
+import { notJudgedByTheEngine, notPlanned } from '../core/native-hooks.js'
 import type { CollectResult } from '../core/terminal-builder.js'
 import type { SourceFile } from 'ts-morph'
 import type { ArchProject } from '../core/project.js'
-import { ownsEmptyDiscovery } from '@nielspeter/eess/internal'
-import type { PairCondition, PairConditionContext } from '../core/pair-condition.js'
+import type { PairCondition } from '../core/pair-condition.js'
 import type { Layer, LayerPair } from '../models/cross-layer.js'
 import type { GlobNode } from '@nielspeter/eess'
-import { stampGlobs } from '@nielspeter/eess/internal'
-import { globAnyOf } from '@nielspeter/eess'
+import { nativeCalled, nativeSteps, nativePassed } from '@nielspeter/eess/internal'
 import { TerminalBuilder } from '../core/terminal-builder.js'
 import { shallowClone } from '@nielspeter/eess/internal'
-import { isProjectRelative, matchesPath, pathGlobMatcher } from '../core/project-relative.js'
-
-/**
- * Resolve a layer by matching its glob against the project's source files.
- */
-function resolveLayer(project: ArchProject, name: string, pattern: string): Layer {
-  const matcher = pathGlobMatcher(pattern)
-  const files: SourceFile[] = []
-  for (const sf of project.getSourceFiles()) {
-    // Bug 0036: the glob is matched against an ABSOLUTE path, so a
-    // project-relative one could never resolve a layer. Same rule as every
-    // other path glob — relative means from the project root, and since bug
-    // 0339 a `'**\/'`-led glob reads that view too, so a layer resolves from a
-    // project path holding a dot-segment.
-    if (matchesPath(matcher, sf, sf.getFilePath(), project.tsConfigPath)) {
-      files.push(sf)
-    }
-  }
-  return { name, pattern, files }
-}
-
-/**
- * Compute matched pairs between two layers using a mapping function.
- * Iterates the Cartesian product, keeping only pairs where the mapping returns true.
- */
-function computePairs(
-  leftLayer: Layer,
-  rightLayer: Layer,
-  mappingFn: (a: SourceFile, b: SourceFile) => boolean,
-): LayerPair[] {
-  const pairs: LayerPair[] = []
-  for (const left of leftLayer.files) {
-    for (const right of rightLayer.files) {
-      if (mappingFn(left, right)) {
-        pairs.push({
-          left,
-          leftLayer: leftLayer.name,
-          right,
-          rightLayer: rightLayer.name,
-        })
-      }
-    }
-  }
-  return pairs
-}
 
 /**
  * Builder for cross-layer consistency rules.
@@ -113,20 +66,13 @@ export class CrossLayerBuilder {
       throw new RangeError('CrossLayerBuilder requires at least 2 layers before calling .mapping()')
     }
 
-    // Resolve all layers
-    const layers = this._layerDefs.map((def) => resolveLayer(this.project, def.name, def.pattern))
-
-    // Compute pairs between consecutive layers
-    const allPairs: LayerPair[] = []
-    for (let i = 0; i < layers.length - 1; i++) {
-      const left = layers[i]
-      const right = layers[i + 1]
-      if (left && right) allPairs.push(...computePairs(left, right, fn))
-    }
-
-    return new MappedCrossLayerBuilder(layers, allPairs, this.project)
+    // The layers and their pairs are the engine's: the glue's `mapping()` resolves them when the
+    // rule is judged, asking `fn` of each pair (finding 5320); eess-ts's own resolution is not run.
+    void fn
+    return notJudgedByTheEngine('CrossLayerBuilder.mapping()')
   }
 }
+nativeSteps(CrossLayerBuilder)
 
 /**
  * Intermediate builder after `.mapping()` has been called.
@@ -153,6 +99,7 @@ export class MappedCrossLayerBuilder {
     return new PairConditionBuilder(this.layers, this.pairs, this.project)
   }
 }
+nativeSteps(MappedCrossLayerBuilder)
 
 /**
  * Builder after `.forEachPair()` — attach a pair condition via `.should()`.
@@ -178,6 +125,7 @@ export class PairConditionBuilder {
     return new PairFinalBuilder(this.layers, this.pairs, condition, this.project)
   }
 }
+nativeSteps(PairConditionBuilder)
 
 /**
  * Terminal builder — call `.check()`, `.warn()`, or `.because()`.
@@ -219,17 +167,7 @@ export class PairFinalBuilder extends TerminalBuilder {
    * fault only when EVERY layer was empty.
    */
   override globs(): readonly GlobNode[] {
-    return this.layers.map((layer) =>
-      stampGlobs(
-        globAnyOf(
-          [layer.pattern],
-          'file-path',
-          isProjectRelative(layer.pattern) ? 'normalized' : 'absolute',
-        ),
-        'discovery',
-        (g) => `layer("${layer.name}", "${g.glob}")`,
-      ),
-    )
+    return notPlanned('PairFinalBuilder.globs()')
   }
 
   /**
@@ -253,12 +191,7 @@ export class PairFinalBuilder extends TerminalBuilder {
    * before it was right (bug 0042).
    */
   protected override ownsDiscoveryDiagnosis(): boolean {
-    // A registry lookup, not a property read. The property form — symbol-keyed on
-    // the condition — was readable off any shipped condition via
-    // `Object.getOwnPropertySymbols` and could be copied onto a user condition that
-    // reports nothing, which measured 0 findings on a dead layer. `WeakSet`
-    // membership cannot be read off the object, so there is nothing to copy.
-    return ownsEmptyDiscovery(this.condition)
+    return notJudgedByTheEngine('PairFinalBuilder.ownsDiscoveryDiagnosis()')
   }
 
   /**
@@ -275,7 +208,7 @@ export class PairFinalBuilder extends TerminalBuilder {
    * was and was not looked at.
    */
   protected override examinedUnitNoun(): string {
-    return 'layer pairs'
+    return notJudgedByTheEngine('PairFinalBuilder.examinedUnitNoun()')
   }
 
   /**
@@ -285,31 +218,14 @@ export class PairFinalBuilder extends TerminalBuilder {
    * The materialized elements of the layer selection.
    */
   examinedUnits(): number {
-    return this.pairs.length
+    return notPlanned('PairFinalBuilder.examinedUnits()')
   }
 
   protected collectViolations(): CollectResult {
-    const layerNames = this.layers.map((l) => l.name)
-    const context: PairConditionContext = {
-      rule: `cross-layer [${layerNames.join(', ')}] should ${this.condition.description}`,
-      because: this._reason,
-      ruleId: this._metadata?.id,
-      suggestion: this._metadata?.suggestion,
-      docs: this._metadata?.docs,
-      // The builder's OWN resolved layers (bug 0040). A condition that needs
-      // them no longer has to be handed a copy the caller assembled — which was
-      // impossible to assemble correctly, since `layers` is private here and
-      // `resolveLayer` is not exported.
-      layers: this.layers,
-    }
-
-    // Plan 0098: the pairs ARE the examined set — `evaluate` receives exactly
-    // this array, so the count cannot drift from what was checked.
-    return collectResult(this.condition.evaluate(this.pairs, context), {
-      examined: this.examinedUnits(),
-    })
+    return notJudgedByTheEngine('PairFinalBuilder.collectViolations()')
   }
 }
+nativeSteps(PairFinalBuilder)
 
 /**
  * Entry point: create a cross-layer consistency rule builder.
@@ -327,21 +243,23 @@ export class PairFinalBuilder extends TerminalBuilder {
  *   .check()
  */
 /**
- * @deprecated Superseded by `crossProject()` **for pairings that are key equality** —
+ * Which to use: `crossProject()` for a pairing that is key equality —
  * `key(a) === key(b)` with each key derived from its own side. That covers most
  * rules, including `haveConsistentExports` (a key function may return an array, so
- * one file expands into one key per symbol). It is a rewrite, not a rename: the
- * pairing moves from `.mapping(fn)` into the key.
+ * one file expands into one key per symbol).
  *
- * KEEP `crossLayer` if your `.mapping(fn)` is not key equality — prefix matching,
- * directory nesting, "imports its schema" — or if you use `satisfyPairCondition`,
+ * `crossLayer()` for the rest: a `.mapping(fn)` that is not key equality — prefix
+ * matching, directory nesting, "imports its schema" — and `satisfyPairCondition`,
  * whose callback builds its own violation (including `measured`/`metricUnit` for the
- * baseline ratchet) and has no `crossProject` equivalent. Chains of 3+ layers become
- * N−1 separate rules.
+ * baseline ratchet) and has no `crossProject` equivalent. It also pairs 3+ layers in
+ * one rule, where `crossProject` takes N−1 separate rules.
  *
- * Migration table and the full list of what changes:
+ * Moving a rule from one to the other is a rewrite, not a rename (the pairing moves
+ * between `.mapping(fn)` and the key):
  * https://github.com/nielspeter/eess/blob/main/docs/cross-project.md#migrating-from-crosslayer
  */
 export function crossLayer(p: ArchProject): CrossLayerBuilder {
-  return new CrossLayerBuilder(p)
+  return nativeCalled('crossLayer', '@nielspeter/eess-ts', nativePassed([p]), () => {
+    return new CrossLayerBuilder(p)
+  })
 }

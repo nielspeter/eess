@@ -4,7 +4,7 @@
 product · enforcement), ruling `Ship with changes`; see `## Review — 2026-11-01` below.
 **Priority:** Medium — no shipped preset is falsely green on this. _Corrected 2026-11-01 (review):
 the TypeScript form is green on exemptions alone, since `scenarioExemptionsCurrent` with exempt
-scenarios and no citations passes (`packages/crossvalidate/src/gherkin-ts.ts:314-315`), and green
+scenarios and no citations passes (`packages/crossvalidate/src/gherkin-ts.ts:146-147`), and green
 with `expectEmpty` on a zero-file project, recorded as
 [bug 0584](../bugs/fixed/0584-scenario-tests-resolve-with-expect-empty-is-green-on-a-zero-file-project.md)._
 A project whose tests are not
@@ -34,7 +34,7 @@ from a TypeScript project and from nothing else.
 
 - **The presets read TypeScript only.** `@nielspeter/eess-crossvalidate/gherkin-ts`
   (`packages/crossvalidate/package.json:27`) exports three presets — `scenarioTestsResolve`
-  (`packages/crossvalidate/src/gherkin-ts.ts:130`), `scenariosCovered` (`:246`),
+  (`packages/crossvalidate/src/gherkin-ts.ts:77`), `scenariosCovered` (`:246`),
   `scenarioExemptionsCurrent` (`:305`) — a stats helper, `scenarioTestStats` (`:339`), and
   `citedScenarioSites` (`:204`). Each takes an eess-ts project; the private `itTitles` (`:85`) walks
   it with `calls()` for `it`/`test` call titles. The module imports `@nielspeter/eess-ts` at runtime
@@ -61,7 +61,7 @@ from a TypeScript project and from nothing else.
   (`:184`, `:267`, `:335`), whose evidence gate reports a binding that examined nothing;
   `scenarioTestStats` returns counts with no gate. A `correspondence().beComplete()` is exempt from
   that gate by design — it is an absence assertion ([ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md);
-  `packages/core/src/correspondence.ts:157`) — so an empty binding is green unless the author adds
+  `packages/core/src/correspondence.ts` line 157 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/host_rule.rs`)) — so an empty binding is green unless the author adds
   `.expectNonEmpty()`.
 
 ## Measured: the composition with released parts
@@ -128,7 +128,7 @@ So the composition works, with three costs the presets do not have:
   caller supplies as `TestCitationSite`s instead of an eess-ts project, with their evidence gate,
   their several-tests-per-scenario semantics and their exemption handling unchanged. _Corrected
   2026-11-01 (review): unchanged semantics are wrong for supplied citations; the `continue` that
-  skips a title which is not a citation (`packages/crossvalidate/src/gherkin-ts.ts:143`) silently
+  skips a title which is not a citation (`packages/crossvalidate/src/gherkin-ts.ts` line 143 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-crossvalidate-native/src/gherkin_ts.rs`)) silently
   drops a malformed supplied citation, so a stale exemption is missed and the build is green._
   Importing this
   form must not require eess-ts.
@@ -148,7 +148,7 @@ So the composition works, with three costs the presets do not have:
   presets' existing evidence gate reports it, with no declaration needed. _Corrected 2026-11-01
   (review): this is false per preset; `scenarioExemptionsCurrent` with exempt scenarios and no
   citations is green, because `examined` is the exempt count
-  (`packages/crossvalidate/src/gherkin-ts.ts:314-315`). The class holds for the three presets
+  (`packages/crossvalidate/src/gherkin-ts.ts:146-147`). The class holds for the three presets
   together, through `scenariosCovered`, not for each one._
 - **Break class:** a citation source that is missing or unreadable is a finding, never read as an
   empty list ([ADR-009](../../adr/009-agent-first-failure-surfaces.md)). How it is supplied is open question 1.
@@ -201,7 +201,7 @@ run here). Recorded as evidence for the review, not as a decision.
 - **The marker.** One string literal on a pytest marker, `"<file>.feature › <Scenario title>"`:
   `<file>` is the name inside the project's one, flat `features/` folder, the separator is `›`
   (U+203A) with a space each side, and the title is exact. That is the TypeScript presets' own
-  citation form (`packages/crossvalidate/src/gherkin-ts.ts:65`, `:190`), not a new one.
+  citation form (`packages/crossvalidate/src/gherkin-ts.ts:54`, `:190`), not a new one.
 - **Where it may sit.** A `test_*` function, a `test_*` method of a `Test*` class, a `Test*` class
   (decorator or the class's own `pytestmark`), or a module's `pytestmark`. Several markers per test.
   Only the files pytest would collect are read, and pytest runs with strict markers, so a misspelt
@@ -233,9 +233,9 @@ What it bears on, for the review to weigh:
   reported. Whether a supplied-side form takes those errors, or the caller must fail first, is the
   review's question.
 - **The key.** The consumer keys a scenario by its path inside `features/`, not its repo path; the
-  TypeScript presets accept a unique path suffix (`gherkin-ts.ts:107`), so a supplied-side form
-  needs the same. _Corrected 2026-11-01 (review): `gherkin-ts.ts:107` now points at an orphaned
-  comment; the suffix resolution is `featurePaths()` at `packages/crossvalidate/src/shared.ts:54`._
+  TypeScript presets accept a unique path suffix (`gherkin-ts.ts` line 107 at 8595143), so a supplied-side form
+  needs the same. _Corrected 2026-11-01 (review): `gherkin-ts.ts` line 107 at 8595143 now points at an orphaned
+  comment; the suffix resolution is `featurePaths()` at `packages/crossvalidate/src/shared.ts` line 54 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-crossvalidate-native`)._
 - **Several tests per scenario** was not hypothetical: 72 citations for 59 scenarios, and the
   collapse was needed at once.
 
@@ -289,7 +289,7 @@ not changed since `47236ee`. Four things have changed since the proposal was wri
 
 - [Bug 0400](../bugs/fixed/0400-a-one-way-becomplete-counts-the-side-it-never-reads.md) is fixed, so
   the one-way clause of the first cost bullet is history.
-- The suffix resolution moved to `featurePaths()` (`packages/crossvalidate/src/shared.ts:54`, the
+- The suffix resolution moved to `featurePaths()` (`packages/crossvalidate/src/shared.ts` line 54 at 8595143, the
   kernel's `pathSuffixIndex`,
   [bug 0257](../bugs/fixed/0257-path-suffix-resolution-is-implemented-twice.md)). The proposal's
   `:107` now points at an orphaned comment.
@@ -299,7 +299,7 @@ not changed since `47236ee`. Four things have changed since the proposal was wri
 What the survey found per part:
 
 - **The input type already exists**: `TestCitationSite { title, file, line }`
-  (`packages/crossvalidate/src/gherkin-ts.ts:58`), exported by
+  (`packages/crossvalidate/src/gherkin-ts.ts:47`), exported by
   [plan 0145](../plans/completed/0145-crossvalidate-stale-wip-detection.md).
 - **The citation grammar and path resolution already exist.** The consumer's marker is exactly the
   default extractor's grammar, and a key relative to `features/` resolves through the unique-suffix
@@ -307,14 +307,14 @@ What the survey found per part:
 - **The evidence gate, several tests per scenario and stale exemptions already exist** in the three
   presets.
 - **The only TypeScript-specific part is `itTitles(project)`**
-  (`packages/crossvalidate/src/gherkin-ts.ts:85`). Everything after it reads sites, so Ask A is
+  (`packages/crossvalidate/src/gherkin-ts.ts` line 85 at 8595143). Everything after it reads sites, so Ask A is
   mechanically a refactor: lift the bodies onto sites, and let the TypeScript form call `itTitles`
   and then the shared core.
 - **An entry point that does not import eess-ts is new.** The module imports eess-ts at runtime
-  (`packages/crossvalidate/src/gherkin-ts.ts:9`). Measured: 0.28 s cold import against 0.04 s for
+  (`packages/crossvalidate/src/gherkin-ts.ts` line 9 at 8595143). Measured: 0.28 s cold import against 0.04 s for
   eess-gherkin, plus about 36 MB of typescript and ts-morph for an adopter with no TypeScript.
 - **Supplied input instead of a loader has a precedent:** eess-md's `corpusFromText`
-  (`packages/md/src/corpus.ts:233`, [plan 0455](../plans/completed/0455-a-corpus-built-from-text.md))
+  (`packages/md/src/corpus.ts:151`, [plan 0455](../plans/completed/0455-a-corpus-built-from-text.md))
   swaps the source, keeps the engine, and refuses with `ArchConfigError` whatever cannot behave the
   same.
 - **A channel for "the source could not read" is new**, and the family shape for it exists:
@@ -349,7 +349,7 @@ What the survey found per part:
    ([ADR-009](../../adr/009-agent-first-failure-surfaces.md) rule 2); `scenarioExemptionsCurrent` is
    green; and one unparsable test file whose citations are missing from the array leaves a stale
    exemption green. `sourceEmpty` beside `examined > 0` becomes `emitter/contradictory-evidence`
-   (`packages/core/src/report.ts:148`, measured), so it fits `scenarioTestsResolve` only. **The
+   (`packages/core/src/report.ts` line 148 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/report.rs`), measured), so it fits `scenarioTestsResolve` only. **The
    change:** the supplied form takes a source value carrying sites, the supplier's errors and a count
    of files read. The consumer's own extractor already emits `{ files, citations, errors }`, so the
    shape is general, not one adopter's taste. Each error becomes a finding at that error's location.
@@ -360,13 +360,13 @@ What the survey found per part:
 2. **The proposal's own break class 4 is false** (see Corrections). It says an empty binding is never
    green. Measured by the architect (0.87 s) and enforcement: `scenarioExemptionsCurrent` with exempt
    scenarios and no citations is green, because `examined` is the exempt count
-   (`packages/crossvalidate/src/gherkin-ts.ts:314-315`). Only the trio as a whole is red, through
+   (`packages/crossvalidate/src/gherkin-ts.ts:146-147`). Only the trio as a whole is red, through
    `scenariosCovered`. The class is stated per preset. The existing vacuity probe
    (`scripts/vacuity-matrix.mjs:408-413`) never exercises "exemptions present, citations absent".
    Making the criterion true for the TypeScript form too collides with the out-of-scope line "Any
    change to the TypeScript form", so the proposal says which form it covers.
 3. **"Semantics unchanged" keeps a filter that is wrong for declared citations.**
-   `if (cite === undefined) continue` (`packages/crossvalidate/src/gherkin-ts.ts:143`) is right for
+   `if (cite === undefined) continue` (`packages/crossvalidate/src/gherkin-ts.ts` line 143 at 8595143) is right for
    arbitrary `it()` titles. In the supplied form every element is an asserted citation. Measured: a
    malformed key citing an exempt scenario is dropped by all three presets, so a stale exemption is
    missed and the build is green; one citing a live scenario becomes a misattributed "no test
@@ -420,7 +420,7 @@ What the survey found per part:
    citations", never "every test", and keep "cites, not exercises".
 5. **"Must not require eess-ts" has no gate.** In this workspace eess-ts always resolves, so an
    import test cannot fail. The plan needs an arch rule over the new module's import closure, a
-   decision on the type-only ts-morph import at `packages/crossvalidate/src/shared.ts:1` (split the
+   decision on the type-only ts-morph import at `packages/crossvalidate/src/shared.ts` line 1 at 8595143 (split the
    module, or keep the new one to the neutral half), and the bookkeeping lists in
    `arch.internal.rules.ts` and `family.rules.ts`.
 6. **A is written as the refactor, not a third copy.** `gherkin-ts.ts` and `md-gherkin.ts` already
@@ -447,8 +447,8 @@ What the survey found per part:
 ### Minor
 
 - The shared module uses md-gherkin's `\0` key separator
-  (`packages/crossvalidate/src/md-gherkin.ts:113`), not the space at
-  `packages/crossvalidate/src/gherkin-ts.ts:136`, which can collide in principle.
+  (`packages/crossvalidate/src/md-gherkin.ts` line 113 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-crossvalidate-native/src/md_gherkin.rs`)), not the space at
+  `packages/crossvalidate/src/gherkin-ts.ts` line 136 at 8595143, which can collide in principle.
 - `TestCitationSite`'s doc comment is reworded from "one `it('…')` citation" to the citing text. The
   field names stay, since renaming one is a break. It says what a producer that cannot know a line
   passes, so nobody makes one up, and fixes one path form (or a declared root) for `file`: the
@@ -485,8 +485,8 @@ Recorded here, not fixed in the text above:
   [bug 0584](../bugs/fixed/0584-scenario-tests-resolve-with-expect-empty-is-green-on-a-zero-file-project.md)).
 - **The first cost bullet's one-way clause** is history since
   [bug 0400](../bugs/fixed/0400-a-one-way-becomplete-counts-the-side-it-never-reads.md) was fixed,
-  and the Consumer evidence's `packages/crossvalidate/src/gherkin-ts.ts:107` citation now points at
-  an orphaned comment; the resolution is at `packages/crossvalidate/src/shared.ts:54`.
+  and the Consumer evidence's `packages/crossvalidate/src/gherkin-ts.ts` line 107 at 8595143 citation now points at
+  an orphaned comment; the resolution is at `packages/crossvalidate/src/shared.ts` line 54 at 8595143.
 - **Affects** names eess-gherkin as a possible home; under the placement above only
   eess-crossvalidate moves.
 

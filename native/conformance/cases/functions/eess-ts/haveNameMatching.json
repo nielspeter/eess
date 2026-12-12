@@ -1,0 +1,44 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "haveNameMatching",
+ "modules": [
+  "conditions/function"
+ ],
+ "cases": [
+  {
+   "key": "92fcd095330f",
+   "function": "haveNameMatching",
+   "module": "conditions/function",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/function.test.ts",
+     "test": "haveNameMatching() > has description including the pattern"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$regex": "^parse",
+     "flags": ""
+    }
+   ],
+   "output": {
+    "$members": {
+     "globs": {
+      "$undefined": true
+     },
+     "description": "have name matching /^parse/",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

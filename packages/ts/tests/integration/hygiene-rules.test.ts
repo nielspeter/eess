@@ -75,6 +75,7 @@ describe('hygiene rules (integration)', () => {
           .should()
           .satisfy(noDeadModules())
           .excluding('unused.ts')
+          .expectAllExcluded()
           .check()
       }).not.toThrow()
     })

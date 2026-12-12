@@ -398,7 +398,7 @@ in this PR unless marked otherwise.
   | the alt remedy names a link again            | 1         |
 
 - **Recorded, not fixed here:** `corpusFromText` reads a code file from the caller's live map
-  (architect), [bug 0650](../../bugs/0650-a-text-corpus-reads-a-code-file-from-the-callers-live-map.md).
+  (architect), [bug 0650](../../bugs/fixed/0650-a-text-corpus-reads-a-code-file-from-the-callers-live-map.md).
   Three notes for plan [0649](../0649-md-a-code-reference-resolves-at-its-lines.md)'s Phase 3 are
   written there.
 - **Not taken:** a fixture and a row for the ambiguous path (enforcement; package tests pin it); a

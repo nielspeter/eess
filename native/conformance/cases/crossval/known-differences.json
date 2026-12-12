@@ -1,0 +1,6 @@
+{
+ "about": "Runs of the crossval cases eess-crossvalidate-native answers differently from the recorded answer, by suite, as \"<label> · <run>\": \"<cause>\". The replay (proto/conformance/replay/runs.rs) fails on a differing run that is not listed here, and on a listed run that is identical now. The recorded answers are never edited.",
+ "suites": {
+  "crossval": {}
+ }
+}

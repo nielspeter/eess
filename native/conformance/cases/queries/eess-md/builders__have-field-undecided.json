@@ -1,0 +1,143 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/have-field-undecided.test.ts",
+ "corpora": {
+  "4901120047051ea9": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-RK3nkn",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-RK3nkn",
+   "documents": [
+    {
+     "relPath": "README.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/conflict.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/tilde.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "README.md": "# R\n\n**Status:** a\n**Status:** b\n",
+    "bugs/conflict.md": "# C\n\n**Status:** done\n**Status:** open\n\n- [ ] one\n- [ ] two\n- [ ] three\n",
+    "bugs/done.md": "# D\n\n**Status:** done\n\n- [ ] left open\n",
+    "bugs/live.md": "# L\n\n**Status:** open\n\n- [ ] live box\n",
+    "bugs/tilde.md": "# T\n\n**Status:** done\n**Status:** open\n\n- [~] only an unread box\n"
+   },
+   "fileIndex": [
+    "README.md",
+    "bugs/conflict.md",
+    "bugs/done.md",
+    "bugs/live.md",
+    "bugs/tilde.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "b4cf1135bf07",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/have-field-undecided.test.ts",
+     "test": "predicateHaveField, haveField as a predicate (ADR-021) > .select() over an undecided document refuses, naming the cause"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4901120047051ea9"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "predicateHaveField",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "label": "Status",
+            "forms": [
+             "bold"
+            ],
+            "oneOf": {
+             "regex": "^done$",
+             "flags": ""
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "select",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "identify"
+        ],
+        "data": {
+         "label": "doc"
+        },
+        "sources": {
+         "identify": "(d) => ({ name: d.relPath })"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "DocsRuleBuilder",
+   "threw": "ArchConfigError: select() cannot answer: a predicate cannot judge a subject, and select() hands back no findings to report it. README.md:3,4: Status is given twice (line 3 'a', line 4 'b'); keep one (and 2 more). Fix the cause, or use the rule's check(), warn() or violations(), which report it.",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "4901120047051ea9"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

@@ -1,0 +1,346 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/cli/doctor.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "1a151b2b15ad",
+   "tests": [
+    "runDoctor > exits non-zero when a rule file throws at import"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/domain/**\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/entity.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "SourceFile should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export interface Entity {\n    2 |   id: string\n    3 | }\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/domain/**\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/order.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "SourceFile should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | import type { Entity } from './entity.js'\n    2 | import { validate } from '../shared/validation.js'\n    3 | \n    4 | export interface Order extends Entity {",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/domain/**\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/domain/typed-service.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "SourceFile should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | // Type-only import from infra — should be allowed with ignoreTypeImports\n  > 2 | import type { connect } from '../infra/database.js'\n    3 | \n    4 | // Type-only import from shared — always allowed\n    5 | import type { log } from '../shared/logger.js'",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/domain/**\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "SourceFile should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    4 | // the uniformity guard cannot tell a root-relative implementation from the\n    5 | // looser rewrite `matching()` uses — and the bug 0033 fix could have shipped\n    6 | // with the wrong mechanism and stayed green.\n  > 7 | export const nestedCopy = 1\n    8 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    null,
+    "SourceFile::SourceFile should not exist#1",
+    "SourceFile::SourceFile should not exist#2",
+    "SourceFile::SourceFile should not exist#3"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 4]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/domain/entity.ts:1 — SourceFile\n\n  > 1 | export interface Entity {\n    2 |   id: string\n    3 | }\n    4 | \n\nArchitecture Violation [2 of 4]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/domain/order.ts:1 — SourceFile\n\n  > 1 | import type { Entity } from './entity.js'\n    2 | import { validate } from '../shared/validation.js'\n    3 | \n    4 | export interface Order extends Entity {\n\nArchitecture Violation [3 of 4]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/domain/typed-service.ts:2 — SourceFile\n\n    1 | // Type-only import from infra — should be allowed with ignoreTypeImports\n  > 2 | import type { connect } from '../infra/database.js'\n    3 | \n    4 | // Type-only import from shared — always allowed\n    5 | import type { log } from '../shared/logger.js'\n\nArchitecture Violation [4 of 4]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts:7 — SourceFile\n\n    4 | // the uniformity guard cannot tell a root-relative implementation from the\n    5 | // looser rewrite `matching()` uses — and the bug 0033 fix could have shipped\n    6 | // with the wrong mechanism and stayed green.\n  > 7 | export const nestedCopy = 1\n    8 | \n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 4]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/domain/entity.ts:1 — SourceFile\n\n  > 1 | export interface Entity {\n    2 |   id: string\n    3 | }\n    4 | \n\nArchitecture Violation [2 of 4]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/domain/order.ts:1 — SourceFile\n\n  > 1 | import type { Entity } from './entity.js'\n    2 | import { validate } from '../shared/validation.js'\n    3 | \n    4 | export interface Order extends Entity {\n\nArchitecture Violation [3 of 4]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/domain/typed-service.ts:2 — SourceFile\n\n    1 | // Type-only import from infra — should be allowed with ignoreTypeImports\n  > 2 | import type { connect } from '../infra/database.js'\n    3 | \n    4 | // Type-only import from shared — always allowed\n    5 | import type { log } from '../shared/logger.js'\n\nArchitecture Violation [4 of 4]\n\n  Rule: that reside in folder matching \"**/domain/**\" should not exist\n\n  SourceFile should not exist\n  tests/fixtures/modules/src/vendor/nested/src/domain/copy.ts:7 — SourceFile\n\n    4 | // the uniformity guard cannot tell a root-relative implementation from the\n    5 | // looser rewrite `matching()` uses — and the bug 0033 fix could have shipped\n    6 | // with the wrong mechanism and stayed green.\n  > 7 | export const nestedCopy = 1\n    8 | \n"
+     ],
+     "tests": [
+      "runDoctor > exits non-zero when a rule file throws at import"
+     ],
+     "executions": 1,
+     "byTest": {
+      "runDoctor > exits non-zero when a rule file throws at import": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bee93a119cc1",
+   "tests": [
+    "files that cannot be loaded (plan 0070, 0.22.0) > reports a load failure, which diagnose() structurally cannot — plan 0077"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/nonexistent-folder/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/banned/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/nonexistent-folder/**\" should not import from \"**/banned/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "**/nonexistent-folder/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/nonexistent-folder/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"**/nonexistent-folder/**\" can never match anything in this project, so it has no subjects and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \"(\", \")\", \"{\", \"}\" or \"!\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \"*\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "files that cannot be loaded (plan 0070, 0.22.0) > reports a load failure, which diagnose() structurally cannot — plan 0077"
+     ],
+     "executions": 1,
+     "byTest": {
+      "files that cannot be loaded (plan 0070, 0.22.0) > reports a load failure, which diagnose() structurally cannot — plan 0077": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "runDoctor > exits non-zero when a rule file throws at import": [
+   "fn ts:cli/commands/doctor.ts#runDoctor"
+  ],
+  "files that cannot be loaded (plan 0070, 0.22.0) > reports a load failure, which diagnose() structurally cannot — plan 0077": [
+   "fn ts:cli/commands/doctor.ts#runDoctor",
+   "fn ts:core/diagnose.ts#diagnose"
+  ]
+ }
+}

@@ -1,0 +1,1503 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "mermaid",
+ "testFile": "packages/mermaid/tests/builders/extend-walks-the-edges.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "1490106942a8",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/extend-walks-the-edges.test.ts",
+     "test": "bug 0374: eess-mermaid heritage words walk the edges > extendName() selects every descendant, in either arrow direction"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Base\n<<repository>> Base\nclass Mid\nclass Leaf\nclass Deep\nclass Unrelated\n<<service>> Leaf\n<<service>> Deep\n<<service>> Unrelated\nBase <|-- Mid\nLeaf --|> Mid\nLeaf <|-- Deep"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extendName",
+      "args": [
+       "Base"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0374-select"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that extend Base should not exist",
+      "ruleId": "test/0374-select",
+      "element": "Mid",
+      "file": "<inline>",
+      "line": 4,
+      "message": "class Mid should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class Base\n    3 | <<repository>> Base\n  > 4 | class Mid\n    5 | class Leaf\n    6 | class Deep\n    7 | class Unrelated"
+     },
+     {
+      "rule": "that extend Base should not exist",
+      "ruleId": "test/0374-select",
+      "element": "Leaf",
+      "file": "<inline>",
+      "line": 5,
+      "message": "class Leaf should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    2 | class Base\n    3 | <<repository>> Base\n    4 | class Mid\n  > 5 | class Leaf\n    6 | class Deep\n    7 | class Unrelated\n    8 | <<service>> Leaf"
+     },
+     {
+      "rule": "that extend Base should not exist",
+      "ruleId": "test/0374-select",
+      "element": "Deep",
+      "file": "<inline>",
+      "line": 6,
+      "message": "class Deep should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    3 | <<repository>> Base\n    4 | class Mid\n    5 | class Leaf\n  > 6 | class Deep\n    7 | class Unrelated\n    8 | <<service>> Leaf\n    9 | <<service>> Deep"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that extend Base should not exist",
+      "ruleId": "test/0374-select",
+      "element": "Mid",
+      "file": "<inline>",
+      "line": 4,
+      "message": "class Mid should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class Base\n    3 | <<repository>> Base\n  > 4 | class Mid\n    5 | class Leaf\n    6 | class Deep\n    7 | class Unrelated"
+     },
+     {
+      "rule": "that extend Base should not exist",
+      "ruleId": "test/0374-select",
+      "element": "Leaf",
+      "file": "<inline>",
+      "line": 5,
+      "message": "class Leaf should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    2 | class Base\n    3 | <<repository>> Base\n    4 | class Mid\n  > 5 | class Leaf\n    6 | class Deep\n    7 | class Unrelated\n    8 | <<service>> Leaf"
+     },
+     {
+      "rule": "that extend Base should not exist",
+      "ruleId": "test/0374-select",
+      "element": "Deep",
+      "file": "<inline>",
+      "line": 6,
+      "message": "class Deep should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    3 | <<repository>> Base\n    4 | class Mid\n    5 | class Leaf\n  > 6 | class Deep\n    7 | class Unrelated\n    8 | <<service>> Leaf\n    9 | <<service>> Deep"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "de9833dbb19e",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/extend-walks-the-edges.test.ts",
+     "test": "bug 0374: eess-mermaid heritage words walk the edges > extend() as a condition accepts a descendant at any depth"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Base\n<<repository>> Base\nclass Mid\nclass Leaf\nclass Deep\nclass Unrelated\n<<service>> Leaf\n<<service>> Deep\n<<service>> Unrelated\nBase <|-- Mid\nLeaf --|> Mid\nLeaf <|-- Deep"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveStereotype",
+      "args": [
+       "service"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Base"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0374-condition"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have stereotype <<service>> should extend Base",
+      "ruleId": "test/0374-condition",
+      "element": "Unrelated",
+      "file": "<inline>",
+      "line": 7,
+      "message": "Unrelated does not extend Base",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "     4 | class Mid\n     5 | class Leaf\n     6 | class Deep\n  >  7 | class Unrelated\n     8 | <<service>> Leaf\n     9 | <<service>> Deep\n    10 | <<service>> Unrelated"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that have stereotype <<service>> should extend Base",
+      "ruleId": "test/0374-condition",
+      "element": "Unrelated",
+      "file": "<inline>",
+      "line": 7,
+      "message": "Unrelated does not extend Base",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "     4 | class Mid\n     5 | class Leaf\n     6 | class Deep\n  >  7 | class Unrelated\n     8 | <<service>> Leaf\n     9 | <<service>> Deep\n    10 | <<service>> Unrelated"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "c0bbeda88935",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/extend-walks-the-edges.test.ts",
+     "test": "bug 0374: eess-mermaid heritage words walk the edges > notExtendStereotype() reports a stereotyped ancestor at any depth"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Base\n<<repository>> Base\nclass Mid\nclass Leaf\nclass Deep\nclass Unrelated\n<<service>> Leaf\n<<service>> Deep\n<<service>> Unrelated\nBase <|-- Mid\nLeaf --|> Mid\nLeaf <|-- Deep"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveStereotype",
+      "args": [
+       "service"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExtendStereotype",
+      "args": [
+       "repository"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0374-stereotype"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have stereotype <<service>> should not extend a class with stereotype <<repository>>",
+      "ruleId": "test/0374-stereotype",
+      "element": "Leaf",
+      "file": "<inline>",
+      "line": 5,
+      "message": "Leaf extends Base (via Mid) which has stereotype <<repository>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    2 | class Base\n    3 | <<repository>> Base\n    4 | class Mid\n  > 5 | class Leaf\n    6 | class Deep\n    7 | class Unrelated\n    8 | <<service>> Leaf"
+     },
+     {
+      "rule": "that have stereotype <<service>> should not extend a class with stereotype <<repository>>",
+      "ruleId": "test/0374-stereotype",
+      "element": "Deep",
+      "file": "<inline>",
+      "line": 6,
+      "message": "Deep extends Base (via Leaf, Mid) which has stereotype <<repository>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    3 | <<repository>> Base\n    4 | class Mid\n    5 | class Leaf\n  > 6 | class Deep\n    7 | class Unrelated\n    8 | <<service>> Leaf\n    9 | <<service>> Deep"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that have stereotype <<service>> should not extend a class with stereotype <<repository>>",
+      "ruleId": "test/0374-stereotype",
+      "element": "Leaf",
+      "file": "<inline>",
+      "line": 5,
+      "message": "Leaf extends Base (via Mid) which has stereotype <<repository>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    2 | class Base\n    3 | <<repository>> Base\n    4 | class Mid\n  > 5 | class Leaf\n    6 | class Deep\n    7 | class Unrelated\n    8 | <<service>> Leaf"
+     },
+     {
+      "rule": "that have stereotype <<service>> should not extend a class with stereotype <<repository>>",
+      "ruleId": "test/0374-stereotype",
+      "element": "Deep",
+      "file": "<inline>",
+      "line": 6,
+      "message": "Deep extends Base (via Leaf, Mid) which has stereotype <<repository>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    3 | <<repository>> Base\n    4 | class Mid\n    5 | class Leaf\n  > 6 | class Deep\n    7 | class Unrelated\n    8 | <<service>> Leaf\n    9 | <<service>> Deep"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "d1bc2d570ef7",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/extend-walks-the-edges.test.ts",
+     "test": "bug 0374: eess-mermaid heritage words walk the edges > a realization edge is walked like an inheritance edge, as it was before the walk"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Operation\nclass Add\nclass Checked\nclass Audited\nclass Other\nOperation <|.. Add\nAdd <|-- Checked\nAudited ..|> Add"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extendName",
+      "args": [
+       "Operation"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0374-realization"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that extend Operation should not exist",
+      "ruleId": "test/0374-realization",
+      "element": "Add",
+      "file": "<inline>",
+      "line": 3,
+      "message": "class Add should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class Operation\n  > 3 | class Add\n    4 | class Checked\n    5 | class Audited\n    6 | class Other"
+     },
+     {
+      "rule": "that extend Operation should not exist",
+      "ruleId": "test/0374-realization",
+      "element": "Checked",
+      "file": "<inline>",
+      "line": 4,
+      "message": "class Checked should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class Operation\n    3 | class Add\n  > 4 | class Checked\n    5 | class Audited\n    6 | class Other\n    7 | Operation <|.. Add"
+     },
+     {
+      "rule": "that extend Operation should not exist",
+      "ruleId": "test/0374-realization",
+      "element": "Audited",
+      "file": "<inline>",
+      "line": 5,
+      "message": "class Audited should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    2 | class Operation\n    3 | class Add\n    4 | class Checked\n  > 5 | class Audited\n    6 | class Other\n    7 | Operation <|.. Add\n    8 | Add <|-- Checked"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that extend Operation should not exist",
+      "ruleId": "test/0374-realization",
+      "element": "Add",
+      "file": "<inline>",
+      "line": 3,
+      "message": "class Add should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class Operation\n  > 3 | class Add\n    4 | class Checked\n    5 | class Audited\n    6 | class Other"
+     },
+     {
+      "rule": "that extend Operation should not exist",
+      "ruleId": "test/0374-realization",
+      "element": "Checked",
+      "file": "<inline>",
+      "line": 4,
+      "message": "class Checked should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class Operation\n    3 | class Add\n  > 4 | class Checked\n    5 | class Audited\n    6 | class Other\n    7 | Operation <|.. Add"
+     },
+     {
+      "rule": "that extend Operation should not exist",
+      "ruleId": "test/0374-realization",
+      "element": "Audited",
+      "file": "<inline>",
+      "line": 5,
+      "message": "class Audited should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    2 | class Operation\n    3 | class Add\n    4 | class Checked\n  > 5 | class Audited\n    6 | class Other\n    7 | Operation <|.. Add\n    8 | Add <|-- Checked"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "209effaab9a2",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/extend-walks-the-edges.test.ts",
+     "test": "bug 0374: eess-mermaid heritage words walk the edges > a realization edge mid-chain carries extend through it, as 0377 records"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Base\nclass Mid\nclass Leaf\nclass Stray\nBase <|-- Mid\nMid <|.. Leaf"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Leaf|Stray)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Base"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0374-mixed"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have name matching /^(Leaf|Stray)$/ should extend Base",
+      "ruleId": "test/0374-mixed",
+      "element": "Stray",
+      "file": "<inline>",
+      "line": 5,
+      "message": "Stray does not extend Base",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    2 | class Base\n    3 | class Mid\n    4 | class Leaf\n  > 5 | class Stray\n    6 | Base <|-- Mid\n    7 | Mid <|.. Leaf"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that have name matching /^(Leaf|Stray)$/ should extend Base",
+      "ruleId": "test/0374-mixed",
+      "element": "Stray",
+      "file": "<inline>",
+      "line": 5,
+      "message": "Stray does not extend Base",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    2 | class Base\n    3 | class Mid\n    4 | class Leaf\n  > 5 | class Stray\n    6 | Base <|-- Mid\n    7 | Mid <|.. Leaf"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "05bfd45e1ae2",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/extend-walks-the-edges.test.ts",
+     "test": "bug 0374: eess-mermaid heritage words walk the edges > the path named is the shortest one, whichever edge is drawn first"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Base\n<<repository>> Base\nclass A\nclass B\nclass X\nclass Leaf\nLeaf --|> B\nB --|> X\nX --|> Base\nLeaf --|> A\nA --|> Base\nclass A2\nclass B2\nclass X2\nclass Leaf2\nLeaf2 --|> A2\nA2 --|> Base\nLeaf2 --|> B2\nB2 --|> X2\nX2 --|> Base"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^Leaf2?$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExtendStereotype",
+      "args": [
+       "repository"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0374-shortest"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have name matching /^Leaf2?$/ should not extend a class with stereotype <<repository>>",
+      "ruleId": "test/0374-shortest",
+      "element": "Leaf",
+      "file": "<inline>",
+      "line": 7,
+      "message": "Leaf extends Base (via A) which has stereotype <<repository>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "     4 | class A\n     5 | class B\n     6 | class X\n  >  7 | class Leaf\n     8 | Leaf --|> B\n     9 | B --|> X\n    10 | X --|> Base"
+     },
+     {
+      "rule": "that have name matching /^Leaf2?$/ should not extend a class with stereotype <<repository>>",
+      "ruleId": "test/0374-shortest",
+      "element": "Leaf2",
+      "file": "<inline>",
+      "line": 16,
+      "message": "Leaf2 extends Base (via A2) which has stereotype <<repository>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    13 | class A2\n    14 | class B2\n    15 | class X2\n  > 16 | class Leaf2\n    17 | Leaf2 --|> A2\n    18 | A2 --|> Base\n    19 | Leaf2 --|> B2"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that have name matching /^Leaf2?$/ should not extend a class with stereotype <<repository>>",
+      "ruleId": "test/0374-shortest",
+      "element": "Leaf",
+      "file": "<inline>",
+      "line": 7,
+      "message": "Leaf extends Base (via A) which has stereotype <<repository>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "     4 | class A\n     5 | class B\n     6 | class X\n  >  7 | class Leaf\n     8 | Leaf --|> B\n     9 | B --|> X\n    10 | X --|> Base"
+     },
+     {
+      "rule": "that have name matching /^Leaf2?$/ should not extend a class with stereotype <<repository>>",
+      "ruleId": "test/0374-shortest",
+      "element": "Leaf2",
+      "file": "<inline>",
+      "line": 16,
+      "message": "Leaf2 extends Base (via A2) which has stereotype <<repository>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    13 | class A2\n    14 | class B2\n    15 | class X2\n  > 16 | class Leaf2\n    17 | Leaf2 --|> A2\n    18 | A2 --|> Base\n    19 | Leaf2 --|> B2"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "2ba9fb9fab8f",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/extend-walks-the-edges.test.ts",
+     "test": "bug 0374: eess-mermaid heritage words walk the edges > an edge drawn twice reports once, and a stereotyped class on a cycle reports reaching itself"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Repo\n<<repository>> Repo\nclass Svc\nRepo <|-- Svc\nRepo <|-- Svc\nclass A\n<<repository>> A\nclass B\nA <|-- B\nB <|-- A"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Svc|A)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExtendStereotype",
+      "args": [
+       "repository"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0374-twice"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have name matching /^(Svc|A)$/ should not extend a class with stereotype <<repository>>",
+      "ruleId": "test/0374-twice",
+      "element": "Svc",
+      "file": "<inline>",
+      "line": 4,
+      "message": "Svc extends Repo which has stereotype <<repository>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class Repo\n    3 | <<repository>> Repo\n  > 4 | class Svc\n    5 | Repo <|-- Svc\n    6 | Repo <|-- Svc\n    7 | class A"
+     },
+     {
+      "rule": "that have name matching /^(Svc|A)$/ should not extend a class with stereotype <<repository>>",
+      "ruleId": "test/0374-twice",
+      "element": "A",
+      "file": "<inline>",
+      "line": 7,
+      "message": "A extends A (via B) which has stereotype <<repository>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "     4 | class Svc\n     5 | Repo <|-- Svc\n     6 | Repo <|-- Svc\n  >  7 | class A\n     8 | <<repository>> A\n     9 | class B\n    10 | A <|-- B"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that have name matching /^(Svc|A)$/ should not extend a class with stereotype <<repository>>",
+      "ruleId": "test/0374-twice",
+      "element": "Svc",
+      "file": "<inline>",
+      "line": 4,
+      "message": "Svc extends Repo which has stereotype <<repository>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class Repo\n    3 | <<repository>> Repo\n  > 4 | class Svc\n    5 | Repo <|-- Svc\n    6 | Repo <|-- Svc\n    7 | class A"
+     },
+     {
+      "rule": "that have name matching /^(Svc|A)$/ should not extend a class with stereotype <<repository>>",
+      "ruleId": "test/0374-twice",
+      "element": "A",
+      "file": "<inline>",
+      "line": 7,
+      "message": "A extends A (via B) which has stereotype <<repository>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "     4 | class Svc\n     5 | Repo <|-- Svc\n     6 | Repo <|-- Svc\n  >  7 | class A\n     8 | <<repository>> A\n     9 | class B\n    10 | A <|-- B"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "faeb26d4f9e2",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/extend-walks-the-edges.test.ts",
+     "test": "bug 0374: eess-mermaid heritage words walk the edges > a cycle in the diagram ends the walk"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass A\nclass B\nclass C\nA <|-- B\nB <|-- A\nA <|-- C"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extendName",
+      "args": [
+       "Nowhere"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0374-cycle-Nowhere"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "08a538cd4a14",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/extend-walks-the-edges.test.ts",
+     "test": "bug 0374: eess-mermaid heritage words walk the edges > a cycle in the diagram ends the walk"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass A\nclass B\nclass C\nA <|-- B\nB <|-- A\nA <|-- C"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extendName",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0374-cycle-A"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that extend A should not exist",
+      "ruleId": "test/0374-cycle-A",
+      "element": "A",
+      "file": "<inline>",
+      "line": 2,
+      "message": "class A should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n  > 2 | class A\n    3 | class B\n    4 | class C\n    5 | A <|-- B"
+     },
+     {
+      "rule": "that extend A should not exist",
+      "ruleId": "test/0374-cycle-A",
+      "element": "B",
+      "file": "<inline>",
+      "line": 3,
+      "message": "class B should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class A\n  > 3 | class B\n    4 | class C\n    5 | A <|-- B\n    6 | B <|-- A"
+     },
+     {
+      "rule": "that extend A should not exist",
+      "ruleId": "test/0374-cycle-A",
+      "element": "C",
+      "file": "<inline>",
+      "line": 4,
+      "message": "class C should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class A\n    3 | class B\n  > 4 | class C\n    5 | A <|-- B\n    6 | B <|-- A\n    7 | A <|-- C"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that extend A should not exist",
+      "ruleId": "test/0374-cycle-A",
+      "element": "A",
+      "file": "<inline>",
+      "line": 2,
+      "message": "class A should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n  > 2 | class A\n    3 | class B\n    4 | class C\n    5 | A <|-- B"
+     },
+     {
+      "rule": "that extend A should not exist",
+      "ruleId": "test/0374-cycle-A",
+      "element": "B",
+      "file": "<inline>",
+      "line": 3,
+      "message": "class B should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class A\n  > 3 | class B\n    4 | class C\n    5 | A <|-- B\n    6 | B <|-- A"
+     },
+     {
+      "rule": "that extend A should not exist",
+      "ruleId": "test/0374-cycle-A",
+      "element": "C",
+      "file": "<inline>",
+      "line": 4,
+      "message": "class C should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class A\n    3 | class B\n  > 4 | class C\n    5 | A <|-- B\n    6 | B <|-- A\n    7 | A <|-- C"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  }
+ ]
+}

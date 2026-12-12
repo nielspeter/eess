@@ -1,0 +1,3826 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/identity-does-not-move.test.ts",
+ "projects": {
+  "7b6e8d837e57e5bf": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "import { old } from '../legacy/index.js'\nexport const u = old\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "9543fb85a7b7806f": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "import Old from '../legacy/index.js'\nexport const u = Old\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f67f8492cbf576b4": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "import * as NS from '../legacy/index.js'\nexport const u = NS\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "067ea827c7d0297b": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "import '../legacy/index.js'\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "be0efc438f8b2a1d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "export * from '../legacy/index.js'\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "bbffe466607ef704": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "export { old } from '../legacy/index.js'\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "4b0d7c959ab5b1cb": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "import { beta, alpha } from '../legacy/index.js'\nexport const u = [alpha, beta]\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "11755fae98d09d69": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "export * as NS from '../legacy/index.js'\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "3df0ff44da8633cb": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "export const load = () => import('../legacy/index.js')\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "cb3f8be16b1f8aad": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "export type Borrowed = import('../legacy/index.js').Old\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "34ac5fde0d0a2cef": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "export const a = () => import('../legacy/index.js')\nexport const b = () => import('../legacy/index.js')\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "a044572869dfd408": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "import A from '../legacy/index.js'\nimport B from '../legacy/index.js'\nexport const u = [A, B]\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "a462d7fa87a59156": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "import '../legacy/index.js'\nimport '../legacy/index.js'\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "e81acfbc262ae0bc": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "export const unrelated = 1\nexport const a = () => import('../legacy/index.js')\nexport const b = () => import('../legacy/index.js')\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "54e27d506500eaba": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/feature/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export type Old = { n: number }\nexport const old = 1\nexport const alpha = 1\nexport const beta = 2\nexport const hrad = 1\nexport const chata = 2\nexport default old\n",
+    "/src/feature/index.ts": "import { hrad, chata } from '../legacy/index.js'\nexport const u = [hrad, chata]\nexport const fresh = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "402752eab70d",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'named import — the only form the old …'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7b6e8d837e57e5bf",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::import::/src/legacy/index.ts::old"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'named import — the only form the old …'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'named import — the only form the old …'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6bbd0d2117df",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'named import — the only form the old …'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "feature": "**/src/feature/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7b6e8d837e57e5bf",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"feature\" imports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "feature->legacy::/src/feature/index.ts::import::../legacy/index.js::old"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'named import — the only form the old …'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'named import — the only form the old …'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "24975ce458a2",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'default import — names-less, moved un…'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9543fb85a7b7806f",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::import::/src/legacy/index.ts::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'default import — names-less, moved un…'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'default import — names-less, moved un…'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3073e1f582f6",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'default import — names-less, moved un…'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "feature": "**/src/feature/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9543fb85a7b7806f",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"feature\" imports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "feature->legacy::/src/feature/index.ts::import::../legacy/index.js::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'default import — names-less, moved un…'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'default import — names-less, moved un…'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0257eb710833",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'namespace import — names-less, moved …'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f67f8492cbf576b4",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::import::/src/legacy/index.ts::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'namespace import — names-less, moved …'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'namespace import — names-less, moved …'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8f7c66bc0864",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'namespace import — names-less, moved …'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "feature": "**/src/feature/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f67f8492cbf576b4",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"feature\" imports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "feature->legacy::/src/feature/index.ts::import::../legacy/index.js::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'namespace import — names-less, moved …'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'namespace import — names-less, moved …'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e27a812a81df",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'side-effect import — names-less, move…'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "067ea827c7d0297b",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::import::/src/legacy/index.ts::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'side-effect import — names-less, move…'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'side-effect import — names-less, move…'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "53e6ed75a080",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'side-effect import — names-less, move…'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "feature": "**/src/feature/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "067ea827c7d0297b",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"feature\" imports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "feature->legacy::/src/feature/index.ts::import::../legacy/index.js::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'side-effect import — names-less, move…'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'side-effect import — names-less, move…'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d7988b07f0b7",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'star reexport (the barrel) — names-le…'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "be0efc438f8b2a1d",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts re-exports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::reexport::/src/legacy/index.ts::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'star reexport (the barrel) — names-le…'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'star reexport (the barrel) — names-le…'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "72f8c20f7822",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'star reexport (the barrel) — names-le…'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "feature": "**/src/feature/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "be0efc438f8b2a1d",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"feature\" re-exports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "feature->legacy::/src/feature/index.ts::reexport::../legacy/index.js::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'star reexport (the barrel) — names-le…'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'star reexport (the barrel) — names-le…'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f1f8c30d4569",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'named reexport'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bbffe466607ef704",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts re-exports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::reexport::/src/legacy/index.ts::old"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'named reexport'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'named reexport'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "69a33e6d2809",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'named reexport'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "feature": "**/src/feature/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bbffe466607ef704",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"feature\" re-exports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "feature->legacy::/src/feature/index.ts::reexport::../legacy/index.js::old"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'named reexport'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'named reexport'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "64cda143f1b5",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'multi-name import — pins the sort and…'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4b0d7c959ab5b1cb",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::import::/src/legacy/index.ts::alpha,beta"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'multi-name import — pins the sort and…'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'multi-name import — pins the sort and…'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2378cbc715b2",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'multi-name import — pins the sort and…'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "feature": "**/src/feature/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4b0d7c959ab5b1cb",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"feature\" imports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "feature->legacy::/src/feature/index.ts::import::../legacy/index.js::alpha,beta"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'multi-name import — pins the sort and…'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'multi-name import — pins the sort and…'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5d6177a0385e",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'export-star-as-NS — a star form that …'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "11755fae98d09d69",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts re-exports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::reexport::/src/legacy/index.ts::NS"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'export-star-as-NS — a star form that …'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'export-star-as-NS — a star form that …'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3926e2b849b7",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'export-star-as-NS — a star form that …'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "feature": "**/src/feature/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "11755fae98d09d69",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"feature\" re-exports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "feature->legacy::/src/feature/index.ts::reexport::../legacy/index.js::NS"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'export-star-as-NS — a star form that …'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'export-star-as-NS — a star form that …'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ac79420f1da6",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'dynamic import — no prior slice entry…'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3df0ff44da8633cb",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts dynamically imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::dynamic::/src/legacy/index.ts::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'dynamic import — no prior slice entry…'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'dynamic import — no prior slice entry…'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "68f08c7e6302",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'dynamic import — no prior slice entry…'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "feature": "**/src/feature/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3df0ff44da8633cb",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"feature\" dynamically imports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "feature->legacy::/src/feature/index.ts::dynamic::../legacy/index.js::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'dynamic import — no prior slice entry…'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'dynamic import — no prior slice entry…'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ae944acf0d28",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'type-expression — no prior slice entr…'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "cb3f8be16b1f8aad",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts references the type from \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::type-expression::/src/legacy/index.ts::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'type-expression — no prior slice entr…'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'type-expression — no prior slice entr…'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "faa07c30407f",
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'type-expression — no prior slice entr…'"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "feature": "**/src/feature/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "cb3f8be16b1f8aad",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"feature\" references the type from forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "feature->legacy::/src/feature/index.ts::type-expression::../legacy/index.js::"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'type-expression — no prior slice entr…'"
+     ],
+     "executions": 1,
+     "byTest": {
+      "every spelling keeps the identity a v0.55.3 baseline holds > 'type-expression — no prior slice entr…'": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "42c695936c59",
+   "tests": [
+    "a second edge of one kind to one module is its own entry — the fail-open > two dynamic imports: two findings, two hashes",
+    "a second edge of one kind to one module is its own entry — the fail-open > and the ordinal survives an edit above it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "34ac5fde0d0a2cef",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts dynamically imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "index.ts dynamically imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::dynamic::/src/legacy/index.ts::",
+    "/src/feature/index.ts::dynamic::/src/legacy/index.ts::#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a second edge of one kind to one module is its own entry — the fail-open > two dynamic imports: two findings, two hashes",
+      "a second edge of one kind to one module is its own entry — the fail-open > and the ordinal survives an edit above it"
+     ],
+     "executions": 3,
+     "byTest": {
+      "a second edge of one kind to one module is its own entry — the fail-open > two dynamic imports: two findings, two hashes": 2,
+      "a second edge of one kind to one module is its own entry — the fail-open > and the ordinal survives an edit above it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e81ade742713",
+   "tests": [
+    "a second edge of one kind to one module is its own entry — the fail-open > two dynamic imports: two findings, two hashes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "feature": "**/src/feature/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "34ac5fde0d0a2cef",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"feature\" dynamically imports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Slice \"feature\" dynamically imports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "feature->legacy::/src/feature/index.ts::dynamic::../legacy/index.js::",
+    "feature->legacy::/src/feature/index.ts::dynamic::../legacy/index.js::#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a second edge of one kind to one module is its own entry — the fail-open > two dynamic imports: two findings, two hashes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a second edge of one kind to one module is its own entry — the fail-open > two dynamic imports: two findings, two hashes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "149ec361c7b4",
+   "tests": [
+    "a second edge of one kind to one module is its own entry — the fail-open > two default imports: two findings, two hashes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a044572869dfd408",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::import::/src/legacy/index.ts::",
+    "/src/feature/index.ts::import::/src/legacy/index.ts::#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a second edge of one kind to one module is its own entry — the fail-open > two default imports: two findings, two hashes"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a second edge of one kind to one module is its own entry — the fail-open > two default imports: two findings, two hashes": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "ea27126a6ddf",
+   "tests": [
+    "a second edge of one kind to one module is its own entry — the fail-open > two default imports: two findings, two hashes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "feature": "**/src/feature/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a044572869dfd408",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"feature\" imports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Slice \"feature\" imports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "feature->legacy::/src/feature/index.ts::import::../legacy/index.js::",
+    "feature->legacy::/src/feature/index.ts::import::../legacy/index.js::#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a second edge of one kind to one module is its own entry — the fail-open > two default imports: two findings, two hashes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a second edge of one kind to one module is its own entry — the fail-open > two default imports: two findings, two hashes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9b5f309396a2",
+   "tests": [
+    "a second edge of one kind to one module is its own entry — the fail-open > two side-effect imports: two findings, two hashes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a462d7fa87a59156",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::import::/src/legacy/index.ts::",
+    "/src/feature/index.ts::import::/src/legacy/index.ts::#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a second edge of one kind to one module is its own entry — the fail-open > two side-effect imports: two findings, two hashes"
+     ],
+     "executions": 2,
+     "byTest": {
+      "a second edge of one kind to one module is its own entry — the fail-open > two side-effect imports: two findings, two hashes": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "f3101c579b97",
+   "tests": [
+    "a second edge of one kind to one module is its own entry — the fail-open > two side-effect imports: two findings, two hashes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "feature": "**/src/feature/**",
+        "legacy": "**/src/legacy/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "legacy"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a462d7fa87a59156",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"feature\" imports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [feature, legacy] should not depend on [legacy]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Slice \"feature\" imports forbidden slice \"legacy\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "feature->legacy::/src/feature/index.ts::import::../legacy/index.js::",
+    "feature->legacy::/src/feature/index.ts::import::../legacy/index.js::#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a second edge of one kind to one module is its own entry — the fail-open > two side-effect imports: two findings, two hashes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a second edge of one kind to one module is its own entry — the fail-open > two side-effect imports: two findings, two hashes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a26725b2b259",
+   "tests": [
+    "a second edge of one kind to one module is its own entry — the fail-open > and the ordinal survives an edit above it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e81acfbc262ae0bc",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "index.ts dynamically imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "index.ts dynamically imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::dynamic::/src/legacy/index.ts::",
+    "/src/feature/index.ts::dynamic::/src/legacy/index.ts::#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a second edge of one kind to one module is its own entry — the fail-open > and the ordinal survives an edit above it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a second edge of one kind to one module is its own entry — the fail-open > and the ordinal survives an edit above it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a0860361b206",
+   "tests": [
+    "the discriminator is machine-independent > sorts names by codepoint, not by the host locale"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/feature/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "54e27d506500eaba",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/feature/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/feature/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/feature/index.ts::import::/src/legacy/index.ts::chata,hrad"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the discriminator is machine-independent > sorts names by codepoint, not by the host locale"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the discriminator is machine-independent > sorts names by codepoint, not by the host locale": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "a second edge of one kind to one module is its own entry — the fail-open > two dynamic imports: two findings, two hashes": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "a second edge of one kind to one module is its own entry — the fail-open > two default imports: two findings, two hashes": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "a second edge of one kind to one module is its own entry — the fail-open > two side-effect imports: two findings, two hashes": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ]
+ }
+}

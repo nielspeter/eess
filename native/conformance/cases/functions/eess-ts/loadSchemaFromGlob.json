@@ -1,0 +1,413 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "loadSchemaFromGlob",
+ "modules": [
+  "graphql/schema-loader"
+ ],
+ "cases": [
+  {
+   "key": "ad761e0fe33b",
+   "function": "loadSchemaFromGlob",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader.test.ts",
+     "test": "schema-loader > loadSchemaFromGlob() > throws when no files match the glob"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/ts/tests/fixtures/graphql",
+     "entries": [
+      {
+       "name": "schema",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "src",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/ts/tests/fixtures/graphql/schema",
+     "entries": [
+      {
+       "name": "mutations.graphql",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "queries.graphql",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "standalone.graphql",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "types.graphql",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/ts/tests/fixtures/graphql/src",
+     "entries": [
+      {
+       "name": "class-based-0315.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "post.resolver.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "query.resolver.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "schema-map.resolver.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "user.resolver.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    }
+   ],
+   "input": [
+    "<EESS>/packages/ts/tests/fixtures/graphql",
+    "nonexistent/**/*.graphql"
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "[eess-ts/graphql] No .graphql files found matching \"nonexistent/**/*.graphql\" in <EESS>/packages/ts/tests/fixtures/graphql",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "loadSchemaFromGlob"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c8ef13077933",
+   "function": "loadSchemaFromGlob",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader.test.ts",
+     "test": "schema-loader > loadSchemaFromGlob() > loads a single file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/ts/tests/fixtures/graphql",
+     "entries": [
+      {
+       "name": "schema",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "src",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/ts/tests/fixtures/graphql/schema",
+     "entries": [
+      {
+       "name": "mutations.graphql",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "queries.graphql",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "standalone.graphql",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "types.graphql",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/ts/tests/fixtures/graphql/src",
+     "entries": [
+      {
+       "name": "class-based-0315.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "post.resolver.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "query.resolver.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "schema-map.resolver.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "user.resolver.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/ts/tests/fixtures/graphql/schema/standalone.graphql",
+     "text": "type StandaloneQuery {\n  health: String\n  version: String\n}\n"
+    }
+   ],
+   "input": [
+    "<EESS>/packages/ts/tests/fixtures/graphql",
+    "schema/standalone.graphql"
+   ],
+   "output": {
+    "schema": {
+     "$notData": "instance of GraphQLSchema"
+    },
+    "documents": [
+     {
+      "filePath": "<EESS>/packages/ts/tests/fixtures/graphql/schema/standalone.graphql",
+      "sdl": "type StandaloneQuery {\n  health: String\n  version: String\n}\n"
+     }
+    ]
+   },
+   "outputNotData": [
+    "instance of GraphQLSchema"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fecdabe43fe0",
+   "function": "loadSchemaFromGlob",
+   "module": "graphql/schema-loader",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/graphql/schema-loader.test.ts",
+     "test": "schema-loader > loadSchemaFromGlob() > loads and merges multiple .graphql files"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/ts/tests/fixtures/graphql",
+     "entries": [
+      {
+       "name": "schema",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "src",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/ts/tests/fixtures/graphql/schema",
+     "entries": [
+      {
+       "name": "mutations.graphql",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "queries.graphql",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "standalone.graphql",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "types.graphql",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/ts/tests/fixtures/graphql/src",
+     "entries": [
+      {
+       "name": "class-based-0315.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "post.resolver.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "query.resolver.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "schema-map.resolver.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "user.resolver.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/ts/tests/fixtures/graphql/schema/mutations.graphql",
+     "text": "type Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/ts/tests/fixtures/graphql/schema/queries.graphql",
+     "text": "type Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n"
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/ts/tests/fixtures/graphql/schema/types.graphql",
+     "text": "type User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n"
+    }
+   ],
+   "input": [
+    "<EESS>/packages/ts/tests/fixtures/graphql",
+    "schema/{types,queries,mutations}.graphql"
+   ],
+   "output": {
+    "schema": {
+     "$notData": "instance of GraphQLSchema"
+    },
+    "documents": [
+     {
+      "filePath": "<EESS>/packages/ts/tests/fixtures/graphql/schema/mutations.graphql",
+      "sdl": "type Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+     },
+     {
+      "filePath": "<EESS>/packages/ts/tests/fixtures/graphql/schema/queries.graphql",
+      "sdl": "type Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n"
+     },
+     {
+      "filePath": "<EESS>/packages/ts/tests/fixtures/graphql/schema/types.graphql",
+      "sdl": "type User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n"
+     }
+    ]
+   },
+   "outputNotData": [
+    "instance of GraphQLSchema"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

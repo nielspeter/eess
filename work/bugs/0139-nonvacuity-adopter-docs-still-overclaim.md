@@ -5,7 +5,7 @@
 - **State:** Draft — measured against the live doc text and the corrected
   harness comment; no red test yet.
 - **Severity:** Medium — an honesty gap between a stated claim and its actual
-  mechanism, the same class as [0130](./0130-cli-summary-counts-the-invocation.md).
+  mechanism, the same class as [0130](./fixed/0130-cli-summary-counts-the-invocation.md).
   Not High: nothing here is a gate passing over drift it should catch —
   `check:nonvacuity` itself is more honest than it was, and no rule silently
   weakened. The gap is that the correction stopped at the mechanism and never

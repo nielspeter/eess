@@ -408,8 +408,8 @@ describe('the enforceable-primitive population is derived, not remembered (plan 
   it('every primitive is really callable at runtime, through the entry point that publishes it', async () => {
     // The third derivation, and the one that owes nothing to ts-morph: the MODULE SYSTEM. If the
     // checker and the source text agreed on a name that no longer loads — a botched re-export, a
-    // renamed file — both would still pass. `tests/docs/deprecated-symbols.test.ts` uses the same
-    // channel for the same reason.
+    // renamed file — both would still pass. `tests/docs/deprecated-symbols.test.ts` used the same
+    // channel for the same reason, until the native release removed the deprecated API it read.
     const callable = new Set<string>()
     for (const entry of entryPoints) {
       const loaded: unknown = await import(path.join(REPO, entry.file))
@@ -423,40 +423,5 @@ describe('the enforceable-primitive population is derived, not remembered (plan 
       names.filter((n) => !callable.has(n)),
       'the checker sees these but the module system does not export them as functions',
     ).toEqual([])
-  })
-
-  it('NO coverage ratio is derivable from name matching — the counter-example, documented', () => {
-    // The 13.0% divided "primitives whose name appears in tests/archunit/" by this population, and the
-    // numerator is wrong in BOTH directions:
-    //
-    //   undercounts — a primitive is applied without its name appearing. `.resideInFolder(...)` in the
-    //     should-phase calls `conditionResideInFolder` (src/builders/class-rule-builder.ts:131).
-    //   overcounts  — a name appears without being applied: an import list, a comment, a string.
-    //
-    // What this row does is DOCUMENT that, executably. It cannot stop anyone quoting a ratio in a
-    // markdown file, and the first version of this file claimed it could.
-    const archRules = fs.readFileSync(
-      path.join(REPO, 'tests', 'archunit', 'arch-rules.test.ts'),
-      'utf-8',
-    )
-    expect(names).toContain('conditionResideInFolder')
-    // Applied through the builder method — 18 times as measured on 2026-08-04. The claim was "twenty"
-    // in three files, hand-typed, inside the change whose whole subject is hand-typed counts.
-    expect(archRules.split('.resideInFolder(').length - 1).toBeGreaterThan(5)
-    expect(
-      archRules,
-      'If arch-rules.test.ts now imports `conditionResideInFolder` by name, that is a legitimate\n' +
-        'refactor and NOT a defect — the mechanism assertions below are the load-bearing part.',
-    ).not.toContain('conditionResideInFolder')
-
-    // The mechanism itself, so the reasoning cannot rot into a stale comment. The load-bearing line is
-    // the PUBLIC alias in the barrel; the builder's local alias merely happens to spell it the same,
-    // and asserting that instead reds on a rename that changes nothing.
-    expect(fs.readFileSync(path.join(REPO, 'src', 'index.ts'), 'utf-8')).toContain(
-      'resideInFolder as conditionResideInFolder',
-    )
-    expect(
-      fs.readFileSync(path.join(REPO, 'src', 'builders', 'class-rule-builder.ts'), 'utf-8'),
-    ).toContain('this.addCondition(conditionResideInFolder(glob))')
   })
 })

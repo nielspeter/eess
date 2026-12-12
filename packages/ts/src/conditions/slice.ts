@@ -1,13 +1,8 @@
-import type { Condition, ConditionContext } from '@nielspeter/eess'
-import type { ArchViolation } from '@nielspeter/eess'
+import { recordedCondition } from '../core/recorded.js'
+import { nativePassed } from '@nielspeter/eess/internal'
+import type { Condition } from '@nielspeter/eess'
 import type { Slice } from '../models/slice.js'
 import type { ImportOptions } from '../core/import-options.js'
-import { splitGlobArgs } from '../core/import-options.js'
-import type { SliceDependencySite } from '../helpers/slice-graph.js'
-import { edgeDiscriminator, edgeVerb } from '../core/module-edges.js'
-import { sliceGraph, buildFileToSliceMap } from '../helpers/slice-graph.js'
-import { tarjanSCC, type AdjacencyList } from '../helpers/tarjan.js'
-import { byCodepoint } from '@nielspeter/eess/internal'
 
 /**
  * Assert that no circular dependencies exist between slices.
@@ -83,192 +78,8 @@ import { byCodepoint } from '@nielspeter/eess/internal'
  * shipped preset `because` strings that are **printed inside every finding**. Found by
  * review, not by the suite; nothing pins prose against behaviour.
  */
-export function beFreeOfCycles(options?: ImportOptions): Condition<Slice> {
-  // Resolved PER FIELD, once, and passed down as a complete object.
-  //
-  // This was a whole-object default — `options: ImportOptions = { ignoreTypeImports: true }`
-  // — while the read downstream was `options?.ignoreTypeImports === true`. So ANY object
-  // defeated it: `beFreeOfCycles({})` typechecks, because the field is optional, and
-  // silently gave the pre-0.47 graph. Measured: `()` reported no cycle and `({})`
-  // reported one, on a project whose only cross-slice edge was an `import type`.
-  //
-  // It gets worse with a second field, which is the point of a shared options bag:
-  // `beFreeOfCycles({ someOtherOption: true })` would revert a documented default while
-  // the caller's intent was unrelated. Bug 0057.
-  const resolved: ImportOptions = { ignoreTypeImports: options?.ignoreTypeImports ?? true }
-  return {
-    description: 'be free of cycles',
-    evaluate(slices: Slice[], context: ConditionContext): ArchViolation[] {
-      const fileToSlice = buildFileToSliceMap(slices)
-      // 'module-request': a cycle is a deadlock in module-initialization order, so
-      // what matters is whether the target is EVALUATED, not whether the bindings are
-      // type-level. Under `verbatimModuleSyntax`, `import { type X } from 's'` emits
-      // `import {} from 's'` and can close a cycle (plan 0087).
-      const graph = sliceGraph(slices, fileToSlice, resolved, 'module-request')
-      const edges = graph.edges
-
-      // Map slice names to indices for Tarjan's
-      const sliceNames = slices.map((s) => s.name)
-      const nameToIndex = new Map(sliceNames.map((name, i) => [name, i]))
-
-      const adjacency: AdjacencyList = new Map()
-      for (const edge of edges) {
-        const fromIdx = nameToIndex.get(edge.from)
-        const toIdx = nameToIndex.get(edge.to)
-        if (fromIdx === undefined || toIdx === undefined) continue
-
-        const existing = adjacency.get(fromIdx)
-        if (existing) {
-          existing.push(toIdx)
-        } else {
-          adjacency.set(fromIdx, [toIdx])
-        }
-      }
-
-      const sccs = tarjanSCC(slices.length, adjacency)
-
-      const violations: ArchViolation[] = []
-      for (const scc of sccs) {
-        // **SORTED, not rotated** — bug 0056. `tarjanSCC` returns MEMBERSHIP in DFS-pop
-        // order, so the sequence is an artefact of traversal: reordering two imports moved
-        // the element from `[a, c, b]` to `[a, b, c]`, which reddened CI on a cosmetic edit
-        // and printed "it may be stale after a rename" about a rename that never happened.
-        // Unchanged by plan 0104: `members`/sorting now serves the MESSAGE only — identity
-        // and element moved to the edge, below — but the order-independence this sort buys
-        // still matters there too (`internalEdges` is itself sorted the same way).
-        const members = [...new Set(scc.map((i) => sliceNames[i] ?? ''))].sort(byCodepoint)
-        const inCycle = new Set(members)
-
-        // **Every internal edge, not just one** — plan 0104. Provably meaningful, not a
-        // heuristic: for a strongly connected component, any edge `u -> v` where both `u`
-        // and `v` are members lies on SOME cycle, because the component's own connectivity
-        // supplies a return path `v -> ... -> u`. So every edge this filter finds is a real,
-        // substantiated cycle-membership fact — bug 0055 already established there is no
-        // single, order-independent answer to "the" closing edge, so this reports the
-        // provable superset instead of guessing at one. SORTED for the same portability
-        // reason the old single-`realEdge` selection needed (bug 0010): `edges` is built by
-        // walking the file list, so an unsorted iteration order would make which edge is
-        // "first" — and therefore, before this plan, the only reported one — depend on
-        // filesystem order.
-        // INVARIANT (review: architect): every `scc` reaching this point has 2+
-        // members (`tarjanSCC` only returns components of size > 1) and `adjacency`
-        // is built from the same `edges` array this filter reads, so `internalEdges`
-        // is never empty here — a size-2+ strongly connected component always has at
-        // least one internal edge by construction. Not asserted at runtime: an empty
-        // result would silently emit zero violations for a real cycle, so if this
-        // invariant is ever wrong it fails open rather than throwing.
-        const internalEdges = edges
-          .filter((e) => inCycle.has(e.from) && inCycle.has(e.to))
-          .sort((a, b) => byCodepoint(a.from, b.from) || byCodepoint(a.to, b.to))
-
-        for (const edge of internalEdges) {
-          // Through the graph, so the question and the options cannot diverge from the
-          // ones it was built with. Passing 'type-bindings' here used to be writable, and
-          // it turned this finding into "dynamically imports ... at line 1" — pointing the
-          // reader at the construct that FIXES cycles. Called once per edge rather than
-          // once per SCC: each call walks `fromSlice.files`, which is cheap — the AST work
-          // underneath is cached per file by `edgesOf` (module-edges.ts) regardless of call
-          // count (Out of scope: performance, reasoned not benchmarked).
-          const details = graph.detailsFor(edge.from, edge.to)
-          // Same reason as the old single-edge lookup, one level down: `details` follows
-          // the slice's file order, and each edge computes its OWN site — never a hoisted
-          // one shared across edges in the same SCC, which would silently reintroduce a
-          // shared-location regression this plan's own test inventory guards against.
-          const site = [...details].sort(
-            (a, b) =>
-              byCodepoint(a.sourceFile.getFilePath(), b.sourceFile.getFilePath()) ||
-              a.importLine - b.importLine,
-          )[0]
-
-          violations.push({
-            rule: context.rule,
-            // The edge ITSELF, not the component — plan 0104. `.excluding('helpers -> builders')`
-            // now names exactly this fact and nothing else in the component. Deliberately
-            // NOT decorated with the member list: folding membership in here would move
-            // every edge's element whenever the component's shape changes, even for edges
-            // that did not themselves change — see plan 0104's "Why per-edge" for the case
-            // analysis this avoids.
-            element: `${edge.from} -> ${edge.to}`,
-            file: site ? site.sourceFile.getFilePath() : 'unknown',
-            line: site ? site.importLine : 0,
-            // A pure function of the two slice names — no path, no line, no message text.
-            // Distinct prefix from the old `cycle::` scheme (bug 0056) so an old-format
-            // baseline entry cannot accidentally collide with a new-format one — see
-            // `HASH_VERSION`'s bump in `src/helpers/baseline.ts`.
-            identity: `cycle-edge::${edge.from}->${edge.to}`,
-            // "Cycle detected" stays the leading words —
-            // tests/presets/cycle-claims-match-behaviour.test.ts filters on
-            // `message.startsWith('Cycle detected')` and must keep matching. The named
-            // edge is a real, substantiated fact for THIS finding (not an "e.g." example of
-            // the component, as the pre-plan-0104 message had it) — every edge pushed here
-            // provably closes some cycle, per the proof above.
-            message: site
-              ? `Cycle detected: "${edge.from}" ${edgeVerb(site.edge.kind)} "${edge.to}" at ` +
-                `${site.sourceFile.getBaseName()}:${String(site.importLine)}, part of a cycle with: ` +
-                `${members.join(', ')}`
-              : // Unreachable given `graph`'s options/question binding — kept for the same
-                // defensive reason the pre-plan-0104 code kept its own `'unknown'`/`0`
-                // fallback.
-                `Cycle detected: "${edge.from}" depends on "${edge.to}", part of a cycle with: ` +
-                `${members.join(', ')} (location unknown)`,
-            because: context.because,
-          })
-        }
-      }
-
-      return violations
-    },
-  }
-}
-
-/**
- * A dependency site's identity, following the scheme the dependency conditions already use.
- *
- * `basename::kind::specifier::sorted-names`, prefixed with the slice pair — and
- * **deliberately no line number**, which is the correction plan 0088's own sketch needed.
- * `ArchViolation.identity` exists precisely to survive "a coordinate — `at line 12` moves
- * when anything above it is edited", and `src/conditions/dependency.ts` omits the line for
- * that reason. Copying the scheme rather than inventing a second one is the point: these
- * two families report the same underlying edges.
- *
- * Why this distinguishes what a count could not: a barrel with thirty re-exports into one
- * forbidden slice previously produced thirty findings sharing ONE hash, because `element`
- * was the basename and the message named only the slice pair — so one baseline entry
- * accepted all thirty. Each edge carries different `names`, so each site is now its own
- * finding. (Measured before the fix: 3 sites, 3 lines, 1 hash.)
- */
-function siteIdentity(from: string, to: string, site: SliceDependencySite): string {
-  return [
-    `${from}->${to}`,
-    // The FULL PATH, not the basename — and this is a deliberate divergence from the
-    // dependency family, whose scheme this otherwise copies.
-    //
-    // `getBaseName()` collides, measured: two sibling feature folders each with an
-    // `index.ts` re-exporting the same name from the same specifier produce one identity
-    // for two distinct violations — so one baseline entry accepts both. That is the very
-    // defect plan 0088 was written to fix, in a different shape, and it is the commonest
-    // layout there is. `src/conditions/dependency.ts` has the same collision
-    // ([ts-archunit bug 0063](https://github.com/nielspeter/ts-archunit/blob/main/bugs/fixed/0063-a-dependency-identity-collides-across-files-sharing-a-basename.md)),
-    // which is how it got here: the shape was right to copy, this component was not.
-    //
-    // An absolute path is safe here — `hashViolation` normalises the repository root out of
-    // identity text (`src/core/identity-root.ts`), which is what makes a baseline portable
-    // between a laptop and CI.
-    site.sourceFile.getFilePath(),
-    site.edge.kind,
-    site.edge.specifier,
-    // Names when the edge carries them, the source-order ordinal when it does not — see
-    // `edgeDiscriminator`.
-    //
-    // This comment used to say the gap was unreachable here, on the reasoning that before
-    // bug 0059 the family only saw `import` and `reexport`, "both of which carry names".
-    // That was false: it is the SPELLING that carries names, not the kind. Measured on
-    // `main` through `notDependOn`, two default imports of one module from one file gave
-    // two findings and ONE identity, as did two bare side-effect imports. The collision
-    // was live in this family, not merely reachable — which is why the fix is in
-    // `edgeDiscriminator` where both families read it, rather than in either caller.
-    edgeDiscriminator(site.edge),
-  ].join('::')
+export function beFreeOfCycles(_options?: ImportOptions): Condition<Slice> {
+  return recordedCondition('beFreeOfCycles', '@nielspeter/eess-ts', nativePassed([_options]))
 }
 
 /**
@@ -302,54 +113,10 @@ function siteIdentity(from: string, to: string, site: SliceDependencySite): stri
  */
 export function respectLayerOrder(layers: string[], options: ImportOptions): Condition<Slice>
 export function respectLayerOrder(...layers: string[]): Condition<Slice>
-export function respectLayerOrder(...args: [string[], ImportOptions] | string[]): Condition<Slice> {
-  const { globs: layers, options } = splitGlobArgs(args)
-  // `?? false` explicitly, not "undefined is falsy". Layering is a COUPLING question, so
-  // type edges count by default — the opposite of `beFreeOfCycles`, and stated so a
-  // future default change is a one-line edit rather than an audit (bug 0057).
-  const resolved: ImportOptions = { ignoreTypeImports: options?.ignoreTypeImports ?? false }
-  return {
-    description: `respect layer order [${layers.join(' -> ')}]`,
-    evaluate(slices: Slice[], context: ConditionContext): ArchViolation[] {
-      const fileToSlice = buildFileToSliceMap(slices)
-      // 'type-bindings': layering and isolation are about COUPLING, so
-      // `ignoreTypeImports` here means what it means on `dependOn`/`notImportFrom` —
-      // ignore type-level references. Deliberately NOT the cycle question (plan 0087).
-      const graph = sliceGraph(slices, fileToSlice, resolved, 'type-bindings')
-      const edges = graph.edges
-
-      // Map layer names to their position (lower index = higher layer)
-      const layerIndex = new Map(layers.map((name, i) => [name, i]))
-
-      const violations: ArchViolation[] = []
-
-      for (const edge of edges) {
-        const fromIdx = layerIndex.get(edge.from)
-        const toIdx = layerIndex.get(edge.to)
-
-        // Skip edges involving non-layer slices
-        if (fromIdx === undefined || toIdx === undefined) continue
-
-        // Violation: depending on a higher layer (lower index)
-        if (toIdx < fromIdx) {
-          const details = graph.detailsFor(edge.from, edge.to)
-          for (const detail of details) {
-            violations.push({
-              rule: context.rule,
-              element: detail.sourceFile.getBaseName(),
-              file: detail.sourceFile.getFilePath(),
-              line: detail.importLine,
-              identity: siteIdentity(edge.from, edge.to, detail),
-              message: `Layer "${edge.from}" ${edgeVerb(detail.edge.kind)} higher layer "${edge.to}" (allowed: ${layers.slice(fromIdx + 1).join(', ') || 'none'})`,
-              because: context.because,
-            })
-          }
-        }
-      }
-
-      return violations
-    },
-  }
+export function respectLayerOrder(
+  ..._args: [string[], ImportOptions] | string[]
+): Condition<Slice> {
+  return recordedCondition('respectLayerOrder', '@nielspeter/eess-ts', _args)
 }
 
 /**
@@ -376,41 +143,6 @@ export function respectLayerOrder(...args: [string[], ImportOptions] | string[])
  */
 export function notDependOn(forbiddenSlices: string[], options: ImportOptions): Condition<Slice>
 export function notDependOn(...forbiddenSlices: string[]): Condition<Slice>
-export function notDependOn(...args: [string[], ImportOptions] | string[]): Condition<Slice> {
-  const { globs: forbiddenSlices, options } = splitGlobArgs(args)
-  // `?? false` — see `respectLayerOrder` above. Isolation is a coupling question.
-  const resolved: ImportOptions = { ignoreTypeImports: options?.ignoreTypeImports ?? false }
-  const forbiddenSet = new Set(forbiddenSlices)
-  return {
-    description: `not depend on [${forbiddenSlices.join(', ')}]`,
-    evaluate(slices: Slice[], context: ConditionContext): ArchViolation[] {
-      const fileToSlice = buildFileToSliceMap(slices)
-      // 'type-bindings': layering and isolation are about COUPLING, so
-      // `ignoreTypeImports` here means what it means on `dependOn`/`notImportFrom` —
-      // ignore type-level references. Deliberately NOT the cycle question (plan 0087).
-      const graph = sliceGraph(slices, fileToSlice, resolved, 'type-bindings')
-      const edges = graph.edges
-
-      const violations: ArchViolation[] = []
-
-      for (const edge of edges) {
-        if (forbiddenSet.has(edge.to)) {
-          const details = graph.detailsFor(edge.from, edge.to)
-          for (const detail of details) {
-            violations.push({
-              rule: context.rule,
-              element: detail.sourceFile.getBaseName(),
-              file: detail.sourceFile.getFilePath(),
-              line: detail.importLine,
-              identity: siteIdentity(edge.from, edge.to, detail),
-              message: `Slice "${edge.from}" ${edgeVerb(detail.edge.kind)} forbidden slice "${edge.to}"`,
-              because: context.because,
-            })
-          }
-        }
-      }
-
-      return violations
-    },
-  }
+export function notDependOn(..._args: [string[], ImportOptions] | string[]): Condition<Slice> {
+  return recordedCondition('notDependOn', '@nielspeter/eess-ts', _args)
 }

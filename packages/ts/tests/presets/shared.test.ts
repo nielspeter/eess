@@ -4,6 +4,8 @@ import path from 'node:path'
 import type { ArchProject } from '../../src/core/project.js'
 import { collectRule, validateOverrides } from '../../src/presets/shared.js'
 import { modules } from '../../src/builders/module-rule-builder.js'
+// The package's native host glue, which each of its entry points loads first (finding 5918).
+import '../../src/native-glue.js'
 import { strictBoundaries } from '../../src/presets/boundaries.js'
 import { layeredArchitecture } from '../../src/presets/layered.js'
 import { dataLayerIsolation } from '../../src/presets/data-layer.js'

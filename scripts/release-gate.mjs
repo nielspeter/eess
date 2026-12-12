@@ -31,9 +31,11 @@
  *   release/unparseable-changeset             a file in `.changeset/` the shared
  *                                            parser rejects. Fail-closed: it is a
  *                                            finding, never a waiver.
- *   release/breaking-needs-minor              a changeset whose body declares a
- *                                            break while every package it names
- *                                            takes `patch` (bug 0184). The one
+ *   release/breaking-needs-major              a changeset whose body declares a
+ *                                            break while the package that owns
+ *                                            it does not take `major` (bug 0184;
+ *                                            from 1.0 a break is a major
+ *                                            version, finding 6115). The one
  *                                            rule here guarding an IRREVERSIBLE
  *                                            effect: `changeset publish` ships
  *                                            with provenance and npm refuses a
@@ -72,15 +74,20 @@ import parseChangeset from '@changesets/parse'
  * why `packages/md/tests/**` counts as a change to `@nielspeter/eess-md`: it is
  * not an oversight, it is the author's call to declare.
  *
+ * A package built from files outside its directory owns them too (`sources`,
+ * repo-relative prefixes): `@nielspeter/eess-binding` ships the library
+ * compiled from `native/`, so an engine change is a change to it.
+ *
  * @param {readonly string[]} changedFiles repo-relative POSIX paths
- * @param {readonly {name: string, dir: string}[]} packages workspace packages
+ * @param {readonly {name: string, dir: string, sources?: readonly string[]}[]} packages workspace packages
  * @returns {{name: string, dir: string}[]} owners, unique, sorted by name
  */
 export function packagesTouchedBy(changedFiles, packages) {
   const hit = new Map()
   for (const file of changedFiles) {
     for (const pkg of packages) {
-      if (file.startsWith(`${pkg.dir}/`)) hit.set(pkg.name, pkg)
+      const owns = [`${pkg.dir}/`, ...(pkg.sources ?? [])]
+      if (owns.some((prefix) => file.startsWith(prefix))) hit.set(pkg.name, pkg)
     }
   }
   return [...hit.values()].sort((a, b) => a.name.localeCompare(b.name))
@@ -224,7 +231,7 @@ const WHY_BREAK_HIDES_IN_A_DEPENDENT =
   'an adopter installs a DEPENDENT and may hold no version range on the broken package at all, ' +
   'so a break announced only where it happened reaches them as an inherited PATCH — a version ' +
   'their caret range takes without asking, under a changelog that never mentions the break. ' +
-  'Declaring the dependent at minor is the only lever: changesets propagates an inherited bump ' +
+  'Declaring the dependent at major is the only lever: changesets propagates an inherited bump ' +
   'as a patch regardless of configuration'
 const WHY_UNPARSEABLE =
   'a changeset the release tool cannot read declares nothing, and a file that declares nothing ' +
@@ -387,9 +394,7 @@ export function releaseViolations({
   // with none at all.
   const breakDependentEdges = breakingAnnotated.reduce((n, { decls, owners }) => {
     const broken =
-      owners.length > 0
-        ? owners
-        : decls.filter((d) => d.bump === 'minor' || d.bump === 'major').map((d) => d.pkg)
+      owners.length > 0 ? owners : decls.filter((d) => d.bump === 'major').map((d) => d.pkg)
     return n + broken.reduce((m, b) => m + (dependentsOf[b] ?? []).length, 0)
   }, 0)
 
@@ -401,10 +406,8 @@ export function releaseViolations({
         decls.length === 0
           ? true
           : owners.length > 0
-            ? !owners.every((o) =>
-                decls.some((d) => d.pkg === o && (d.bump === 'minor' || d.bump === 'major')),
-              )
-            : !decls.some((d) => d.bump === 'minor' || d.bump === 'major')
+            ? !owners.every((o) => decls.some((d) => d.pkg === o && d.bump === 'major'))
+            : !decls.some((d) => d.bump === 'major')
       ),
     )
     .map(({ file, marker, decls, owners }) => {
@@ -419,14 +422,14 @@ export function releaseViolations({
       // really does ship nothing.
       if (decls.length === 0) {
         const emptySuggestion =
-          `declare the bump this break needs — \`'@scope/pkg': minor\` — or, if this changeset ` +
+          `declare the bump this break needs — \`'@scope/pkg': major\` — or, if this changeset ` +
           `really ships nothing, delete the marker` +
           (marker === undefined ? '' : `: \`${marker}\``) +
           `. An empty changeset also WAIVES the changed-package rule for every package in the ` +
           `run, so this file currently silences more than itself.`
         return {
           rule: 'correspondence',
-          ruleId: 'release/breaking-needs-minor',
+          ruleId: 'release/breaking-needs-major',
           element: file,
           file,
           line: 1,
@@ -439,15 +442,15 @@ export function releaseViolations({
         }
       }
       const suggestion =
-        `raise the package that owns the break to \`minor\` (on 0.x a break is a minor; ` +
-        `\`major\` would take it to 1.0.0 and claim stability), or — if this is not a break — ` +
+        `raise the package that owns the break to \`major\` (from 1.0 every break is a major version: ` +
+        `a \`minor\` or a \`patch\` is a release an adopter's caret range takes without asking), or — if this is not a break — ` +
         `delete the marker this rule matched` +
         (marker === undefined ? '' : `: \`${marker}\``) +
         `. Changing the bump alone will not clear this, and neither will \`none\`.` +
         ((owners.length > 0 ? owners : decls.map((d) => d.pkg)).some(
           (b) => (dependentsOf[b] ?? []).length > 0,
         )
-          ? ` Once it is past patch you will also be asked to name the packages that depend on it, ` +
+          ? ` Once it is major you will also be asked to name the packages that depend on it, ` +
             `so add them in the same edit.`
           : '') +
         (owners.length > 0
@@ -458,7 +461,7 @@ export function releaseViolations({
             : '')
       return {
         rule: 'correspondence',
-        ruleId: 'release/breaking-needs-minor',
+        ruleId: 'release/breaking-needs-major',
         element: file,
         file,
         line: decls[0].line,
@@ -531,25 +534,22 @@ export function releaseViolations({
     breakHiddenExamined++
     const declared = new Set(decls.map((d) => d.pkg))
     const broken =
-      owners.length > 0
-        ? owners
-        : decls.filter((d) => d.bump === 'minor' || d.bump === 'major').map((d) => d.pkg)
+      owners.length > 0 ? owners : decls.filter((d) => d.bump === 'major').map((d) => d.pkg)
     const missing = [
       ...new Set(
         broken.flatMap((b) =>
           (dependentsOf[b] ?? []).filter(
-            (dep) =>
-              !decls.some((d) => d.pkg === dep && (d.bump === 'minor' || d.bump === 'major')),
+            (dep) => !decls.some((d) => d.pkg === dep && d.bump === 'major'),
           ),
         ),
       ),
     ].sort()
     if (missing.length === 0) return []
     const suggestion =
-      `add ${missing.join(', ')} to this changeset at \`minor\`. They depend on ` +
+      `add ${missing.join(', ')} to this changeset at \`major\`. They depend on ` +
       `${broken.join(', ')}, so they ship this break to anyone who installs THEM. ` +
-      `\`patch\` is not enough: changesets propagates a dependency bump as a patch no matter ` +
-      `what, and a patch is the release an adopter's \`^0.3.0\` takes without asking.`
+      `\`patch\` and \`minor\` are not enough: changesets propagates a dependency bump as a patch no matter ` +
+      `what, and a patch or a minor is the release an adopter's \`^1.0.0\` takes without asking.`
     return [
       {
         rule: 'correspondence',

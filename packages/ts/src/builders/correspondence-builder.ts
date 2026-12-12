@@ -1,37 +1,10 @@
-/**
- * **The exports here are `crossProject` / `CrossProjectBuilder`; the FILE is still
- * `correspondence-builder.ts`, on purpose.**
- *
- * The symbols were renamed because `correspondence` collided: the kernel exports
- * a different `correspondence({ left, right })` that `eess-md` re-exports and
- * `docs/markdown.md` teaches, so one word named two incompatible APIs inside one
- * family — and `family.rules.ts`'s allowlist, written to mean "eess-ts has no
- * correspondence", silently permitted "eess-ts has a different one". Found by the
- * product and architect reviews of PR #72.
- *
- * The filename did not follow because nine `path:line` pointers in CLOSED records
- * (plans 0147 and 0150) cite it. Renaming the file would either break them or
- * require rewriting finished history to describe a name that never existed at the
- * time. The collision was in the published API, and that is what was fixed;
- * tidying the filename is not worth falsifying a record.
- */
-import type { ViolationMeta } from './correspondence-findings.js'
-import {
-  duplicateKeyFindings,
-  materializeSides,
-  resolveSides,
-  emptinessFindings,
-  matchFindings,
-  unboundDeclarationFindings,
-} from './correspondence-findings.js'
+import { notJudgedByTheEngine, notPlanned } from '../core/native-hooks.js'
 import type { RuleDescription } from '@nielspeter/eess'
 import type { CollectResult } from '../core/terminal-builder.js'
-import { selectionMemo } from '@nielspeter/eess/internal'
+import { nativeCalled, nativeSteps, nativePassed } from '@nielspeter/eess/internal'
 import type { ArchProject } from '../core/project.js'
 import { RuleBuilder } from '../core/rule-builder.js'
 import { TerminalBuilder } from '../core/terminal-builder.js'
-import { setCorrespondence, collectResult } from '@nielspeter/eess'
-import type { CorrespondenceResult } from '@nielspeter/eess'
 
 /**
  * Map a selection subject to one or more comparison keys.
@@ -46,38 +19,7 @@ export type KeyFn<T> = (subject: T) => string | readonly string[]
 /** A plain, already-derived key set. Normalize keys before passing them. */
 export type KeysSource = readonly string[] | ReadonlySet<string>
 
-/**
- * The materialized state of one crossProject check, threaded to the phase
- * helpers as ONE object.
- *
- * Six values travel together — two sides, their keyed maps, the set result and
- * the violation metadata — and passing them positionally would put every helper
- * over the four-parameter cap while inviting the transposition that cap exists
- * to prevent (`aKeyed`/`bKeyed` are the same type).
- */
-export interface Pairing {
-  readonly sideA: Side
-  readonly sideB: Side
-  readonly aKeyed: Map<string, unknown[]>
-  readonly bKeyed: Map<string, unknown[]>
-  readonly result: CorrespondenceResult
-  readonly meta: ViolationMeta
-  /** What the rule DECLARED — the fields the findings functions read. */
-  readonly declared: Declared
-}
-
-/** The assertions a crossProject rule made about its two sides. */
-export interface Declared {
-  readonly sides: readonly Side[]
-  readonly distinctKeys: ReadonlySet<string>
-  readonly expectEmptySides: ReadonlySet<string>
-  readonly checkComplete: boolean
-  readonly checkNoOrphans: boolean
-  readonly metadata: { id?: string; suggestion?: string; docs?: string } | undefined
-  readonly reason: string | undefined
-}
-
-export interface Side {
+interface Side {
   readonly name: string
   /** Lazily build key → subjects (subjects is empty for a literal side). */
   readonly materialize: () => Map<string, unknown[]>
@@ -87,8 +29,10 @@ function toKeyArray(key: string | readonly string[]): readonly string[] {
   return typeof key === 'string' ? [key] : key
 }
 
-/** Model wrappers (ArchCall, ArchFunction, …) expose getNode(): Node. */
-
+/**
+ * A selection side's keys, as stock eess-ts derives them (finding 5941): what the builder holds for
+ * a caller who reads `_sides`. The native engine derives a rule's sides itself, from its plan.
+ */
 function keyedFromSelection<T>(source: RuleBuilder<T>, keyFn: KeyFn<T>): Map<string, unknown[]> {
   const map = new Map<string, unknown[]>()
   for (const subject of source.subjects()) {
@@ -127,8 +71,6 @@ function keyedFromKeys(keys: KeysSource): Map<string, unknown[]> {
  *   .rule({ id: 'auth/route-matrix', suggestion: 'Add the route to ROUTE_PERMISSIONS.' })
  *   .check()
  */
-export const sidesOf = selectionMemo<Map<string, unknown[]>>()
-
 /**
  * The two-sided join: bind two artifacts by key and fail on the difference.
  *
@@ -300,7 +242,7 @@ export class CrossProjectBuilder extends TerminalBuilder {
    * was and was not looked at.
    */
   protected override examinedUnitNoun(): string {
-    return 'keys'
+    return notJudgedByTheEngine('CrossProjectBuilder.examinedUnitNoun()')
   }
 
   /**
@@ -310,12 +252,7 @@ export class CrossProjectBuilder extends TerminalBuilder {
    * Both materialized sides, summed — zero until two sides are declared, which is itself the evidence that nothing was compared.
    */
   examinedUnits(): number {
-    const [first, second] = this._sides
-    // Zero is the honest answer for an under-declared pairing: nothing was
-    // compared, and ADR-010 wants that visible rather than defaulted away.
-    if (first === undefined || second === undefined) return 0
-    const [a, b] = materializeSides(this, first, second)
-    return a.size + b.size
+    return notPlanned('CrossProjectBuilder.examinedUnits()')
   }
 
   /**
@@ -348,7 +285,7 @@ export class CrossProjectBuilder extends TerminalBuilder {
    * has more than one side and each can be declared empty independently.
    */
   override declaresEmpty(): boolean {
-    return this._sides.length > 0 && this._sides.every((s) => this._expectEmptySides.has(s.name))
+    return notPlanned('CrossProjectBuilder.declaresEmpty()')
   }
 
   /** Fail if a side maps two distinct subjects to one key (over-normalization guard). */
@@ -374,7 +311,7 @@ export class CrossProjectBuilder extends TerminalBuilder {
    * invariant on `collectViolations()`, unreachable through the terminals.
    */
   override assertsSomething(): boolean {
-    return this._sides.length === 2 && (this._checkComplete || this._checkNoOrphans)
+    return notPlanned('CrossProjectBuilder.assertsSomething()')
   }
 
   /**
@@ -385,94 +322,37 @@ export class CrossProjectBuilder extends TerminalBuilder {
    * what this builder is missing.
    */
   override assertionAdvice(): string {
-    // Two distinct faults reach here, and naming the wrong one is the ADR-008
-    // rule 2 defect this plan is partly about: with fewer than two sides the
-    // fix is another `.side(...)`, not an assertion — adding `.beComplete()`
-    // would leave the rule exactly as broken (measured in review).
-    if (this._sides.length !== 2) {
-      return (
-        `this crossProject has ${String(this._sides.length)} side(s) and needs exactly two, ` +
-        'so it compares nothing. Add the missing .side(name, ...) call.'
-      )
-    }
-    return 'this crossProject asserts nothing: call .beComplete(), .haveNoOrphans(), or .beBijective().'
+    return notPlanned('CrossProjectBuilder.assertionAdvice()')
   }
 
   /** Named by id or by its sides, not 'unnamed' (plan 0070 §4). */
   override describeRule(): RuleDescription {
-    const sides = this._sides.map((side) => side.name).join(' <-> ')
-    return {
-      ...super.describeRule(),
-      rule: this._metadata?.id ?? (sides ? `crossProject [${sides}]` : 'crossProject'),
-    }
-  }
-
-  /** What this rule declared, as a value the findings functions can read. */
-  private declared(): Declared {
-    return {
-      sides: this._sides,
-      distinctKeys: this._distinctKeys,
-      expectEmptySides: this._expectEmptySides,
-      checkComplete: this._checkComplete,
-      checkNoOrphans: this._checkNoOrphans,
-      metadata: this._metadata,
-      reason: this._reason,
-    }
-  }
-
-  /** Materialize both sides and pair their keys — the input every finding reads. */
-  private pairingFor(sideA: Side, sideB: Side, meta: ViolationMeta): Pairing {
-    const [aKeyed, bKeyed] = materializeSides(this, sideA, sideB)
-    return {
-      sideA,
-      sideB,
-      aKeyed,
-      bKeyed,
-      result: setCorrespondence(aKeyed.keys(), bKeyed.keys()),
-      meta,
-      declared: this.declared(),
-    }
+    return notPlanned('CrossProjectBuilder.describeRule()')
   }
 
   protected collectViolations(): CollectResult {
-    const { sideA, sideB, meta } = resolveSides(this._sides, this._reason, this._metadata)
-
-    const unbound = unboundDeclarationFindings(this.declared(), sideA, sideB)
-    // A configuration fault: the sides were never materialized, so nothing was
-    // examined. Plan 0098 — 0 here is the honest number, not a placeholder.
-    if (unbound.length > 0) return collectResult(unbound, { examined: 0 })
-
-    const pairing = this.pairingFor(sideA, sideB, meta)
-
-    // Emptiness first: a side that resolved nothing makes every later question
-    // vacuous, so its finding replaces them rather than joining them.
-    const { emptyFindings, falseDeclarations } = emptinessFindings(pairing)
-    if (emptyFindings.length > 0) {
-      return collectResult([...emptyFindings, ...falseDeclarations], {
-        examined: this.examinedUnits(),
-      })
-    }
-
-    return collectResult(
-      [...falseDeclarations, ...matchFindings(pairing), ...duplicateKeyFindings(pairing)],
-      { examined: this.examinedUnits() },
-    )
+    return notJudgedByTheEngine('CrossProjectBuilder.collectViolations()')
   }
 }
+nativeSteps(CrossProjectBuilder)
 
 /**
  * Entry point: assert a correspondence between two independently-derived key
  * sets. Call `.side(...)` twice, then an assertion terminal.
  */
 export function crossProject(p: ArchProject): CrossProjectBuilder {
-  return new CrossProjectBuilder(p)
+  return nativeCalled('crossProject', '@nielspeter/eess-ts', nativePassed([p]), () => {
+    return new CrossProjectBuilder(p)
+  })
 }
 
 // --- keyFn vocabulary (the common cases; keyFn stays a raw escape hatch) ---
 
 /** Key a subject by its name (`getName()`); anonymous subjects fall back to `<anonymous>`. */
 export function byName<T extends { getName(): string | undefined }>(): KeyFn<T> {
-  return (subject) => subject.getName() ?? '<anonymous>'
+  return nativeCalled('byName', '@nielspeter/eess-ts', [], () => {
+    return (subject) => subject.getName() ?? '<anonymous>'
+  })
 }
 
 /**
@@ -483,10 +363,12 @@ export function byName<T extends { getName(): string | undefined }>(): KeyFn<T> 
 export function byArg<T extends { getArguments(): { getText(): string }[] }>(
   index: number,
 ): KeyFn<T> {
-  return (subject) => {
-    const arg = subject.getArguments()[index]
-    return arg ? unquote(arg.getText()) : '<no-arg>'
-  }
+  return nativeCalled('byArg', '@nielspeter/eess-ts', nativePassed([index]), () => {
+    return (subject) => {
+      const arg = subject.getArguments()[index]
+      return arg ? unquote(arg.getText()) : '<no-arg>'
+    }
+  })
 }
 
 /** Strip a single pair of matching surrounding quotes/backticks, if present. */
@@ -506,5 +388,7 @@ function unquote(text: string): string {
 export function byPropertyNames<
   T extends { getProperties(): { getName(): string }[] },
 >(): KeyFn<T> {
-  return (subject) => subject.getProperties().map((property) => property.getName())
+  return nativeCalled('byPropertyNames', '@nielspeter/eess-ts', [], () => {
+    return (subject) => subject.getProperties().map((property) => property.getName())
+  })
 }

@@ -1,0 +1,182 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+ "corpora": {
+  "3d984069ef156e85": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee [`alpha` (`a.ts:1`)][r] and <a href=\"x\">`beta` (`b.ts:2`) here.\n\n[r]: ./r.md\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/75665732ca969069",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "8de42b92336547b1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee <a href=\"x\">`gamma` (`c.ts:3`) and [y](./y.md)</a> here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3e05bd2442b50f5b",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "7646032b12d7",
+   "tests": [
+    "plan 0647: a mention reading that keeps backticks > text the reading cannot see is still searched with backticks kept, and reported unread"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3d984069ef156e85"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3d984069ef156e85"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/75665732ca969069/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"`alpha` (`a.ts:1`\" sits in a reference-style link's text, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the link inline, `[text](url)`: a reference-style link's target is a definition elsewhere, which this rule does not read.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/75665732ca969069/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"`beta` (`b.ts:2`\" sits in an HTML `<a>` its paragraph never closes, or one another link opens inside, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Close the `<a>` in the same paragraph and take any other link out of it, or write the link in Markdown, `[text](url)`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "0f12f9fc3f98",
+   "tests": [
+    "plan 0647: a mention reading that keeps backticks > an <a> that holds another link is searched with backticks kept, and reported unread"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8de42b92336547b1"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8de42b92336547b1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/3e05bd2442b50f5b/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"`gamma` (`c.ts:3`\" sits in an HTML `<a>` its paragraph never closes, or one another link opens inside, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Close the `<a>` in the same paragraph and take any other link out of it, or write the link in Markdown, `[text](url)`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  }
+ ]
+}

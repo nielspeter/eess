@@ -1,0 +1,73 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/builders/cross-layer-builder.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "42918d08b31d",
+   "function": "mapping",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/cross-layer-builder.test.ts",
+     "test": "mapping requires at least 2 layers > throws if fewer than 2 layers"
+    }
+   ],
+   "calls": 1,
+   "builder": "CrossLayerBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/routes/**"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "function",
+     "source": "() => true"
+    }
+   ],
+   "threw": {
+    "$error": "RangeError",
+    "message": "CrossLayerBuilder requires at least 2 layers before calling .mapping()"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  }
+ ]
+}

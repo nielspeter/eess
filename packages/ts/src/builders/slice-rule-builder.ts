@@ -1,21 +1,12 @@
-import { emptyDiscoveryMessage, metaViolation } from './slice-discovery-message.js'
+import { notJudgedByTheEngine, notPlanned } from '../core/native-hooks.js'
 import type { RuleDescription } from '@nielspeter/eess'
 import type { CollectResult } from '../core/terminal-builder.js'
 import type { ArchProject } from '../core/project.js'
-import type { ArchViolation } from '@nielspeter/eess'
-import type { Condition, ConditionContext } from '@nielspeter/eess'
+import type { Condition } from '@nielspeter/eess'
 import type { GlobNode } from '@nielspeter/eess'
-import { stampGlobs } from '@nielspeter/eess/internal'
-import { globAnyOf, collectResult } from '@nielspeter/eess'
+import { nativeCalled, nativeSteps, nativePassed } from '@nielspeter/eess/internal'
 import { TerminalBuilder } from '../core/terminal-builder.js'
-import { isProjectRelative } from '../core/project-relative.js'
 import type { Slice, SliceDefinition } from '../models/slice.js'
-import {
-  resolveByMatching,
-  resolveByDefinition,
-  matchingGlobPrefix,
-  matchingGlobPattern,
-} from '../models/slice.js'
 import type { ImportOptions } from '../core/import-options.js'
 import { splitGlobArgs } from '../core/import-options.js'
 import {
@@ -34,12 +25,12 @@ import {
 /**
  * How slices were sourced. Recorded so an empty-discovery failure can state the
  * remedy that actually works: `matching()` takes one glob whose literal prefix
- * locates the slices, `assignedFrom()` takes globs matched against the whole
- * absolute path, and their failure modes differ — so one generic hint would
+ * locates the slices, `assignedFrom()` takes globs matched against each file's
+ * names from its roots, and their failure modes differ — so one generic hint would
  * misdirect half of all callers (ADR-008 — a failure must carry its sanctioned
  * fix). Declared before the class's own doc block so it does not detach it.
  */
-export type DiscoverySource =
+type DiscoverySource =
   | { readonly mode: 'matching'; readonly glob: string }
   | {
       readonly mode: 'assignedFrom'
@@ -77,14 +68,17 @@ export class SliceRuleBuilder extends TerminalBuilder {
    *
    * @param glob - A glob pattern where the wildcard segment identifies slices
    *
+   *
+   *
    * @example
    * slices(project).matching('src/features/*\/')
    * // Slices: auth, billing, orders, etc.
    */
   matching(glob: string): this {
+    // What the slices are is the engine's (it resolves them from the plan); what discovered them is
+    // the builder's, as stock's holds it for a caller who reads it (finding 5941).
     const next = this.copy()
     next._discovery = { mode: 'matching', glob }
-    next._slices = resolveByMatching(this.project, glob)
     return next
   }
 
@@ -92,6 +86,8 @@ export class SliceRuleBuilder extends TerminalBuilder {
    * Define slices from an explicit name-to-glob mapping.
    *
    * @param definition - Map of slice names to glob patterns
+   *
+   *
    *
    * @example
    * slices(project).assignedFrom({
@@ -103,7 +99,6 @@ export class SliceRuleBuilder extends TerminalBuilder {
     const entries = Object.entries(definition).map(([name, glob]) => ({ name, glob }))
     const next = this.copy()
     next._discovery = { mode: 'assignedFrom', entries }
-    next._slices = resolveByDefinition(this.project, definition)
     return next
   }
 
@@ -128,53 +123,7 @@ export class SliceRuleBuilder extends TerminalBuilder {
    * nested-layout rule as dead while looking correct on a flat fixture.
    */
   override globs(): readonly GlobNode[] {
-    if (!this._discovery) return []
-    if (this._discovery.mode === 'matching') {
-      // Declare the glob picomatch is given, not the one the author wrote.
-      // `parseMatchingGlob` strips './' and '**/', normalises a trailing
-      // slash, and appends '*/**' — so the author's spelling is matched
-      // against nothing at runtime and declaring it reports every correct
-      // nested-layout rule as dead. `origin` keeps the spelling, which is what
-      // the reader needs to find the line.
-      const authored = this._discovery.glob
-      // `resolveByMatching` bails before matching anything when the glob has no
-      // literal directory prefix ('*', '**', 'src'), because the slice name is
-      // the segment after that prefix and there is none. Decidable from the
-      // glob alone, so declare a glob that cannot match rather than let the
-      // pre-flight stay silent about a rule the runtime guard will fail.
-      const unresolvable = matchingGlobPrefix(authored) === ''
-      return [
-        stampGlobs(
-          globAnyOf([unresolvable ? NEVER_MATCHES : matchingGlobPattern(authored)], 'file-path'),
-          'discovery',
-          () => `matching("${authored}")`,
-        ),
-      ]
-    }
-    return this._discovery.entries.map((entry) =>
-      stampGlobs(
-        // `base: 'normalized'` for a project-relative glob — bug 0033. The
-        // anchor check calls an unanchored glob dead against absolute paths,
-        // and since this entry point now resolves one against the project root
-        // it stops being dead exactly when it starts working. Without this,
-        // `doctor` reds a rule that discovers slices correctly: measured, a
-        // relative `assignedFrom` glob gave 0 violations and a `dead-glob`
-        // diagnosis in the same run.
-        //
-        // Still `isProjectRelative` and not the wider `readsRootRelativePath`
-        // that `resolveByDefinition` matches with (bug 0339): a `'**\/'`-led glob
-        // is anchored, so the check is a no-op for it either way, and widening
-        // this would make the `unanchored` fault — and the whole anchor-advice
-        // group below — unreachable.
-        globAnyOf(
-          [entry.glob],
-          'file-path',
-          isProjectRelative(entry.glob) ? 'normalized' : 'absolute',
-        ),
-        'discovery',
-        (g) => `assignedFrom({ ${entry.name}: "${g.glob}" })`,
-      ),
-    )
+    return notPlanned('SliceRuleBuilder.globs()')
   }
 
   /**
@@ -210,11 +159,12 @@ export class SliceRuleBuilder extends TerminalBuilder {
    */
   /**
    * @param options - `ignoreTypeImports` defaults to **true**: a type-only import
-   *   is erased at compile time and creates no runtime dependency, so counting it
-   *   as a cycle edge reports cycles that cannot exist (plan 0084). Pass
-   *   `{ ignoreTypeImports: false }` to count type-only edges too.
-   *   NOT a way back to the pre-0.47 graph: since v0.48.0 re-exports are counted as
-   *   well, so type edges plus re-export edges is WIDER than 0.46.1 ever was.
+     *   is erased at compile time and creates no runtime dependency, so counting it
+     *   as a cycle edge reports cycles that cannot exist (plan 0084). Pass
+     *   `{ ignoreTypeImports: false }` to count type-only edges too.
+     *   NOT a way back to the pre-0.47 graph: since v0.48.0 re-exports are counted as
+     *   well, so type edges plus re-export edges is WIDER than 0.46.1 ever was.
+     
    */
   beFreeOfCycles(options?: ImportOptions): this {
     const next = this.copy()
@@ -296,7 +246,7 @@ export class SliceRuleBuilder extends TerminalBuilder {
    * contract and the reason this is public rather than protected.
    */
   override assertsSomething(): boolean {
-    return this._conditions.length > 0
+    return notPlanned('SliceRuleBuilder.assertsSomething()')
   }
 
   /**
@@ -307,11 +257,7 @@ export class SliceRuleBuilder extends TerminalBuilder {
    * what this builder is missing.
    */
   override assertionAdvice(): string {
-    return (
-      'this rule has no condition, so it asserts nothing and can never fail. Add a ' +
-      'condition after .should(), e.g. beFreeOfCycles(), respectLayerOrder(...) or ' +
-      'notDependOn(...).'
-    )
+    return notPlanned('SliceRuleBuilder.assertionAdvice()')
   }
 
   /**
@@ -320,16 +266,7 @@ export class SliceRuleBuilder extends TerminalBuilder {
    * made three of the assertion hooks unlocatable in a doctor report.
    */
   override describeRule(): RuleDescription {
-    // The rule's own description, not a call-site locator. An earlier revision
-    // derived a bounded name from `_discovery` so the withdrawn runtime
-    // warning would not carry ten filenames — but `explain --format agent`
-    // reads this field, and consumers commit that output into their agent's
-    // prompt, so bounding it stripped the condition (the only architectural
-    // imperative in the line) from every id-less slice rule.
-    return {
-      ...super.describeRule(),
-      rule: this._metadata?.id ?? this.buildRuleDescription(),
-    }
+    return notPlanned('SliceRuleBuilder.describeRule()')
   }
 
   /**
@@ -353,7 +290,7 @@ export class SliceRuleBuilder extends TerminalBuilder {
    * builder. The asymmetry reflects the discovery models, not an oversight.
    */
   protected override ownsDiscoveryDiagnosis(): boolean {
-    return true
+    return notJudgedByTheEngine('SliceRuleBuilder.ownsDiscoveryDiagnosis()')
   }
 
   /**
@@ -366,58 +303,11 @@ export class SliceRuleBuilder extends TerminalBuilder {
    * fails closed on.
    */
   examinedUnits(): number {
-    return this._slices.filter((slice) => slice.files.length > 0).length
+    return notPlanned('SliceRuleBuilder.examinedUnits()')
   }
 
   protected collectViolations(): CollectResult {
-    // Discovery non-vacuity (ADR-008 / plan 0067): a slice selection that
-    // resolved to no slices — or slices that matched no files — discovered
-    // nothing, so it enforces nothing. Fail with a config-level meta-finding
-    // (bypasses diff/baseline) rather than passing vacuously. `assignedFrom()`
-    // returns one slice per key regardless of matches, so the empty case is
-    // "every slice has no files", not "no slices" (arch-014 I1).
-    if (this._slices.length === 0 || this._slices.every((slice) => slice.files.length === 0)) {
-      // Plan 0098: this family ALREADY fails closed here, and has since 0067 —
-      // a config-level meta-finding, not a vacuous pass. The floor 0099 adds is a
-      // generalisation of this branch, not an invention. `examined` is 0 on the
-      // same condition that produces the finding.
-      return collectResult([this.emptyDiscoveryViolation()], { examined: 0 })
-    }
-
-    // Every slice condition is a statement about relationships BETWEEN slices, so a
-    // single slice makes all of them unfalsifiable: `beFreeOfCycles` drops
-    // intra-slice edges, and `respectLayerOrder` / `notDependOn` have no second
-    // slice to relate to. This is not a hypothetical — a glob that silently
-    // collapsed to one mega-slice turned a real cycle green twice while every other
-    // guard stayed quiet, so the count itself has to be a finding (ADR-008).
-    // NOTE: two further guards were prototyped here — failing when discovery yields
-    // exactly one non-empty slice (every inter-slice condition is then
-    // unfalsifiable), and when one slice is empty among populated siblings (the
-    // conditions silently skip names they cannot resolve). Both catch real
-    // false-greens, and both were withdrawn before release: they fire on
-    // legitimate projects (a one-feature repo, a layer not created yet, and the
-    // `strict-boundaries` scaffold itself) with no opt-out, and their remedies were
-    // written for one input and emitted for all of them. They return once the
-    // remedy is executable data and an opt-out exists, mirroring
-    // `crossProject().allowEmpty(name)`.
-
-    const context: ConditionContext = {
-      rule: this.buildRuleDescription(),
-      because: this._reason,
-      ruleId: this._metadata?.id,
-      suggestion: this._metadata?.suggestion,
-      docs: this._metadata?.docs,
-    }
-
-    const violations: ArchViolation[] = []
-    for (const condition of this._conditions) {
-      violations.push(...condition.evaluate(this._slices, context))
-    }
-    // Slices holding at least one file. Counting `_slices.length` would count the
-    // shape of the discovery rather than what was examined: `assignedFrom()`
-    // returns one slice per key whether or not anything matched, so the empty
-    // case is "every slice has no files", never "no slices" (arch-014 I1).
-    return collectResult(violations, { examined: this.examinedUnits() })
+    return notJudgedByTheEngine('SliceRuleBuilder.collectViolations()')
   }
 
   private buildRuleDescription(): string {
@@ -425,16 +315,8 @@ export class SliceRuleBuilder extends TerminalBuilder {
     const conditionDesc = this._conditions.map((c) => c.description).join(' and ')
     return `slices [${sliceDesc}] should ${conditionDesc}`
   }
-
-  /** Config-level meta-finding for empty slice discovery (plan 0067). */
-  private emptyDiscoveryViolation(): ArchViolation {
-    return metaViolation(
-      emptyDiscoveryMessage(this.project, this._discovery),
-      this._metadata,
-      this._reason,
-    )
-  }
 }
+nativeSteps(SliceRuleBuilder)
 
 /**
  * Entry point: create a slice-level rule builder.
@@ -449,12 +331,7 @@ export class SliceRuleBuilder extends TerminalBuilder {
  *   .check()
  */
 export function slices(p: ArchProject): SliceRuleBuilder {
-  return new SliceRuleBuilder(p)
+  return nativeCalled('slices', '@nielspeter/eess-ts', nativePassed([p]), () => {
+    return new SliceRuleBuilder(p)
+  })
 }
-
-/**
- * A glob no path can match, for declaring a discovery that cannot resolve for
- * a reason the glob itself does not express. Anchored, so it is reported as
- * `no-match` rather than as a syntax fault whose remedy would be nonsense.
- */
-const NEVER_MATCHES = '**/\u0000never-matches'

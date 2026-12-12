@@ -1,5 +1,7 @@
 // Core kernel
 export * from './core/index.js'
+// Named as well, so it is an export another module reads (eess/no-unused-exports).
+export { createViolation } from './core/index.js'
 export type { CheckOptions, OutputFormat, BaselineFilter, DiffFilterLike } from '@nielspeter/eess'
 export { formatViolationsJson } from '@nielspeter/eess'
 export { formatViolationsGitHub } from '@nielspeter/eess'
@@ -37,7 +39,8 @@ export type { ArchProject } from './core/project.js'
 export { diagram } from './core/diagram.js'
 
 // Parser
-export { parseClassDiagram, MermaidUnitParseError } from './parser/parse-class-diagram.js'
+export { parseClassDiagram } from './parser/parse-class-diagram.js'
+export { MermaidParseError } from './parser/parse-with-grammar.js'
 
 // Class entry point
 export { classes, ClassRuleBuilder } from './builders/class-rule-builder.js'
@@ -64,17 +67,6 @@ export type { ReferenceDiagnostic } from './parser/validate-diagram.js'
 // CLI config (for eess-mermaid.config.ts authoring)
 export { defineConfig } from './cli/config.js'
 export type { CliConfig } from './cli/config.js'
-
-// Bridge to eess-ts
-export { fromDiagram } from './bridge/from-diagram.js'
-export type {
-  BridgeOptions,
-  BridgeRule,
-  BridgeRuleAllowedEdge,
-  BridgeRuleForbiddenEdge,
-  BridgeRuleInheritance,
-  BridgeOutput,
-} from './bridge/from-diagram.js'
 
 // Mermaid's own parser, for eess-md's parseCodeBlocks (plan 0413)
 export { mermaidParser } from './mermaid-js/mermaid-parser.js'

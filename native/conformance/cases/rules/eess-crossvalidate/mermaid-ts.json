@@ -1,0 +1,610 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "crossvalidate",
+ "testFile": "packages/crossvalidate/tests/mermaid-ts.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "7628fcfae925",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/mermaid-ts.test.ts",
+     "test": "diagramMatchesCode() — Mermaid↔TS > stage 6: passes when the diagram and code agree"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "diagramMatchesCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "diagramMatchesCode",
+      "from": "crossvalidate:mermaid-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Calculator\nclass AddOperation\nclass ModuloOperation\n"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 6
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "478342dab700",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/mermaid-ts.test.ts",
+     "test": "diagramMatchesCode() — Mermaid↔TS > stage 7: fails when code has a class missing from the diagram"
+    },
+    {
+     "file": "packages/crossvalidate/tests/mermaid-ts.test.ts",
+     "test": "diagramMatchesCode() — the caller owns reporting (bug 0097) > without options, prints the findings once and throws with the rule reason"
+    }
+   ],
+   "executions": 2,
+   "kind": "call",
+   "function": "diagramMatchesCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "diagramMatchesCode",
+      "from": "crossvalidate:mermaid-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Calculator\nclass AddOperation\n"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found) — the diagram and the code must agree on which classes exist",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/diagram-completeness",
+        "element": "ModuloOperation",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/src/modulo.ts",
+        "line": 1,
+        "message": "TS class \"ModuloOperation\" has no matching diagram class",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "the diagram and the code must agree on which classes exist"
+       }
+      ],
+      "props": {
+       "examined": 5
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/diagram-completeness — correspondence\n\n  TS class \"ModuloOperation\" has no matching diagram class\n  tests/fixtures/calc/src/modulo.ts:1 — ModuloOperation\n  Why: the diagram and the code must agree on which classes exist\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/diagram-completeness — correspondence\n\n  TS class \"ModuloOperation\" has no matching diagram class\n  tests/fixtures/calc/src/modulo.ts:1 — ModuloOperation\n  Why: the diagram and the code must agree on which classes exist\n"
+   ]
+  },
+  {
+   "key": "f0f083de14d7",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/mermaid-ts.test.ts",
+     "test": "diagramMatchesCode() — Mermaid↔TS > left-to-right only: ignores extra code classes"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "diagramMatchesCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "diagramMatchesCode",
+      "from": "crossvalidate:mermaid-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Calculator\nclass AddOperation\n"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "completeness": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "7436420b4895",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/mermaid-ts.test.ts",
+     "test": "diagramMatchesCode() — the caller owns reporting (bug 0097) > with report: return, hands the findings back and writes nothing"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "diagramMatchesCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "diagramMatchesCode",
+      "from": "crossvalidate:mermaid-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Calculator\nclass AddOperation\n"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "crossval/diagram-completeness",
+      "element": "ModuloOperation",
+      "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/src/modulo.ts",
+      "line": 1,
+      "message": "TS class \"ModuloOperation\" has no matching diagram class",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "the diagram and the code must agree on which classes exist"
+     }
+    ],
+    "props": {
+     "examined": 5
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "54b29e751269",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/mermaid-ts.test.ts",
+     "test": "diagramMatchesCode() — the caller owns reporting (bug 0097) > with report: warn, prints the findings once and returns them without throwing"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "diagramMatchesCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "diagramMatchesCode",
+      "from": "crossvalidate:mermaid-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Calculator\nclass AddOperation\n"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "report": "warn"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "crossval/diagram-completeness",
+      "element": "ModuloOperation",
+      "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/src/modulo.ts",
+      "line": 1,
+      "message": "TS class \"ModuloOperation\" has no matching diagram class",
+      "codeFrame": {
+       "$undefined": true
+      },
+      "because": "the diagram and the code must agree on which classes exist"
+     }
+    ],
+    "props": {
+     "examined": 5
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/diagram-completeness — correspondence\n\n  TS class \"ModuloOperation\" has no matching diagram class\n  tests/fixtures/calc/src/modulo.ts:1 — ModuloOperation\n  Why: the diagram and the code must agree on which classes exist\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/diagram-completeness — correspondence\n\n  TS class \"ModuloOperation\" has no matching diagram class\n  tests/fixtures/calc/src/modulo.ts:1 — ModuloOperation\n  Why: the diagram and the code must agree on which classes exist\n"
+   ]
+  },
+  {
+   "key": "ad416dea7512",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/mermaid-ts.test.ts",
+     "test": "diagramMatchesCode() — the caller owns reporting (bug 0097) > with expectEmpty over a diagram that has classes, reds as an expired declaration"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "diagramMatchesCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "diagramMatchesCode",
+      "from": "crossvalidate:mermaid-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Calculator\nclass AddOperation\nclass ModuloOperation\n"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "expectEmpty": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "emitter/expired-declaration",
+      "ruleId": "emitter/expired-declaration",
+      "element": "emitter/expired-declaration",
+      "file": "",
+      "line": 0,
+      "message": "this verdict was declared empty but examined 6 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand.",
+      "suggestion": "this verdict was declared empty but examined 6 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 6
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "f1b1c1f6bfdd",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/mermaid-ts.test.ts",
+     "test": "diagramMatchesCode() — the caller owns reporting (bug 0097) > with report: return, a clean run returns no findings and counts what it examined"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "diagramMatchesCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "diagramMatchesCode",
+      "from": "crossvalidate:mermaid-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Calculator\nclass AddOperation\nclass ModuloOperation\n"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 6
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "579cbfd2496f",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/mermaid-ts.test.ts",
+     "test": "diagramMatchesCode() — the caller owns reporting (bug 0097) > with format: json, writes the findings as JSON and still throws"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "diagramMatchesCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "diagramMatchesCode",
+      "from": "crossvalidate:mermaid-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Calculator\nclass AddOperation\n"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "format": "json"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found) — the diagram and the code must agree on which classes exist",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/diagram-completeness",
+        "element": "ModuloOperation",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/src/modulo.ts",
+        "line": 1,
+        "message": "TS class \"ModuloOperation\" has no matching diagram class",
+        "codeFrame": {
+         "$undefined": true
+        },
+        "because": "the diagram and the code must agree on which classes exist"
+       }
+      ],
+      "props": {
+       "examined": 5
+      }
+     }
+    }
+   },
+   "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": \"the diagram and the code must agree on which classes exist\",\n    \"examined\": 5\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"correspondence\",\n      \"ruleId\": \"crossval/diagram-completeness\",\n      \"severity\": \"error\",\n      \"element\": \"ModuloOperation\",\n      \"file\": \"<EESS>/packages/crossvalidate/tests/fixtures/calc/src/modulo.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"TS class \\\"ModuloOperation\\\" has no matching diagram class\",\n      \"because\": \"the diagram and the code must agree on which classes exist\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+   "stderr": "",
+   "stdoutWrites": [
+    "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": \"the diagram and the code must agree on which classes exist\",\n    \"examined\": 5\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"correspondence\",\n      \"ruleId\": \"crossval/diagram-completeness\",\n      \"severity\": \"error\",\n      \"element\": \"ModuloOperation\",\n      \"file\": \"<EESS>/packages/crossvalidate/tests/fixtures/calc/src/modulo.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"TS class \\\"ModuloOperation\\\" has no matching diagram class\",\n      \"because\": \"the diagram and the code must agree on which classes exist\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n"
+   ],
+   "stderrWrites": []
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 import type { ArchViolation } from '@nielspeter/eess'
+import { nativeCalled } from '@nielspeter/eess/internal'
 
 /**
  * Collect violations from rules WITHOUT throwing.
@@ -26,5 +27,7 @@ import type { ArchViolation } from '@nielspeter/eess'
 export function collectViolations(
   ...builders: Array<{ violations: () => ArchViolation[] }>
 ): ArchViolation[] {
-  return builders.flatMap((builder) => builder.violations())
+  return nativeCalled('collectViolations', '@nielspeter/eess-ts', builders, () => {
+    return builders.flatMap((builder) => builder.violations())
+  })
 }

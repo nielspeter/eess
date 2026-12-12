@@ -1,0 +1,128 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "relativeToRoot",
+ "modules": [
+  "core/project-relative"
+ ],
+ "cases": [
+  {
+   "key": "2f650ebd79fc",
+   "function": "relativeToRoot",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a file outside the project root is never matched relatively"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative-globs.test.ts",
+     "test": "a project-relative path glob (plan 0067 C) > CONTROL: a file outside the project root is never matched relatively"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "getFilePath": {
+      "$notData": "function",
+      "source": "() => filePath"
+     },
+     "getProject": {
+      "$notData": "function",
+      "source": "() => ({ getCompilerOptions: () => ({ configFilePath }) })"
+     }
+    },
+    "/repo/pkg/src/domain/a.ts"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8215d49dd4f9",
+   "function": "relativeToRoot",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a file outside the project root is never matched relatively"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative-globs.test.ts",
+     "test": "a project-relative path glob (plan 0067 C) > CONTROL: a file outside the project root is never matched relatively"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "getFilePath": {
+      "$notData": "function",
+      "source": "() => filePath"
+     },
+     "getProject": {
+      "$notData": "function",
+      "source": "() => ({ getCompilerOptions: () => ({ configFilePath }) })"
+     }
+    },
+    "/repo/pkg/src/domain/a.ts"
+   ],
+   "output": "src/domain/a.ts",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9c9a77b32b77",
+   "function": "relativeToRoot",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a file outside the project root is never matched relatively"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative-globs.test.ts",
+     "test": "a project-relative path glob (plan 0067 C) > CONTROL: a file outside the project root is never matched relatively"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "getFilePath": {
+      "$notData": "function",
+      "source": "() => filePath"
+     },
+     "getProject": {
+      "$notData": "function",
+      "source": "() => ({ getCompilerOptions: () => ({ configFilePath }) })"
+     }
+    },
+    "/repo/other/src/domain/a.ts"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

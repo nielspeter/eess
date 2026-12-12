@@ -1,0 +1,3426 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/mentions.test.ts",
+ "corpora": {
+  "b6ee37fa440da637": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee [bug 0001](./b.md) and bug 0002.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3d9a7359959d9802",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "133d626bc0ff0c92": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee `bug 0002`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/9b05cec0151c4c04",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "389ad365acbc55d9": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee bug `0002` here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/fe54b371c8b7caca",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "fd54ec6fbe3c5a0b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee [`bug 0002`](./b.md).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4e31c0232dc7e49e",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3effcc7aacabdea7": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee bug [0119](./0119-x.md).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f0fcc8b3838369fb",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "cfe1e39b90d04dd9": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee [bug 0001]() and [bug 0002](#).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d67f6dacbaf12320",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "bcf4c94bf5410501": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee [bug 0001](./b.md \"about bug 0002\").\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/bd3110a2af4b245d",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d6f2a50b452a1bd3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee **bug** 0002 here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d17a4ff2fe0b6eeb",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "af455cacdd659e62": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# About bug 0001\n\n| a | b |\n| - | - |\n| x | bug 0002 |\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/1666c05e4869feba",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "cbefc1a85ec73a10": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee Bug 0001.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5b8a7fcf2d7258a4",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "fdddb0faafd9c2bb": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nOne line,\ntwo lines,\nthree: bug 0002.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/2f26a2ce737c67a7",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2e923275efc1bb84": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "---\nabout: bug 0001\n---\n# A\n\n```md\nbug 0002\n```\n\n    bug 0003\n\n<!-- bug 0004 -->\n\nProse bug 0009.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/757e664aebf7e039",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a55ebb51da96d2e1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n<div>bug 0001</div>\n\nA [bug 0002][ref] reference.\n\n![bug 0003](./x.png \"bug 0004\")\n\n![bug 0005][img]\n\nSee <a href=\"./b.md\">bug 0006 here.\n\n<!-- a --> bug 0007 <!-- b -->\n\n[ref]: ./b.md \"bug 0008\"\n[img]: ./x.png\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/623de2db8e1375a3",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9561576f197f29cf": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n<div>\nfirst\nbug 0001\n</div>\n\nbug 0002.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8f261ea83224c801",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "7f13c7f9ffdee20f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n<div>bug 0001</div>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/fcff94f78a93445a",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "0ad1d15f079486a7": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n<div>bug 0001</div>\n\nbug 0002.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/fc26b5f0176da50a",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2fb8c9fb1338d3a0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n<div>bug 0001</div>\n\nA [bug 0002][ref] reference.\n\n![bug 0003](./x.png \"bug 0004\")\n\n![bug 0005][img]\n\nSee <a href=\"./b.md\">bug 0006 here.\n\n<!-- a --> bug 0007 <!-- b -->\n\n[ref]: ./b.md \"bug 0008\"\n[img]: ./x.png\n",
+      "b.md": "# B\n\n[bug 0009](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/79cbcd2e5fabf76f",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "e800e654b54bf7bf": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "x/a.md": "# A\n\nbug 0001.\n",
+      "y/b.md": "# B\n\nbug 0002.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/1daba29ecf15427b",
+   "documents": [
+    {
+     "relPath": "x/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "y/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "c8b6b4c205da0753": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n[bug 0001](./x.md) and [bug 0002][r].\n\n[r]: ./y.md\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a35138097884a8f4",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d0b32f22354d8765": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n<div>bug 0001</div>\n",
+      "b.md": "# B\n\nbug 0002.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/53c2cc910d279f8d",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b1ad3574c902290f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001\n\n<div>bug 0001 and bug 0002</div>\n\n[bug 0002](./0002-b.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5479cd90703d8081",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3d2d755bb560ca9a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n<div>bug 0001</div>\n\nbug 0003.\n",
+      "b.md": "# B\n\n## Notes\n\n<div>bug 0002</div>\n\nbug 0004.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/9247f78a563ad252",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1e4ee045a269451e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nAn anchor <a id=\"x\">bug 0001</a> is no link.\n\nInside [<a href=\"./y.md\">bug 0002</a>](./x.md) a Markdown link.\n\nSee <A HREF=\"./b.md\">bug 0003</A> here.\n\nSee <a href=\"./b.md\">x</a> and bug 0004 after it.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/442f60b16683cb0f",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "844883e2d4de4484": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "bugs/0001-a.md": "# Bug 0001: about bug 0002\n\nBug 0001 again.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/9075383b28629440",
+   "documents": [
+    {
+     "relPath": "bugs/0001-a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ed86ccc128cb93b0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nNothing named here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/fdee4ac9a6f4cca2",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "827c18d64af19555": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-1XZu9l",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-1XZu9l",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\nbug 0002.\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "0bd25f89e13aaac1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nbug 0001, [bug 0002](./a.md).\n\n<div>bug 0003</div>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/1e83970229f2dcb9",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "29269a5dc4856c5d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n<div>bug 0001</div>\n\n[bug 0002](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/51a98a6490584dc7",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "fa919f8f9db1e23c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n<div>bug 0001</div>\n\nbug 0002\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4479a3f7d562e0a4",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "bece51c9d582",
+   "tests": [
+    "mentions(): what is a mention, and where it sits > a plain mention is red at its own line; a linked one beside it is green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b6ee37fa440da637"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b6ee37fa440da637"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/3d9a7359959d9802/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See [bug 0001](./b.md) and bug 0002.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "2be3e5132451",
+   "tests": [
+    "mentions(): what is a mention, and where it sits > a mention in inline code is red with the inline-code message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "133d626bc0ff0c92"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "133d626bc0ff0c92"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/9b05cec0151c4c04/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is in inline code, not a link",
+     "because": null,
+     "suggestion": "Put a link around it, or, if it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `bug 0002`.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1c4b038616c6",
+   "tests": [
+    "mentions(): what is a mention, and where it sits > a mention partly in inline code is in inline code"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "389ad365acbc55d9"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "389ad365acbc55d9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/fe54b371c8b7caca/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is in inline code, not a link",
+     "because": null,
+     "suggestion": "Put a link around it, or, if it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See bug `0002` here.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "85e47329d8ce",
+   "tests": [
+    "mentions(): what is a mention, and where it sits > a mention in inline code inside a link is linked"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fd54ec6fbe3c5a0b"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "fd54ec6fbe3c5a0b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "553f46c6bf05",
+   "tests": [
+    "mentions(): what is a mention, and where it sits > the number alone in a link is linked"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3effcc7aacabdea7"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3effcc7aacabdea7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "d0d6206528d8",
+   "tests": [
+    "mentions(): what is a mention, and where it sits > a link with no target is not a link: an empty URL and a bare #"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cfe1e39b90d04dd9"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "cfe1e39b90d04dd9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/d67f6dacbaf12320/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See [bug 0001]() and [bug 0002](#).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/d67f6dacbaf12320/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See [bug 0001]() and [bug 0002](#).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "0dd805483a65",
+   "tests": [
+    "mentions(): what is a mention, and where it sits > a mention in a link's title is a mention, and linked"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bcf4c94bf5410501"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "bcf4c94bf5410501"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "8a64cf1fc8fd",
+   "tests": [
+    "mentions(): what is a mention, and where it sits > a mention split by emphasis is found and red"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d6f2a50b452a1bd3"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d6f2a50b452a1bd3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/d17a4ff2fe0b6eeb/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See **bug** 0002 here.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "795a93ca14ac",
+   "tests": [
+    "mentions(): what is a mention, and where it sits > a mention in a table cell and in a heading is found, each at its own line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "af455cacdd659e62"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "af455cacdd659e62"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/__eess_text_corpus__/1666c05e4869feba/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "  > 1 | # About bug 0001\n    2 | \n    3 | | a | b |\n    4 | | - | - |",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/__eess_text_corpus__/1666c05e4869feba/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | | a | b |\n    4 | | - | - |\n  > 5 | | x | bug 0002 |\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "48e20ce1848f",
+   "tests": [
+    "mentions(): what is a mention, and where it sits > the caller's flags are kept: an i pattern finds a capitalised mention, and one without i does not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cbefc1a85ec73a10"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "cbefc1a85ec73a10"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/5b8a7fcf2d7258a4/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"Bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See Bug 0001.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "45d24bff7ee3",
+   "tests": [
+    "mentions(): what is a mention, and where it sits > a mention's line is its own, on the third line of a paragraph"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fdddb0faafd9c2bb"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "fdddb0faafd9c2bb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/__eess_text_corpus__/2f26a2ce737c67a7/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | One line,\n    4 | two lines,\n  > 5 | three: bug 0002.\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "aaf823c17c76",
+   "tests": [
+    "mentions(): what is a mention, and where it sits > fenced, indented, front-matter and HTML-comment mentions are neither elements nor findings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2e923275efc1bb84"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2e923275efc1bb84"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:14",
+     "file": "/__eess_text_corpus__/757e664aebf7e039/a.md",
+     "line": 14,
+     "kind": "violation",
+     "message": "\"bug 0009\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    11 | \n    12 | <!-- bug 0004 -->\n    13 | \n  > 14 | Prose bug 0009.\n    15 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "7039fb9ff743",
+   "tests": [
+    "mentions(): what cannot be read is reported, where the rule reaches it > every place a reader sees but the rule cannot read is red as unread, with its cause and line",
+    "mentions(): what cannot be read is reported, where the rule reaches it > each remedy says where the text must go"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a55ebb51da96d2e1"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a55ebb51da96d2e1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "\"bug 0002\" sits in a reference-style link's text, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the link inline, `[text](url)`: a reference-style link's target is a definition elsewhere, which this rule does not read.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:7",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 7,
+     "kind": "configuration",
+     "message": "\"bug 0003\" sits in an image's alt text, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Take the text out of the alt text; if it names something, name it beside the image.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:7",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 7,
+     "kind": "configuration",
+     "message": "\"bug 0004\" sits in an image's title, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Take the text out of the image's title; if it names something, name it beside the image.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:9",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 9,
+     "kind": "configuration",
+     "message": "\"bug 0005\" sits in an image's alt text, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Take the text out of the alt text; if it names something, name it beside the image.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:11",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 11,
+     "kind": "configuration",
+     "message": "\"bug 0006\" sits in an HTML `<a>` its paragraph never closes, or one another link opens inside, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Close the `<a>` in the same paragraph and take any other link out of it, or write the link in Markdown, `[text](url)`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:13",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 13,
+     "kind": "configuration",
+     "message": "\"bug 0007\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:15",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 15,
+     "kind": "configuration",
+     "message": "\"bug 0008\" sits in a link definition's title, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Take the text out of the definition's title.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "be2ac35fe6f8",
+   "tests": [
+    "mentions(): what cannot be read is reported, where the rule reaches it > an unread mention is unsuppressable: .excluding() does not hide it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a55ebb51da96d2e1"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a55ebb51da96d2e1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "\"bug 0002\" sits in a reference-style link's text, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the link inline, `[text](url)`: a reference-style link's target is a definition elsewhere, which this rule does not read.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:7",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 7,
+     "kind": "configuration",
+     "message": "\"bug 0003\" sits in an image's alt text, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Take the text out of the alt text; if it names something, name it beside the image.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:7",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 7,
+     "kind": "configuration",
+     "message": "\"bug 0004\" sits in an image's title, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Take the text out of the image's title; if it names something, name it beside the image.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:9",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 9,
+     "kind": "configuration",
+     "message": "\"bug 0005\" sits in an image's alt text, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Take the text out of the alt text; if it names something, name it beside the image.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:11",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 11,
+     "kind": "configuration",
+     "message": "\"bug 0006\" sits in an HTML `<a>` its paragraph never closes, or one another link opens inside, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Close the `<a>` in the same paragraph and take any other link out of it, or write the link in Markdown, `[text](url)`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:13",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 13,
+     "kind": "configuration",
+     "message": "\"bug 0007\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:15",
+     "file": "/__eess_text_corpus__/623de2db8e1375a3/a.md",
+     "line": 15,
+     "kind": "configuration",
+     "message": "\"bug 0008\" sits in a link definition's title, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Take the text out of the definition's title.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "62c3547710f9",
+   "tests": [
+    "mentions(): what cannot be read is reported, where the rule reaches it > a mention on a later line of an HTML block is reported at its own line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9561576f197f29cf"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9561576f197f29cf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:8",
+     "file": "/__eess_text_corpus__/8f261ea83224c801/a.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    5 | bug 0001\n    6 | </div>\n    7 | \n  > 8 | bug 0002.\n    9 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/__eess_text_corpus__/8f261ea83224c801/a.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "f3fc40e06029",
+   "tests": [
+    "mentions(): what cannot be read is reported, where the rule reaches it > names itself as why the rule examined nothing only when it is"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7f13c7f9ffdee20f"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "7f13c7f9ffdee20f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/fcff94f78a93445a/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "dcf01a484747",
+   "tests": [
+    "mentions(): what cannot be read is reported, where the rule reaches it > names itself as why the rule examined nothing only when it is"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0ad1d15f079486a7"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0ad1d15f079486a7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/__eess_text_corpus__/fc26b5f0176da50a/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | <div>bug 0001</div>\n    4 | \n  > 5 | bug 0002.\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/fc26b5f0176da50a/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "3dbac98d6b49",
+   "tests": [
+    "mentions(): what cannot be read is reported, where the rule reaches it > an unread mention outside the rule's document scope is not reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2fb8c9fb1338d3a0"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "b.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2fb8c9fb1338d3a0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "112ffd2295fc",
+   "tests": [
+    "mentions(): what cannot be read is reported, where the rule reaches it > resideInFolder selects by folder, and names itself when its glob cannot match"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e800e654b54bf7bf"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/y/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e800e654b54bf7bf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder /y/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder /y/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"/y/**\") is broken: a leading `/` can never match a path relative to the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `y/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "bee02fdaeab3",
+   "tests": [
+    "mentions(): what cannot be read is reported, where the rule reaches it > a predicate that cannot judge an unread mention reports it: a test of the link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c8b6b4c205da0753"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "link to x"
+        },
+        "sources": {
+         "test": "(m) => m.link?.url === \"./x.md\""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c8b6b4c205da0753"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that link to x should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/a35138097884a8f4/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "a.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/a35138097884a8f4/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0002\" sits in a reference-style link's text, which this rule does not read, so this rule cannot judge it.",
+     "because": null,
+     "suggestion": "Write the link inline, `[text](url)`: a reference-style link's target is a definition elsewhere, which this rule does not read.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "adbf01fa29d8",
+   "tests": [
+    "mentions(): what cannot be read is reported, where the rule reaches it > an undecided document scope reports the unread mention and the scope's cause"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d0b32f22354d8765"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test",
+             "undecided"
+            ],
+            "data": {
+             "description": "a scope undecided on a.md"
+            },
+            "sources": {
+             "test": "(d) => {\n\t\t\t\tif (d.relPath === \"a.md\") throw new Error(\"test() is not called on an undecided subject\");\n\t\t\t\treturn true;\n\t\t\t}",
+             "undecided": "(d) => d.relPath === \"a.md\" ? [{\n\t\t\t\tfile: d.file,\n\t\t\t\tline: 1,\n\t\t\t\telement: \"a.md:1\",\n\t\t\t\tmessage: \"the scope cannot judge a.md\"\n\t\t\t}] : []"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d0b32f22354d8765"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that a scope undecided on a.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md:3",
+     "file": "/__eess_text_corpus__/53c2cc910d279f8d/b.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # B\n    2 | \n  > 3 | bug 0002.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are in documents that a scope undecided on a.md should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/__eess_text_corpus__/53c2cc910d279f8d/a.md",
+     "line": 1,
+     "kind": "configuration",
+     "message": "the scope cannot judge a.md",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/53c2cc910d279f8d/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "84f4200675e3",
+   "tests": [
+    "mentions(): an unread mention the rule decides out is not reported > a record's own number in its own HTML is decided out by not(areSelfMentions(…)); another's is not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b1ad3574c902290f"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "areSelfMentions",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "opaque": "object with functions",
+                "members": [
+                 "mention",
+                 "document"
+                ],
+                "data": {},
+                "sources": {
+                 "mention": "(m) => m.groups.n === undefined ? undefined : `bug:${String(Number(m.groups.n))}`",
+                 "document": "(d) => {\n\t\t\tconst m = /(?:^|\\/)(\\d{4})-[^/]*\\.md$/.exec(d.relPath);\n\t\t\treturn m?.[1] === undefined ? undefined : `bug:${String(Number(m[1]))}`;\n\t\t}"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b1ad3574c902290f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "bugs/0001-a.md:3",
+     "file": "/__eess_text_corpus__/5479cd90703d8081/bugs/0001-a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0002\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "38960770c2ac",
+   "tests": [
+    "mentions(): an unread mention the rule decides out is not reported > not(inDocuments(…)) and inSections(…) decide an unread mention out by its place"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3d2d755bb560ca9a"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "inDocuments",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "resideInFile",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "a.md"
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3d2d755bb560ca9a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that not (are in documents that reside in file a.md) should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md:7",
+     "file": "/__eess_text_corpus__/9247f78a563ad252/b.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "\"bug 0004\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    4 | \n    5 | <div>bug 0002</div>\n    6 | \n  > 7 | bug 0004.\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "b.md:5",
+     "file": "/__eess_text_corpus__/9247f78a563ad252/b.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "\"bug 0002\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "0a328f112e0e",
+   "tests": [
+    "mentions(): an unread mention the rule decides out is not reported > not(inDocuments(…)) and inSections(…) decide an unread mention out by its place"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3d2d755bb560ca9a"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Notes"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3d2d755bb560ca9a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are named \"Notes\" should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md:7",
+     "file": "/__eess_text_corpus__/9247f78a563ad252/b.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "\"bug 0004\" is not a link (under \"Notes\", line 3)",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    4 | \n    5 | <div>bug 0002</div>\n    6 | \n  > 7 | bug 0004.\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "b.md:5",
+     "file": "/__eess_text_corpus__/9247f78a563ad252/b.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "\"bug 0002\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1a402cda5699",
+   "tests": [
+    "mentions(): an unread mention the rule decides out is not reported > a field on a predicate cannot forge a scope: a forged docMembership drops nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0ad1d15f079486a7"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test",
+         "docMembership"
+        ],
+        "data": {
+         "description": "forged"
+        },
+        "sources": {
+         "test": "() => true",
+         "docMembership": "() => false"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0ad1d15f079486a7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that forged should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/__eess_text_corpus__/fc26b5f0176da50a/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | <div>bug 0001</div>\n    4 | \n  > 5 | bug 0002.\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/fc26b5f0176da50a/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "039607d748d9",
+   "tests": [
+    "mentions(): links written in HTML > an <a> with no href is not a link; one inside a Markdown link is linked; upper case is read; text after </a> is read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1e4ee045a269451e"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1e4ee045a269451e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/442f60b16683cb0f/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0001\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | An anchor <a id=\"x\">bug 0001</a> is no link.\n    4 | \n    5 | Inside [<a href=\"./y.md\">bug 0002</a>](./x.md) a Markdown link.\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:9",
+     "file": "/__eess_text_corpus__/442f60b16683cb0f/a.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "\"bug 0004\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "     6 | \n     7 | See <A HREF=\"./b.md\">bug 0003</A> here.\n     8 | \n  >  9 | See <a href=\"./b.md\">x</a> and bug 0004 after it.\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "c88d64d8462a",
+   "tests": [
+    "mentions(): the caller keys a self-mention > areSelfMentions drops a record's own title, keeps another record's mention in it, and composes through not()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "844883e2d4de4484"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "areSelfMentions",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "opaque": "object with functions",
+                "members": [
+                 "mention",
+                 "document"
+                ],
+                "data": {},
+                "sources": {
+                 "mention": "(m) => m.groups.kind === undefined || m.groups.n === undefined ? undefined : `${m.groups.kind.toLowerCase()}:${String(Number(m.groups.n))}`",
+                 "document": "(d) => {\n\t\tconst m = /(?:^|\\/)(\\d{4})-[^/]*\\.md$/.exec(d.relPath);\n\t\treturn m?.[1] === undefined ? undefined : `bug:${String(Number(m[1]))}`;\n\t}"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "844883e2d4de4484"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that not (are mentions of their own document) should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/0001-a.md:1",
+     "file": "/__eess_text_corpus__/9075383b28629440/bugs/0001-a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "  > 1 | # Bug 0001: about bug 0002\n    2 | \n    3 | Bug 0001 again.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "167590fa7f7a",
+   "tests": [
+    "mentions(): it fails closed > a rule selecting no mention is the vacuity finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ed86ccc128cb93b0"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ed86ccc128cb93b0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "should be linked",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "4ba2e31306b3",
+   "tests": [
+    "mentions(): it fails closed > reads a corpus on disk, not only one from text"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "827c18d64af19555"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "827c18d64af19555"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/tmp/eess-md-tree-1XZu9l/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | bug 0002.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "58b8fd7c52c1",
+   "tests": [
+    "mentions(): where a mention's link points (plan 0549) > areLinked() selects the mentions in a link, and an unread mention under it is reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0bd25f89e13aaac1"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "areLinked",
+          "from": "@nielspeter/eess-md",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0bd25f89e13aaac1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/__eess_text_corpus__/1e83970229f2dcb9/a.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "\"bug 0003\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "2f5aeb2f957c",
+   "tests": [
+    "mentions(): where a mention's link points (plan 0549) > an unread mention under a predicate reading link.target is reported as md/unread-mention, not dropped"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "29269a5dc4856c5d"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "link to a document"
+        },
+        "sources": {
+         "test": "(m) => m.link?.target.kind === \"document\""
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "29269a5dc4856c5d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/51a98a6490584dc7/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "6d93be575dd4",
+   "tests": [
+    "mentions(): span, where a fix can write (plan 0550) > an unread mention under a predicate reading span is reported, not dropped"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fa919f8f9db1e23c"
+       },
+       {
+        "pattern": {
+         "regex": "\\b(?<kind>bug|plan)s?\\s+(?<n>\\d{4})\\b",
+         "flags": "gi"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "have a span"
+        },
+        "sources": {
+         "test": "(m) => m.span !== undefined"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "fa919f8f9db1e23c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a span should be linked",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/__eess_text_corpus__/4479a3f7d562e0a4/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "\"bug 0002\" is not a link",
+     "because": null,
+     "suggestion": "Link it to what it names. If it quotes an example rather than naming something, move the example into a fenced code block, which is not read.",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | <div>bug 0001</div>\n    4 | \n  > 5 | bug 0002\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/__eess_text_corpus__/4479a3f7d562e0a4/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"bug 0001\" sits in a raw HTML block, which this rule does not read, so this rule cannot judge it.",
+     "because": null,
+     "suggestion": "Move the text out of the HTML block into Markdown, or put the HTML in a fenced code block if it is an example.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  }
+ ]
+}

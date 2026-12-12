@@ -2,8 +2,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { Worker } from 'node:worker_threads'
-import { diagramPreamble } from '../parser/diagram-kind.js'
-import { frontmatterYaml, hasTrailingComment, mermaidLineMap } from '../parser/mermaid-line-map.js'
+import { nativeHost } from '@nielspeter/eess/internal' // one line: eess's line numbers stay
+import { nativeVerdicts, type NativeVerdict } from '../native.js'
 
 /**
  * Plan 0413: Mermaid's own parser, in a worker, in the shape of eess-md's code-block parser port
@@ -186,25 +186,6 @@ function readFacts(value: unknown, count: number): Fact[] | null {
   return facts
 }
 
-/** Mermaid's own line for an error, by shape; never read from the message. */
-function mermaidLine(fact: Fact): number | null {
-  if (fact.shape === 'jison') {
-    if (fact.locFirstLine !== null) return fact.locFirstLine
-    // A lexical error carries no `hash.loc`, and its `hash.line` counts from 0 (spike 0425).
-    return fact.hashLine === null ? null : fact.hashLine + 1
-  }
-  if (fact.shape === 'langium' && fact.langiumLines.length > 0) {
-    return Math.min(...fact.langiumLines)
-  }
-  return null
-}
-
-/** The block line of a syntax error, and Mermaid's own, before the trailing-comment rule. */
-function blockLine(text: string, fact: Fact): { line: number | null; reported: number | null } {
-  const reported = mermaidLine(fact)
-  return { line: reported === null ? null : mermaidLineMap(text)(reported), reported }
-}
-
 const SUPPRESSED = (index: number | null): MermaidParserFailure =>
   new MermaidParserFailure(
     '`mermaid.parse` resolved without a result; is `suppressErrors` set?',
@@ -213,125 +194,15 @@ const SUPPRESSED = (index: number | null): MermaidParserFailure =>
   )
 
 /**
- * The outcome table (plan 0413): Mermaid's acceptance always wins, and so does a syntax error it can
- * place, since Mermaid found a diagram to parse. Any other failure is read with the block's preamble.
- * A throw eess-mermaid cannot place is the instrument, never the author's error.
+ * The outcome table (plan 0413) is eess-mermaid's engine's (finding 5956, E25): it reads each block's
+ * fact, as the worker posted it, into the block's verdict, or the failure the parser throws for it
+ * (`fails`, the block named here), and the block line of its syntax error, which the line canary
+ * reads. Mermaid's acceptance always wins, and so does a syntax error it can place; any other failure
+ * is read with the block's preamble; a throw eess-mermaid cannot place is the instrument.
  */
-function verdictFor(text: string, fact: Fact, index: number): MermaidVerdict {
-  const message = fact.message
-  switch (fact.shape) {
-    case 'ok':
-      return { outcome: 'valid' }
-    case 'non-result':
-      throw SUPPRESSED(index)
-    case 'jison':
-    case 'langium':
-      return syntaxError(text, fact)
-    case 'yaml':
-      return yamlError(text, fact)
-    case 'unknown-diagram':
-    case 'other':
-      break
-  }
-  switch (diagramPreamble(text).reason) {
-    case 'unclosed-frontmatter':
-      return {
-        outcome: 'invalid',
-        message,
-        line: 1,
-        remedy:
-          'Close the frontmatter with an un-indented `---` line, followed by a newline and the diagram.',
-      }
-    case 'unclosed-directive':
-      return {
-        outcome: 'unrecognised',
-        message,
-        remedy: 'A `%%{` directive is never closed with `}%%`: close it.',
-      }
-    case 'empty':
-      return {
-        outcome: 'unrecognised',
-        message,
-        remedy: 'The block is empty: write the diagram, or remove the block.',
-      }
-    case 'no-kind-after-preamble':
-      return {
-        outcome: 'unrecognised',
-        message,
-        remedy:
-          'The block declares no diagram after its directives, comments or frontmatter: add the diagram.',
-      }
-    case 'declared':
-      break
-  }
-  if (fact.shape === 'unknown-diagram') {
-    return {
-      outcome: 'unrecognised',
-      message,
-      remedy:
-        'Check the spelling of the diagram kind, or this kind needs a newer `mermaid` or a plugin.',
-    }
-  }
-  throw new MermaidParserFailure(
-    `Mermaid threw something eess-mermaid does not recognise as a syntax error: ${message}`,
-    'If this block is wrong, fix it; otherwise report it to eess.',
-    index,
-  )
-}
-
-/**
- * A YAML error claims a line only when the YAML js-yaml was given is the block's frontmatter as the
- * line map reads it, which starts on the block's second line. Mermaid also reads a node's `@{ … }`
- * data as YAML, counted on a snippet of its own; that error claims no line (PR review, architect N1).
- */
-function yamlError(text: string, fact: Fact): MermaidVerdict {
-  const frontmatter = frontmatterYaml(text)
-  const given = fact.yamlText?.replace(/\n$/, '')
-  if (frontmatter !== null && given === frontmatter && fact.yamlLine !== null) {
-    return {
-      outcome: 'invalid',
-      message: fact.message,
-      line: fact.yamlLine + 2,
-      remedy: "Fix the frontmatter's YAML at this line; Mermaid's message is above.",
-    }
-  }
-  return {
-    outcome: 'invalid',
-    message: fact.message,
-    line: null,
-    remedy:
-      "Mermaid could not read a YAML part of this block, its frontmatter or a node's `@{ … }` data; " +
-      'its message is above.',
-  }
-}
-
-function syntaxError(text: string, fact: Fact): MermaidVerdict {
-  const { line, reported } = blockLine(text, fact)
-  const remedy = "Fix the syntax at this line; Mermaid's message is above."
-  const said = reported === null ? 'no line' : `line ${String(reported)}`
-  // Mermaid reads frontmatter after a blank line or a comment, which the line map does not mirror
-  // (bug 0435): the walk then calls it unclosed, and the mapped line would be wrong.
-  if (diagramPreamble(text).reason === 'unclosed-frontmatter') {
-    return {
-      outcome: 'invalid',
-      message:
-        `${fact.message}\nMermaid read frontmatter here that eess-mermaid's line map does not ` +
-        `(after a blank line or a comment); it reported ${said}.`,
-      line: null,
-      remedy,
-    }
-  }
-  if (hasTrailingComment(text)) {
-    return {
-      outcome: 'invalid',
-      message:
-        `${fact.message}\nMermaid's line count is unreliable in a block with a trailing \`%%\` comment; ` +
-        `it reported ${said}.`,
-      line: null,
-      remedy,
-    }
-  }
-  return { outcome: 'invalid', message: fact.message, line, remedy }
+function verdictOf(read: NativeVerdict, index: number): MermaidVerdict {
+  if ('fails' in read) throw new MermaidParserFailure(read.fails.message, read.fails.remedy, index)
+  return read.verdict
 }
 
 /**
@@ -340,7 +211,12 @@ function syntaxError(text: string, fact: Fact): MermaidVerdict {
  * exception: when Mermaid also accepted one of this parser's own canaries, it has stopped throwing
  * altogether, and eess-md's canaries report that under their own cause.
  */
-function checkLineCanaries(facts: readonly Fact[], loaded: string, stoppedThrowing: boolean): void {
+function checkLineCanaries(
+  facts: readonly Fact[],
+  lines: readonly (number | null)[],
+  loaded: string,
+  stoppedThrowing: boolean,
+): void {
   for (const [i, canary] of LINE_CANARIES.entries()) {
     const fact = facts[i]
     if (fact === undefined) continue
@@ -362,7 +238,7 @@ function checkLineCanaries(facts: readonly Fact[], loaded: string, stoppedThrowi
         null,
       )
     }
-    if (blockLine(canary.text, fact).line === canary.line) continue
+    if (lines[i] === canary.line) continue
     throw new MermaidParserFailure(
       `eess-mermaid's line map, written for mermaid ${LINE_MAP_MERMAID}, disagrees with mermaid ` +
         `${loaded}: ${which} should fail on line ${String(canary.line)}`,
@@ -470,6 +346,7 @@ export function createMermaidParser(options: {
   readonly workerUrl: URL
 }): MermaidParser {
   const { workerUrl } = options
+  nativeHost('the mermaid package: a parser made') // finding 4592: the third-party `mermaid` package, asked through the host, counted as host work
   const declared = declaredMermaid(workerUrl)
   return Object.freeze({
     name: 'mermaid',
@@ -488,6 +365,7 @@ function parseInWorker(
   texts: readonly string[],
   run: { readonly signal: AbortSignal; readonly budgetMs: number },
 ): Promise<readonly MermaidVerdict[]> {
+  nativeHost('the mermaid package: blocks parsed') // finding 4592
   const refused = before(declared)
   if (refused !== null) return Promise.reject(refused)
   const { signal, budgetMs } = run
@@ -561,11 +439,16 @@ function parseInWorker(
         // Every error settles the parse: a throw from a message listener would be uncaught in the
         // caller's process, with no finding to report.
         try {
-          const verdicts = facts.map((fact, i) => verdictFor(texts[i] ?? '', fact, i))
+          const read = nativeVerdicts(
+            [...LINE_CANARIES.map((c) => c.text), ...texts],
+            [...lineFacts, ...facts],
+          )
+          const verdicts = read.slice(LINE_CANARIES.length).map((r, i) => verdictOf(r, i))
           const stoppedThrowing = facts.some(
             (fact, i) => fact.shape === 'ok' && CANARY_TEXTS.has(texts[i] ?? ''),
           )
-          checkLineCanaries(lineFacts, declared.version, stoppedThrowing)
+          const lines = read.slice(0, LINE_CANARIES.length).map((r) => r.line)
+          checkLineCanaries(lineFacts, lines, declared.version, stoppedThrowing)
           finish(() => resolve(Object.freeze(verdicts)))
         } catch (error) {
           fail(

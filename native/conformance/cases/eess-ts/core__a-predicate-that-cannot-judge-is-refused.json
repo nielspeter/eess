@@ -1,0 +1,686 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/a-predicate-that-cannot-judge-is-refused.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "850d49a90959",
+   "tests": [
+    "eess-ts refuses an undecided subject (ADR-021) > not() carries undecided, and the builder refuses naming the cause"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "undecided",
+             "test"
+            ],
+            "description": "have a readable status",
+            "sources": {
+             "undecided": "(c) => [{\n\t\tfile: \"status.md\",\n\t\tline: 1,\n\t\telement: c.getName() ?? \"<anonymous>\",\n\t\tmessage: \"status cannot be read\"\n\t}]",
+             "test": "() => {\n\t\tthrow new Error(\"test() called on an undecided subject\");\n\t}"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": null,
+   "examined": null,
+   "threw": "an eess-ts rule cannot answer: a predicate cannot judge a subject, and an eess-ts rule hands back no findings to report it. UserService: status cannot be read (and 2 more). Fix the cause, or use a predicate that can judge every subject: eess-ts rules refuse an undecided subject rather than report it",
+   "threwBy": "ArchConfigError",
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "eess-ts refuses an undecided subject (ADR-021) > not() carries undecided, and the builder refuses naming the cause"
+     ],
+     "executions": 2,
+     "byTest": {
+      "eess-ts refuses an undecided subject (ADR-021) > not() carries undecided, and the builder refuses naming the cause": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "963021b915e2",
+   "tests": [
+    "eess-ts refuses an undecided subject (ADR-021) > and() and or() decide from the kernel truth table"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "or",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "always",
+            "sources": {
+             "test": "() => true"
+            }
+           },
+           {
+            "opaque": "object with functions",
+            "members": [
+             "undecided",
+             "test"
+            ],
+            "description": "have a readable status",
+            "sources": {
+             "undecided": "(c) => [{\n\t\tfile: \"status.md\",\n\t\tline: 1,\n\t\telement: c.getName() ?? \"<anonymous>\",\n\t\tmessage: \"status cannot be read\"\n\t}]",
+             "test": "() => {\n\t\tthrow new Error(\"test() called on an undecided subject\");\n\t}"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that always or have a readable status should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "<EESS>/packages/ts/tests/fixtures/architecture/src/bad-class-service.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "UserService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | /**\n    2 |  * Fixture: class service that does NOT call a repository — fails classMustCall.\n    3 |  */\n  > 4 | export class UserService {\n    5 |   getUser(id: number): { id: number; name: string } {\n    6 |     return { id, name: 'Hardcoded' }\n    7 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that always or have a readable status should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "<EESS>/packages/ts/tests/fixtures/architecture/src/good-class-service.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "UserService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | /**\n    4 |  * Fixture: class service that calls a repository — passes classMustCall.\n    5 |  */\n  > 6 | export class UserService {\n    7 |   private repo = new UserRepository()\n    8 | \n    9 |   getUser(id: number): { id: number; name: string } {",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that always or have a readable status should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserRepository",
+     "file": "<EESS>/packages/ts/tests/fixtures/architecture/src/user-repository.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "UserRepository should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | /**\n    2 |  * Fixture: a repository — services should call it.\n    3 |  */\n  > 4 | export class UserRepository {\n    5 |   findById(id: number): { id: number; name: string } {\n    6 |     return { id, name: 'User' }\n    7 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    null,
+    "UserService::UserService should not exist#1",
+    null
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "eess-ts refuses an undecided subject (ADR-021) > and() and or() decide from the kernel truth table"
+     ],
+     "executions": 2,
+     "byTest": {
+      "eess-ts refuses an undecided subject (ADR-021) > and() and or() decide from the kernel truth table": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "5241861e1225",
+   "tests": [
+    "eess-ts refuses an undecided subject (ADR-021) > and() and or() decide from the kernel truth table"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "and",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "never",
+            "sources": {
+             "test": "() => false"
+            }
+           },
+           {
+            "opaque": "object with functions",
+            "members": [
+             "undecided",
+             "test"
+            ],
+            "description": "have a readable status",
+            "sources": {
+             "undecided": "(c) => [{\n\t\tfile: \"status.md\",\n\t\tline: 1,\n\t\telement: c.getName() ?? \"<anonymous>\",\n\t\tmessage: \"status cannot be read\"\n\t}]",
+             "test": "() => {\n\t\tthrow new Error(\"test() called on an undecided subject\");\n\t}"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "eess-ts refuses an undecided subject (ADR-021) > and() and or() decide from the kernel truth table"
+     ],
+     "executions": 1,
+     "byTest": {
+      "eess-ts refuses an undecided subject (ADR-021) > and() and or() decide from the kernel truth table": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "30296fe8ff26",
+   "tests": [
+    "eess-ts refuses an undecided subject (ADR-021) > and() and or() decide from the kernel truth table"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "and",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "always",
+            "sources": {
+             "test": "() => true"
+            }
+           },
+           {
+            "opaque": "object with functions",
+            "members": [
+             "undecided",
+             "test"
+            ],
+            "description": "have a readable status",
+            "sources": {
+             "undecided": "(c) => [{\n\t\tfile: \"status.md\",\n\t\tline: 1,\n\t\telement: c.getName() ?? \"<anonymous>\",\n\t\tmessage: \"status cannot be read\"\n\t}]",
+             "test": "() => {\n\t\tthrow new Error(\"test() called on an undecided subject\");\n\t}"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": null,
+   "examined": null,
+   "threw": "an eess-ts rule cannot answer: a predicate cannot judge a subject, and an eess-ts rule hands back no findings to report it. UserService: status cannot be read (and 2 more). Fix the cause, or use a predicate that can judge every subject: eess-ts rules refuse an undecided subject rather than report it",
+   "threwBy": "ArchConfigError",
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "eess-ts refuses an undecided subject (ADR-021) > and() and or() decide from the kernel truth table"
+     ],
+     "executions": 1,
+     "byTest": {
+      "eess-ts refuses an undecided subject (ADR-021) > and() and or() decide from the kernel truth table": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fdedfc559f47",
+   "tests": [
+    "eess-ts refuses an undecided subject (ADR-021) > and() and or() decide from the kernel truth table"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "or",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "never",
+            "sources": {
+             "test": "() => false"
+            }
+           },
+           {
+            "opaque": "object with functions",
+            "members": [
+             "undecided",
+             "test"
+            ],
+            "description": "have a readable status",
+            "sources": {
+             "undecided": "(c) => [{\n\t\tfile: \"status.md\",\n\t\tline: 1,\n\t\telement: c.getName() ?? \"<anonymous>\",\n\t\tmessage: \"status cannot be read\"\n\t}]",
+             "test": "() => {\n\t\tthrow new Error(\"test() called on an undecided subject\");\n\t}"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": null,
+   "examined": null,
+   "threw": "an eess-ts rule cannot answer: a predicate cannot judge a subject, and an eess-ts rule hands back no findings to report it. UserService: status cannot be read (and 2 more). Fix the cause, or use a predicate that can judge every subject: eess-ts rules refuse an undecided subject rather than report it",
+   "threwBy": "ArchConfigError",
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "eess-ts refuses an undecided subject (ADR-021) > and() and or() decide from the kernel truth table"
+     ],
+     "executions": 1,
+     "byTest": {
+      "eess-ts refuses an undecided subject (ADR-021) > and() and or() decide from the kernel truth table": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "eess-ts refuses an undecided subject (ADR-021) > not() carries undecided, and the builder refuses naming the cause": [
+   "method ArchConfigError.toString"
+  ],
+  "eess-ts refuses an undecided subject (ADR-021) > and() and or() decide from the kernel truth table": [
+   "method ArchConfigError.toString"
+  ]
+ }
+}

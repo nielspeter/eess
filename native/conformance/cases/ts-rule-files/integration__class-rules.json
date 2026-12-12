@@ -1,0 +1,49 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__class-rules.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "b9a36f42fe8c",
+      "rulesFile": "// eess-ts rule case integration__class-rules#b9a36f42fe8c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^ClassWithForbiddenProp$\", \"\"))\n    .should()\n    .shouldNotHavePropertyNamed(\"offset\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^ClassWithForbiddenProp$/ should not have properties named \\\"offset\\\"\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ClassWithForbiddenProp\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 106,\n      \"kind\": \"violation\",\n      \"message\": \"ClassWithForbiddenProp has forbidden property \\\"offset\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    103 |   name: string = ''\\n    104 | }\\n    105 | \\n  > 106 | export class ClassWithForbiddenProp {\\n    107 |   offset: number = 0\\n    108 |   filter: string = ''\\n    109 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "cd6e18aa19f2",
+      "rulesFile": "// eess-ts rule case integration__class-rules#cd6e18aa19f2, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^(ReadonlyClass|MutableClass)$\", \"\"))\n    .should()\n    .haveOnlyReadonlyProperties(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^(ReadonlyClass|MutableClass)$/ should have only readonly properties\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"MutableClass\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 101,\n      \"kind\": \"violation\",\n      \"message\": \"MutableClass has mutable property \\\"id\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"     98 |   readonly name: string = ''\\n     99 | }\\n    100 | \\n  > 101 | export class MutableClass {\\n    102 |   id: string = ''\\n    103 |   name: string = ''\\n    104 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that have name matching /^(ReadonlyClass|MutableClass)$/ should have only readonly properties\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"MutableClass\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 101,\n      \"kind\": \"violation\",\n      \"message\": \"MutableClass has mutable property \\\"name\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"     98 |   readonly name: string = ''\\n     99 | }\\n    100 | \\n  > 101 | export class MutableClass {\\n    102 |   id: string = ''\\n    103 |   name: string = ''\\n    104 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "572042a855ef",
+      "rulesFile": "// eess-ts rule case integration__class-rules#572042a855ef, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^(ReadonlyClass|MutableClass|ClassWithForbiddenProp)$\", \"\"))\n    .should()\n    .maxProperties(10),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

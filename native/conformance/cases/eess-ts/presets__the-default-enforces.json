@@ -1,0 +1,1141 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/presets/the-default-enforces.test.ts",
+ "projects": {
+  "0d645154fbef2e20": {
+   "tsconfigPath": "/clean/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/ok.ts"
+    ]
+   },
+   "files": {
+    "/clean/src/ok.ts": "export class Ok {\n  greet(name: string): string {\n    return `hi ${name}`\n  }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/clean/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "1d72105b43f7",
+   "tests": [
+    "a clean project does not throw — enforcement is not noise"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/clean/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0d645154fbef2e20",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a clean project does not throw — enforcement is not noise"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a clean project does not throw — enforcement is not noise": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2cb75902d86a",
+   "tests": [
+    "a clean project does not throw — enforcement is not noise"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/clean/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0d645154fbef2e20",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a clean project does not throw — enforcement is not noise"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a clean project does not throw — enforcement is not noise": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "10f76125ba08",
+   "tests": [
+    "a clean project does not throw — enforcement is not noise"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/clean/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0d645154fbef2e20",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a clean project does not throw — enforcement is not noise"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a clean project does not throw — enforcement is not noise": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "dd20fb9f39da",
+   "tests": [
+    "a clean project does not throw — enforcement is not noise"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/clean/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0d645154fbef2e20",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a clean project does not throw — enforcement is not noise"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a clean project does not throw — enforcement is not noise": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1af80ff65317",
+   "tests": [
+    "a preset with no report option enforces (PR #72 review) > VACUITY: the fixture really does violate the preset",
+    "a preset with no report option enforces (PR #72 review) > the shape the docs teach — a bare call, result discarded — THROWS",
+    "a preset with no report option enforces (PR #72 review) > report: 'builders' returns rules and runs none of them",
+    "a preset with no report option enforces (PR #72 review) > report: 'return' hands back the violations without throwing",
+    "a preset with no report option enforces (PR #72 review) > report: 'warn' reports without throwing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 5,
+   "id": "preset/recommended/no-eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-eval",
+        "because": "eval() executes arbitrary code — a code-injection risk",
+        "suggestion": "remove eval(); parse or dispatch explicitly",
+        "imperative": "Do NOT call eval()",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 10,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a preset with no report option enforces (PR #72 review) > VACUITY: the fixture really does violate the preset",
+      "a preset with no report option enforces (PR #72 review) > the shape the docs teach — a bare call, result discarded — THROWS",
+      "a preset with no report option enforces (PR #72 review) > report: 'builders' returns rules and runs none of them",
+      "a preset with no report option enforces (PR #72 review) > report: 'return' hands back the violations without throwing",
+      "a preset with no report option enforces (PR #72 review) > report: 'warn' reports without throwing"
+     ],
+     "executions": 5,
+     "byTest": {
+      "a preset with no report option enforces (PR #72 review) > VACUITY: the fixture really does violate the preset": 1,
+      "a preset with no report option enforces (PR #72 review) > the shape the docs teach — a bare call, result discarded — THROWS": 1,
+      "a preset with no report option enforces (PR #72 review) > report: 'builders' returns rules and runs none of them": 1,
+      "a preset with no report option enforces (PR #72 review) > report: 'return' hands back the violations without throwing": 1,
+      "a preset with no report option enforces (PR #72 review) > report: 'warn' reports without throwing": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7904b737532a",
+   "tests": [
+    "a preset with no report option enforces (PR #72 review) > VACUITY: the fixture really does violate the preset",
+    "a preset with no report option enforces (PR #72 review) > the shape the docs teach — a bare call, result discarded — THROWS",
+    "a preset with no report option enforces (PR #72 review) > report: 'builders' returns rules and runs none of them",
+    "a preset with no report option enforces (PR #72 review) > report: 'return' hands back the violations without throwing",
+    "a preset with no report option enforces (PR #72 review) > report: 'warn' reports without throwing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 5,
+   "id": "preset/recommended/no-function-constructor",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-function-constructor",
+        "because": "the Function constructor is eval() in disguise",
+        "suggestion": "define the function directly instead of building it from a string",
+        "imperative": "Do NOT use the Function constructor",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-function-constructor'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 10,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a preset with no report option enforces (PR #72 review) > VACUITY: the fixture really does violate the preset",
+      "a preset with no report option enforces (PR #72 review) > the shape the docs teach — a bare call, result discarded — THROWS",
+      "a preset with no report option enforces (PR #72 review) > report: 'builders' returns rules and runs none of them",
+      "a preset with no report option enforces (PR #72 review) > report: 'return' hands back the violations without throwing",
+      "a preset with no report option enforces (PR #72 review) > report: 'warn' reports without throwing"
+     ],
+     "executions": 5,
+     "byTest": {
+      "a preset with no report option enforces (PR #72 review) > VACUITY: the fixture really does violate the preset": 1,
+      "a preset with no report option enforces (PR #72 review) > the shape the docs teach — a bare call, result discarded — THROWS": 1,
+      "a preset with no report option enforces (PR #72 review) > report: 'builders' returns rules and runs none of them": 1,
+      "a preset with no report option enforces (PR #72 review) > report: 'return' hands back the violations without throwing": 1,
+      "a preset with no report option enforces (PR #72 review) > report: 'warn' reports without throwing": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "de1794fef550",
+   "tests": [
+    "a preset with no report option enforces (PR #72 review) > VACUITY: the fixture really does violate the preset",
+    "a preset with no report option enforces (PR #72 review) > the shape the docs teach — a bare call, result discarded — THROWS",
+    "a preset with no report option enforces (PR #72 review) > report: 'builders' returns rules and runs none of them",
+    "a preset with no report option enforces (PR #72 review) > report: 'return' hands back the violations without throwing",
+    "a preset with no report option enforces (PR #72 review) > report: 'warn' reports without throwing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 5,
+   "id": "preset/recommended/no-silent-catch",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-silent-catch",
+        "because": "a silent catch hides failures",
+        "suggestion": "handle or rethrow the caught error (reference it in the catch)",
+        "imperative": "Do NOT swallow errors in an empty catch",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-silent-catch'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 10,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a preset with no report option enforces (PR #72 review) > VACUITY: the fixture really does violate the preset",
+      "a preset with no report option enforces (PR #72 review) > the shape the docs teach — a bare call, result discarded — THROWS",
+      "a preset with no report option enforces (PR #72 review) > report: 'builders' returns rules and runs none of them",
+      "a preset with no report option enforces (PR #72 review) > report: 'return' hands back the violations without throwing",
+      "a preset with no report option enforces (PR #72 review) > report: 'warn' reports without throwing"
+     ],
+     "executions": 5,
+     "byTest": {
+      "a preset with no report option enforces (PR #72 review) > VACUITY: the fixture really does violate the preset": 1,
+      "a preset with no report option enforces (PR #72 review) > the shape the docs teach — a bare call, result discarded — THROWS": 1,
+      "a preset with no report option enforces (PR #72 review) > report: 'builders' returns rules and runs none of them": 1,
+      "a preset with no report option enforces (PR #72 review) > report: 'return' hands back the violations without throwing": 1,
+      "a preset with no report option enforces (PR #72 review) > report: 'warn' reports without throwing": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fd46626fb99c",
+   "tests": [
+    "a preset with no report option enforces (PR #72 review) > VACUITY: the fixture really does violate the preset",
+    "a preset with no report option enforces (PR #72 review) > the shape the docs teach — a bare call, result discarded — THROWS",
+    "a preset with no report option enforces (PR #72 review) > report: 'builders' returns rules and runs none of them",
+    "a preset with no report option enforces (PR #72 review) > report: 'return' hands back the violations without throwing",
+    "a preset with no report option enforces (PR #72 review) > report: 'warn' reports without throwing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 5,
+   "id": "preset/recommended/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/recommended/no-empty-bodies",
+        "because": "an empty function body is usually an unfinished stub",
+        "suggestion": "implement the body or remove the function",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/recommended/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/*\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "Controller",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "Controller has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/*\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "Injectable",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "Injectable has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/*\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "UserRepository.log",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 25,
+     "kind": "violation",
+     "message": "UserRepository.log has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/*\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "PlainClass.doSomething",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "PlainClass.doSomething has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/*\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "MixedVisibility.loadInternal",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 183,
+     "kind": "violation",
+     "message": "MixedVisibility.loadInternal has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/*\" should not have an empty body",
+     "ruleId": "preset/recommended/no-empty-bodies",
+     "severity": "warn",
+     "element": "returnsVoid",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 33,
+     "kind": "violation",
+     "message": "returnsVoid has an empty body",
+     "because": "an empty function body is usually an unfinished stub",
+     "suggestion": "implement the body or remove the function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 50,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a preset with no report option enforces (PR #72 review) > VACUITY: the fixture really does violate the preset",
+      "a preset with no report option enforces (PR #72 review) > the shape the docs teach — a bare call, result discarded — THROWS",
+      "a preset with no report option enforces (PR #72 review) > report: 'builders' returns rules and runs none of them",
+      "a preset with no report option enforces (PR #72 review) > report: 'return' hands back the violations without throwing",
+      "a preset with no report option enforces (PR #72 review) > report: 'warn' reports without throwing"
+     ],
+     "executions": 5,
+     "byTest": {
+      "a preset with no report option enforces (PR #72 review) > VACUITY: the fixture really does violate the preset": 1,
+      "a preset with no report option enforces (PR #72 review) > the shape the docs teach — a bare call, result discarded — THROWS": 1,
+      "a preset with no report option enforces (PR #72 review) > report: 'builders' returns rules and runs none of them": 1,
+      "a preset with no report option enforces (PR #72 review) > report: 'return' hands back the violations without throwing": 1,
+      "a preset with no report option enforces (PR #72 review) > report: 'warn' reports without throwing": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "a clean project does not throw — enforcement is not noise": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "a preset with no report option enforces (PR #72 review) > VACUITY: the fixture really does violate the preset": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "a preset with no report option enforces (PR #72 review) > the shape the docs teach — a bare call, result discarded — THROWS": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "a preset with no report option enforces (PR #72 review) > report: 'builders' returns rules and runs none of them": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "a preset with no report option enforces (PR #72 review) > report: 'return' hands back the violations without throwing": [
+   "fn ts:presets/recommended.ts#recommended"
+  ],
+  "a preset with no report option enforces (PR #72 review) > report: 'warn' reports without throwing": [
+   "fn ts:presets/recommended.ts#recommended"
+  ]
+ }
+}

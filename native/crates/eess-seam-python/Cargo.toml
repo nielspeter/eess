@@ -1,0 +1,31 @@
+[package]
+name = "eess-seam-python"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "eess's native engines for Python: the seam of eess-seam, as an abi3 extension module."
+
+# An extension module CPython loads, named as Python imports it. It has no Rust tests of its own:
+# the seam's are in eess-seam, and the hosts' proofs run it from Python (`tests/test_predicates.py`:
+# a caller's combinations over plain Python functions, against the hand-written evaluator). Build it with
+# `PYO3_BUILD_EXTENSION_MODULE=1` (maturin sets it) so it does not link libpython.
+[lib]
+name = "eess_binding"
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[features]
+# The system allocator: mimalloc as a library's allocator crashed Node when a second worker thread
+# loaded the library (finding 4276), so no host library carries it (finding 4155, reversed).
+default = ["eess-seam/default"]
+planted-panic = ["eess-seam/planted-panic"]
+
+[dependencies]
+eess-seam = { path = "../eess-seam", default-features = false }
+pyo3 = { version = "0.30.1", features = ["abi3-py312"] }
+
+[lints]
+workspace = true

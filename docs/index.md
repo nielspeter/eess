@@ -4,7 +4,7 @@
 
 eess is a dialect-independent kernel with **sibling dialects** around it — TypeScript, Mermaid class diagrams, and a Markdown corpus, plus cross-validation that binds them. This site documents the flagship **TypeScript dialect, `eess-ts`** (evolved from ts-archunit's engine).
 
-Inspired by Java's [ArchUnit](https://www.archunit.org/). Powered by [ts-morph](https://ts-morph.com/).
+Inspired by Java's [ArchUnit](https://www.archunit.org/). Judged by eess's native engine, with TypeScript's own checker for types.
 
 [What is eess? →](/what-is-eess) · [Get Started](/getting-started) · [What Can It Check?](/what-to-check) · [GitHub](https://github.com/NielsPeter/eess)
 

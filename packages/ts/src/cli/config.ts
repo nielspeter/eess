@@ -1,4 +1,5 @@
 import type { OutputFormat } from '@nielspeter/eess'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
 
 export interface CliConfig {
   /** Path to tsconfig.json. Default: 'tsconfig.json' */
@@ -30,5 +31,7 @@ export interface CliConfig {
  * ```
  */
 export function defineConfig(config: CliConfig): CliConfig {
-  return config
+  return nativeCalled('defineConfig', '@nielspeter/eess-ts', nativePassed([config]), () => {
+    return config
+  })
 }

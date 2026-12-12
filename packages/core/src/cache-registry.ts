@@ -1,3 +1,4 @@
+import { clearNative } from './native-seam.js'
 /**
  * Where invalidatable caches register themselves.
  *
@@ -33,5 +34,7 @@ export function registerCacheReset(reset: () => void): void {
  * cached population would otherwise be frozen.
  */
 export function clearRegisteredCaches(): void {
+  // ADR-025 clause 12: what the native handle keeps goes too.
+  clearNative()
   for (const reset of resets) reset()
 }

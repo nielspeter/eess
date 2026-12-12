@@ -20,6 +20,11 @@ it needs the count of a selection.
 
 ## Root cause
 
+At the native cutover the select() refusal text is built in eess-kernel-native
+(`crates/eess-kernel-native/src/undecided.rs`); `refuseUndecided` in
+`packages/core/src/undecided.ts` (about line 418) only throws what the kernel built. The per-cause
+remedy is to be carried there.
+
 `refuseUndecided` (`@nielspeter/eess/internal`) builds one message for every caller and takes each
 entry's `message` but no remedy.
 

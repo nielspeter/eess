@@ -11,6 +11,12 @@
 
 ## Symptom
 
+At the native cutover files() is in eess-crossvalidate-native
+(`crates/eess-crossvalidate-native/src/files.rs` `files`, about line 56: `source_empty` is set only
+when the walked tree is empty, not when the glob matches nothing);
+`packages/crossvalidate/src/files.ts` only calls it (`nativeFiles`). The decision, then the fix,
+goes there.
+
 `files()` (`packages/crossvalidate/src/files.ts`) walks `cwd` and keeps the files its glob matches.
 Since [bug 0642](./fixed/0642-other-doors-pass-over-an-input-that-loaded-nothing.md) it carries `sourceEmpty: true` when the walk found no file at all. A glob that
 matches nothing in a tree that holds files is not marked. The family reads the same shape both ways:

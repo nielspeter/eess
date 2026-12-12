@@ -1,0 +1,34 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "noReceiptViolation",
+ "module": "emitter-findings",
+ "cases": [
+  {
+   "key": "f4f52d40d2e5",
+   "function": "noReceiptViolation",
+   "module": "emitter-findings",
+   "tests": [
+    {
+     "file": "packages/core/tests/dedupe-config-findings.test.ts",
+     "test": "dedupeConfigFindings > never collapses an emitter finding"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": {
+    "rule": "emitter/no-receipt",
+    "ruleId": "emitter/no-receipt",
+    "element": "emitter/no-receipt",
+    "file": "",
+    "line": 0,
+    "message": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).",
+    "suggestion": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+    "bypassFilters": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

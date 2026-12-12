@@ -21,6 +21,8 @@
  * Node builtins only: the merge job runs without `npm ci`.
  */
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { dirname, join, relative, sep } from 'node:path'
 
 /** The environment variables the harness reads. Named once, used by CI and tests. */
 export const SHARD_ENV = 'EESS_NONVACUITY_SHARD'
@@ -236,4 +238,40 @@ function jobLines(ciText, name) {
     }
   }
   return lines.slice(start + 1, end).filter((l) => !/^\s*#/.test(l))
+}
+
+/**
+ * The sources the rule-id coverage audit reads the ids `check:corpus` can emit from: the gate,
+ * `scripts/check-corpus.mjs`, and every module it imports by a relative path, followed through
+ * their own relative imports. An id the gate takes from a module it imports
+ * (`FROZEN_SCOPE_RULE = 'corpus/frozen-scope'`, `scripts/lib/frozen-scope.mjs`) is one it can emit,
+ * and an audit that read the gate alone could not see it: a row that stopped asserting it would go
+ * unnoticed (finding 6122). Each `{ path, text }`, path relative to `repoRoot`, the gate first.
+ * @param {string} repoRoot
+ * @returns {{ path: string, text: string }[]}
+ */
+export function corpusRuleIdSources(repoRoot) {
+  const sources = []
+  const seen = new Set()
+  const visit = (file) => {
+    if (seen.has(file)) return
+    seen.add(file)
+    const text = readFileSync(file, 'utf8')
+    sources.push({ path: relative(repoRoot, file).split(sep).join('/'), text })
+    for (const m of text.matchAll(/\bfrom\s*'(\.\.?\/[^']+\.mjs)'/g)) {
+      visit(join(dirname(file), m[1]))
+    }
+  }
+  visit(join(repoRoot, 'scripts', 'check-corpus.mjs'))
+  return sources
+}
+
+/**
+ * The rule ids those sources can emit: every quoted `'corpus/…'` in them.
+ * @param {{ text: string }[]} sources
+ */
+export function corpusRuleIds(sources) {
+  return new Set(
+    sources.flatMap(({ text }) => [...text.matchAll(/'(corpus\/[a-z0-9-]+)'/g)].map((m) => m[1])),
+  )
 }

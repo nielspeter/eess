@@ -1,0 +1,829 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/in-sections.test.ts",
+ "corpora": {
+  "5614b7ee916c0109": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-FqeyH7",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-FqeyH7",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Top\n\n## Phase 1\n\n### Files changed\n\n- [ ] a\n\n## Phase 2\n\n- [ ] b\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "7184341f218ae3a5": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-NSd1nc",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-NSd1nc",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## See [b](b.md)\n\ntext\n",
+    "b.md": "# B\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "7b3631369b7a43f9": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-3FGqDv",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-3FGqDv",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## Real\n\n- ## Listed\n\n[after](b.md)\n",
+    "b.md": "# B\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "8d85453d1ddc",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/in-sections.test.ts",
+     "test": "inSections: the elements inside matching sections (plan 0503) > a link in a heading’s text is inside that heading’s section"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7184341f218ae3a5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "See b"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "l"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.url })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "b.md",
+      "text": "b",
+      "line": 1,
+      "external": false,
+      "urlStart": 11,
+      "urlEnd": 15,
+      "sectionPath": [
+       "See b"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-NSd1nc/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "l",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "7184341f218ae3a5"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "c26d5f5068f2",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/in-sections.test.ts",
+     "test": "inSections: the elements inside matching sections (plan 0503) > links agree with inSections on a document with a heading in a container"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7b3631369b7a43f9"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "Real"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "l"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.url })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "b.md",
+      "text": "after",
+      "line": 5,
+      "external": false,
+      "urlStart": 30,
+      "urlEnd": 34,
+      "block": {
+       "line": 5,
+       "text": "[after](b.md)"
+      },
+      "blockPath": [
+       {
+        "line": 5,
+        "text": "[after](b.md)"
+       }
+      ],
+      "sectionPath": [
+       "Real"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-3FGqDv/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "l",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "7b3631369b7a43f9"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "f7a59b1709c6",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/in-sections.test.ts",
+     "test": "inSections: the elements inside matching sections (plan 0503) > links agree with inSections on a document with a heading in a container"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7b3631369b7a43f9"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Real"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "l"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.url })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "b.md",
+      "text": "after",
+      "line": 5,
+      "external": false,
+      "urlStart": 30,
+      "urlEnd": 34,
+      "block": {
+       "line": 5,
+       "text": "[after](b.md)"
+      },
+      "blockPath": [
+       {
+        "line": 5,
+        "text": "[after](b.md)"
+       }
+      ],
+      "sectionPath": [
+       "Real"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-3FGqDv/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "l",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "7b3631369b7a43f9"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "03d19ac6459e",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/in-sections.test.ts",
+     "test": "inSections: the elements inside matching sections (plan 0503) > the other root section predicates select as their sections() methods do"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5614b7ee916c0109"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsWithSubsection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Files changed"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "b"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.text })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "a",
+      "checked": false,
+      "line": 7,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-FqeyH7/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "b",
+      "checked": false,
+      "line": 11,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-FqeyH7/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "b",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "5614b7ee916c0109"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "531e9c04379d",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/in-sections.test.ts",
+     "test": "inSections: the elements inside matching sections (plan 0503) > the other root section predicates select as their sections() methods do"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5614b7ee916c0109"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsWithSubsection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Files changed",
+               {
+                "depth": 3
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "b"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.text })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "a",
+      "checked": false,
+      "line": 7,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-FqeyH7/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "b",
+      "checked": false,
+      "line": 11,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-FqeyH7/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "b",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "5614b7ee916c0109"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "179169f43997",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/in-sections.test.ts",
+     "test": "inSections: the elements inside matching sections (plan 0503) > the other root section predicates select as their sections() methods do"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5614b7ee916c0109"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsInSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Phase 1"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "b"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.text })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "a",
+      "checked": false,
+      "line": 7,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-FqeyH7/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "b",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "5614b7ee916c0109"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "bc0a70b4af67",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/in-sections.test.ts",
+     "test": "inSections: the elements inside matching sections (plan 0503) > the other root section predicates select as their sections() methods do"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5614b7ee916c0109"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsAtDepth",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               2
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "b"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: t.text })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "a",
+      "checked": false,
+      "line": 7,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-FqeyH7/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "b",
+      "checked": false,
+      "line": 11,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-FqeyH7/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "b",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "5614b7ee916c0109"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

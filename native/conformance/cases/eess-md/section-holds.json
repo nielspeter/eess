@@ -1,0 +1,2960 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/section-holds.test.ts",
+ "corpora": {
+  "42927c8e63bc10fc": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-4EyvHE",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-4EyvHE",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Plan 0001: x\n\n## A\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "2ce589add76155ca": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-DYjee9",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-DYjee9",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "text only\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "bbf3835f87956a32": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-tLHQDx",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-tLHQDx",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "intro\n\n## Status\n\n# Late title\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "abbcc023f6be480f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Sbhzbg",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Sbhzbg",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Notes\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "9116f05285834dcd": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-c1U1uC",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-c1U1uC",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "- # Listed\n\n# Real\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "5caaefbaa8efe447": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-JY8Tjd",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-JY8Tjd",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "> # Title\n\ntext\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "4ac8b50749108d2f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-BD6Nqe",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-BD6Nqe",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "- # Title\n\n## Status\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "5fe2210726eb4b30": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-9ATzcy",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-9ATzcy",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "d.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Plan\n",
+    "b.md": "# Plan\n",
+    "c.md": "# Plan\n",
+    "d.md": "# Plan\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md",
+    "c.md",
+    "d.md"
+   ]
+  },
+  "7cf379eac30311d8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-IkFxa0",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-IkFxa0",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Plan\n",
+    "b.md": "## Not a title\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "675eefbcfd2bfa9f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-ftuXuv",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-ftuXuv",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\ntext\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "f4b7b3a0693d92f4": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-GrKHis",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-GrKHis",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\n---\n\n## C\n\ntext\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "9dcb8c635f483b3e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-m38p7U",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-m38p7U",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\n<!-- todo -->\n\n### B\n\n## C\n\ntext\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "8b3598391b081161": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-21EZ6S",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-21EZ6S",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\n### B\n\ntext\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "5875793c3ee21967": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-o4Hxvo",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-o4Hxvo",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "c4effe0f576ba078": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-82Payv",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-82Payv",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\ntext\n\n## B\n\n```ts\nx\n```\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "1d616ac0f484e886": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-eJ78md",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-eJ78md",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\n> - quoted item\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "ab13795b4db4d261": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-QYR5lM",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-QYR5lM",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\ntext\n\n## B\n\n- item\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "a229a9831c135150": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-pnWIOO",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-pnWIOO",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\nSee [b](b.md).\n",
+    "b.md": "# B\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "20adcc03c535e3f7": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-6a7Yqf",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-6a7Yqf",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\ntext\n\n## B\n\n[b](b.md)\n",
+    "b.md": "# B\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "ebacda4b386edead": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-aaabS8",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-aaabS8",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\nRead `src/x.ts:3`.\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "7b1dbe38e67b889a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-T8DBEs",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-T8DBEs",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\ntext\n\n## B\n\nRead `src/x.ts:3`.\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "2d1bf37b70e1788f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-nAvX38",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-nAvX38",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# T\n\n## See [b](b.md) and `src/x.ts:1`\n\n## C\n\ntext\n",
+    "b.md": "# B\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "a99aa76f51dd6a64": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-ppualZ",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-ppualZ",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\n- item\n\n## B\n\ntext\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "af68ef455868ef36": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-I59uG6",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-I59uG6",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## Enforcement\n\nSee `src/x.ts:2`.\n",
+    "src/x.ts": "export const a = 1\nexport const b = 2\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "src/x.ts"
+   ]
+  },
+  "21d5ad9b91323203": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-NO04Ci",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-NO04Ci",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## Enforcement\n\nSee `src/x.ts:40`.\n",
+    "src/x.ts": "export const a = 1\nexport const b = 2\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "src/x.ts"
+   ]
+  },
+  "0ef5c34d728078d5": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-WxcNLd",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-WxcNLd",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## Enforcement\n\nNothing cited.\n\n## Other\n\nSee `src/x.ts:2`.\n",
+    "src/x.ts": "export const a = 1\nexport const b = 2\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "src/x.ts"
+   ]
+  },
+  "ae3489cb63b5d504": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-91quyL",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-91quyL",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## Enforcement\n\nSee `src/x.ts:2`.\n",
+    "b.md": "# B\n\nNo enforcement section.\n",
+    "src/x.ts": "export const a = 1\nexport const b = 2\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md",
+    "src/x.ts"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "d1d38f8e1d33",
+   "tests": [
+    "haveTitle (block 3) > a document whose first heading is a depth-1 title passes; the pattern matches it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "42927c8e63bc10fc"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "42927c8e63bc10fc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "ec0901dff87a",
+   "tests": [
+    "haveTitle (block 3) > a document whose first heading is a depth-1 title passes; the pattern matches it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "42927c8e63bc10fc"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       {
+        "regex": "^Plan \\d{4}: ",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "42927c8e63bc10fc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "d0cbf2b392ba",
+   "tests": [
+    "haveTitle (block 3) > no heading at all"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2ce589add76155ca"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2ce589add76155ca"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a title",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md",
+     "file": "/tmp/eess-md-tree-DYjee9/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no title: the document has no heading",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | text only\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "02096559deca",
+   "tests": [
+    "haveTitle (block 3) > a first heading at depth 2 is no title"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bbf3835f87956a32"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "bbf3835f87956a32"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a title",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md",
+     "file": "/tmp/eess-md-tree-tLHQDx/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "no title: the first heading, \"Status\" at line 3, is at depth 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | intro\n    2 | \n  > 3 | ## Status\n    4 | \n    5 | # Late title\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "a3d26cb0f814",
+   "tests": [
+    "haveTitle (block 3) > a title that does not match the pattern"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "abbcc023f6be480f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       {
+        "regex": "^Plan \\d{4}: ",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "abbcc023f6be480f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have the title \"/^Plan \\d{4}: /\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md",
+     "file": "/tmp/eess-md-tree-Sbhzbg/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "the title \"Notes\" (line 1) is not \"/^Plan \\d{4}: /\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Notes\n    2 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "d1c04fdd681a",
+   "tests": [
+    "haveTitle (block 3) > a heading in a list item before the real title is not the title"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9116f05285834dcd"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       "Real"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9116f05285834dcd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "59804dd7c920",
+   "tests": [
+    "haveTitle (block 3) > a title written inside a blockquote or a list item is named"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5caaefbaa8efe447"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5caaefbaa8efe447"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a title",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md",
+     "file": "/tmp/eess-md-tree-JY8Tjd/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "no title: the document has no heading; the heading \"Title\" at line 1 is inside a blockquote, which does not start a section",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | > # Title\n    2 | \n    3 | text\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "f155d0d9214d",
+   "tests": [
+    "haveTitle (block 3) > a title written inside a blockquote or a list item is named"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4ac8b50749108d2f"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4ac8b50749108d2f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a title",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md",
+     "file": "/tmp/eess-md-tree-BD6Nqe/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "no title: the first heading, \"Status\" at line 3, is at depth 2; the heading \"Title\" at line 1 is inside a list item, which does not start a section",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | - # Title\n    2 | \n  > 3 | ## Status\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "43759d367e26",
+   "tests": [
+    "haveTitle (block 3) > a g-flagged pattern reads every document"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5fe2210726eb4b30"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       {
+        "regex": "^Plan$",
+        "flags": "g"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5fe2210726eb4b30"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 4
+  },
+  {
+   "key": "144ecb3184b1",
+   "tests": [
+    "haveTitle (block 3) > after .that(), the documents with the title"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7cf379eac30311d8"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveTitle",
+      "args": [
+       "Plan"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "7cf379eac30311d8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have the title \"Plan\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md",
+     "file": "/tmp/eess-md-tree-IkFxa0/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "a839d3ee439d",
+   "tests": [
+    "what a section holds (block 14) > haveContent: a paragraph counts; only a subsection heading and a comment do not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "675eefbcfd2bfa9f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveContent",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "675eefbcfd2bfa9f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "9b061d0891de",
+   "tests": [
+    "what a section holds (block 14) > haveContent: a paragraph counts; only a subsection heading and a comment do not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f4b7b3a0693d92f4"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveContent",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f4b7b3a0693d92f4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"A\" should hold content",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-GrKHis/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"A\" is empty",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## A\n    2 | \n    3 | ---\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "28adc5b28486",
+   "tests": [
+    "what a section holds (block 14) > haveContent: a paragraph counts; only a subsection heading and a comment do not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9dcb8c635f483b3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveContent",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9dcb8c635f483b3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"A\" should hold content",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-m38p7U/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"A\" is empty",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## A\n    2 | \n    3 | <!-- todo -->\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "3fc2e14c664b",
+   "tests": [
+    "what a section holds (block 14) > haveContent: a paragraph counts; only a subsection heading and a comment do not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8b3598391b081161"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveContent",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "8b3598391b081161"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "d979851d6b85",
+   "tests": [
+    "what a section holds (block 14) > haveCodeBlock: any fence, a tag in any letter case, and never the next section’s"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5875793c3ee21967"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCodeBlock",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5875793c3ee21967"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "1ac2cb5c7362",
+   "tests": [
+    "what a section holds (block 14) > haveCodeBlock: any fence, a tag in any letter case, and never the next section’s"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5875793c3ee21967"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCodeBlock",
+      "args": [
+       {
+        "lang": "MERMAID"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5875793c3ee21967"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "a1076ae7ad0f",
+   "tests": [
+    "what a section holds (block 14) > haveCodeBlock: any fence, a tag in any letter case, and never the next section’s"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5875793c3ee21967"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCodeBlock",
+      "args": [
+       {
+        "lang": "ts"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5875793c3ee21967"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"A\" should hold a code block tagged \"ts\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-o4Hxvo/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"A\" holds no code block tagged \"ts\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## A\n    2 | \n    3 | ```mermaid\n    4 | graph TD",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c5a250b5be28",
+   "tests": [
+    "what a section holds (block 14) > haveCodeBlock: any fence, a tag in any letter case, and never the next section’s"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c4effe0f576ba078"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCodeBlock",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c4effe0f576ba078"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"A\" should hold a code block",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-82Payv/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"A\" holds no code block",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## A\n    2 | \n    3 | text\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "62b3eef459b0",
+   "tests": [
+    "what a section holds (block 14) > haveListItem: a nested item counts; one in the next section does not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1d616ac0f484e886"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveListItem",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1d616ac0f484e886"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "7503a5426288",
+   "tests": [
+    "what a section holds (block 14) > haveListItem: a nested item counts; one in the next section does not"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ab13795b4db4d261"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveListItem",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ab13795b4db4d261"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"A\" should hold a list item",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-QYR5lM/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"A\" holds no list item",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## A\n    2 | \n    3 | text\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "f639aa39475d",
+   "tests": [
+    "what a section holds (block 14) > haveLink: present, and absent when only the next section has one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a229a9831c135150"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a229a9831c135150"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "d29db594d9e9",
+   "tests": [
+    "what a section holds (block 14) > haveLink: present, and absent when only the next section has one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "20adcc03c535e3f7"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "20adcc03c535e3f7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"A\" should hold a link",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-6a7Yqf/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"A\" holds no link",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## A\n    2 | \n    3 | text\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "7f03fa6f80fa",
+   "tests": [
+    "what a section holds (block 14) > haveCodePointer: present, and absent when only the next section has one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ebacda4b386edead"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCodePointer",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ebacda4b386edead"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "f44a35d9ecce",
+   "tests": [
+    "what a section holds (block 14) > haveCodePointer: present, and absent when only the next section has one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7b1dbe38e67b889a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCodePointer",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "7b1dbe38e67b889a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"A\" should hold a code pointer",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-T8DBEs/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"A\" holds no code pointer",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## A\n    2 | \n    3 | text\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "559e0e89fc20",
+   "tests": [
+    "what a section holds (block 14) > a link or a pointer in the heading’s own text is the section’s, as inSections says"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2d1bf37b70e1788f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "See b and `src/x.ts:1`"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2d1bf37b70e1788f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "00925af8561e",
+   "tests": [
+    "what a section holds (block 14) > a link or a pointer in the heading’s own text is the section’s, as inSections says"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2d1bf37b70e1788f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "See b and `src/x.ts:1`"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCodePointer",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "2d1bf37b70e1788f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "98588c2c5df4",
+   "tests": [
+    "what a section holds (block 14) > after .that(), the sections that hold it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a99aa76f51dd6a64"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveListItem",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a99aa76f51dd6a64"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that hold a list item should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-ppualZ/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.md:1 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "62f6c22596f1",
+   "tests": [
+    "block 3: a live code pointer under a named section, as three rules > a live pointer in the section: both rules pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "af68ef455868ef36"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Enforcement"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCodePointer",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "af68ef455868ef36"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "be96d855c47a",
+   "tests": [
+    "block 3: a live code pointer under a named section, as three rules > a live pointer in the section: both rules pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "af68ef455868ef36"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Enforcement"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "af68ef455868ef36"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "50090f183fa6",
+   "tests": [
+    "block 3: a live code pointer under a named section, as three rules > a stale pointer in the section: the presence rule passes and the liveness rule reds"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "21d5ad9b91323203"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Enforcement"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCodePointer",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "21d5ad9b91323203"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "c14e97cdfa9d",
+   "tests": [
+    "block 3: a live code pointer under a named section, as three rules > a stale pointer in the section: the presence rule passes and the liveness rule reds"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "21d5ad9b91323203"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Enforcement"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "21d5ad9b91323203"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are named \"Enforcement\" should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md → src/x.ts:40",
+     "file": "/tmp/eess-md-tree-NO04Ci/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "stale code pointer: src/x.ts has 2 lines; \"src/x.ts:40\" references line 40 (under \"Enforcement\", line 1)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | ## Enforcement\n    2 | \n  > 3 | See `src/x.ts:40`.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "2e8966da13a7",
+   "tests": [
+    "block 3: a live code pointer under a named section, as three rules > no pointer in the section: the presence rule reds, which the liveness rule alone cannot"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0ef5c34d728078d5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Enforcement"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCodePointer",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0ef5c34d728078d5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"Enforcement\" should hold a code pointer",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:1",
+     "file": "/tmp/eess-md-tree-WxcNLd/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"Enforcement\" holds no code pointer",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | ## Enforcement\n    2 | \n    3 | Nothing cited.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "d96c04f4910f",
+   "tests": [
+    "block 3: a live code pointer under a named section, as three rules > no pointer in the section: the presence rule reds, which the liveness rule alone cannot"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0ef5c34d728078d5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Enforcement"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0ef5c34d728078d5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in sections that are named \"Enforcement\" should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in sections that are named \"Enforcement\" should resolve to a real file and line",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — the section scope selected 1 sections in 1 of 1 documents, and they hold none of the 1 pointers the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — the section scope selected 1 sections in 1 of 1 documents, and they hold none of the 1 pointers the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "the section scope selected 1 sections in 1 of 1 documents, and they hold none of the 1 pointers the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "1c10d2e74747",
+   "tests": [
+    "block 3: a live code pointer under a named section, as three rules > a document without the section fails the recipe"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ae3489cb63b5d504"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Enforcement"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveCodePointer",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ae3489cb63b5d504"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "203c2d9ce0b2",
+   "tests": [
+    "block 3: a live code pointer under a named section, as three rules > a document without the section fails the recipe"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ae3489cb63b5d504"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inSections",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "sectionsNamed",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Enforcement"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ae3489cb63b5d504"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "76dee162ed94",
+   "tests": [
+    "block 3: a live code pointer under a named section, as three rules > a document without the section fails the recipe"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ae3489cb63b5d504"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Enforcement"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ae3489cb63b5d504"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have section \"Enforcement\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md",
+     "file": "/tmp/eess-md-tree-91quyL/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Enforcement\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # B\n    2 | \n    3 | No enforcement section.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  }
+ ]
+}

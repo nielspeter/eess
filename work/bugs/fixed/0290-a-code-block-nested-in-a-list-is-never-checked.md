@@ -108,7 +108,7 @@ Deferred: none.
 
 `buildDocument` now collects code nodes at every depth, in document order (`collectCode`,
 `packages/md/src/model/document.ts:110`). The headings and tables loop is unchanged: tables nested
-in a list stay [bug 0292](../0292-a-table-nested-in-a-list-never-reaches-the-model.md)'s.
+in a list stay [bug 0292](./0292-a-table-nested-in-a-list-never-reaches-the-model.md)'s.
 
 **Tests, red first through the public entry points.**
 
@@ -151,4 +151,4 @@ the new findings.
 ## Related
 
 - [0289](../0289-a-fence-its-container-closes-hides-the-next-line.md): the same model, misreading where a block ends.
-- [0292](../0292-a-table-nested-in-a-list-never-reaches-the-model.md): the same loop, for tables.
+- [0292](./0292-a-table-nested-in-a-list-never-reaches-the-model.md): the same loop, for tables.

@@ -1,0 +1,62 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "rootFromTsConfigPath",
+ "modules": [
+  "core/project-relative"
+ ],
+ "cases": [
+  {
+   "key": "2fb105e95144",
+   "function": "rootFromTsConfigPath",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace-has-no-single-root.test.ts",
+     "test": "a relative glob resolves per package in a workspace (bug 0035) > a tsconfig at the filesystem root gives \"/\" — not \"\", which meant two things"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a tsconfig at the filesystem root gives \"/\" — not \"\", which meant two things"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    ""
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d26996a22c16",
+   "function": "rootFromTsConfigPath",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace-has-no-single-root.test.ts",
+     "test": "a relative glob resolves per package in a workspace (bug 0035) > a tsconfig at the filesystem root gives \"/\" — not \"\", which meant two things"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a tsconfig at the filesystem root gives \"/\" — not \"\", which meant two things"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/tsconfig.json"
+   ],
+   "output": "/",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

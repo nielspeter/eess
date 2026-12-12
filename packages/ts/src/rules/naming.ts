@@ -1,7 +1,8 @@
+export * from '../native-glue.js'
+import { recordedCondition } from '../core/recorded.js'
+import { nativePassed } from '@nielspeter/eess/internal'
 import type { ClassDeclaration } from 'ts-morph'
-import type { Condition, ConditionContext } from '@nielspeter/eess'
-import type { ArchViolation } from '@nielspeter/eess'
-import { createViolation } from '../core/violation.js'
+import type { Condition } from '@nielspeter/eess'
 
 /**
  * Class name must match a regex pattern.
@@ -14,26 +15,12 @@ import { createViolation } from '../core/violation.js'
  *   .should().satisfy(mustMatchName(/Controller$/))
  *   .check()
  */
-export function mustMatchName(pattern: RegExp): Condition<ClassDeclaration> {
-  return {
-    description: `have name matching ${String(pattern)}`,
-    evaluate(elements: ClassDeclaration[], context: ConditionContext): ArchViolation[] {
-      const violations: ArchViolation[] = []
-      for (const cls of elements) {
-        const name = cls.getName() ?? '<anonymous>'
-        if (!pattern.test(name)) {
-          violations.push(
-            createViolation(
-              cls,
-              `${name} does not match naming convention ${String(pattern)}`,
-              context,
-            ),
-          )
-        }
-      }
-      return violations
-    },
-  }
+export function mustMatchName(_pattern: RegExp): Condition<ClassDeclaration> {
+  return recordedCondition(
+    'mustMatchName',
+    '@nielspeter/eess-ts/rules/naming',
+    nativePassed([_pattern]),
+  )
 }
 
 /**
@@ -44,18 +31,10 @@ export function mustMatchName(pattern: RegExp): Condition<ClassDeclaration> {
  *   .should().satisfy(mustNotEndWith('Entity'))
  *   .check()
  */
-export function mustNotEndWith(suffix: string): Condition<ClassDeclaration> {
-  return {
-    description: `not have name ending with "${suffix}"`,
-    evaluate(elements: ClassDeclaration[], context: ConditionContext): ArchViolation[] {
-      const violations: ArchViolation[] = []
-      for (const cls of elements) {
-        const name = cls.getName() ?? '<anonymous>'
-        if (name.endsWith(suffix)) {
-          violations.push(createViolation(cls, `${name} should not end with "${suffix}"`, context))
-        }
-      }
-      return violations
-    },
-  }
+export function mustNotEndWith(_suffix: string): Condition<ClassDeclaration> {
+  return recordedCondition(
+    'mustNotEndWith',
+    '@nielspeter/eess-ts/rules/naming',
+    nativePassed([_suffix]),
+  )
 }

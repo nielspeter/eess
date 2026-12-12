@@ -401,4 +401,4 @@ misspelled column name (`rows(c, { columns: { owner: /^Ownr$/ } })`) and a missp
 (`links(c).that().areInSection('Ownerz')`), each on an absence rule, pass with 0 examined. A name that
 matches nothing in the corpus looks exactly like a holding ratchet ("no links in a Deprecated section"),
 and neither is a case or spacing near miss, so neither was filed as a bug. eess-md applies the ruling at
-`packages/md/src/model/selector-fault.ts:14-23`.
+`packages/md/src/model/selector-fault.ts` lines 14-23 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/corpus_rule.rs`).

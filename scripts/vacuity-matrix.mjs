@@ -314,11 +314,18 @@ function familyScopeDir() {
     dir = parent
   }
 }
-// Every installed family package except the kernel and eess-ts, which the halves above probe. Listed
-// from the scope directory, so a new dialect is enumerated without anyone naming it.
+// Every installed family package except the kernel and eess-ts, which the halves above probe, and
+// the binding, the native engine's library, which builds no rule (its loader's functions take and
+// give plan text). Listed from the scope directory, so a new dialect is enumerated without anyone
+// naming it.
 const SIBLING_PACKAGES = readdirSync(familyScopeDir())
   .map((d) => `@nielspeter/${d}`)
-  .filter((name) => name !== '@nielspeter/eess' && name !== '@nielspeter/eess-ts')
+  .filter(
+    (name) =>
+      name !== '@nielspeter/eess' &&
+      name !== '@nielspeter/eess-ts' &&
+      name !== '@nielspeter/eess-binding',
+  )
   .sort()
 /**
  * A package's own package.json, found the way Node finds the package: the nearest
@@ -483,7 +490,6 @@ const SIBLING_NOT_CONSTRUCTORS = {
   '@nielspeter/eess-md/rules/ledger::findState': 'model reader',
   '@nielspeter/eess-md/rules/ledger::ledgerStats': 'statistics, not a verdict',
   '@nielspeter/eess-mermaid::diagram': 'input loader: the empty diagram the probes above use',
-  '@nielspeter/eess-mermaid::fromDiagram': 'bridge, returns selections for correspondence()',
   '@nielspeter/eess-mermaid::collectClasses': 'model reader',
   '@nielspeter/eess-mermaid::collectEntities': 'model reader',
   '@nielspeter/eess-mermaid::collectErRelationships': 'model reader',

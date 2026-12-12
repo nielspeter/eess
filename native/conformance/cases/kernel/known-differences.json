@@ -1,0 +1,5 @@
+{
+ "about": "Kernel cases eess-kernel-native judges and answers differently from the recorded answer, with the cause. The runner fails on a differing case not listed here. The recorded cases are never edited.",
+ "implementation": "eess-kernel-native",
+ "cases": {}
+}

@@ -1,0 +1,309 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/builders__slice-rule-builder.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "5547b54a9345",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#5547b54a9345, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .matching(\"src/feature-\")\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [feature-a, feature-b, feature-c] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"feature-a -> feature-b\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"feature-a\\\" imports \\\"feature-b\\\" at index.ts:1, part of a cycle with: feature-a, feature-b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"slices [feature-a, feature-b, feature-c] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"feature-b -> feature-a\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"feature-b\\\" imports \\\"feature-a\\\" at helper.ts:1, part of a cycle with: feature-a, feature-b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "709feffb13c8",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#709feffb13c8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .matching(\"src/feature-c\")\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "780a52c697b7",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#780a52c697b7, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"controllers\": \"**/controllers/**\", \"services\": \"**/services/**\", \"domain\": \"**/domain/**\" })\n    .should()\n    .respectLayerOrder(\"controllers\", \"services\", \"domain\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "12173af90b5f",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#12173af90b5f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"controllers\": \"**/controllers/**\", \"services\": \"**/services/**\", \"domain\": \"**/domain/**\", \"bad\": \"**/bad/**\" })\n    .should()\n    .respectLayerOrder(\"controllers\", \"services\", \"domain\", \"bad\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [controllers, services, domain, bad] should respect layer order [controllers -> services -> domain -> bad]\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"leaky-controller.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Layer \\\"bad\\\" imports higher layer \\\"controllers\\\" (allowed: none)\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "63ab70645402",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#63ab70645402, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"domain\": \"**/domain/**\", \"services\": \"**/services/**\" })\n    .should()\n    .notDependOn(\"controllers\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "8529c0ec3792",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#8529c0ec3792, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"bad\": \"**/bad/**\", \"controllers\": \"**/controllers/**\" })\n    .should()\n    .notDependOn(\"controllers\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [bad, controllers] should not depend on [controllers]\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"leaky-controller.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Slice \\\"bad\\\" imports forbidden slice \\\"controllers\\\"\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "3f23b440f46a",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#3f23b440f46a, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .matching(\"src/feature-\")\n    .should()\n    .beFreeOfCycles()\n    .because(\"features must not have circular deps\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [feature-a, feature-b, feature-c] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"feature-a -> feature-b\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"feature-a\\\" imports \\\"feature-b\\\" at index.ts:1, part of a cycle with: feature-a, feature-b\",\n      \"because\": \"features must not have circular deps\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"slices [feature-a, feature-b, feature-c] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"feature-b -> feature-a\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"feature-b\\\" imports \\\"feature-a\\\" at helper.ts:1, part of a cycle with: feature-a, feature-b\",\n      \"because\": \"features must not have circular deps\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "0fec6fa70495",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#0fec6fa70495, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"controllers\": \"**/controllers/**\", \"services\": \"**/services/**\", \"domain\": \"**/domain/**\" })\n    .should()\n    .respectLayerOrder(\"controllers\", \"services\", \"domain\")\n    .andShould()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "7b0813204551",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#7b0813204551, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .matching(\"src/does-not-exist/**\")\n    .should()\n    .beFreeOfCycles()\n    .rule({ \"id\": \"test/slice-discovery\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"test/slice-discovery\",\n      \"ruleId\": \"test/slice-discovery\",\n      \"severity\": \"error\",\n      \"element\": \"test/slice-discovery\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"matching(\\\"src/does-not-exist/**\\\") resolved no slices: the prefix \\\"src/does-not-exist/\\\" was not found in any of this project's 8 file paths. Compare it against a real path — the segment after the prefix names each slice (a directory when files are nested under it, otherwise each matching file name). A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "36bbf8951d5d",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#36bbf8951d5d, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"ghost\": \"**/does-not-exist/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \\\"/**\\\"), a path segment is misspelled, or the directory holds no source files: ghost: \\\"**/does-not-exist/**\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6987af809f0e",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#6987af809f0e, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"ghostA\": \"**/nope-a/**\", \"ghostB\": \"**/nope-b/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \\\"/**\\\"), a path segment is misspelled, or the directory holds no source files: ghostA: \\\"**/nope-a/**\\\", ghostB: \\\"**/nope-b/**\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "73bf042e13ca",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#73bf042e13ca, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"real\": \"**/domain/**\", \"ghost\": \"**/does-not-exist/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "805915ae2689",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#805915ae2689, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .matching(\"src/does-not-exist/*\")\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"matching(\\\"src/does-not-exist/*\\\") resolved no slices: the prefix \\\"src/does-not-exist/\\\" was not found in any of this project's 8 file paths. Compare it against a real path — the segment after the prefix names each slice (a directory when files are nested under it, otherwise each matching file name). A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "84f4cfa2b8d8",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#84f4cfa2b8d8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .matching(\"src\")\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"matching(\\\"src\\\") has no literal directory prefix, so there is nothing to locate in your file paths. It needs at least one plain directory segment before the wildcard, e.g. \\\"src/features/*\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "b84a3a20352c",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#b84a3a20352c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"ghost\": \"*/nope/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. these are matched against ABSOLUTE file paths, so a project-relative glob matches nothing — prefix these with \\\"**/\\\": ghost: \\\"*/nope/**\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "5f7712d9ff7e",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#5f7712d9ff7e, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"ghost\": \"src/no-such-folder/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \\\"/**\\\"), a path segment is misspelled, or the directory holds no source files: ghost: \\\"src/no-such-folder/**\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "3e1ed7617e39",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#3e1ed7617e39, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"ghost\": \"**/src/domain\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \\\"/**\\\"), a path segment is misspelled, or the directory holds no source files: ghost: \\\"**/src/domain\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "232f1b112142",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#232f1b112142, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"ghost\": \"**/src/nope/index.ts\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \\\"/**\\\"), a path segment is misspelled, or the directory holds no source files: ghost: \\\"**/src/nope/index.ts\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "b0e9c3bc47ef",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#b0e9c3bc47ef, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"ghost\": \"**/src/{routes,services}\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \\\"/**\\\"), a path segment is misspelled, or the directory holds no source files: ghost: \\\"**/src/{routes,services}\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "618eac9a6cee",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#618eac9a6cee, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"ghost\": \"**/src/app/[slug]\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \\\"/**\\\"), a path segment is misspelled, or the directory holds no source files: ghost: \\\"**/src/app/[slug]\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "c4dc730059f4",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#c4dc730059f4, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({  })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"assignedFrom() was given no entries, so there are no slices to check. Pass at least one name-to-glob mapping, e.g. { services: \\\"**/src/services/**\\\" }. A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "5abe120334ec",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#5abe120334ec, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"No slice source: call .matching(glob) or .assignedFrom(definition) before .should(). A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6c8ca40e546f",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#6c8ca40e546f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"bad\": \"*/nope/**\", \"alsoBad\": \"**/does-not-exist/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. these are matched against ABSOLUTE file paths, so a project-relative glob matches nothing — prefix these with \\\"**/\\\": bad: \\\"*/nope/**\\\". Separately, these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \\\"/**\\\"), a path segment is misspelled, or the directory holds no source files: alsoBad: \\\"**/does-not-exist/**\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "ba7e3427436f",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#ba7e3427436f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"ghost\": \"/abs/missing/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \\\"/**\\\"), a path segment is misspelled, or the directory holds no source files: ghost: \\\"/abs/missing/**\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "9d2a470a3c34",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#9d2a470a3c34, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"ghost\": \"C:/repo/missing/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \\\"/**\\\"), a path segment is misspelled, or the directory holds no source files: ghost: \\\"C:/repo/missing/**\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "53d1a78698a1",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#53d1a78698a1, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"ghost\": \"./src/domain/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. a \\\"./\\\" segment never occurs in an absolute file path — remove it and anchor instead (\\\"./src/x/**\\\" -> \\\"**/src/x/**\\\"): ghost: \\\"./src/domain/**\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "0fb2cf52ba10",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#0fb2cf52ba10, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"ghost\": \"**/./src/domain/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. a \\\"./\\\" segment never occurs in an absolute file path — remove it and anchor instead (\\\"./src/x/**\\\" -> \\\"**/src/x/**\\\"): ghost: \\\"**/./src/domain/**\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "27ea7ed8bdd2",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#27ea7ed8bdd2, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"unanchored\": \"*/nope/**\", \"missing\": \"**/does-not-exist/**\", \"dotted\": \"./src/x/**\", \"dirOnly\": \"**/src/domain\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. a \\\"./\\\" segment never occurs in an absolute file path — remove it and anchor instead (\\\"./src/x/**\\\" -> \\\"**/src/x/**\\\"): dotted: \\\"./src/x/**\\\". Separately, these are matched against ABSOLUTE file paths, so a project-relative glob matches nothing — prefix these with \\\"**/\\\": unanchored: \\\"*/nope/**\\\". Separately, these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \\\"/**\\\"), a path segment is misspelled, or the directory holds no source files: missing: \\\"**/does-not-exist/**\\\", dirOnly: \\\"**/src/domain\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "7d43a110ce22",
+      "rulesFile": "// eess-ts rule case builders__slice-rule-builder#7d43a110ce22, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"shared\": \"*/shared/**\", \"layer0\": \"*/nope-0/**\", \"layer1\": \"*/nope-1/**\", \"layer2\": \"*/nope-2/**\", \"layer3\": \"*/nope-3/**\", \"layer4\": \"*/nope-4/**\", \"layer5\": \"*/nope-5/**\", \"layer6\": \"*/nope-6/**\", \"layer7\": \"*/nope-7/**\", \"missing\": \"**/does-not-exist/**\" })\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"slices\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"Every slice in assignedFrom(...) is empty. these are matched against ABSOLUTE file paths, so a project-relative glob matches nothing — prefix these with \\\"**/\\\": shared: \\\"*/shared/**\\\", layer0: \\\"*/nope-0/**\\\", layer1: \\\"*/nope-1/**\\\", layer2: \\\"*/nope-2/**\\\", and 5 more. Separately, these are anchored but matched no file. Common causes: the glob names a directory rather than the files inside it (append \\\"/**\\\"), a path segment is misspelled, or the directory holds no source files: missing: \\\"**/does-not-exist/**\\\". A slice rule that discovers nothing enforces nothing.\",\n      \"because\": null,\n      \"suggestion\": \"A slice rule that discovers nothing cannot enforce anything: correct the cause named in the message, or remove the rule.\",\n      \"docs\": \"https://github.com/nielspeter/eess/blob/main/docs/slices.md\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

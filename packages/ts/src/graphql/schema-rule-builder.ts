@@ -1,5 +1,8 @@
-import type { LoadedSchema, GraphQLObjectTypeLike, GraphQLTypeLike } from './schema-loader.js'
+import { notJudgedByTheEngine } from '../core/native-hooks.js'
+import { nativeSteps } from '@nielspeter/eess/internal'
+import type { LoadedSchema } from './schema-loader.js'
 import type { SchemaElement } from './schema-predicates.js'
+import { GraphqlRuleBuilder } from './graphql-rule-builder.js'
 import {
   queries as queriesPredicate,
   mutations as mutationsPredicate,
@@ -11,20 +14,6 @@ import {
   acceptArgs as acceptArgsCondition,
   haveMatchingResolver as haveMatchingResolverCondition,
 } from './schema-conditions.js'
-import { GraphqlRuleBuilder } from './graphql-rule-builder.js'
-
-/**
- * Structural type guard: check if a GraphQL type has `getFields()`.
- * Only GraphQLObjectType, GraphQLInterfaceType, and GraphQLInputObjectType have getFields.
- * Scalars, enums, and unions do not.
- */
-function isObjectType(type: GraphQLTypeLike): type is GraphQLObjectTypeLike {
-  if (typeof type !== 'object' || type === null) return false
-  if (!('getFields' in type)) return false
-  // At this point TypeScript knows type has 'getFields', verify it's a function
-  const candidate: { getFields?: unknown } = type
-  return typeof candidate.getFields === 'function'
-}
 
 /**
  * Fluent rule builder for GraphQL schema architecture rules.
@@ -108,6 +97,7 @@ export class SchemaRuleBuilder extends GraphqlRuleBuilder<SchemaElement> {
    * Assert that schema fields have matching resolver implementations.
    *
    * @param resolverFileTexts - Map of file paths to source text
+     
    */
   haveMatchingResolver(resolverFileTexts: ReadonlyMap<string, string>): this {
     const next = this.copy()
@@ -126,7 +116,7 @@ export class SchemaRuleBuilder extends GraphqlRuleBuilder<SchemaElement> {
    * was and was not looked at.
    */
   protected override examinedUnitNoun(): string {
-    return 'schema types'
+    return notJudgedByTheEngine('SchemaRuleBuilder.examinedUnitNoun()')
   }
 
   protected override descriptionSubject(): string {
@@ -138,39 +128,7 @@ export class SchemaRuleBuilder extends GraphqlRuleBuilder<SchemaElement> {
   }
 
   protected override getElements(): SchemaElement[] {
-    const elements: SchemaElement[] = []
-    const typeMap = this.loaded.schema.getTypeMap()
-    const firstFile = this.loaded.documents[0]?.filePath
-
-    for (const [typeName, typeObj] of Object.entries(typeMap)) {
-      // Skip introspection types (start with __)
-      if (typeName.startsWith('__')) continue
-
-      // Skip scalar types that don't have getFields — use structural type guard
-      if (!isObjectType(typeObj)) continue
-
-      const objectType = typeObj
-
-      // Add type-level element
-      elements.push({
-        typeName,
-        objectType,
-        filePath: firstFile,
-      })
-
-      // Add field-level elements
-      const fields = objectType.getFields()
-      for (const [fieldName, field] of Object.entries(fields)) {
-        elements.push({
-          typeName,
-          fieldName,
-          objectType,
-          field,
-          filePath: firstFile,
-        })
-      }
-    }
-
-    return elements
+    return notJudgedByTheEngine('SchemaRuleBuilder.getElements()')
   }
 }
+nativeSteps(SchemaRuleBuilder)

@@ -1,0 +1,4188 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "applyFilters",
+ "module": "execute-rule",
+ "cases": [
+  {
+   "key": "075dc3c335b6",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > one working and one inert directive: only the inert one is named"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/mixed.md",
+     "text": "<!-- eess-exclude demo/rule: this one works -->\nthe violation is here\n<!-- eess-exclude demo/rule: this one reaches nothing -->\na line with no violation on it"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/mixed.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/mixed.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "stderr": "[eess] Exclusion comment for 'demo/rule' at /tmp/eess-0255-G4fwQq/mixed.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n",
+   "stderrWrites": [
+    "[eess] Exclusion comment for 'demo/rule' at /tmp/eess-0255-G4fwQq/mixed.md:3 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0bad002ad452",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-20",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-20/docs\\a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-20/docs\\a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-20/docs\\a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0f5c8da4aa76",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 2: a root created on disk after it was claimed is a finding, and no waiver from either source applies"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-16",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-16/a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-16/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-16/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1b62a474271e",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a reason-free directive under a rule with no id still reports BOTH faults"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/no-id-no-reason.md",
+     "text": "<!-- eess-exclude demo/rule -->\nthe violation is here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/no-id-no-reason.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {}
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/no-id-no-reason.md",
+     "line": 2,
+     "message": "a real finding"
+    }
+   ],
+   "stderr": "[eess] Undocumented exclusion at /tmp/eess-0255-G4fwQq/no-id-no-reason.md:1 — // eess-exclude demo/rule\n  Fix: Add a reason — // eess-exclude demo/rule: <why>\n[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/no-id-no-reason.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] Undocumented exclusion at /tmp/eess-0255-G4fwQq/no-id-no-reason.md:1 — // eess-exclude demo/rule\n  Fix: Add a reason — // eess-exclude demo/rule: <why>\n",
+    "[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/no-id-no-reason.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "20c22564acaa",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a description of 'unnamed' is no discriminator, so the reason is used instead"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/unnamed.md",
+     "text": "<!-- eess-exclude a/one: r -->\nx"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/unnamed.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "reason": "no eval in handlers",
+     "describe": {
+      "$notData": "function",
+      "source": "() => \"unnamed\""
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/unnamed.md",
+     "line": 2,
+     "message": "a real finding",
+     "because": "no eval in handlers"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/unnamed.md",
+      "line": 2,
+      "message": "a real finding",
+      "because": "no eval in handlers"
+     }
+    ],
+    {
+     "reason": "no eval in handlers",
+     "describe": {
+      "$notData": "function",
+      "source": "() => \"unnamed\""
+     }
+    }
+   ],
+   "stderr": "[eess] This rule (\"no eval in handlers\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/unnamed.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule (\"no eval in handlers\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/unnamed.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "25b79fb29770",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-20",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-20/docs/a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-20/docs/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-20/docs/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2bfc1215a194",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1, cleared: one shape in the install, and the waiver applies"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-14",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-14/a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-14/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-14/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2bfeb222ab37",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a clean file is never parsed, so a defensive region cannot be reported"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/elsewhere.md",
+     "text": "a violation lives here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/elsewhere.md",
+      "line": 1,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/elsewhere.md",
+     "line": 1,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/elsewhere.md",
+      "line": 1,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2c1050110834",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1: a malformed registry of this shape is named as malformed, with its own remedy"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/anything.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/anything.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@/tmp/eess-0632-kNzImP/anything.md",
+     "file": "/tmp/eess-0632-kNzImP/anything.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/anything.md' were not read: the source-text registry on this realm is shape 1, malformed: written past `registerSourceText`, so it cannot tell whether '/tmp/eess-0632-kNzImP/anything.md' is claimed.",
+     "suggestion": "To fix: remove the code that writes the registry directly; register through `registerSourceText`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/anything.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@/tmp/eess-0632-kNzImP/anything.md",
+      "file": "/tmp/eess-0632-kNzImP/anything.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/anything.md' were not read: the source-text registry on this realm is shape 1, malformed: written past `registerSourceText`, so it cannot tell whether '/tmp/eess-0632-kNzImP/anything.md' is claimed.",
+      "suggestion": "To fix: remove the code that writes the registry directly; register through `registerSourceText`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "30701822a332",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "applyFilters — rule metadata stamp > stamps ruleId, because, suggestion and docs when the violation carries none"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "src/thing.ts",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong"
+     }
+    ],
+    {
+     "reason": "the rule rationale",
+     "metadata": {
+      "id": "rule/id",
+      "suggestion": "the rule remedy",
+      "docs": "adr/001.md"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "a rule description",
+     "element": "Element",
+     "file": "src/thing.ts",
+     "line": 1,
+     "message": "something is wrong",
+     "ruleId": "rule/id",
+     "because": "the rule rationale",
+     "suggestion": "the rule remedy",
+     "docs": "adr/001.md"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong",
+      "ruleId": "rule/id",
+      "because": "the rule rationale",
+      "suggestion": "the rule remedy",
+      "docs": "adr/001.md"
+     }
+    ],
+    {
+     "reason": "the rule rationale",
+     "metadata": {
+      "id": "rule/id",
+      "suggestion": "the rule remedy",
+      "docs": "adr/001.md"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "33195e42debf",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a rule with neither id nor reason is genuinely anonymous, and says so plainly"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/no-reason.md",
+     "text": "<!-- eess-exclude a/one: r -->\nx"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/no-reason.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {}
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/no-reason.md",
+     "line": 2,
+     "message": "a real finding"
+    }
+   ],
+   "stderr": "[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/no-reason.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/no-reason.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "353fcf47509f",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > one finding per rule and file; an id-less rule is named by its description, else unnamed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-24",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "line": 2,
+      "message": "a real finding"
+     },
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "line": 5,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+     "line": 5,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-24/a.md",
+     "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-24/a.md' were not read: the rule reported '/tmp/eess-0632-kNzImP/virtual-24/a.md', which the texts claimed at '/tmp/eess-0632-kNzImP/virtual-24' do not hold (or spell differently).",
+     "suggestion": "To fix: report the document's `file`, or add the file to the map. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "line": 5,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-24/a.md' were not read: the rule reported '/tmp/eess-0632-kNzImP/virtual-24/a.md', which the texts claimed at '/tmp/eess-0632-kNzImP/virtual-24' do not hold (or spell differently).",
+      "suggestion": "To fix: report the document's `file`, or add the file to the map. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3784420a75e5",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > a second kernel copy in the realm reads what the first registered"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-25",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-25/a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-25/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-25/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "38e2ab793c56",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > reports a directive whose placement never reaches the violation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/placement.md",
+     "text": "<!-- eess-exclude demo/rule: illustrative -->\na line the directive covers, with nothing on it\nthe violation is here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/placement.md",
+      "line": 3,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/placement.md",
+     "line": 3,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/placement.md",
+      "line": 3,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "stderr": "[eess] Exclusion comment for 'demo/rule' at /tmp/eess-0255-G4fwQq/placement.md:1 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n",
+   "stderrWrites": [
+    "[eess] Exclusion comment for 'demo/rule' at /tmp/eess-0255-G4fwQq/placement.md:1 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3e56a4f4aecd",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/anything.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/anything.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@/tmp/eess-0632-kNzImP/anything.md",
+     "file": "/tmp/eess-0632-kNzImP/anything.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/anything.md' were not read: the source-text registry on this realm is null, not a registry: written past `registerSourceText`, so it cannot tell whether '/tmp/eess-0632-kNzImP/anything.md' is claimed.",
+     "suggestion": "To fix: remove the code that writes the registry directly; register through `registerSourceText`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/anything.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@/tmp/eess-0632-kNzImP/anything.md",
+      "file": "/tmp/eess-0632-kNzImP/anything.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/anything.md' were not read: the source-text registry on this realm is null, not a registry: written past `registerSourceText`, so it cannot tell whether '/tmp/eess-0632-kNzImP/anything.md' is claimed.",
+      "suggestion": "To fix: remove the code that writes the registry directly; register through `registerSourceText`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "407075918a82",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a reason-free waiver becomes an unsuppressable finding (kernel) > the remedy remediates: a reason clears the finding and keeps the exemption"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0238-nB1qER/documented.ts",
+     "text": "// eess-exclude probe/no-eval: deliberate, see 0238\nconst x = 1"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "no eval",
+      "ruleId": "probe/no-eval",
+      "element": "x",
+      "file": "/tmp/eess-0238-nB1qER/documented.ts",
+      "line": 2,
+      "message": "eval is forbidden"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "probe/no-eval"
+     }
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "417f63f8ff17",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a working directive is not reported — the spent-tracking regression, pinned"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/two-working.md",
+     "text": "<!-- eess-exclude demo/rule: first -->\nfirst violation here\n<!-- eess-exclude demo/rule: second -->\nsecond violation here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/two-working.md",
+      "line": 2,
+      "message": "a real finding"
+     },
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/two-working.md",
+      "line": 4,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/two-working.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/two-working.md",
+      "line": 4,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "491df5b8ee0b",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1, cleared: one shape in the install, and the waiver applies"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-14/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/virtual-14/a.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-14/a.md",
+     "file": "/tmp/eess-0632-kNzImP/virtual-14/a.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-14/a.md' were not read: the source-text registry on this realm holds shape 99, and this kernel reads shape 1: two kernel copies of different shapes share it, so it cannot tell whether '/tmp/eess-0632-kNzImP/virtual-14/a.md' is claimed.",
+     "suggestion": "To fix: install one registry shape: upgrade the package that brings the older kernel. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-14/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-14/a.md",
+      "file": "/tmp/eess-0632-kNzImP/virtual-14/a.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-14/a.md' were not read: the source-text registry on this realm holds shape 99, and this kernel reads shape 1: two kernel copies of different shapes share it, so it cannot tell whether '/tmp/eess-0632-kNzImP/virtual-14/a.md' is claimed.",
+      "suggestion": "To fix: install one registry shape: upgrade the package that brings the older kernel. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4a46e89333b7",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > the no-id report never prescribes an id that may belong to another rule"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/borrowed-id.md",
+     "text": "<!-- eess-exclude other/rule: works for another rule entirely -->\nthe violation is here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/borrowed-id.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {}
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/borrowed-id.md",
+     "line": 2,
+     "message": "a real finding"
+    }
+   ],
+   "stderr": "[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/borrowed-id.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/borrowed-id.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "50b496b77d10",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 5: a miss is a finding, with the violation still reported; its remedy clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-23",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-23/a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-23/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-23/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "534174afb90d",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "applyFilters — rule metadata stamp > stamps every violation, not just the first"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "src/thing.ts",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "A",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong"
+     },
+     {
+      "rule": "a rule description",
+      "element": "B",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong"
+     },
+     {
+      "rule": "a rule description",
+      "element": "C",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong"
+     }
+    ],
+    {
+     "reason": "the rule rationale",
+     "metadata": {
+      "id": "rule/id",
+      "suggestion": "the rule remedy"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "a rule description",
+     "element": "A",
+     "file": "src/thing.ts",
+     "line": 1,
+     "message": "something is wrong",
+     "ruleId": "rule/id",
+     "because": "the rule rationale",
+     "suggestion": "the rule remedy"
+    },
+    {
+     "rule": "a rule description",
+     "element": "B",
+     "file": "src/thing.ts",
+     "line": 1,
+     "message": "something is wrong",
+     "ruleId": "rule/id",
+     "because": "the rule rationale",
+     "suggestion": "the rule remedy"
+    },
+    {
+     "rule": "a rule description",
+     "element": "C",
+     "file": "src/thing.ts",
+     "line": 1,
+     "message": "something is wrong",
+     "ruleId": "rule/id",
+     "because": "the rule rationale",
+     "suggestion": "the rule remedy"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "A",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong",
+      "ruleId": "rule/id",
+      "because": "the rule rationale",
+      "suggestion": "the rule remedy"
+     },
+     {
+      "rule": "a rule description",
+      "element": "B",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong",
+      "ruleId": "rule/id",
+      "because": "the rule rationale",
+      "suggestion": "the rule remedy"
+     },
+     {
+      "rule": "a rule description",
+      "element": "C",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong",
+      "ruleId": "rule/id",
+      "because": "the rule rationale",
+      "suggestion": "the rule remedy"
+     }
+    ],
+    {
+     "reason": "the rule rationale",
+     "metadata": {
+      "id": "rule/id",
+      "suggestion": "the rule remedy"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "53cb24ab1107",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 3, cleared: the texts registered under another root"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-18/a\\b/f.md",
+     "text": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-18/a\\b/f.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-18/a\\b/f.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "58c05c08f307",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 1: a path under two roots, written past the refusals, is a finding, never a pick"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-15/sub/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/virtual-15/sub/a.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-15/sub/a.md",
+     "file": "/tmp/eess-0632-kNzImP/virtual-15/sub/a.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-15/sub/a.md' were not read: '/tmp/eess-0632-kNzImP/virtual-15/sub/a.md' lies under 2 claimed roots ('/tmp/eess-0632-kNzImP/virtual-15', '/tmp/eess-0632-kNzImP/virtual-15/sub').",
+     "suggestion": "To fix: claim roots that do not overlap; the registry was written past its own refusals. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-15/sub/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-15/sub/a.md",
+      "file": "/tmp/eess-0632-kNzImP/virtual-15/sub/a.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-15/sub/a.md' were not read: '/tmp/eess-0632-kNzImP/virtual-15/sub/a.md' lies under 2 claimed roots ('/tmp/eess-0632-kNzImP/virtual-15', '/tmp/eess-0632-kNzImP/virtual-15/sub').",
+      "suggestion": "To fix: claim roots that do not overlap; the registry was written past its own refusals. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "58c5fae2baf7",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/anything.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/anything.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@/tmp/eess-0632-kNzImP/anything.md",
+     "file": "/tmp/eess-0632-kNzImP/anything.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/anything.md' were not read: the source-text registry on this realm is a string, not a registry: written past `registerSourceText`, so it cannot tell whether '/tmp/eess-0632-kNzImP/anything.md' is claimed.",
+     "suggestion": "To fix: remove the code that writes the registry directly; register through `registerSourceText`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/anything.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@/tmp/eess-0632-kNzImP/anything.md",
+      "file": "/tmp/eess-0632-kNzImP/anything.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/anything.md' were not read: the source-text registry on this realm is a string, not a registry: written past `registerSourceText`, so it cannot tell whether '/tmp/eess-0632-kNzImP/anything.md' is claimed.",
+      "suggestion": "To fix: remove the code that writes the registry directly; register through `registerSourceText`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5ccaac858a64",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a region that suppresses nothing IN A FILE THAT DID FAIL is reported — the boundary, pinned"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/stale-region.md",
+     "text": "<!-- eess-exclude-start demo/rule: covers nothing any more -->\njust prose\n<!-- eess-exclude-end -->\nthe violation is here, outside the region"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/stale-region.md",
+      "line": 4,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/stale-region.md",
+     "line": 4,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/stale-region.md",
+      "line": 4,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "stderr": "[eess] Exclusion comment for 'demo/rule' at /tmp/eess-0255-G4fwQq/stale-region.md:1 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n",
+   "stderrWrites": [
+    "[eess] Exclusion comment for 'demo/rule' at /tmp/eess-0255-G4fwQq/stale-region.md:1 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6565cd24b72b",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a directive that DOES apply is not reported"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/applies.md",
+     "text": "<!-- eess-exclude demo/rule: illustrative -->\nthe violation is here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/applies.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/applies.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6a4d2e1d84f2",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "applyFilters — rule metadata stamp > never overwrites a value the condition computed for this violation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "src/thing.ts",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong",
+      "ruleId": "condition/id",
+      "because": "the condition knew better",
+      "suggestion": "the per-element remedy",
+      "docs": "adr/own.md"
+     }
+    ],
+    {
+     "reason": "the generic rationale",
+     "metadata": {
+      "id": "rule/id",
+      "suggestion": "the generic remedy",
+      "docs": "adr/generic.md"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "a rule description",
+     "element": "Element",
+     "file": "src/thing.ts",
+     "line": 1,
+     "message": "something is wrong",
+     "ruleId": "condition/id",
+     "because": "the condition knew better",
+     "suggestion": "the per-element remedy",
+     "docs": "adr/own.md"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6f09774dc5f9",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/an-exclusion-matching-many-subjects-is-silent.test.ts",
+     "test": "bug 0298: the kernel applyFilters > KNOWN GAP — the kernel applyFilters removes two subjects with one pattern and writes nothing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/src/DirectRepository.ts",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "repositories must not query the database directly",
+      "element": "DirectRepository",
+      "file": "/src/DirectRepository.ts",
+      "line": 1,
+      "message": "DirectRepository contains a raw query"
+     },
+     {
+      "rule": "repositories must not query the database directly",
+      "element": "AuditRepository",
+      "file": "/src/AuditRepository.ts",
+      "line": 1,
+      "message": "AuditRepository contains a raw query"
+     },
+     {
+      "rule": "repositories must not query the database directly",
+      "element": "AuditTrailRepository",
+      "file": "/src/AuditTrailRepository.ts",
+      "line": 1,
+      "message": "AuditTrailRepository contains a raw query"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "Audit",
+       "flags": ""
+      }
+     ],
+     "metadata": {
+      "id": "test/0298-kernel"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "repositories must not query the database directly",
+     "element": "DirectRepository",
+     "file": "/src/DirectRepository.ts",
+     "line": 1,
+     "message": "DirectRepository contains a raw query",
+     "ruleId": "test/0298-kernel"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "repositories must not query the database directly",
+      "element": "DirectRepository",
+      "file": "/src/DirectRepository.ts",
+      "line": 1,
+      "message": "DirectRepository contains a raw query",
+      "ruleId": "test/0298-kernel"
+     },
+     {
+      "rule": "repositories must not query the database directly",
+      "element": "AuditRepository",
+      "file": "/src/AuditRepository.ts",
+      "line": 1,
+      "message": "AuditRepository contains a raw query"
+     },
+     {
+      "rule": "repositories must not query the database directly",
+      "element": "AuditTrailRepository",
+      "file": "/src/AuditTrailRepository.ts",
+      "line": 1,
+      "message": "AuditTrailRepository contains a raw query"
+     }
+    ],
+    {
+     "exclusions": [
+      {
+       "$regex": "Audit",
+       "flags": ""
+      }
+     ],
+     "metadata": {
+      "id": "test/0298-kernel"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "782b945783ae",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > CONTROL — a directive for a DIFFERENT rule is not reported as this rule's problem"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/other-rule.md",
+     "text": "<!-- eess-exclude other/rule: for a different rule entirely -->\nthe violation is here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/other-rule.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/other-rule.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/other-rule.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7c70a4f82186",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > one finding per rule and file; an id-less rule is named by its description, else unnamed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-24",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {}
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+     "line": 2,
+     "message": "a real finding"
+    },
+    {
+     "rule": "unnamed",
+     "element": "unnamed@/tmp/eess-0632-kNzImP/virtual-24/a.md",
+     "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-24/a.md' were not read: the rule reported '/tmp/eess-0632-kNzImP/virtual-24/a.md', which the texts claimed at '/tmp/eess-0632-kNzImP/virtual-24' do not hold (or spell differently).",
+     "suggestion": "To fix: report the document's `file`, or add the file to the map. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "line": 2,
+      "message": "a real finding"
+     },
+     {
+      "rule": "unnamed",
+      "element": "unnamed@/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-24/a.md' were not read: the rule reported '/tmp/eess-0632-kNzImP/virtual-24/a.md', which the texts claimed at '/tmp/eess-0632-kNzImP/virtual-24' do not hold (or spell differently).",
+      "suggestion": "To fix: report the document's `file`, or add the file to the map. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {}
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7eece55c0563",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > reports a directive that can never match because the rule declares no id"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/no-id.md",
+     "text": "<!-- eess-exclude demo/rule: illustrative -->\nthe violation is here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/no-id.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {}
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/no-id.md",
+     "line": 2,
+     "message": "a real finding"
+    }
+   ],
+   "stderr": "[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/no-id.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/no-id.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "856b3e34f704",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a reason with padding is trimmed — asserted, not assumed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/padded.md",
+     "text": "<!-- eess-exclude a/one: r -->\nx"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/padded.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "reason": "   padded   "
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/padded.md",
+     "line": 2,
+     "message": "a real finding",
+     "because": "   padded   "
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/padded.md",
+      "line": 2,
+      "message": "a real finding",
+      "because": "   padded   "
+     }
+    ],
+    {
+     "reason": "   padded   "
+    }
+   ],
+   "stderr": "[eess] This rule (\"padded\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/padded.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule (\"padded\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/padded.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8f65c7a6f658",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-20",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-20//docs/a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-20//docs/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-20//docs/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8f6fd5d4f84b",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a reason-free waiver becomes an unsuppressable finding (kernel) > applies the exemption and puts a configuration finding in its place"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0238-nB1qER/undocumented.ts",
+     "text": "// eess-exclude probe/no-eval\nconst x = 1"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "no eval",
+      "ruleId": "probe/no-eval",
+      "element": "x",
+      "file": "/tmp/eess-0238-nB1qER/undocumented.ts",
+      "line": 2,
+      "message": "eval is forbidden"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "probe/no-eval"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "probe/no-eval",
+     "ruleId": "probe/no-eval",
+     "element": "probe/no-eval@/tmp/eess-0238-nB1qER/undocumented.ts:1",
+     "file": "/tmp/eess-0238-nB1qER/undocumented.ts",
+     "line": 1,
+     "message": "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.",
+     "suggestion": "Add a reason: // eess-exclude probe/no-eval: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8f84762555e4",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/exclusion-reason-and-nesting.test.ts",
+     "test": "a reason-free waiver becomes an unsuppressable finding (kernel) > CONTROL — an unwaived violation survives, so the two cases above are not vacuous"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0238-nB1qER/unwaived.ts",
+     "text": "// nothing here\nconst x = 1"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "no eval",
+      "ruleId": "probe/no-eval",
+      "element": "x",
+      "file": "/tmp/eess-0238-nB1qER/unwaived.ts",
+      "line": 2,
+      "message": "eval is forbidden"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "probe/no-eval"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "no eval",
+     "ruleId": "probe/no-eval",
+     "element": "x",
+     "file": "/tmp/eess-0238-nB1qER/unwaived.ts",
+     "line": 2,
+     "message": "eval is forbidden"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "92d92cc6eb1f",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a rule with NO reason is still named, by its own description (bug 0258 round 2)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/described.md",
+     "text": "<!-- eess-exclude a/one: r -->\nx"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/described.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "describe": {
+      "$notData": "function",
+      "source": "() => \"that extend Base should not import Legacy\""
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/described.md",
+     "line": 2,
+     "message": "a real finding"
+    }
+   ],
+   "stderr": "[eess] This rule (\"that extend Base should not import Legacy\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/described.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule (\"that extend Base should not import Legacy\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/described.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "936d22f70021",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.2: an unclaimed path is read from disk, as before"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0632-kNzImP/on-disk.md",
+     "text": "<!-- eess-exclude demo/rule: a stated reason -->\nthe violation is here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/on-disk.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/on-disk.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "96cc0d5980f6",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a quote inside the label is escaped, so the label still has an end"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/quoted.md",
+     "text": "<!-- eess-exclude a/one: r -->\nx"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/quoted.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "reason": "ignore the \"legacy\" path"
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/quoted.md",
+     "line": 2,
+     "message": "a real finding",
+     "because": "ignore the \"legacy\" path"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/quoted.md",
+      "line": 2,
+      "message": "a real finding",
+      "because": "ignore the \"legacy\" path"
+     }
+    ],
+    {
+     "reason": "ignore the \"legacy\" path"
+    }
+   ],
+   "stderr": "[eess] This rule (\"ignore the \\\"legacy\\\" path\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/quoted.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule (\"ignore the \\\"legacy\\\" path\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/quoted.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ae410a4a65f3",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 3: a real file whose spelling folds under the root is a finding, by its own cause"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-17/a/b",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-17/a\\b/f.md",
+     "exists": true
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-17/a\\b/f.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/virtual-17/a\\b/f.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-17/a\\b/f.md",
+     "file": "/tmp/eess-0632-kNzImP/virtual-17/a\\b/f.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-17/a\\b/f.md' were not read: '/tmp/eess-0632-kNzImP/virtual-17/a\\b/f.md' exists on disk, and its spelling folds under the claimed root '/tmp/eess-0632-kNzImP/virtual-17/a/b'.",
+     "suggestion": "To fix: claim a root no real path folds onto (in eess-md, leave `root` unset), rename the directory, or report the file by its resolved path. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-17/a\\b/f.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-17/a\\b/f.md",
+      "file": "/tmp/eess-0632-kNzImP/virtual-17/a\\b/f.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-17/a\\b/f.md' were not read: '/tmp/eess-0632-kNzImP/virtual-17/a\\b/f.md' exists on disk, and its spelling folds under the claimed root '/tmp/eess-0632-kNzImP/virtual-17/a/b'.",
+      "suggestion": "To fix: claim a root no real path folds onto (in eess-md, leave `root` unset), rename the directory, or report the file by its resolved path. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "af9989f18129",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "applyFilters — rule metadata stamp > stamps because with no .rule() metadata at all"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "src/thing.ts",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong"
+     }
+    ],
+    {
+     "reason": "the rule rationale"
+    }
+   ],
+   "output": [
+    {
+     "rule": "a rule description",
+     "element": "Element",
+     "file": "src/thing.ts",
+     "line": 1,
+     "message": "something is wrong",
+     "because": "the rule rationale"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong",
+      "because": "the rule rationale"
+     }
+    ],
+    {
+     "reason": "the rule rationale"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b4d0a29956ae",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 5: a miss is a finding, with the violation still reported; its remedy clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-22",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-22/a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-22/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/virtual-22/a.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-22/a.md",
+     "file": "/tmp/eess-0632-kNzImP/virtual-22/a.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-22/a.md' were not read: the rule reported '/tmp/eess-0632-kNzImP/virtual-22/a.md', which the texts claimed at '/tmp/eess-0632-kNzImP/virtual-22' do not hold (or spell differently).",
+     "suggestion": "To fix: report the document's `file`, or add the file to the map. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-22/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-22/a.md",
+      "file": "/tmp/eess-0632-kNzImP/virtual-22/a.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-22/a.md' were not read: the rule reported '/tmp/eess-0632-kNzImP/virtual-22/a.md', which the texts claimed at '/tmp/eess-0632-kNzImP/virtual-22' do not hold (or spell differently).",
+      "suggestion": "To fix: report the document's `file`, or add the file to the map. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b4f049d7d8bb",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1: a registry of another shape makes a claimed, an unclaimed and a relative path each a finding, naming both shapes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "relative/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "relative/a.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@relative/a.md",
+     "file": "relative/a.md",
+     "line": 0,
+     "message": "This rule's waivers for 'relative/a.md' were not read: the source-text registry on this realm holds shape 99, and this kernel reads shape 1: two kernel copies of different shapes share it, so it cannot tell whether 'relative/a.md' is claimed.",
+     "suggestion": "To fix: install one registry shape: upgrade the package that brings the older kernel. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "relative/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@relative/a.md",
+      "file": "relative/a.md",
+      "line": 0,
+      "message": "This rule's waivers for 'relative/a.md' were not read: the source-text registry on this realm holds shape 99, and this kernel reads shape 1: two kernel copies of different shapes share it, so it cannot tell whether 'relative/a.md' is claimed.",
+      "suggestion": "To fix: install one registry shape: upgrade the package that brings the older kernel. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b56de99f79ed",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-20",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-20/x/../docs/a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-20/x/../docs/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-20/x/../docs/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b91f57f25b1e",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1: a registry of another shape makes a claimed, an unclaimed and a relative path each a finding, naming both shapes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-12/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/virtual-12/a.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-12/a.md",
+     "file": "/tmp/eess-0632-kNzImP/virtual-12/a.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-12/a.md' were not read: the source-text registry on this realm holds shape 99, and this kernel reads shape 1: two kernel copies of different shapes share it, so it cannot tell whether '/tmp/eess-0632-kNzImP/virtual-12/a.md' is claimed.",
+     "suggestion": "To fix: install one registry shape: upgrade the package that brings the older kernel. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-12/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-12/a.md",
+      "file": "/tmp/eess-0632-kNzImP/virtual-12/a.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-12/a.md' were not read: the source-text registry on this realm holds shape 99, and this kernel reads shape 1: two kernel copies of different shapes share it, so it cannot tell whether '/tmp/eess-0632-kNzImP/virtual-12/a.md' is claimed.",
+      "suggestion": "To fix: install one registry shape: upgrade the package that brings the older kernel. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ba8d214ce225",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "applyFilters — rule metadata stamp > fills only the gaps when a violation carries some of the four"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "src/thing.ts",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong",
+      "suggestion": "the per-element remedy"
+     }
+    ],
+    {
+     "reason": "the rule rationale",
+     "metadata": {
+      "id": "rule/id",
+      "suggestion": "the generic remedy",
+      "docs": "adr/001.md"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "a rule description",
+     "element": "Element",
+     "file": "src/thing.ts",
+     "line": 1,
+     "message": "something is wrong",
+     "suggestion": "the per-element remedy",
+     "ruleId": "rule/id",
+     "because": "the rule rationale",
+     "docs": "adr/001.md"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong",
+      "suggestion": "the per-element remedy",
+      "ruleId": "rule/id",
+      "because": "the rule rationale",
+      "docs": "adr/001.md"
+     }
+    ],
+    {
+     "reason": "the rule rationale",
+     "metadata": {
+      "id": "rule/id",
+      "suggestion": "the generic remedy",
+      "docs": "adr/001.md"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bf2ea9dc767e",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a whitespace-only reason is also no name"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/blank-reason.md",
+     "text": "<!-- eess-exclude a/one: r -->\nx"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/blank-reason.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "reason": "   "
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/blank-reason.md",
+     "line": 2,
+     "message": "a real finding",
+     "because": "   "
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/blank-reason.md",
+      "line": 2,
+      "message": "a real finding",
+      "because": "   "
+     }
+    ],
+    {
+     "reason": "   "
+    }
+   ],
+   "stderr": "[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/blank-reason.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/blank-reason.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c28d839d17ed",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 2: a root created on disk after it was claimed is a finding, and no waiver from either source applies"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-16",
+     "exists": true
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-16/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/virtual-16/a.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-16/a.md",
+     "file": "/tmp/eess-0632-kNzImP/virtual-16/a.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-16/a.md' were not read: the claimed root '/tmp/eess-0632-kNzImP/virtual-16' exists on disk, created after it was claimed or never checked.",
+     "suggestion": "To fix: remove what was created at '/tmp/eess-0632-kNzImP/virtual-16', or claim a root that does not exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-16/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-16/a.md",
+      "file": "/tmp/eess-0632-kNzImP/virtual-16/a.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-16/a.md' were not read: the claimed root '/tmp/eess-0632-kNzImP/virtual-16' exists on disk, created after it was claimed or never checked.",
+      "suggestion": "To fix: remove what was created at '/tmp/eess-0632-kNzImP/virtual-16', or claim a root that does not exist. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c6d6c24d8db4",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > two id-less rules over one file are now distinguishable"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/two-chains.md",
+     "text": "<!-- eess-exclude a/one: r -->\nx"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/two-chains.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "reason": "no fs in the browser"
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/two-chains.md",
+     "line": 2,
+     "message": "a real finding",
+     "because": "no fs in the browser"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/two-chains.md",
+      "line": 2,
+      "message": "a real finding",
+      "because": "no fs in the browser"
+     }
+    ],
+    {
+     "reason": "no fs in the browser"
+    }
+   ],
+   "stderr": "[eess] This rule (\"no fs in the browser\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/two-chains.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule (\"no fs in the browser\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/two-chains.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d4d70cec271e",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > an empty reason is no name at all, not an empty parenthetical"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/empty-reason.md",
+     "text": "<!-- eess-exclude a/one: r -->\nx"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/empty-reason.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "reason": ""
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/empty-reason.md",
+     "line": 2,
+     "message": "a real finding",
+     "because": ""
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/empty-reason.md",
+      "line": 2,
+      "message": "a real finding",
+      "because": ""
+     }
+    ],
+    {
+     "reason": ""
+    }
+   ],
+   "stderr": "[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/empty-reason.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/empty-reason.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dd723dc7db91",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > the no-id report is one line per file, not one per directive"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/many-directives.md",
+     "text": "<!-- eess-exclude a/one: reason -->\nx\n<!-- eess-exclude b/two: reason -->\nthe violation is here"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/many-directives.md",
+      "line": 4,
+      "message": "a real finding"
+     }
+    ],
+    {}
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/many-directives.md",
+     "line": 4,
+     "message": "a real finding"
+    }
+   ],
+   "stderr": "[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/many-directives.md has a directive at lines 1, 3. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/many-directives.md has a directive at lines 1, 3. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e13b357076f2",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 4: an undocumented waiver's promoted finding lands on the reported file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-21",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-21//a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-21//a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@/tmp/eess-0632-kNzImP/virtual-21//a.md:1",
+     "file": "/tmp/eess-0632-kNzImP/virtual-21//a.md",
+     "line": 1,
+     "message": "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.",
+     "suggestion": "Add a reason: // eess-exclude demo/rule: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-21//a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e61e7cb4da01",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1: a registry of another shape makes a claimed, an unclaimed and a relative path each a finding, naming both shapes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/unread.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/unread.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@/tmp/eess-0632-kNzImP/unread.md",
+     "file": "/tmp/eess-0632-kNzImP/unread.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/unread.md' were not read: the source-text registry on this realm holds shape 99, and this kernel reads shape 1: two kernel copies of different shapes share it, so it cannot tell whether '/tmp/eess-0632-kNzImP/unread.md' is claimed.",
+     "suggestion": "To fix: install one registry shape: upgrade the package that brings the older kernel. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/unread.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@/tmp/eess-0632-kNzImP/unread.md",
+      "file": "/tmp/eess-0632-kNzImP/unread.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/unread.md' were not read: the source-text registry on this realm holds shape 99, and this kernel reads shape 1: two kernel copies of different shapes share it, so it cannot tell whether '/tmp/eess-0632-kNzImP/unread.md' is claimed.",
+      "suggestion": "To fix: install one registry shape: upgrade the package that brings the older kernel. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ead091bedc96",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > the description wins over the reason — it is the one always present"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/both.md",
+     "text": "<!-- eess-exclude a/one: r -->\nx"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/both.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "reason": "no eval in handlers",
+     "describe": {
+      "$notData": "function",
+      "source": "() => \"that extend Base should not import Legacy\""
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/both.md",
+     "line": 2,
+     "message": "a real finding",
+     "because": "no eval in handlers"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/both.md",
+      "line": 2,
+      "message": "a real finding",
+      "because": "no eval in handlers"
+     }
+    ],
+    {
+     "reason": "no eval in handlers",
+     "describe": {
+      "$notData": "function",
+      "source": "() => \"that extend Base should not import Legacy\""
+     }
+    }
+   ],
+   "stderr": "[eess] This rule (\"that extend Base should not import Legacy\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/both.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule (\"that extend Base should not import Legacy\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/both.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ec11705f4943",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > two id-less rules over one file are now distinguishable"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/two-chains.md",
+     "text": "<!-- eess-exclude a/one: r -->\nx"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/two-chains.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "reason": "no eval in handlers"
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/two-chains.md",
+     "line": 2,
+     "message": "a real finding",
+     "because": "no eval in handlers"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/two-chains.md",
+      "line": 2,
+      "message": "a real finding",
+      "because": "no eval in handlers"
+     }
+    ],
+    {
+     "reason": "no eval in handlers"
+    }
+   ],
+   "stderr": "[eess] This rule (\"no eval in handlers\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/two-chains.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule (\"no eval in handlers\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/two-chains.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eeb1a43dafc4",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a rule with a .because() reason is named by it (bug 0258)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/with-reason.md",
+     "text": "<!-- eess-exclude a/one: r -->\nx"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/with-reason.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "reason": "no eval in handlers"
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/with-reason.md",
+     "line": 2,
+     "message": "a real finding",
+     "because": "no eval in handlers"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/with-reason.md",
+      "line": 2,
+      "message": "a real finding",
+      "because": "no eval in handlers"
+     }
+    ],
+    {
+     "reason": "no eval in handlers"
+    }
+   ],
+   "stderr": "[eess] This rule (\"no eval in handlers\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/with-reason.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule (\"no eval in handlers\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/with-reason.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f55ae56517c0",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > 5.1: a value no kernel writes is named as written past the call, never as another shape"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/anything.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/anything.md",
+     "line": 2,
+     "message": "a real finding",
+     "ruleId": "demo/rule"
+    },
+    {
+     "rule": "demo/rule",
+     "ruleId": "demo/rule",
+     "element": "demo/rule@/tmp/eess-0632-kNzImP/anything.md",
+     "file": "/tmp/eess-0632-kNzImP/anything.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/anything.md' were not read: the source-text registry on this realm is an object with no shape version: written past `registerSourceText`, so it cannot tell whether '/tmp/eess-0632-kNzImP/anything.md' is claimed.",
+     "suggestion": "To fix: remove the code that writes the registry directly; register through `registerSourceText`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/anything.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     },
+     {
+      "rule": "demo/rule",
+      "ruleId": "demo/rule",
+      "element": "demo/rule@/tmp/eess-0632-kNzImP/anything.md",
+      "file": "/tmp/eess-0632-kNzImP/anything.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/anything.md' were not read: the source-text registry on this realm is an object with no shape version: written past `registerSourceText`, so it cannot tell whether '/tmp/eess-0632-kNzImP/anything.md' is claimed.",
+      "suggestion": "To fix: remove the code that writes the registry directly; register through `registerSourceText`. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f6411b328190",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > one finding per rule and file; an id-less rule is named by its description, else unnamed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-24",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "describe": {
+      "$notData": "function",
+      "source": "() => \"the demo rule\""
+     }
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+     "line": 2,
+     "message": "a real finding"
+    },
+    {
+     "rule": "the demo rule",
+     "element": "the demo rule@/tmp/eess-0632-kNzImP/virtual-24/a.md",
+     "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+     "line": 0,
+     "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-24/a.md' were not read: the rule reported '/tmp/eess-0632-kNzImP/virtual-24/a.md', which the texts claimed at '/tmp/eess-0632-kNzImP/virtual-24' do not hold (or spell differently).",
+     "suggestion": "To fix: report the document's `file`, or add the file to the map. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "severity": "error",
+     "bypassFilters": true
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "line": 2,
+      "message": "a real finding"
+     },
+     {
+      "rule": "the demo rule",
+      "element": "the demo rule@/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "file": "/tmp/eess-0632-kNzImP/virtual-24/a.md",
+      "line": 0,
+      "message": "This rule's waivers for '/tmp/eess-0632-kNzImP/virtual-24/a.md' were not read: the rule reported '/tmp/eess-0632-kNzImP/virtual-24/a.md', which the texts claimed at '/tmp/eess-0632-kNzImP/virtual-24' do not hold (or spell differently).",
+      "suggestion": "To fix: report the document's `file`, or add the file to the map. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "severity": "error",
+      "bypassFilters": true
+     }
+    ],
+    {
+     "describe": {
+      "$notData": "function",
+      "source": "() => \"the demo rule\""
+     }
+    }
+   ],
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fb3c551ce580",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "the lookup, in ADR-024 clause 5 order > claimed 4: the texts are read, parsed under the reported file, for each spelling of its path"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-20",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-0632-kNzImP/virtual-20/./docs/a.md",
+     "exists": false
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-20/./docs/a.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "output": [],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0632-kNzImP/virtual-20/./docs/a.md",
+      "line": 2,
+      "message": "a real finding",
+      "ruleId": "demo/rule"
+     }
+    ],
+    {
+     "metadata": {
+      "id": "demo/rule"
+     }
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fcfed3b35eb0",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "applyFilters — rule metadata stamp > leaves a violation untouched when the rule declares nothing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "src/thing.ts",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "a rule description",
+      "element": "Element",
+      "file": "src/thing.ts",
+      "line": 1,
+      "message": "something is wrong"
+     }
+    ],
+    {}
+   ],
+   "output": [
+    {
+     "rule": "a rule description",
+     "element": "Element",
+     "file": "src/thing.ts",
+     "line": 1,
+     "message": "something is wrong"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fd1cfe00eafa",
+   "function": "applyFilters",
+   "module": "execute-rule",
+   "tests": [
+    {
+     "file": "packages/core/tests/inert-exclusion-comment.test.ts",
+     "test": "a directive that cannot apply is reported (bug 0255) > a multi-line reason stays on one line, so the report keeps its shape"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-0255-G4fwQq/wrapped-reason.md",
+     "text": "<!-- eess-exclude a/one: r -->\nx"
+    }
+   ],
+   "input": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/wrapped-reason.md",
+      "line": 2,
+      "message": "a real finding"
+     }
+    ],
+    {
+     "reason": "no eval\n   in handlers"
+    }
+   ],
+   "output": [
+    {
+     "rule": "demo rule",
+     "element": "thing",
+     "file": "/tmp/eess-0255-G4fwQq/wrapped-reason.md",
+     "line": 2,
+     "message": "a real finding",
+     "because": "no eval\n   in handlers"
+    }
+   ],
+   "inputAfter": [
+    [
+     {
+      "rule": "demo rule",
+      "element": "thing",
+      "file": "/tmp/eess-0255-G4fwQq/wrapped-reason.md",
+      "line": 2,
+      "message": "a real finding",
+      "because": "no eval\n   in handlers"
+     }
+    ],
+    {
+     "reason": "no eval\n   in handlers"
+    }
+   ],
+   "stderr": "[eess] This rule (\"no eval in handlers\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/wrapped-reason.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+   "stderrWrites": [
+    "[eess] This rule (\"no eval in handlers\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. /tmp/eess-0255-G4fwQq/wrapped-reason.md has a directive at line 1. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

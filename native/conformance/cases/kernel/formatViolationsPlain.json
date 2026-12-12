@@ -1,0 +1,421 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "formatViolationsPlain",
+ "module": "format",
+ "cases": [
+  {
+   "key": "13c65d9b40e5",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/core/tests/format-rule-id.test.ts",
+     "test": "the text formats print the rule id (bug 0606) > a violation without an id reads as before"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "records sit in the folder their state names",
+      "element": "e",
+      "file": "/repo/a.md",
+      "line": 3,
+      "message": "m"
+     }
+    ]
+   ],
+   "output": "Architecture violation (1 found)\n\n  [1/1] e: m (/repo/a.md:3)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "16cb2f21fbb8",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format.test.ts",
+     "test": "formatViolationsPlain > includes code frame when present"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal",
+      "codeFrame": "  > 42 | const x = parseInt(y)"
+     }
+    ]
+   ],
+   "output": "Architecture violation (1 found)\n\n  [1/1] MyService.getTotal: bad call to parseInt (/project/src/service.ts:42)\n  > 42 | const x = parseInt(y)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1fe7f364046d",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/core/tests/violation.test.ts",
+     "test": "renderers suppress a Fix: line that repeats the message > formatViolationsPlain: still shows Fix: when the remedy is distinct"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "ServiceA does not extend BaseRepository",
+      "suggestion": "extend BaseRepository"
+     }
+    ]
+   ],
+   "output": "Architecture violation (1 found)\n\n  [1/1] e: ServiceA does not extend BaseRepository (f.ts:1)\n  Fix: extend BaseRepository",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3c51bb1f05d2",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format.test.ts",
+     "test": "formatViolationsPlain > includes suggestion when present"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal",
+      "suggestion": "Replace parseInt() with extractCount()"
+     }
+    ]
+   ],
+   "output": "Architecture violation (1 found)\n\n  [1/1] MyService.getTotal: bad call to parseInt (/project/src/service.ts:42)\n  Fix: Replace parseInt() with extractCount()",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "531defb3013d",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-fileless-finding-has-no-location.test.ts",
+     "test": "a fileless finding renders no location (bug 0047) > plain CONTROL: a real violation still shows file:line"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "arch/example",
+      "ruleId": "arch/example",
+      "element": "UserService.getTotal",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call"
+     }
+    ]
+   ],
+   "output": "Architecture violation (1 found)\n\n  [1/1] [arch/example] UserService.getTotal: bad call (/project/src/service.ts:42)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "732cbe92fa96",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format.test.ts",
+     "test": "formatViolationsPlain > includes counter per violation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "a.ts",
+      "line": 1,
+      "message": "v1",
+      "element": "A"
+     },
+     {
+      "rule": "test rule",
+      "file": "b.ts",
+      "line": 2,
+      "message": "v2",
+      "element": "B"
+     },
+     {
+      "rule": "test rule",
+      "file": "c.ts",
+      "line": 3,
+      "message": "v3",
+      "element": "C"
+     }
+    ]
+   ],
+   "output": "Architecture violations (3 found)\n\n  [1/3] A: v1 (a.ts:1)\n\n  [2/3] B: v2 (b.ts:2)\n\n  [3/3] C: v3 (c.ts:3)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7a64178d2d89",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/core/tests/format-rule-id.test.ts",
+     "test": "the text formats print the rule id (bug 0606) > a finding whose description is its id prints it once"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "x/y",
+      "element": "e",
+      "file": "/repo/a.md",
+      "line": 3,
+      "message": "m",
+      "ruleId": "x/y"
+     }
+    ]
+   ],
+   "output": "Architecture violation (1 found)\n\n  [1/1] [x/y] e: m (/repo/a.md:3)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "84a9006154e3",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format.test.ts",
+     "test": "formatViolationsPlain > returns empty string for no violations"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    []
+   ],
+   "output": "",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9b047a135037",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format.test.ts",
+     "test": "formatViolationsPlain > omits code frame when absent"
+    },
+    {
+     "file": "packages/ts/tests/core/format.test.ts",
+     "test": "formatViolationsPlain > includes element and message in output"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal"
+     }
+    ]
+   ],
+   "output": "Architecture violation (1 found)\n\n  [1/1] MyService.getTotal: bad call to parseInt (/project/src/service.ts:42)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b7ca0c13191a",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format.test.ts",
+     "test": "formatViolationsPlain > includes reason when provided"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "bad call to parseInt",
+      "element": "MyService.getTotal"
+     }
+    ],
+    "use shared helper instead"
+   ],
+   "output": "Architecture violation (1 found)\nReason: use shared helper instead\n\n  [1/1] MyService.getTotal: bad call to parseInt (/project/src/service.ts:42)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b8de6947fcdb",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/format.test.ts",
+     "test": "formatViolations > prints the message for a LOCATED violation, not only the location"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/service.ts",
+      "line": 42,
+      "message": "contains call to parseInt",
+      "element": "MyService.getTotal"
+     }
+    ]
+   ],
+   "output": "Architecture violation (1 found)\n\n  [1/1] MyService.getTotal: contains call to parseInt (/project/src/service.ts:42)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ce9bb5476667",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-fileless-finding-has-no-location.test.ts",
+     "test": "a fileless finding renders no location (bug 0047) > plain: no bare \"(:1)\""
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "arch/example",
+      "ruleId": "arch/example",
+      "element": "arch/example",
+      "file": "",
+      "line": 1,
+      "message": "this rule enforces nothing",
+      "suggestion": "widen the selector",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": "Architecture violation (1 found)\n\n  [1/1] [arch/example] arch/example: this rule enforces nothing\n  Fix: widen the selector",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d85d4aa50c5b",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/core/tests/format-rule-id.test.ts",
+     "test": "the text formats print the rule id (bug 0606) > the plain format prints the id"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "records sit in the folder their state names",
+      "element": "e",
+      "file": "/repo/a.md",
+      "line": 3,
+      "message": "m",
+      "ruleId": "records/placement"
+     }
+    ]
+   ],
+   "output": "Architecture violation (1 found)\n\n  [1/1] [records/placement] e: m (/repo/a.md:3)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f45f9e2f1d88",
+   "function": "formatViolationsPlain",
+   "module": "format",
+   "tests": [
+    {
+     "file": "packages/core/tests/violation.test.ts",
+     "test": "renderers suppress a Fix: line that repeats the message > formatViolationsPlain: suppresses Fix: when it repeats the message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "e",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units.",
+      "suggestion": "this rule examined zero units.",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": "Architecture violation (1 found)\n\n  [1/1] e: this rule examined zero units.",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

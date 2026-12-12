@@ -1,0 +1,186 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "generateCodeFrame",
+ "module": "code-frame",
+ "cases": [
+  {
+   "key": "077caf69ea06",
+   "function": "generateCodeFrame",
+   "module": "code-frame",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/code-frame.test.ts",
+     "test": "generateCodeFrame > generates a code frame with default 3-line context"
+    },
+    {
+     "file": "packages/ts/tests/core/code-frame.test.ts",
+     "test": "generateCodeFrame > marks the target line with >"
+    },
+    {
+     "file": "packages/ts/tests/core/code-frame.test.ts",
+     "test": "generateCodeFrame > right-aligns line numbers in the gutter"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "import { foo } from \"bar\"\n\nexport class MyService {\n  private count = 0\n\n  getTotal(): number {\n    const raw = this.fetchRaw()\n    return parseInt(raw, 10)\n  }\n\n  fetchRaw(): string {\n    return \"42\"\n  }\n}",
+    8
+   ],
+   "output": "     5 | \n     6 |   getTotal(): number {\n     7 |     const raw = this.fetchRaw()\n  >  8 |     return parseInt(raw, 10)\n     9 |   }\n    10 | \n    11 |   fetchRaw(): string {",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1cadac2dfa7b",
+   "function": "generateCodeFrame",
+   "module": "code-frame",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/code-frame.test.ts",
+     "test": "generateCodeFrame > handles single-line file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "const x = 1",
+    1
+   ],
+   "output": "  > 1 | const x = 1",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "957eef6651f8",
+   "function": "generateCodeFrame",
+   "module": "code-frame",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/code-frame.test.ts",
+     "test": "generateCodeFrame > clamps context at file start (target near line 1)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "import { foo } from \"bar\"\n\nexport class MyService {\n  private count = 0\n\n  getTotal(): number {\n    const raw = this.fetchRaw()\n    return parseInt(raw, 10)\n  }\n\n  fetchRaw(): string {\n    return \"42\"\n  }\n}",
+    1
+   ],
+   "output": "  > 1 | import { foo } from \"bar\"\n    2 | \n    3 | export class MyService {\n    4 |   private count = 0",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ad6c66387a7e",
+   "function": "generateCodeFrame",
+   "module": "code-frame",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/code-frame.test.ts",
+     "test": "generateCodeFrame > clamps context at file end (target near last line)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "import { foo } from \"bar\"\n\nexport class MyService {\n  private count = 0\n\n  getTotal(): number {\n    const raw = this.fetchRaw()\n    return parseInt(raw, 10)\n  }\n\n  fetchRaw(): string {\n    return \"42\"\n  }\n}",
+    14
+   ],
+   "output": "    11 |   fetchRaw(): string {\n    12 |     return \"42\"\n    13 |   }\n  > 14 | }",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b44606dbc192",
+   "function": "generateCodeFrame",
+   "module": "code-frame",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/code-frame.test.ts",
+     "test": "generateCodeFrame > handles empty source text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "",
+    1
+   ],
+   "output": "",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c9a66cd2309f",
+   "function": "generateCodeFrame",
+   "module": "code-frame",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/code-frame.test.ts",
+     "test": "generateCodeFrame > returns empty string for out-of-range line (0)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "import { foo } from \"bar\"\n\nexport class MyService {\n  private count = 0\n\n  getTotal(): number {\n    const raw = this.fetchRaw()\n    return parseInt(raw, 10)\n  }\n\n  fetchRaw(): string {\n    return \"42\"\n  }\n}",
+    0
+   ],
+   "output": "",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e7143d42c42c",
+   "function": "generateCodeFrame",
+   "module": "code-frame",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/code-frame.test.ts",
+     "test": "generateCodeFrame > returns empty string for out-of-range line (beyond length)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "import { foo } from \"bar\"\n\nexport class MyService {\n  private count = 0\n\n  getTotal(): number {\n    const raw = this.fetchRaw()\n    return parseInt(raw, 10)\n  }\n\n  fetchRaw(): string {\n    return \"42\"\n  }\n}",
+    15
+   ],
+   "output": "",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eb5a58fd5c02",
+   "function": "generateCodeFrame",
+   "module": "code-frame",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/code-frame.test.ts",
+     "test": "generateCodeFrame > respects custom contextLines option"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "import { foo } from \"bar\"\n\nexport class MyService {\n  private count = 0\n\n  getTotal(): number {\n    const raw = this.fetchRaw()\n    return parseInt(raw, 10)\n  }\n\n  fetchRaw(): string {\n    return \"42\"\n  }\n}",
+    8,
+    {
+     "contextLines": 1
+    }
+   ],
+   "output": "    7 |     const raw = this.fetchRaw()\n  > 8 |     return parseInt(raw, 10)\n    9 |   }",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,600 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/architecture-rules.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "97dbad0c5b4b",
+   "tests": [
+    "architecture rules (integration) > mustCall() > passes when function calls matching pattern"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/good-service.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^getUser$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "mustCall",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "findById",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "architecture rules (integration) > mustCall() > passes when function calls matching pattern"
+     ],
+     "executions": 1,
+     "byTest": {
+      "architecture rules (integration) > mustCall() > passes when function calls matching pattern": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a67dc1b1b263",
+   "tests": [
+    "architecture rules (integration) > mustCall() > violation when function does not call matching pattern"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^getUser$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "mustCall",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "Repository",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/bad-service.ts\" and have name matching /^getUser$/ should contain call matching /Repository/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "getUser",
+     "file": "<EESS>/packages/ts/tests/fixtures/architecture/src/bad-service.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "getUser does not contain call matching /Repository/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/bad-service.ts\" and have name matching /^getUser$/ should contain call matching /Repository/\n\n  getUser does not contain call matching /Repository/\n  tests/fixtures/architecture/src/bad-service.ts:4 — getUser\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/bad-service.ts\" and have name matching /^getUser$/ should contain call matching /Repository/\n\n  getUser does not contain call matching /Repository/\n  tests/fixtures/architecture/src/bad-service.ts:4 — getUser\n"
+     ],
+     "tests": [
+      "architecture rules (integration) > mustCall() > violation when function does not call matching pattern"
+     ],
+     "executions": 1,
+     "byTest": {
+      "architecture rules (integration) > mustCall() > violation when function does not call matching pattern": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7da6934a3561",
+   "tests": [
+    "architecture rules (integration) > mustCall() > pattern is user-provided regex"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/good-service.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^getUser$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "mustCall",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "find",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "architecture rules (integration) > mustCall() > pattern is user-provided regex"
+     ],
+     "executions": 1,
+     "byTest": {
+      "architecture rules (integration) > mustCall() > pattern is user-provided regex": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3c81e5686a83",
+   "tests": [
+    "architecture rules (integration) > classMustCall() > passes when class contains matching call"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/good-class-service.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "classMustCall",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "findById",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "architecture rules (integration) > classMustCall() > passes when class contains matching call"
+     ],
+     "executions": 1,
+     "byTest": {
+      "architecture rules (integration) > classMustCall() > passes when class contains matching call": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9952463a75ef",
+   "tests": [
+    "architecture rules (integration) > classMustCall() > violation when class does not contain matching call"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/bad-class-service.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "classMustCall",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "Repository",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/architecture/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/bad-class-service.ts\" should contain call matching /Repository/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "<EESS>/packages/ts/tests/fixtures/architecture/src/bad-class-service.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "UserService does not contain call matching /Repository/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | /**\n    2 |  * Fixture: class service that does NOT call a repository — fails classMustCall.\n    3 |  */\n  > 4 | export class UserService {\n    5 |   getUser(id: number): { id: number; name: string } {\n    6 |     return { id, name: 'Hardcoded' }\n    7 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/bad-class-service.ts\" should contain call matching /Repository/\n\n  UserService does not contain call matching /Repository/\n  tests/fixtures/architecture/src/bad-class-service.ts:4 — UserService\n\n    1 | /**\n    2 |  * Fixture: class service that does NOT call a repository — fails classMustCall.\n    3 |  */\n  > 4 | export class UserService {\n    5 |   getUser(id: number): { id: number; name: string } {\n    6 |     return { id, name: 'Hardcoded' }\n    7 |   }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/bad-class-service.ts\" should contain call matching /Repository/\n\n  UserService does not contain call matching /Repository/\n  tests/fixtures/architecture/src/bad-class-service.ts:4 — UserService\n\n    1 | /**\n    2 |  * Fixture: class service that does NOT call a repository — fails classMustCall.\n    3 |  */\n  > 4 | export class UserService {\n    5 |   getUser(id: number): { id: number; name: string } {\n    6 |     return { id, name: 'Hardcoded' }\n    7 |   }\n"
+     ],
+     "tests": [
+      "architecture rules (integration) > classMustCall() > violation when class does not contain matching call"
+     ],
+     "executions": 1,
+     "byTest": {
+      "architecture rules (integration) > classMustCall() > violation when class does not contain matching call": 1
+     }
+    }
+   ]
+  }
+ ]
+}

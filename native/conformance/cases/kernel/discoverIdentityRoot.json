@@ -1,0 +1,3191 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "discoverIdentityRoot",
+ "module": "identity-root",
+ "cases": [
+  {
+   "key": "0bc861bbe665",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "discoverIdentityRoot > does NOT treat turbo.json as a root marker"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/api/package.json",
+     "text": "{\"name\":\"api\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-luga3P/mono/pnpm-workspace.yaml",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/eess-root-luga3P/mono/packages/api/src"
+   ],
+   "output": "/tmp/eess-root-luga3P/mono",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2049d1dd44ad",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "discoverIdentityRoot > recognises monorepo roots that do not use the package.json workspaces key"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/package.json",
+     "text": "{\"name\":\"api\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-8DbPUV/mono/nx.json",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/ts-archunit-root-8DbPUV/mono/packages/api/src"
+   ],
+   "output": "/tmp/ts-archunit-root-8DbPUV/mono",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2e2aa6f89c45",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "discoverIdentityRoot > recognises monorepo roots that do not use the package.json workspaces key"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/api/package.json",
+     "text": "{\"name\":\"api\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-VHNme8/mono/rush.json",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/eess-root-VHNme8/mono/packages/api/src"
+   ],
+   "output": "/tmp/eess-root-VHNme8/mono",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3284e1a3414e",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "discoverIdentityRoot > finds the repository root from a nested start directory"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/tests/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/tests/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/tests/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/tests/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/tests/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/tests/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/tests/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/api/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/apps/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-bcZqrq/repo/.git",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/eess-root-bcZqrq/repo/apps/api/tests"
+   ],
+   "output": "/tmp/eess-root-bcZqrq/repo",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3516f22095d8",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "discoverIdentityRoot > prefers a workspace package.json over a nested package"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/tests/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/tests/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/tests/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/tests/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/tests/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/tests/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/tests/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/api/package.json",
+     "text": "{\"name\":\"api\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/apps/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-root-rNHrkW/mono/package.json",
+     "text": "{\"name\":\"mono\",\"workspaces\":[\"apps/*\"]}"
+    }
+   ],
+   "input": [
+    "/tmp/eess-root-rNHrkW/mono/apps/api/tests"
+   ],
+   "output": "/tmp/eess-root-rNHrkW/mono",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3861ea4dc8a0",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "discoverIdentityRoot > survives a malformed package.json rather than throwing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/broken/package.json",
+     "text": "{ not json"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-JHVpur/repo/.git",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/ts-archunit-root-JHVpur/repo/broken/src"
+   ],
+   "output": "/tmp/ts-archunit-root-JHVpur/repo",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "41f608963047",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "discoverIdentityRoot > stops at the NEAREST repo when an ancestor is also a repo"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/services/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/services/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/services/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/services/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/services/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/services/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/services/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-79NTey/home/projects/app/.git",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/ts-archunit-root-79NTey/home/projects/app/src/services"
+   ],
+   "output": "/tmp/ts-archunit-root-79NTey/home/projects/app",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "475590cbd402",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "discoverIdentityRoot > recognises monorepo roots that do not use the package.json workspaces key"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/api/package.json",
+     "text": "{\"name\":\"api\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-X7cBWX/mono/lerna.json",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/eess-root-X7cBWX/mono/packages/api/src"
+   ],
+   "output": "/tmp/eess-root-X7cBWX/mono",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4a823cca69a5",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "discoverIdentityRoot > recognises monorepo roots that do not use the package.json workspaces key"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/api/package.json",
+     "text": "{\"name\":\"api\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IluV31/mono/pnpm-workspace.yaml",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/eess-root-IluV31/mono/packages/api/src"
+   ],
+   "output": "/tmp/eess-root-IluV31/mono",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4df19ee2c1dd",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "discoverIdentityRoot > treats a worktree/submodule .git FILE as a root, not just a directory"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/core/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/core/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/core/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/core/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/core/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/core/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/core/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-hzop2d/checkout/.git",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/eess-root-hzop2d/checkout/packages/core"
+   ],
+   "output": "/tmp/eess-root-hzop2d/checkout",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "68e104d69d3e",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "discoverIdentityRoot > finds the repository root from a nested start directory"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/tests/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/tests/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/tests/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/tests/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/tests/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/tests/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/tests/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/apps/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-cqn6Zk/repo/.git",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/ts-archunit-root-cqn6Zk/repo/apps/api/tests"
+   ],
+   "output": "/tmp/ts-archunit-root-cqn6Zk/repo",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6abec084e27f",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "discoverIdentityRoot > stops at the NEAREST repo when an ancestor is also a repo"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/services/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/services/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/services/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/services/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/services/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/services/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/services/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-Lel5ZZ/home/projects/app/.git",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/eess-root-Lel5ZZ/home/projects/app/src/services"
+   ],
+   "output": "/tmp/eess-root-Lel5ZZ/home/projects/app",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7a3fc0dc24ca",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "discoverIdentityRoot > treats a worktree/submodule .git FILE as a root, not just a directory"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/core/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/core/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/core/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/core/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/core/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/core/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/core/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-Rz9FW2/checkout/.git",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/ts-archunit-root-Rz9FW2/checkout/packages/core"
+   ],
+   "output": "/tmp/ts-archunit-root-Rz9FW2/checkout",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a16427243f55",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "discoverIdentityRoot > prefers a workspace package.json over a nested package"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/tests/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/tests/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/tests/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/tests/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/tests/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/tests/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/tests/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/package.json",
+     "text": "{\"name\":\"api\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/apps/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/ts-archunit-root-VXwUrk/mono/package.json",
+     "text": "{\"name\":\"mono\",\"workspaces\":[\"apps/*\"]}"
+    }
+   ],
+   "input": [
+    "/tmp/ts-archunit-root-VXwUrk/mono/apps/api/tests"
+   ],
+   "output": "/tmp/ts-archunit-root-VXwUrk/mono",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ab83ec28ae38",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "discoverIdentityRoot > recognises monorepo roots that do not use the package.json workspaces key"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/package.json",
+     "text": "{\"name\":\"api\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-ywpWZz/mono/lerna.json",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/ts-archunit-root-ywpWZz/mono/packages/api/src"
+   ],
+   "output": "/tmp/ts-archunit-root-ywpWZz/mono",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "adfad5fe1f00",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "discoverIdentityRoot > survives a malformed package.json rather than throwing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/broken/package.json",
+     "text": "{ not json"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-IsaDW8/repo/.git",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/eess-root-IsaDW8/repo/broken/src"
+   ],
+   "output": "/tmp/eess-root-IsaDW8/repo",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c0e7d05e0bf4",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "discoverIdentityRoot > recognises monorepo roots that do not use the package.json workspaces key"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/api/package.json",
+     "text": "{\"name\":\"api\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-F5prDb/mono/rush.json",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/ts-archunit-root-F5prDb/mono/packages/api/src"
+   ],
+   "output": "/tmp/ts-archunit-root-F5prDb/mono",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c3bdaee9e19e",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "discoverIdentityRoot > does NOT treat turbo.json as a root marker"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/package.json",
+     "text": "{\"name\":\"api\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-0x6BT7/mono/pnpm-workspace.yaml",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/ts-archunit-root-0x6BT7/mono/packages/api/src"
+   ],
+   "output": "/tmp/ts-archunit-root-0x6BT7/mono",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d9609cc096f2",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "discoverIdentityRoot > recognises monorepo roots that do not use the package.json workspaces key"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/package.json",
+     "text": "{\"name\":\"api\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-sqQ3zU/mono/pnpm-workspace.yaml",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/ts-archunit-root-sqQ3zU/mono/packages/api/src"
+   ],
+   "output": "/tmp/ts-archunit-root-sqQ3zU/mono",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "da5512292790",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "discoverIdentityRoot > falls back to the nearest package.json when there is no repo or workspace"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/project/package.json",
+     "text": "{\"name\":\"solo\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/loose/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/ts-archunit-root-7PtjAu/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/package.json",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/ts-archunit-root-7PtjAu/loose/project/src"
+   ],
+   "output": "/tmp/ts-archunit-root-7PtjAu/loose/project",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f96c320a656b",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "discoverIdentityRoot > falls back to the nearest package.json when there is no repo or workspace"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/project/package.json",
+     "text": "{\"name\":\"solo\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/loose/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8Qw46x/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/package.json",
+     "exists": false
+    }
+   ],
+   "input": [
+    "/tmp/eess-root-8Qw46x/loose/project/src"
+   ],
+   "output": "/tmp/eess-root-8Qw46x/loose/project",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ff8824f9f6ee",
+   "function": "discoverIdentityRoot",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "discoverIdentityRoot > recognises monorepo roots that do not use the package.json workspaces key"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/src/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/src/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/src/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/src/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/src/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/src/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/src/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/package.json",
+     "exists": true
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/api/package.json",
+     "text": "{\"name\":\"api\"}"
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/nx.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/packages/package.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/.git",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/pnpm-workspace.yaml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/pnpm-workspace.yml",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/lerna.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/rush.json",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "/tmp/eess-root-8fwexS/mono/nx.json",
+     "exists": true
+    }
+   ],
+   "input": [
+    "/tmp/eess-root-8fwexS/mono/packages/api/src"
+   ],
+   "output": "/tmp/eess-root-8fwexS/mono",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -11,7 +11,6 @@ import picomatch from 'picomatch'
 import { describe, it, expect } from 'vitest'
 import { Project } from 'ts-morph'
 import { diagnose } from '../../src/core/diagnose.js'
-import { FAULT_ADVICE } from '../../src/core/glob-diagnosis.js'
 import {
   modules,
   classes,
@@ -314,7 +313,10 @@ describe('kind, derived behaviourally rather than restated', () => {
     }
   })()
   const selects = (glob: string): number => {
-    const isMatch = picomatch(glob)
+    // A source file's path is absolute, and `**` crosses no folder whose name
+    // starts with a dot unless asked: `dot` keeps a checkout under such a
+    // folder selecting the same files as any other.
+    const isMatch = picomatch(glob, { dot: true })
     return self.getSourceFiles().filter((sf) => isMatch(sf.getFilePath())).length
   }
 
@@ -582,23 +584,5 @@ describe('what cannot be blamed on the glob (bugs 0031, 0032)', () => {
     expect(finding?.advice).not.toContain('holds no source files')
     // And no excuse for a selector that selects nothing.
     expect(finding?.advice).not.toContain('legitimate')
-  })
-
-  it('CONTROL: not-determined still DEFERS to the cause list, end to end', () => {
-    // The sibling test asserts `ON_DISK_ADVICE['not-determined'] === ''`, which
-    // does not prove the caller falls back — review measured a mutation where
-    // the empty string won and every such finding shipped with EMPTY advice,
-    // suite green. `node_modules` is pruned by the walk, so this reaches
-    // `not-determined` through the real code.
-    const rule = modules(p)
-      .that()
-      .resideInFolder('**/node_modules/nothing-here/**')
-      .should()
-      .notImportFrom('**/x/**')
-
-    const [finding] = diagnose([rule])
-    expect(finding?.onDisk).toBe('not-determined')
-    expect(finding?.advice).not.toBe('')
-    expect(finding?.advice).toBe(FAULT_ADVICE['no-match'])
   })
 })

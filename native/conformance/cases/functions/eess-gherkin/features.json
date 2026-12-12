@@ -1,0 +1,2465 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-gherkin",
+ "function": "features",
+ "modules": [
+  "load"
+ ],
+ "cases": [
+  {
+   "key": "0b1fd2e3b5b2",
+   "function": "features",
+   "module": "load",
+   "package": "gherkin",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin.test.ts",
+     "test": "scenarioCitationsResolve() — md↔gherkin > passes when cited scenarios exist (green), ignoring fenced-code citations"
+    },
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin.test.ts",
+     "test": "scenarioCitationsResolve() — md↔gherkin > is non-vacuous on the green doc — the stats see real citations"
+    },
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin.test.ts",
+     "test": "scenarioCitationsResolve() — md↔gherkin > fails when the cited scenario title does not exist in the feature file (red)"
+    },
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin.test.ts",
+     "test": "scenarioCitationsResolve() — md↔gherkin > fails when the cited feature file does not exist (red)"
+    },
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin.test.ts",
+     "test": "scenarioCitationsResolve() — md↔gherkin > fails on an ambiguous suffix citation, naming the candidates"
+    },
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin.test.ts",
+     "test": "scenarioCitationsResolve() — md↔gherkin > scopes to dir when given"
+    },
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin.test.ts",
+     "test": "report modes (ADR-008) > report: return hands back violations without writing to stderr"
+    }
+   ],
+   "calls": 7,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations",
+     "entries": [
+      "docs",
+      "features",
+      "other"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/docs",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 4096
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/docs",
+     "entries": [
+      "bad-ambiguous.md",
+      "bad-missing-feature.md",
+      "bad-missing-scenario.md",
+      "good.md"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/docs/bad-ambiguous.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 76
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/docs/bad-missing-feature.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 90
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/docs/bad-missing-scenario.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 109
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/docs/good.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 385
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 4096
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features",
+     "entries": [
+      "job-management.feature",
+      "nested"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/job-management.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 141
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/nested",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 4096
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/nested",
+     "entries": [
+      "dup.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/nested/dup.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 54
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/other",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 4096
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/other",
+     "entries": [
+      "dup.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/other/dup.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 47
+     }
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/job-management.feature",
+     "text": "Feature: Job management\n  Scenario: View job schedules\n    Given an administrator\n  Scenario: Delete job schedule\n    Given an administrator\n"
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/nested/dup.feature",
+     "text": "Feature: Another duplicate name\n  Scenario: In nested\n"
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/other/dup.feature",
+     "text": "Feature: A duplicate name\n  Scenario: In other\n"
+    }
+   ],
+   "input": [
+    {
+     "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations",
+     "roots": [
+      "features/**",
+      "other/**"
+     ]
+    }
+   ],
+   "output": {
+    "root": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations",
+    "features": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "Job management",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/job-management.feature",
+       "relPath": "features/job-management.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "View job schedules",
+         "keyword": "Scenario",
+         "feature": "Job management",
+         "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/job-management.feature",
+         "relPath": "features/job-management.feature",
+         "line": 2,
+         "tags": []
+        },
+        {
+         "title": "Delete job schedule",
+         "keyword": "Scenario",
+         "feature": "Job management",
+         "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/job-management.feature",
+         "relPath": "features/job-management.feature",
+         "line": 4,
+         "tags": []
+        }
+       ]
+      },
+      {
+       "title": "Another duplicate name",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/nested/dup.feature",
+       "relPath": "features/nested/dup.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "In nested",
+         "keyword": "Scenario",
+         "feature": "Another duplicate name",
+         "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/nested/dup.feature",
+         "relPath": "features/nested/dup.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      },
+      {
+       "title": "A duplicate name",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/other/dup.feature",
+       "relPath": "other/dup.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "In other",
+         "keyword": "Scenario",
+         "feature": "A duplicate name",
+         "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/other/dup.feature",
+         "relPath": "other/dup.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      }
+     ],
+     "source": "() => [...parsed]"
+    },
+    "scenarios": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "View job schedules",
+       "keyword": "Scenario",
+       "feature": "Job management",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/job-management.feature",
+       "relPath": "features/job-management.feature",
+       "line": 2,
+       "tags": []
+      },
+      {
+       "title": "Delete job schedule",
+       "keyword": "Scenario",
+       "feature": "Job management",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/job-management.feature",
+       "relPath": "features/job-management.feature",
+       "line": 4,
+       "tags": []
+      },
+      {
+       "title": "In nested",
+       "keyword": "Scenario",
+       "feature": "Another duplicate name",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/nested/dup.feature",
+       "relPath": "features/nested/dup.feature",
+       "line": 2,
+       "tags": []
+      },
+      {
+       "title": "In other",
+       "keyword": "Scenario",
+       "feature": "A duplicate name",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/other/dup.feature",
+       "relPath": "other/dup.feature",
+       "line": 2,
+       "tags": []
+      }
+     ],
+     "source": "() => parsed.flatMap((f) => [...f.scenarios])"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1061e96ab87b",
+   "function": "features",
+   "module": "load",
+   "package": "gherkin",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin-reads-fences-through-the-parser.test.ts",
+     "test": "bug 0287: scenario citations pair fences with the markdown parser > a citation below a longer fence holding a lone shorter run is read"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-JSE3oe",
+     "entries": [
+      "a.md",
+      "anchor.md",
+      "features"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-JSE3oe/a.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 70
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-JSE3oe/anchor.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 27
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-JSE3oe/features",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 60
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-JSE3oe/features",
+     "entries": [
+      "ok.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-JSE3oe/features/ok.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 41
+     }
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/citations-fences-JSE3oe/features/ok.feature",
+     "text": "Feature: ok\n  Scenario: fine\n    Given x\n"
+    }
+   ],
+   "input": [
+    {
+     "cwd": "/tmp/citations-fences-JSE3oe",
+     "roots": [
+      "features/**"
+     ]
+    }
+   ],
+   "output": {
+    "root": "/tmp/citations-fences-JSE3oe",
+    "features": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "ok",
+       "file": "/tmp/citations-fences-JSE3oe/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "fine",
+         "keyword": "Scenario",
+         "feature": "ok",
+         "file": "/tmp/citations-fences-JSE3oe/features/ok.feature",
+         "relPath": "features/ok.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      }
+     ],
+     "source": "() => [...parsed]"
+    },
+    "scenarios": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "fine",
+       "keyword": "Scenario",
+       "feature": "ok",
+       "file": "/tmp/citations-fences-JSE3oe/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 2,
+       "tags": []
+      }
+     ],
+     "source": "() => parsed.flatMap((f) => [...f.scenarios])"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2c76cbda18eb",
+   "function": "features",
+   "module": "load",
+   "package": "gherkin",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin-reads-fences-through-the-parser.test.ts",
+     "test": "bug 0287: scenario citations pair fences with the markdown parser > a citation after a fence its list item leaves unclosed is still read"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-LPfR85",
+     "entries": [
+      "a.md",
+      "anchor.md",
+      "features"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-LPfR85/a.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 83
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-LPfR85/anchor.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 27
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-LPfR85/features",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 60
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-LPfR85/features",
+     "entries": [
+      "ok.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-LPfR85/features/ok.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 41
+     }
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/citations-fences-LPfR85/features/ok.feature",
+     "text": "Feature: ok\n  Scenario: fine\n    Given x\n"
+    }
+   ],
+   "input": [
+    {
+     "cwd": "/tmp/citations-fences-LPfR85",
+     "roots": [
+      "features/**"
+     ]
+    }
+   ],
+   "output": {
+    "root": "/tmp/citations-fences-LPfR85",
+    "features": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "ok",
+       "file": "/tmp/citations-fences-LPfR85/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "fine",
+         "keyword": "Scenario",
+         "feature": "ok",
+         "file": "/tmp/citations-fences-LPfR85/features/ok.feature",
+         "relPath": "features/ok.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      }
+     ],
+     "source": "() => [...parsed]"
+    },
+    "scenarios": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "fine",
+       "keyword": "Scenario",
+       "feature": "ok",
+       "file": "/tmp/citations-fences-LPfR85/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 2,
+       "tags": []
+      }
+     ],
+     "source": "() => parsed.flatMap((f) => [...f.scenarios])"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3feb06ddc841",
+   "function": "features",
+   "module": "load",
+   "package": "gherkin",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin-reads-fences-through-the-parser.test.ts",
+     "test": "bug 0287: scenario citations pair fences with the markdown parser > a citation inside a closed fence of any length is an example and is not read"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-4oGbmB",
+     "entries": [
+      "a.md",
+      "anchor.md",
+      "features"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-4oGbmB/a.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 98
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-4oGbmB/anchor.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 27
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-4oGbmB/features",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 60
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-4oGbmB/features",
+     "entries": [
+      "ok.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-4oGbmB/features/ok.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 41
+     }
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/citations-fences-4oGbmB/features/ok.feature",
+     "text": "Feature: ok\n  Scenario: fine\n    Given x\n"
+    }
+   ],
+   "input": [
+    {
+     "cwd": "/tmp/citations-fences-4oGbmB",
+     "roots": [
+      "features/**"
+     ]
+    }
+   ],
+   "output": {
+    "root": "/tmp/citations-fences-4oGbmB",
+    "features": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "ok",
+       "file": "/tmp/citations-fences-4oGbmB/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "fine",
+         "keyword": "Scenario",
+         "feature": "ok",
+         "file": "/tmp/citations-fences-4oGbmB/features/ok.feature",
+         "relPath": "features/ok.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      }
+     ],
+     "source": "() => [...parsed]"
+    },
+    "scenarios": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "fine",
+       "keyword": "Scenario",
+       "feature": "ok",
+       "file": "/tmp/citations-fences-4oGbmB/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 2,
+       "tags": []
+      }
+     ],
+     "source": "() => parsed.flatMap((f) => [...f.scenarios])"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "695ca4fc5a35",
+   "function": "features",
+   "module": "load",
+   "package": "gherkin",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin-reads-fences-through-the-parser.test.ts",
+     "test": "bug 0287: scenario citations pair fences with the markdown parser > a citation inside a fence written in an HTML block is an example"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-SBOlAv",
+     "entries": [
+      "a.md",
+      "anchor.md",
+      "features"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-SBOlAv/a.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 123
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-SBOlAv/anchor.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 27
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-SBOlAv/features",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 60
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-SBOlAv/features",
+     "entries": [
+      "ok.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-SBOlAv/features/ok.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 41
+     }
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/citations-fences-SBOlAv/features/ok.feature",
+     "text": "Feature: ok\n  Scenario: fine\n    Given x\n"
+    }
+   ],
+   "input": [
+    {
+     "cwd": "/tmp/citations-fences-SBOlAv",
+     "roots": [
+      "features/**"
+     ]
+    }
+   ],
+   "output": {
+    "root": "/tmp/citations-fences-SBOlAv",
+    "features": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "ok",
+       "file": "/tmp/citations-fences-SBOlAv/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "fine",
+         "keyword": "Scenario",
+         "feature": "ok",
+         "file": "/tmp/citations-fences-SBOlAv/features/ok.feature",
+         "relPath": "features/ok.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      }
+     ],
+     "source": "() => [...parsed]"
+    },
+    "scenarios": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "fine",
+       "keyword": "Scenario",
+       "feature": "ok",
+       "file": "/tmp/citations-fences-SBOlAv/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 2,
+       "tags": []
+      }
+     ],
+     "source": "() => parsed.flatMap((f) => [...f.scenarios])"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "800a74de22dd",
+   "function": "features",
+   "module": "load",
+   "package": "gherkin",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the other doors over an input that loaded nothing (bug 0642) > CONTROL: the empty inputs are empty, and the loaded project loads"
+    },
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the other doors over an input that loaded nothing (bug 0642) > scenarioCitationsResolve over an empty corpus and feature set, under expectEmpty, reports it"
+    },
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the other doors over an input that loaded nothing (bug 0642) > scenarioCitationsResolve over a loaded corpus and an empty feature set reports the feature side"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+     "entries": [
+      "tsconfig.json"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/tsconfig.json",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 90
+     }
+    }
+   ],
+   "input": [
+    {
+     "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+     "roots": [
+      "**/*.feature"
+     ]
+    }
+   ],
+   "output": {
+    "root": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+    "features": {
+     "$called": [],
+     "returns": [],
+     "source": "() => [...parsed]"
+    },
+    "scenarios": {
+     "$called": [],
+     "returns": [],
+     "source": "() => parsed.flatMap((f) => [...f.scenarios])"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "870f3d447258",
+   "function": "features",
+   "module": "load",
+   "package": "gherkin",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin-reads-fences-through-the-parser.test.ts",
+     "test": "bug 0287: scenario citations pair fences with the markdown parser > a citation inside a closed fence of any length is an example and is not read"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-o0ZbhG",
+     "entries": [
+      "a.md",
+      "anchor.md",
+      "features"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-o0ZbhG/a.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 85
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-o0ZbhG/anchor.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 27
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-o0ZbhG/features",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 60
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-o0ZbhG/features",
+     "entries": [
+      "ok.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-o0ZbhG/features/ok.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 41
+     }
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/citations-fences-o0ZbhG/features/ok.feature",
+     "text": "Feature: ok\n  Scenario: fine\n    Given x\n"
+    }
+   ],
+   "input": [
+    {
+     "cwd": "/tmp/citations-fences-o0ZbhG",
+     "roots": [
+      "features/**"
+     ]
+    }
+   ],
+   "output": {
+    "root": "/tmp/citations-fences-o0ZbhG",
+    "features": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "ok",
+       "file": "/tmp/citations-fences-o0ZbhG/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "fine",
+         "keyword": "Scenario",
+         "feature": "ok",
+         "file": "/tmp/citations-fences-o0ZbhG/features/ok.feature",
+         "relPath": "features/ok.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      }
+     ],
+     "source": "() => [...parsed]"
+    },
+    "scenarios": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "fine",
+       "keyword": "Scenario",
+       "feature": "ok",
+       "file": "/tmp/citations-fences-o0ZbhG/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 2,
+       "tags": []
+      }
+     ],
+     "source": "() => parsed.flatMap((f) => [...f.scenarios])"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a2c29dff5d30",
+   "function": "features",
+   "module": "load",
+   "package": "gherkin",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin-reads-fences-through-the-parser.test.ts",
+     "test": "bug 0287: scenario citations pair fences with the markdown parser > a citation after a fence that never closes is still read"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-NgGXg8",
+     "entries": [
+      "a.md",
+      "anchor.md",
+      "features"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-NgGXg8/a.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 52
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-NgGXg8/anchor.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 27
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-NgGXg8/features",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 60
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-NgGXg8/features",
+     "entries": [
+      "ok.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-NgGXg8/features/ok.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 41
+     }
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/citations-fences-NgGXg8/features/ok.feature",
+     "text": "Feature: ok\n  Scenario: fine\n    Given x\n"
+    }
+   ],
+   "input": [
+    {
+     "cwd": "/tmp/citations-fences-NgGXg8",
+     "roots": [
+      "features/**"
+     ]
+    }
+   ],
+   "output": {
+    "root": "/tmp/citations-fences-NgGXg8",
+    "features": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "ok",
+       "file": "/tmp/citations-fences-NgGXg8/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "fine",
+         "keyword": "Scenario",
+         "feature": "ok",
+         "file": "/tmp/citations-fences-NgGXg8/features/ok.feature",
+         "relPath": "features/ok.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      }
+     ],
+     "source": "() => [...parsed]"
+    },
+    "scenarios": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "fine",
+       "keyword": "Scenario",
+       "feature": "ok",
+       "file": "/tmp/citations-fences-NgGXg8/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 2,
+       "tags": []
+      }
+     ],
+     "source": "() => parsed.flatMap((f) => [...f.scenarios])"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bc26d9ce384b",
+   "function": "features",
+   "module": "load",
+   "package": "gherkin",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "a loaded input that selects nothing is not an empty source (bug 0642, the false-red side) > scenarioCitationsResolve over a loaded corpus with no citation and a loaded feature set holds under expectEmpty"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+     "entries": [
+      "aliases",
+      "covered",
+      "features",
+      "green",
+      "quoted",
+      "quoted-features",
+      "red"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/aliases",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 4096
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/aliases",
+     "entries": [
+      "aliases.cases.ts",
+      "tsconfig.json"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/aliases/aliases.cases.ts",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 442
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/aliases/tsconfig.json",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 211
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 4096
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered",
+     "entries": [
+      "all.cases.ts",
+      "tsconfig.json"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/all.cases.ts",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 464
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered/tsconfig.json",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 207
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 4096
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features",
+     "entries": [
+      "checkout.feature",
+      "dup.feature",
+      "nested"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/checkout.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 345
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/dup.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 64
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/nested",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 4096
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/nested",
+     "entries": [
+      "dup.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/nested/dup.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 82
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 4096
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green",
+     "entries": [
+      "all-resolve.cases.ts",
+      "tsconfig.json"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/all-resolve.cases.ts",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 594
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green/tsconfig.json",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 215
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 4096
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted",
+     "entries": [
+      "quoted.cases.ts",
+      "tsconfig.json"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted/quoted.cases.ts",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 590
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted/tsconfig.json",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 210
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted-features",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 4096
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted-features",
+     "entries": [
+      "discount.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted-features/discount.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 277
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 4096
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red",
+     "entries": [
+      "ambiguous.cases.ts",
+      "bad-title.cases.ts",
+      "dangling.cases.ts",
+      "tsconfig.json"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/ambiguous.cases.ts",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 200
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/bad-title.cases.ts",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 188
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/dangling.cases.ts",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 188
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red/tsconfig.json",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 205
+     }
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/checkout.feature",
+     "text": "@checkout\nFeature: Redeem a discount code\n  A customer applies a discount code at checkout.\n\n  Scenario: Apply a valid code\n    When the customer applies \"SAVE10\"\n    Then the total is 90\n\n  Scenario: Reject an already-used code\n    Given \"SAVE10\" was already used\n    When the customer applies \"SAVE10\"\n    Then the code is rejected as expired\n"
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/dup.feature",
+     "text": "Feature: Dup one\n  Scenario: A dup scenario\n    Given something\n"
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/nested/dup.feature",
+     "text": "Feature: Dup two\n  @wip\n  Scenario: Another dup scenario\n    Given something else\n"
+    }
+   ],
+   "input": [
+    {
+     "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+     "roots": [
+      "features/**"
+     ]
+    }
+   ],
+   "output": {
+    "root": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+    "features": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "Redeem a discount code",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/checkout.feature",
+       "relPath": "features/checkout.feature",
+       "line": 2,
+       "tags": [
+        "checkout"
+       ],
+       "scenarios": [
+        {
+         "title": "Apply a valid code",
+         "keyword": "Scenario",
+         "feature": "Redeem a discount code",
+         "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/checkout.feature",
+         "relPath": "features/checkout.feature",
+         "line": 5,
+         "tags": []
+        },
+        {
+         "title": "Reject an already-used code",
+         "keyword": "Scenario",
+         "feature": "Redeem a discount code",
+         "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/checkout.feature",
+         "relPath": "features/checkout.feature",
+         "line": 9,
+         "tags": []
+        }
+       ]
+      },
+      {
+       "title": "Dup one",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/dup.feature",
+       "relPath": "features/dup.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "A dup scenario",
+         "keyword": "Scenario",
+         "feature": "Dup one",
+         "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/dup.feature",
+         "relPath": "features/dup.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      },
+      {
+       "title": "Dup two",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/nested/dup.feature",
+       "relPath": "features/nested/dup.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "Another dup scenario",
+         "keyword": "Scenario",
+         "feature": "Dup two",
+         "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/nested/dup.feature",
+         "relPath": "features/nested/dup.feature",
+         "line": 3,
+         "tags": [
+          "wip"
+         ]
+        }
+       ]
+      }
+     ],
+     "source": "() => [...parsed]"
+    },
+    "scenarios": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "Apply a valid code",
+       "keyword": "Scenario",
+       "feature": "Redeem a discount code",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/checkout.feature",
+       "relPath": "features/checkout.feature",
+       "line": 5,
+       "tags": []
+      },
+      {
+       "title": "Reject an already-used code",
+       "keyword": "Scenario",
+       "feature": "Redeem a discount code",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/checkout.feature",
+       "relPath": "features/checkout.feature",
+       "line": 9,
+       "tags": []
+      },
+      {
+       "title": "A dup scenario",
+       "keyword": "Scenario",
+       "feature": "Dup one",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/dup.feature",
+       "relPath": "features/dup.feature",
+       "line": 2,
+       "tags": []
+      },
+      {
+       "title": "Another dup scenario",
+       "keyword": "Scenario",
+       "feature": "Dup two",
+       "file": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/nested/dup.feature",
+       "relPath": "features/nested/dup.feature",
+       "line": 3,
+       "tags": [
+        "wip"
+       ]
+      }
+     ],
+     "source": "() => parsed.flatMap((f) => [...f.scenarios])"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "be31ec34be41",
+   "function": "features",
+   "module": "load",
+   "package": "gherkin",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/load.test.ts",
+     "test": "features() loading > loads every feature file under the roots with a real denominator"
+    },
+    {
+     "file": "packages/gherkin/tests/load.test.ts",
+     "test": "features() loading > parses feature title, scenario titles, keywords, and 1-indexed lines"
+    },
+    {
+     "file": "packages/gherkin/tests/load.test.ts",
+     "test": "features() loading > attaches tags to the following scenario, not to steps or Examples tables"
+    },
+    {
+     "file": "packages/gherkin/tests/load.test.ts",
+     "test": "features() loading > does not read Background or Examples: as scenarios"
+    },
+    {
+     "file": "packages/gherkin/tests/load.test.ts",
+     "test": "features() loading > guards doc strings — keyword lines inside \"\"\" are not parsed"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/gherkin",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures",
+     "entries": [
+      "docstring-guard.feature",
+      "duplicate-titles.feature",
+      "job-management.feature",
+      "key-collision.feature",
+      "key-collision.feature.feature",
+      "same-title-a.feature",
+      "same-title-b.feature",
+      "waiver-in-doc-string.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/docstring-guard.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 201
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 106
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/job-management.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 566
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/key-collision.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 231
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/key-collision.feature.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 217
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/same-title-a.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 70
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/same-title-b.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 77
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 301
+     }
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/docstring-guard.feature",
+     "text": "Feature: Docstring guard\n  Scenario: Real scenario\n    Given a doc string\n      \"\"\"\n      Scenario: Not a real scenario\n      Feature: Not a real feature\n      \"\"\"\n    Then only the real one is parsed\n"
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+     "text": "Feature: Duplicates\n  Scenario: Same name\n    Given a thing\n  Scenario: Same name\n    Given another thing\n"
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/job-management.feature",
+     "text": "@admin\nFeature: Job management\n  Managing scheduled jobs and their execution.\n\n  Background:\n    Given an authenticated administrator\n\n  Scenario: View job schedules\n    When the administrator opens the job list\n    Then all schedules are shown\n\n  @slow @integration\n  Scenario Outline: Trigger job manually\n    When the administrator triggers \"<job>\"\n    Then an execution log entry exists\n\n    Examples:\n      | job             |\n      | customer-import |\n\n  Example: Delete job schedule\n    When the administrator deletes a schedule\n    Then it no longer appears\n"
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/key-collision.feature",
+     "text": "Feature: a title that would collide without the key separator\n\n  Scenario: .featureShared\n    Given a scenario whose title starts with the extension of a sibling file\n    Then its composite key must not collide with that sibling's\n"
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/key-collision.feature.feature",
+     "text": "Feature: the sibling whose path absorbs the other's title prefix\n\n  Scenario: Shared\n    Given a file path that is the sibling's path plus \".feature\"\n    Then concatenating path and title without a separator collides\n"
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/same-title-a.feature",
+     "text": "Feature: First file\n  Scenario: Shared across files\n    Given a thing\n"
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/same-title-b.feature",
+     "text": "Feature: Second file\n  Scenario: Shared across files\n    Given another thing\n"
+    },
+    {
+     "op": "readFileSync",
+     "path": "<EESS>/packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+     "text": "Feature: A waiver written inside doc strings\n  Scenario: Same title\n    Given a doc string\n      \"\"\"\n      // eess-exclude-start gherkin/unique-titles: prose inside a doc string, not a comment\n      \"\"\"\n  Scenario: Same title\n    Given another doc string\n      \"\"\"\n      // eess-exclude-end\n      \"\"\"\n"
+    }
+   ],
+   "input": [
+    {
+     "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+     "roots": [
+      "**/*.feature"
+     ]
+    }
+   ],
+   "output": {
+    "root": "<EESS>/packages/gherkin/tests/fixtures",
+    "features": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "Docstring guard",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/docstring-guard.feature",
+       "relPath": "docstring-guard.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "Real scenario",
+         "keyword": "Scenario",
+         "feature": "Docstring guard",
+         "file": "<EESS>/packages/gherkin/tests/fixtures/docstring-guard.feature",
+         "relPath": "docstring-guard.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      },
+      {
+       "title": "Duplicates",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+       "relPath": "duplicate-titles.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "Same name",
+         "keyword": "Scenario",
+         "feature": "Duplicates",
+         "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+         "relPath": "duplicate-titles.feature",
+         "line": 2,
+         "tags": []
+        },
+        {
+         "title": "Same name",
+         "keyword": "Scenario",
+         "feature": "Duplicates",
+         "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+         "relPath": "duplicate-titles.feature",
+         "line": 4,
+         "tags": []
+        }
+       ]
+      },
+      {
+       "title": "Job management",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/job-management.feature",
+       "relPath": "job-management.feature",
+       "line": 2,
+       "tags": [
+        "admin"
+       ],
+       "scenarios": [
+        {
+         "title": "View job schedules",
+         "keyword": "Scenario",
+         "feature": "Job management",
+         "file": "<EESS>/packages/gherkin/tests/fixtures/job-management.feature",
+         "relPath": "job-management.feature",
+         "line": 8,
+         "tags": []
+        },
+        {
+         "title": "Trigger job manually",
+         "keyword": "Scenario Outline",
+         "feature": "Job management",
+         "file": "<EESS>/packages/gherkin/tests/fixtures/job-management.feature",
+         "relPath": "job-management.feature",
+         "line": 13,
+         "tags": [
+          "slow",
+          "integration"
+         ]
+        },
+        {
+         "title": "Delete job schedule",
+         "keyword": "Example",
+         "feature": "Job management",
+         "file": "<EESS>/packages/gherkin/tests/fixtures/job-management.feature",
+         "relPath": "job-management.feature",
+         "line": 21,
+         "tags": []
+        }
+       ]
+      },
+      {
+       "title": "a title that would collide without the key separator",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/key-collision.feature",
+       "relPath": "key-collision.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": ".featureShared",
+         "keyword": "Scenario",
+         "feature": "a title that would collide without the key separator",
+         "file": "<EESS>/packages/gherkin/tests/fixtures/key-collision.feature",
+         "relPath": "key-collision.feature",
+         "line": 3,
+         "tags": []
+        }
+       ]
+      },
+      {
+       "title": "the sibling whose path absorbs the other's title prefix",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/key-collision.feature.feature",
+       "relPath": "key-collision.feature.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "Shared",
+         "keyword": "Scenario",
+         "feature": "the sibling whose path absorbs the other's title prefix",
+         "file": "<EESS>/packages/gherkin/tests/fixtures/key-collision.feature.feature",
+         "relPath": "key-collision.feature.feature",
+         "line": 3,
+         "tags": []
+        }
+       ]
+      },
+      {
+       "title": "First file",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/same-title-a.feature",
+       "relPath": "same-title-a.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "Shared across files",
+         "keyword": "Scenario",
+         "feature": "First file",
+         "file": "<EESS>/packages/gherkin/tests/fixtures/same-title-a.feature",
+         "relPath": "same-title-a.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      },
+      {
+       "title": "Second file",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/same-title-b.feature",
+       "relPath": "same-title-b.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "Shared across files",
+         "keyword": "Scenario",
+         "feature": "Second file",
+         "file": "<EESS>/packages/gherkin/tests/fixtures/same-title-b.feature",
+         "relPath": "same-title-b.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      },
+      {
+       "title": "A waiver written inside doc strings",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+       "relPath": "waiver-in-doc-string.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "Same title",
+         "keyword": "Scenario",
+         "feature": "A waiver written inside doc strings",
+         "file": "<EESS>/packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+         "relPath": "waiver-in-doc-string.feature",
+         "line": 2,
+         "tags": []
+        },
+        {
+         "title": "Same title",
+         "keyword": "Scenario",
+         "feature": "A waiver written inside doc strings",
+         "file": "<EESS>/packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+         "relPath": "waiver-in-doc-string.feature",
+         "line": 7,
+         "tags": []
+        }
+       ]
+      }
+     ],
+     "source": "() => [...parsed]"
+    },
+    "scenarios": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "Real scenario",
+       "keyword": "Scenario",
+       "feature": "Docstring guard",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/docstring-guard.feature",
+       "relPath": "docstring-guard.feature",
+       "line": 2,
+       "tags": []
+      },
+      {
+       "title": "Same name",
+       "keyword": "Scenario",
+       "feature": "Duplicates",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+       "relPath": "duplicate-titles.feature",
+       "line": 2,
+       "tags": []
+      },
+      {
+       "title": "Same name",
+       "keyword": "Scenario",
+       "feature": "Duplicates",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+       "relPath": "duplicate-titles.feature",
+       "line": 4,
+       "tags": []
+      },
+      {
+       "title": "View job schedules",
+       "keyword": "Scenario",
+       "feature": "Job management",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/job-management.feature",
+       "relPath": "job-management.feature",
+       "line": 8,
+       "tags": []
+      },
+      {
+       "title": "Trigger job manually",
+       "keyword": "Scenario Outline",
+       "feature": "Job management",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/job-management.feature",
+       "relPath": "job-management.feature",
+       "line": 13,
+       "tags": [
+        "slow",
+        "integration"
+       ]
+      },
+      {
+       "title": "Delete job schedule",
+       "keyword": "Example",
+       "feature": "Job management",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/job-management.feature",
+       "relPath": "job-management.feature",
+       "line": 21,
+       "tags": []
+      },
+      {
+       "title": ".featureShared",
+       "keyword": "Scenario",
+       "feature": "a title that would collide without the key separator",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/key-collision.feature",
+       "relPath": "key-collision.feature",
+       "line": 3,
+       "tags": []
+      },
+      {
+       "title": "Shared",
+       "keyword": "Scenario",
+       "feature": "the sibling whose path absorbs the other's title prefix",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/key-collision.feature.feature",
+       "relPath": "key-collision.feature.feature",
+       "line": 3,
+       "tags": []
+      },
+      {
+       "title": "Shared across files",
+       "keyword": "Scenario",
+       "feature": "First file",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/same-title-a.feature",
+       "relPath": "same-title-a.feature",
+       "line": 2,
+       "tags": []
+      },
+      {
+       "title": "Shared across files",
+       "keyword": "Scenario",
+       "feature": "Second file",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/same-title-b.feature",
+       "relPath": "same-title-b.feature",
+       "line": 2,
+       "tags": []
+      },
+      {
+       "title": "Same title",
+       "keyword": "Scenario",
+       "feature": "A waiver written inside doc strings",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+       "relPath": "waiver-in-doc-string.feature",
+       "line": 2,
+       "tags": []
+      },
+      {
+       "title": "Same title",
+       "keyword": "Scenario",
+       "feature": "A waiver written inside doc strings",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/waiver-in-doc-string.feature",
+       "relPath": "waiver-in-doc-string.feature",
+       "line": 7,
+       "tags": []
+      }
+     ],
+     "source": "() => parsed.flatMap((f) => [...f.scenarios])"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bf22d79fbded",
+   "function": "features",
+   "module": "load",
+   "package": "gherkin",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin-reads-fences-through-the-parser.test.ts",
+     "test": "bug 0287: scenario citations pair fences with the markdown parser > a citation below a longer fence holding a lone shorter run is read"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-5Ph3jo",
+     "entries": [
+      "a.md",
+      "anchor.md",
+      "features"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-5Ph3jo/a.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 70
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-5Ph3jo/anchor.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 27
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-5Ph3jo/features",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 60
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-5Ph3jo/features",
+     "entries": [
+      "ok.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-5Ph3jo/features/ok.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 41
+     }
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/citations-fences-5Ph3jo/features/ok.feature",
+     "text": "Feature: ok\n  Scenario: fine\n    Given x\n"
+    }
+   ],
+   "input": [
+    {
+     "cwd": "/tmp/citations-fences-5Ph3jo",
+     "roots": [
+      "features/**"
+     ]
+    }
+   ],
+   "output": {
+    "root": "/tmp/citations-fences-5Ph3jo",
+    "features": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "ok",
+       "file": "/tmp/citations-fences-5Ph3jo/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "fine",
+         "keyword": "Scenario",
+         "feature": "ok",
+         "file": "/tmp/citations-fences-5Ph3jo/features/ok.feature",
+         "relPath": "features/ok.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      }
+     ],
+     "source": "() => [...parsed]"
+    },
+    "scenarios": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "fine",
+       "keyword": "Scenario",
+       "feature": "ok",
+       "file": "/tmp/citations-fences-5Ph3jo/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 2,
+       "tags": []
+      }
+     ],
+     "source": "() => parsed.flatMap((f) => [...f.scenarios])"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cb39494a3140",
+   "function": "features",
+   "module": "load",
+   "package": "gherkin",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin-reads-fences-through-the-parser.test.ts",
+     "test": "bug 0287: scenario citations pair fences with the markdown parser > a citation inside a fence written in an HTML block is an example"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-OmmcgK",
+     "entries": [
+      "a.md",
+      "anchor.md",
+      "features"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-OmmcgK/a.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 115
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-OmmcgK/anchor.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 27
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-OmmcgK/features",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 60
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-OmmcgK/features",
+     "entries": [
+      "ok.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-OmmcgK/features/ok.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 41
+     }
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/citations-fences-OmmcgK/features/ok.feature",
+     "text": "Feature: ok\n  Scenario: fine\n    Given x\n"
+    }
+   ],
+   "input": [
+    {
+     "cwd": "/tmp/citations-fences-OmmcgK",
+     "roots": [
+      "features/**"
+     ]
+    }
+   ],
+   "output": {
+    "root": "/tmp/citations-fences-OmmcgK",
+    "features": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "ok",
+       "file": "/tmp/citations-fences-OmmcgK/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "fine",
+         "keyword": "Scenario",
+         "feature": "ok",
+         "file": "/tmp/citations-fences-OmmcgK/features/ok.feature",
+         "relPath": "features/ok.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      }
+     ],
+     "source": "() => [...parsed]"
+    },
+    "scenarios": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "fine",
+       "keyword": "Scenario",
+       "feature": "ok",
+       "file": "/tmp/citations-fences-OmmcgK/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 2,
+       "tags": []
+      }
+     ],
+     "source": "() => parsed.flatMap((f) => [...f.scenarios])"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d9bdc6327812",
+   "function": "features",
+   "module": "load",
+   "package": "gherkin",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin-reads-fences-through-the-parser.test.ts",
+     "test": "bug 0287: scenario citations pair fences with the markdown parser > a citation inside a closed fence of any length is an example and is not read"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-BV3gtm",
+     "entries": [
+      "a.md",
+      "anchor.md",
+      "features"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-BV3gtm/a.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 85
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-BV3gtm/anchor.md",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 27
+     }
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-BV3gtm/features",
+     "stat": {
+      "dir": true,
+      "file": false,
+      "size": 60
+     }
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/citations-fences-BV3gtm/features",
+     "entries": [
+      "ok.feature"
+     ]
+    },
+    {
+     "op": "statSync",
+     "path": "/tmp/citations-fences-BV3gtm/features/ok.feature",
+     "stat": {
+      "dir": false,
+      "file": true,
+      "size": 41
+     }
+    },
+    {
+     "op": "readFileSync",
+     "path": "/tmp/citations-fences-BV3gtm/features/ok.feature",
+     "text": "Feature: ok\n  Scenario: fine\n    Given x\n"
+    }
+   ],
+   "input": [
+    {
+     "cwd": "/tmp/citations-fences-BV3gtm",
+     "roots": [
+      "features/**"
+     ]
+    }
+   ],
+   "output": {
+    "root": "/tmp/citations-fences-BV3gtm",
+    "features": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "ok",
+       "file": "/tmp/citations-fences-BV3gtm/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 1,
+       "tags": [],
+       "scenarios": [
+        {
+         "title": "fine",
+         "keyword": "Scenario",
+         "feature": "ok",
+         "file": "/tmp/citations-fences-BV3gtm/features/ok.feature",
+         "relPath": "features/ok.feature",
+         "line": 2,
+         "tags": []
+        }
+       ]
+      }
+     ],
+     "source": "() => [...parsed]"
+    },
+    "scenarios": {
+     "$called": [],
+     "returns": [
+      {
+       "title": "fine",
+       "keyword": "Scenario",
+       "feature": "ok",
+       "file": "/tmp/citations-fences-BV3gtm/features/ok.feature",
+       "relPath": "features/ok.feature",
+       "line": 2,
+       "tags": []
+      }
+     ],
+     "source": "() => parsed.flatMap((f) => [...f.scenarios])"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

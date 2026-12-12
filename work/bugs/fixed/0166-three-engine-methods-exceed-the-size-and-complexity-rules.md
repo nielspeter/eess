@@ -87,13 +87,13 @@ recorded. That is the census working, not a cost of the split.
 - [x] The measured counts in `arch.internal.rules.ts` are updated — re-measured
       after the split, with the two fixed methods removed from the table and a
       note saying they were fixed by splitting rather than by joining the list.
-- [ ] `deferred→`[bug 0167](../0167-method-size-rules-can-only-be-excluded-by-class.md) —
+- [ ] `deferred→`[bug 0167](./0167-method-size-rules-can-only-be-excluded-by-class.md) —
       the exclusion is still per-CLASS, because `.excluding()` filters the rule's
       subject and a method-size rule's subject is the class. A future oversized
       method in one of the four excluded classes would not fire. Named here
       rather than left implicit; it is a limitation of the rule, not of this fix.
 
-Deferred: [bug 0167](../0167-method-size-rules-can-only-be-excluded-by-class.md).
+Deferred: [bug 0167](./0167-method-size-rules-can-only-be-excluded-by-class.md).
 
 ## Related
 

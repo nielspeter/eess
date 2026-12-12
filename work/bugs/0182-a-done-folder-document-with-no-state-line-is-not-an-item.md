@@ -34,6 +34,11 @@ State` — a delta nothing asserts.
 
 ## Root cause
 
+At the native cutover honestyAtClose is judged by eess-md-native
+(`crates/eess-md-native/src/ledger.rs` `honesty_at_close`, about line 1157, and
+`src/ledger_preset.rs`), which keeps stock's 'no State line, not an item' reading;
+`packages/md/src/rules/ledger.ts` is host glue. The new finding goes there.
+
 `packages/md/src/rules/ledger.ts` — `headerStateViolation` returns `null` when no
 `State:` line is found, with the comment "no State line at all → this document is
 not an item".

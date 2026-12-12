@@ -1,0 +1,1994 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "proto/conformance/record/ts-resolve-links.mjs",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "typescript": "5.9.3",
+ "projects": {
+  "links-project-through-link-false": {
+   "tsconfigPath": "/tmp/eess-links-project-through-link-false-V07C3L/link/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-project-through-link-false-V07C3L/real/src/a.ts": "import { b } from './b'\nimport { p } from 'pkg'\nexport const a = b + p\n",
+    "/tmp/eess-links-project-through-link-false-V07C3L/real/src/b.ts": "export const b = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-links-project-through-link-false-V07C3L/real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "/tmp/eess-links-project-through-link-false-V07C3L/real/node_modules/pkg/package.json": "{\"name\":\"pkg\",\"types\":\"index.d.ts\"}\n",
+    "/tmp/eess-links-project-through-link-false-V07C3L/real/node_modules/pkg/index.d.ts": "export declare const p: number\n"
+   },
+   "links": {
+    "/tmp/eess-links-project-through-link-false-V07C3L/link": "real"
+   },
+   "memory": false
+  },
+  "links-project-through-link-true": {
+   "tsconfigPath": "/tmp/eess-links-project-through-link-true-Xv4j43/link/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-project-through-link-true-Xv4j43/real/src/a.ts": "import { b } from './b'\nimport { p } from 'pkg'\nexport const a = b + p\n",
+    "/tmp/eess-links-project-through-link-true-Xv4j43/real/src/b.ts": "export const b = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-links-project-through-link-true-Xv4j43/real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "/tmp/eess-links-project-through-link-true-Xv4j43/real/node_modules/pkg/package.json": "{\"name\":\"pkg\",\"types\":\"index.d.ts\"}\n",
+    "/tmp/eess-links-project-through-link-true-Xv4j43/real/node_modules/pkg/index.d.ts": "export declare const p: number\n"
+   },
+   "links": {
+    "/tmp/eess-links-project-through-link-true-Xv4j43/link": "real"
+   },
+   "memory": false
+  },
+  "links-linked-workspace-package-false": {
+   "tsconfigPath": "/tmp/eess-links-linked-workspace-package-false-4f70Yj/app/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-linked-workspace-package-false-4f70Yj/app/src/a.ts": "import { lib } from '@ws/lib'\nimport { util } from '@ws/lib/src/util'\nexport const a = lib + util\n",
+    "/tmp/eess-links-linked-workspace-package-false-4f70Yj/packages/lib/src/index.ts": "export const lib = 1\n",
+    "/tmp/eess-links-linked-workspace-package-false-4f70Yj/packages/lib/src/util.ts": "export const util = 2\n"
+   },
+   "extra": {
+    "/tmp/eess-links-linked-workspace-package-false-4f70Yj/app/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\",\n    \"../packages/lib/src\"\n  ]\n}\n",
+    "/tmp/eess-links-linked-workspace-package-false-4f70Yj/packages/lib/package.json": "{\"name\":\"@ws/lib\",\"types\":\"src/index.ts\"}\n"
+   },
+   "links": {
+    "/tmp/eess-links-linked-workspace-package-false-4f70Yj/app/node_modules/@ws/lib": "../../../packages/lib"
+   },
+   "memory": false
+  },
+  "links-linked-workspace-package-true": {
+   "tsconfigPath": "/tmp/eess-links-linked-workspace-package-true-84nHgQ/app/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-linked-workspace-package-true-84nHgQ/app/src/a.ts": "import { lib } from '@ws/lib'\nimport { util } from '@ws/lib/src/util'\nexport const a = lib + util\n",
+    "/tmp/eess-links-linked-workspace-package-true-84nHgQ/packages/lib/src/index.ts": "export const lib = 1\n",
+    "/tmp/eess-links-linked-workspace-package-true-84nHgQ/packages/lib/src/util.ts": "export const util = 2\n"
+   },
+   "extra": {
+    "/tmp/eess-links-linked-workspace-package-true-84nHgQ/app/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\",\n    \"../packages/lib/src\"\n  ]\n}\n",
+    "/tmp/eess-links-linked-workspace-package-true-84nHgQ/packages/lib/package.json": "{\"name\":\"@ws/lib\",\"types\":\"src/index.ts\"}\n"
+   },
+   "links": {
+    "/tmp/eess-links-linked-workspace-package-true-84nHgQ/app/node_modules/@ws/lib": "../../../packages/lib"
+   },
+   "memory": false
+  },
+  "links-relative-across-link-false": {
+   "tsconfigPath": "/tmp/eess-links-relative-across-link-false-urzjG3/p/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-relative-across-link-false-urzjG3/p/src/a.ts": "import { x } from './shared/x'\nexport const a = x\n",
+    "/tmp/eess-links-relative-across-link-false-urzjG3/shared/x.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-links-relative-across-link-false-urzjG3/p/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n"
+   },
+   "links": {
+    "/tmp/eess-links-relative-across-link-false-urzjG3/p/src/shared": "../../shared"
+   },
+   "memory": false
+  },
+  "links-relative-across-link-true": {
+   "tsconfigPath": "/tmp/eess-links-relative-across-link-true-b9qK9q/p/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-relative-across-link-true-b9qK9q/p/src/a.ts": "import { x } from './shared/x'\nexport const a = x\n",
+    "/tmp/eess-links-relative-across-link-true-b9qK9q/shared/x.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-links-relative-across-link-true-b9qK9q/p/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n"
+   },
+   "links": {
+    "/tmp/eess-links-relative-across-link-true-b9qK9q/p/src/shared": "../../shared"
+   },
+   "memory": false
+  },
+  "links-paths-through-link-false": {
+   "tsconfigPath": "/tmp/eess-links-paths-through-link-false-BqzSXk/link/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-paths-through-link-false-BqzSXk/real/src/a.ts": "import { b } from '@app/b'\nimport { c } from 'src/c'\nimport { p } from 'pkg'\nexport const a = b + c + p\n",
+    "/tmp/eess-links-paths-through-link-false-BqzSXk/real/src/b.ts": "export const b = 1\n",
+    "/tmp/eess-links-paths-through-link-false-BqzSXk/real/src/c.ts": "export const c = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-links-paths-through-link-false-BqzSXk/real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"baseUrl\": \".\",\n    \"paths\": {\n      \"@app/*\": [\n        \"src/*\"\n      ]\n    },\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "/tmp/eess-links-paths-through-link-false-BqzSXk/real/node_modules/pkg/package.json": "{\"name\":\"pkg\",\"types\":\"index.d.ts\"}\n",
+    "/tmp/eess-links-paths-through-link-false-BqzSXk/real/node_modules/pkg/index.d.ts": "export declare const p: number\n"
+   },
+   "links": {
+    "/tmp/eess-links-paths-through-link-false-BqzSXk/link": "real"
+   },
+   "memory": false
+  },
+  "links-paths-through-link-true": {
+   "tsconfigPath": "/tmp/eess-links-paths-through-link-true-PTFZwS/link/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-paths-through-link-true-PTFZwS/real/src/a.ts": "import { b } from '@app/b'\nimport { c } from 'src/c'\nimport { p } from 'pkg'\nexport const a = b + c + p\n",
+    "/tmp/eess-links-paths-through-link-true-PTFZwS/real/src/b.ts": "export const b = 1\n",
+    "/tmp/eess-links-paths-through-link-true-PTFZwS/real/src/c.ts": "export const c = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-links-paths-through-link-true-PTFZwS/real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"baseUrl\": \".\",\n    \"paths\": {\n      \"@app/*\": [\n        \"src/*\"\n      ]\n    },\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "/tmp/eess-links-paths-through-link-true-PTFZwS/real/node_modules/pkg/package.json": "{\"name\":\"pkg\",\"types\":\"index.d.ts\"}\n",
+    "/tmp/eess-links-paths-through-link-true-PTFZwS/real/node_modules/pkg/index.d.ts": "export declare const p: number\n"
+   },
+   "links": {
+    "/tmp/eess-links-paths-through-link-true-PTFZwS/link": "real"
+   },
+   "memory": false
+  },
+  "links-store-package-node16-false": {
+   "tsconfigPath": "/tmp/eess-links-store-package-node16-false-629fs4/link/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-store-package-node16-false-629fs4/real/src/a.ts": "import { p } from 'pkg'\nimport { b } from './b.js'\nexport const a = p + b\n",
+    "/tmp/eess-links-store-package-node16-false-629fs4/real/src/b.ts": "export const b = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-links-store-package-node16-false-629fs4/real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"node16\",\n    \"moduleResolution\": \"node16\",\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "/tmp/eess-links-store-package-node16-false-629fs4/real/package.json": "{\"name\":\"app\",\"type\":\"module\"}\n",
+    "/tmp/eess-links-store-package-node16-false-629fs4/real/store/pkg@1.0.0/node_modules/pkg/package.json": "{\"name\":\"pkg\",\"type\":\"module\",\"exports\":{\".\":{\"types\":\"./index.d.ts\",\"default\":\"./index.js\"}}}\n",
+    "/tmp/eess-links-store-package-node16-false-629fs4/real/store/pkg@1.0.0/node_modules/pkg/index.d.ts": "export declare const p: number\n"
+   },
+   "links": {
+    "/tmp/eess-links-store-package-node16-false-629fs4/link": "real",
+    "/tmp/eess-links-store-package-node16-false-629fs4/real/node_modules/pkg": "../store/pkg@1.0.0/node_modules/pkg"
+   },
+   "memory": false
+  },
+  "links-store-package-node16-true": {
+   "tsconfigPath": "/tmp/eess-links-store-package-node16-true-gckg2j/link/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-store-package-node16-true-gckg2j/real/src/a.ts": "import { p } from 'pkg'\nimport { b } from './b.js'\nexport const a = p + b\n",
+    "/tmp/eess-links-store-package-node16-true-gckg2j/real/src/b.ts": "export const b = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-links-store-package-node16-true-gckg2j/real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"node16\",\n    \"moduleResolution\": \"node16\",\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "/tmp/eess-links-store-package-node16-true-gckg2j/real/package.json": "{\"name\":\"app\",\"type\":\"module\"}\n",
+    "/tmp/eess-links-store-package-node16-true-gckg2j/real/store/pkg@1.0.0/node_modules/pkg/package.json": "{\"name\":\"pkg\",\"type\":\"module\",\"exports\":{\".\":{\"types\":\"./index.d.ts\",\"default\":\"./index.js\"}}}\n",
+    "/tmp/eess-links-store-package-node16-true-gckg2j/real/store/pkg@1.0.0/node_modules/pkg/index.d.ts": "export declare const p: number\n"
+   },
+   "links": {
+    "/tmp/eess-links-store-package-node16-true-gckg2j/link": "real",
+    "/tmp/eess-links-store-package-node16-true-gckg2j/real/node_modules/pkg": "../store/pkg@1.0.0/node_modules/pkg"
+   },
+   "memory": false
+  },
+  "links-classic-through-link-false": {
+   "tsconfigPath": "/tmp/eess-links-classic-through-link-false-bJ5qOQ/link/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-classic-through-link-false-bJ5qOQ/real/src/a.ts": "import { b } from './b'\nimport { t } from 'typed'\nexport const a = b + t\n",
+    "/tmp/eess-links-classic-through-link-false-bJ5qOQ/real/src/b.ts": "export const b = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-links-classic-through-link-false-bJ5qOQ/real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"classic\",\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "/tmp/eess-links-classic-through-link-false-bJ5qOQ/real/node_modules/@types/typed/index.d.ts": "export declare const t: number\n"
+   },
+   "links": {
+    "/tmp/eess-links-classic-through-link-false-bJ5qOQ/link": "real"
+   },
+   "memory": false
+  },
+  "links-classic-through-link-true": {
+   "tsconfigPath": "/tmp/eess-links-classic-through-link-true-gHzkR2/link/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-classic-through-link-true-gHzkR2/real/src/a.ts": "import { b } from './b'\nimport { t } from 'typed'\nexport const a = b + t\n",
+    "/tmp/eess-links-classic-through-link-true-gHzkR2/real/src/b.ts": "export const b = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-links-classic-through-link-true-gHzkR2/real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"classic\",\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "/tmp/eess-links-classic-through-link-true-gHzkR2/real/node_modules/@types/typed/index.d.ts": "export declare const t: number\n"
+   },
+   "links": {
+    "/tmp/eess-links-classic-through-link-true-gHzkR2/link": "real"
+   },
+   "memory": false
+  },
+  "links-type-root-through-link-false": {
+   "tsconfigPath": "/tmp/eess-links-type-root-through-link-false-wWpkpd/link/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-type-root-through-link-false-wWpkpd/real/src/a.ts": "import { r } from 'rooted'\nexport const a = r\n"
+   },
+   "extra": {
+    "/tmp/eess-links-type-root-through-link-false-wWpkpd/real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"typeRoots\": [\n      \"./types\"\n    ],\n    \"preserveSymlinks\": false\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "/tmp/eess-links-type-root-through-link-false-wWpkpd/real/types/rooted/index.d.ts": "export declare const r: number\n"
+   },
+   "links": {
+    "/tmp/eess-links-type-root-through-link-false-wWpkpd/link": "real"
+   },
+   "memory": false
+  },
+  "links-type-root-through-link-true": {
+   "tsconfigPath": "/tmp/eess-links-type-root-through-link-true-MpWghj/link/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-links-type-root-through-link-true-MpWghj/real/src/a.ts": "import { r } from 'rooted'\nexport const a = r\n"
+   },
+   "extra": {
+    "/tmp/eess-links-type-root-through-link-true-MpWghj/real/tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"moduleResolution\": \"node10\",\n    \"typeRoots\": [\n      \"./types\"\n    ],\n    \"preserveSymlinks\": true\n  },\n  \"include\": [\n    \"src\"\n  ]\n}\n",
+    "/tmp/eess-links-type-root-through-link-true-MpWghj/real/types/rooted/index.d.ts": "export declare const r: number\n"
+   },
+   "links": {
+    "/tmp/eess-links-type-root-through-link-true-MpWghj/link": "real"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "project-through-link-false",
+   "tests": [
+    "project-through-link, preserveSymlinks false"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/project-through-link/false",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-project-through-link-false-V07C3L/link/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/project-through-link/false"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-project-through-link-false",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "/tmp/eess-links-project-through-link-false-V07C3L",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/project-through-link/false",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-project-through-link-false-V07C3L/link/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-project-through-link-false-V07C3L/link/src/b.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/project-through-link/false",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-project-through-link-false-V07C3L/link/src/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-project-through-link-false-V07C3L/real/node_modules/pkg/index.d.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-project-through-link-false-V07C3L/link/src/a.ts::import::/tmp/eess-links-project-through-link-false-V07C3L/link/src/b.ts::b",
+    "/tmp/eess-links-project-through-link-false-V07C3L/link/src/a.ts::import::/tmp/eess-links-project-through-link-false-V07C3L/real/node_modules/pkg/index.d.ts::p"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 2,
+   "runs": []
+  },
+  {
+   "key": "project-through-link-true",
+   "tests": [
+    "project-through-link, preserveSymlinks true"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/project-through-link/true",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-project-through-link-true-Xv4j43/link/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/project-through-link/true"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-project-through-link-true",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "/tmp/eess-links-project-through-link-true-Xv4j43",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/project-through-link/true",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-project-through-link-true-Xv4j43/link/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-project-through-link-true-Xv4j43/link/src/b.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/project-through-link/true",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-project-through-link-true-Xv4j43/link/src/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-project-through-link-true-Xv4j43/link/node_modules/pkg/index.d.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-project-through-link-true-Xv4j43/link/src/a.ts::import::/tmp/eess-links-project-through-link-true-Xv4j43/link/src/b.ts::b",
+    "/tmp/eess-links-project-through-link-true-Xv4j43/link/src/a.ts::import::/tmp/eess-links-project-through-link-true-Xv4j43/link/node_modules/pkg/index.d.ts::p"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 2,
+   "runs": []
+  },
+  {
+   "key": "linked-workspace-package-false",
+   "tests": [
+    "linked-workspace-package, preserveSymlinks false"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/linked-workspace-package/false",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-linked-workspace-package-false-4f70Yj/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/linked-workspace-package/false"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-linked-workspace-package-false",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "/tmp/eess-links-linked-workspace-package-false-4f70Yj",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/linked-workspace-package/false",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-linked-workspace-package-false-4f70Yj/app/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-linked-workspace-package-false-4f70Yj/packages/lib/src/index.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/linked-workspace-package/false",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-linked-workspace-package-false-4f70Yj/app/src/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-linked-workspace-package-false-4f70Yj/packages/lib/src/util.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-linked-workspace-package-false-4f70Yj/app/src/a.ts::import::/tmp/eess-links-linked-workspace-package-false-4f70Yj/packages/lib/src/index.ts::lib",
+    "/tmp/eess-links-linked-workspace-package-false-4f70Yj/app/src/a.ts::import::/tmp/eess-links-linked-workspace-package-false-4f70Yj/packages/lib/src/util.ts::util"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 3,
+   "runs": []
+  },
+  {
+   "key": "linked-workspace-package-true",
+   "tests": [
+    "linked-workspace-package, preserveSymlinks true"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/linked-workspace-package/true",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-linked-workspace-package-true-84nHgQ/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/linked-workspace-package/true"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-linked-workspace-package-true",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "/tmp/eess-links-linked-workspace-package-true-84nHgQ",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/linked-workspace-package/true",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-linked-workspace-package-true-84nHgQ/app/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-linked-workspace-package-true-84nHgQ/app/node_modules/@ws/lib/src/index.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/linked-workspace-package/true",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-linked-workspace-package-true-84nHgQ/app/src/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-linked-workspace-package-true-84nHgQ/app/node_modules/@ws/lib/src/util.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-linked-workspace-package-true-84nHgQ/app/src/a.ts::import::/tmp/eess-links-linked-workspace-package-true-84nHgQ/app/node_modules/@ws/lib/src/index.ts::lib",
+    "/tmp/eess-links-linked-workspace-package-true-84nHgQ/app/src/a.ts::import::/tmp/eess-links-linked-workspace-package-true-84nHgQ/app/node_modules/@ws/lib/src/util.ts::util"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 3,
+   "runs": []
+  },
+  {
+   "key": "relative-across-link-false",
+   "tests": [
+    "relative-across-link, preserveSymlinks false"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/relative-across-link/false",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-relative-across-link-false-urzjG3/p/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/relative-across-link/false"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-relative-across-link-false",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "/tmp/eess-links-relative-across-link-false-urzjG3",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/relative-across-link/false",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-relative-across-link-false-urzjG3/p/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-relative-across-link-false-urzjG3/p/src/shared/x.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-relative-across-link-false-urzjG3/p/src/a.ts::import::/tmp/eess-links-relative-across-link-false-urzjG3/p/src/shared/x.ts::x"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 2,
+   "runs": []
+  },
+  {
+   "key": "relative-across-link-true",
+   "tests": [
+    "relative-across-link, preserveSymlinks true"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/relative-across-link/true",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-relative-across-link-true-b9qK9q/p/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/relative-across-link/true"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-relative-across-link-true",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "/tmp/eess-links-relative-across-link-true-b9qK9q",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/relative-across-link/true",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-relative-across-link-true-b9qK9q/p/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-relative-across-link-true-b9qK9q/p/src/shared/x.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-relative-across-link-true-b9qK9q/p/src/a.ts::import::/tmp/eess-links-relative-across-link-true-b9qK9q/p/src/shared/x.ts::x"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 2,
+   "runs": []
+  },
+  {
+   "key": "paths-through-link-false",
+   "tests": [
+    "paths-through-link, preserveSymlinks false"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/paths-through-link/false",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-paths-through-link-false-BqzSXk/link/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/paths-through-link/false"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-paths-through-link-false",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "/tmp/eess-links-paths-through-link-false-BqzSXk",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/paths-through-link/false",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-paths-through-link-false-BqzSXk/link/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-paths-through-link-false-BqzSXk/link/src/b.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/paths-through-link/false",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-paths-through-link-false-BqzSXk/link/src/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-paths-through-link-false-BqzSXk/link/src/c.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/paths-through-link/false",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-paths-through-link-false-BqzSXk/link/src/a.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-paths-through-link-false-BqzSXk/real/node_modules/pkg/index.d.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-paths-through-link-false-BqzSXk/link/src/a.ts::import::/tmp/eess-links-paths-through-link-false-BqzSXk/link/src/b.ts::b",
+    "/tmp/eess-links-paths-through-link-false-BqzSXk/link/src/a.ts::import::/tmp/eess-links-paths-through-link-false-BqzSXk/link/src/c.ts::c",
+    "/tmp/eess-links-paths-through-link-false-BqzSXk/link/src/a.ts::import::/tmp/eess-links-paths-through-link-false-BqzSXk/real/node_modules/pkg/index.d.ts::p"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 3,
+   "runs": []
+  },
+  {
+   "key": "paths-through-link-true",
+   "tests": [
+    "paths-through-link, preserveSymlinks true"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/paths-through-link/true",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-paths-through-link-true-PTFZwS/link/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/paths-through-link/true"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-paths-through-link-true",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "/tmp/eess-links-paths-through-link-true-PTFZwS",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/paths-through-link/true",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-paths-through-link-true-PTFZwS/link/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-paths-through-link-true-PTFZwS/link/src/b.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/paths-through-link/true",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-paths-through-link-true-PTFZwS/link/src/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-paths-through-link-true-PTFZwS/link/src/c.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/paths-through-link/true",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-paths-through-link-true-PTFZwS/link/src/a.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-paths-through-link-true-PTFZwS/link/node_modules/pkg/index.d.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-paths-through-link-true-PTFZwS/link/src/a.ts::import::/tmp/eess-links-paths-through-link-true-PTFZwS/link/src/b.ts::b",
+    "/tmp/eess-links-paths-through-link-true-PTFZwS/link/src/a.ts::import::/tmp/eess-links-paths-through-link-true-PTFZwS/link/src/c.ts::c",
+    "/tmp/eess-links-paths-through-link-true-PTFZwS/link/src/a.ts::import::/tmp/eess-links-paths-through-link-true-PTFZwS/link/node_modules/pkg/index.d.ts::p"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 3,
+   "runs": []
+  },
+  {
+   "key": "store-package-node16-false",
+   "tests": [
+    "store-package-node16, preserveSymlinks false"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/store-package-node16/false",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-store-package-node16-false-629fs4/link/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/store-package-node16/false"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-store-package-node16-false",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "/tmp/eess-links-store-package-node16-false-629fs4",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/store-package-node16/false",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-store-package-node16-false-629fs4/link/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-store-package-node16-false-629fs4/real/store/pkg@1.0.0/node_modules/pkg/index.d.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/store-package-node16/false",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-store-package-node16-false-629fs4/link/src/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-store-package-node16-false-629fs4/link/src/b.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-store-package-node16-false-629fs4/link/src/a.ts::import::/tmp/eess-links-store-package-node16-false-629fs4/real/store/pkg@1.0.0/node_modules/pkg/index.d.ts::p",
+    "/tmp/eess-links-store-package-node16-false-629fs4/link/src/a.ts::import::/tmp/eess-links-store-package-node16-false-629fs4/link/src/b.ts::b"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 2,
+   "runs": []
+  },
+  {
+   "key": "store-package-node16-true",
+   "tests": [
+    "store-package-node16, preserveSymlinks true"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/store-package-node16/true",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-store-package-node16-true-gckg2j/link/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/store-package-node16/true"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-store-package-node16-true",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "/tmp/eess-links-store-package-node16-true-gckg2j",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/store-package-node16/true",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-store-package-node16-true-gckg2j/link/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-store-package-node16-true-gckg2j/link/node_modules/pkg/index.d.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/store-package-node16/true",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-store-package-node16-true-gckg2j/link/src/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-store-package-node16-true-gckg2j/link/src/b.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-store-package-node16-true-gckg2j/link/src/a.ts::import::/tmp/eess-links-store-package-node16-true-gckg2j/link/node_modules/pkg/index.d.ts::p",
+    "/tmp/eess-links-store-package-node16-true-gckg2j/link/src/a.ts::import::/tmp/eess-links-store-package-node16-true-gckg2j/link/src/b.ts::b"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 2,
+   "runs": []
+  },
+  {
+   "key": "classic-through-link-false",
+   "tests": [
+    "classic-through-link, preserveSymlinks false"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/classic-through-link/false",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-classic-through-link-false-bJ5qOQ/link/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/classic-through-link/false"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-classic-through-link-false",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "/tmp/eess-links-classic-through-link-false-bJ5qOQ",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/classic-through-link/false",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-classic-through-link-false-bJ5qOQ/link/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-classic-through-link-false-bJ5qOQ/link/src/b.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/classic-through-link/false",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-classic-through-link-false-bJ5qOQ/link/src/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-classic-through-link-false-bJ5qOQ/real/node_modules/@types/typed/index.d.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-classic-through-link-false-bJ5qOQ/link/src/a.ts::import::/tmp/eess-links-classic-through-link-false-bJ5qOQ/link/src/b.ts::b",
+    "/tmp/eess-links-classic-through-link-false-bJ5qOQ/link/src/a.ts::import::/tmp/eess-links-classic-through-link-false-bJ5qOQ/real/node_modules/@types/typed/index.d.ts::t"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 2,
+   "runs": []
+  },
+  {
+   "key": "classic-through-link-true",
+   "tests": [
+    "classic-through-link, preserveSymlinks true"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/classic-through-link/true",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-classic-through-link-true-gHzkR2/link/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/classic-through-link/true"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-classic-through-link-true",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "/tmp/eess-links-classic-through-link-true-gHzkR2",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/classic-through-link/true",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-classic-through-link-true-gHzkR2/link/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-classic-through-link-true-gHzkR2/link/src/b.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/classic-through-link/true",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-classic-through-link-true-gHzkR2/link/src/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-classic-through-link-true-gHzkR2/link/node_modules/@types/typed/index.d.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-classic-through-link-true-gHzkR2/link/src/a.ts::import::/tmp/eess-links-classic-through-link-true-gHzkR2/link/src/b.ts::b",
+    "/tmp/eess-links-classic-through-link-true-gHzkR2/link/src/a.ts::import::/tmp/eess-links-classic-through-link-true-gHzkR2/link/node_modules/@types/typed/index.d.ts::t"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 2,
+   "runs": []
+  },
+  {
+   "key": "type-root-through-link-false",
+   "tests": [
+    "type-root-through-link, preserveSymlinks false"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/type-root-through-link/false",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-type-root-through-link-false-wWpkpd/link/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/type-root-through-link/false"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-type-root-through-link-false",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "/tmp/eess-links-type-root-through-link-false-wWpkpd",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/type-root-through-link/false",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-type-root-through-link-false-wWpkpd/link/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-type-root-through-link-false-wWpkpd/real/types/rooted/index.d.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-type-root-through-link-false-wWpkpd/link/src/a.ts::import::/tmp/eess-links-type-root-through-link-false-wWpkpd/real/types/rooted/index.d.ts::r"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 2,
+   "runs": []
+  },
+  {
+   "key": "type-root-through-link-true",
+   "tests": [
+    "type-root-through-link, preserveSymlinks true"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "links/type-root-through-link/true",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-links-type-root-through-link-true-MpWghj/link/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/*.ts"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "links/type-root-through-link/true"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "links-type-root-through-link-true",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "/tmp/eess-links-type-root-through-link-true-MpWghj",
+   "findings": [
+    {
+     "rule": "should not import from \"**/*.ts\"",
+     "ruleId": "links/type-root-through-link/true",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-links-type-root-through-link-true-MpWghj/link/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts imports \"/tmp/eess-links-type-root-through-link-true-MpWghj/link/types/rooted/index.d.ts\" which matches forbidden [**/*.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "identities": [
+    "/tmp/eess-links-type-root-through-link-true-MpWghj/link/src/a.ts::import::/tmp/eess-links-type-root-through-link-true-MpWghj/link/types/rooted/index.d.ts::r"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "examined": 2,
+   "runs": []
+  }
+ ]
+}

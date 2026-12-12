@@ -16,6 +16,12 @@
 
 ## Symptom
 
+At the native cutover realization is counted as inheritance by eess-mermaid-native
+(crates/eess-mermaid-native/src/model.rs `inherits_between`, about line 695);
+packages/mermaid/src/models/arch-class.ts (27 lines) no longer holds inheritsBetween and the
+bridge's copy of the arrow set went with packages/mermaid/src/bridge/from-diagram.ts. The fix goes
+there.
+
 `inheritsBetween` in `packages/mermaid/src/models/arch-class.ts` treats realization (`<|..`,
 `..|>`) exactly like inheritance (`<|--`, `--|>`). So the dialect's `extendName`, `extend` and
 `notExtendStereotype` all read "extends or implements". Since 0374 the walk also carries

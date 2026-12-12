@@ -1,0 +1,896 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/exports.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "2a9d1d608600",
+   "tests": [
+    "Export conditions > notHaveDefaultExport > catches file with default export"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/has-default.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveDefaultExport",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/has-default.ts\" should not have a default export",
+     "ruleId": null,
+     "severity": "error",
+     "element": "has-default.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/exports/src/has-default.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "has-default.ts has a default export",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/has-default.ts\" should not have a default export\n\n  has-default.ts has a default export\n  tests/fixtures/exports/src/has-default.ts:1 — has-default.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/has-default.ts\" should not have a default export\n\n  has-default.ts has a default export\n  tests/fixtures/exports/src/has-default.ts:1 — has-default.ts\n"
+     ],
+     "tests": [
+      "Export conditions > notHaveDefaultExport > catches file with default export"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Export conditions > notHaveDefaultExport > catches file with default export": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "552d3c564b86",
+   "tests": [
+    "Export conditions > notHaveDefaultExport > passes file without default export"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/no-default.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveDefaultExport",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Export conditions > notHaveDefaultExport > passes file without default export"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Export conditions > notHaveDefaultExport > passes file without default export": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "863311898730",
+   "tests": [
+    "Export conditions > haveDefaultExport > passes file with default export"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/has-default.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveDefaultExport",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Export conditions > haveDefaultExport > passes file with default export"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Export conditions > haveDefaultExport > passes file with default export": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a99335824521",
+   "tests": [
+    "Export conditions > haveDefaultExport > catches file without default export"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/no-default.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveDefaultExport",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/no-default.ts\" should have a default export",
+     "ruleId": null,
+     "severity": "error",
+     "element": "no-default.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/exports/src/no-default.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "no-default.ts does not have a default export",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/no-default.ts\" should have a default export\n\n  no-default.ts does not have a default export\n  tests/fixtures/exports/src/no-default.ts:1 — no-default.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/no-default.ts\" should have a default export\n\n  no-default.ts does not have a default export\n  tests/fixtures/exports/src/no-default.ts:1 — no-default.ts\n"
+     ],
+     "tests": [
+      "Export conditions > haveDefaultExport > catches file without default export"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Export conditions > haveDefaultExport > catches file without default export": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "885f0301d902",
+   "tests": [
+    "Export conditions > haveMaxExports > passes file with 1 export when max is 1"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/single-export.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveMaxExports",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Export conditions > haveMaxExports > passes file with 1 export when max is 1"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Export conditions > haveMaxExports > passes file with 1 export when max is 1": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "528789d38f8f",
+   "tests": [
+    "Export conditions > haveMaxExports > catches file with 3 exports when max is 1"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/multi-export.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveMaxExports",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/multi-export.ts\" should have at most 1 export(s)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "multi-export.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/exports/src/multi-export.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "multi-export.ts has 3 named export(s), exceeding the limit of 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/exports/src/multi-export.ts::multi-export.ts::named-exports"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/multi-export.ts\" should have at most 1 export(s)\n\n  multi-export.ts has 3 named export(s), exceeding the limit of 1\n  tests/fixtures/exports/src/multi-export.ts:1 — multi-export.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/multi-export.ts\" should have at most 1 export(s)\n\n  multi-export.ts has 3 named export(s), exceeding the limit of 1\n  tests/fixtures/exports/src/multi-export.ts:1 — multi-export.ts\n"
+     ],
+     "tests": [
+      "Export conditions > haveMaxExports > catches file with 3 exports when max is 1"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Export conditions > haveMaxExports > catches file with 3 exports when max is 1": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2c6445948476",
+   "tests": [
+    "Export conditions > haveMaxExports > passes file with 3 exports when max is 3"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/multi-export.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveMaxExports",
+      "args": [
+       3
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Export conditions > haveMaxExports > passes file with 3 exports when max is 3"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Export conditions > haveMaxExports > passes file with 3 exports when max is 3": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "72eb59b3f174",
+   "tests": [
+    "Export conditions > haveMaxExports > does not count default export"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/has-default.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveMaxExports",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Export conditions > haveMaxExports > does not count default export"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Export conditions > haveMaxExports > does not count default export": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9347103f876a",
+   "tests": [
+    "Export conditions > combined with folder predicates > scoped to folder works"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveMaxExports",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should have at most 2 export(s)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "multi-export.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/exports/src/multi-export.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "multi-export.ts has 3 named export(s), exceeding the limit of 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "<EESS>/packages/ts/tests/fixtures/exports/src/multi-export.ts::multi-export.ts::named-exports"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/src/**\" should have at most 2 export(s)\n\n  multi-export.ts has 3 named export(s), exceeding the limit of 2\n  tests/fixtures/exports/src/multi-export.ts:1 — multi-export.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in folder matching \"**/src/**\" should have at most 2 export(s)\n\n  multi-export.ts has 3 named export(s), exceeding the limit of 2\n  tests/fixtures/exports/src/multi-export.ts:1 — multi-export.ts\n"
+     ],
+     "tests": [
+      "Export conditions > combined with folder predicates > scoped to folder works"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Export conditions > combined with folder predicates > scoped to folder works": 1
+     }
+    }
+   ]
+  }
+ ]
+}

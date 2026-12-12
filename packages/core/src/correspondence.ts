@@ -1,14 +1,20 @@
-import type { ArchViolation } from './violation.js'
-import { collectResult } from './collect-result.js'
-import { withSourceEmpty } from './source-empty.js'
+import {
+  called as nativeCalled,
+  passed as nativePassed,
+  kernelCall,
+  checkNoted,
+} from './native-seam.js'
+import { steps as nativeSteps } from './native-seam.js'
 import type { Predicate } from './predicate.js'
 import { partition, refuseUndecided, type Door } from './undecided.js'
 import { TerminalBuilder, type CollectResult } from './terminal-builder.js'
-import { matchSelections, type MatchOptions } from './matching.js'
 import {
-  marksAssertsCardinality,
-  assertsCardinality as checkAssertsCardinality,
-} from './cardinality.js'
+  kernelCollected,
+  noteCheck,
+  registerKernelBuilders,
+  step as nativeStep,
+} from './native-seam.js' // prettier-ignore: one line (finding 4630)
+import { marksAssertsCardinality } from './cardinality.js'
 
 /** How to identify an element for a two-sided violation message. */
 export interface ElementInfo {
@@ -73,29 +79,12 @@ export interface CorrespondenceOptions<L, R> {
   }
 }
 
-function violationFor(info: ElementInfo, message: string, ruleId?: string): ArchViolation {
-  return {
-    rule: 'correspondence',
-    ruleId,
-    element: info.name,
-    file: info.file ?? '<selection>',
-    line: info.line ?? 0,
-    message,
-    codeFrame: undefined,
-  }
-}
-
 /**
- * One chained check's findings and the units it read (ADR-010 §1). A one-way check reads one side,
- * so only that side is evidence: counting both let a non-empty unread side hide an empty checked
- * side from `.expectNonEmpty()` (bug 0400).
+ * One chained check (`beComplete()`, `preserveRelations()`): what it is, noted as it is made, and
+ * judged by the kernel's `correspondence` rule (finding 5291); the object is what
+ * `assertsCardinality()` reads its exemption from.
  */
-interface CheckResult {
-  readonly violations: ArchViolation[]
-  readonly examined: number
-}
-
-type Check<L, R> = (o: CorrespondenceOptions<L, R>, ruleId?: string) => CheckResult
+type Check = object
 
 /**
  * Builder binding two element selections and asserting they correspond. A
@@ -105,7 +94,7 @@ type Check<L, R> = (o: CorrespondenceOptions<L, R>, ruleId?: string) => CheckRes
  * `Predicate`/`Condition`). Chain checks with `.andShould()`.
  */
 export class CorrespondenceBuilder<L, R> extends TerminalBuilder {
-  private readonly _checks: Check<L, R>[] = []
+  private readonly _checks: Check[] = []
 
   constructor(private readonly opts: CorrespondenceOptions<L, R>) {
     super()
@@ -127,11 +116,8 @@ export class CorrespondenceBuilder<L, R> extends TerminalBuilder {
    * cardinality-exempt (see `assertsCardinality()`).
    */
   beComplete(opts: { direction?: Direction } = {}): this {
-    this._checks.push(
-      marksAssertsCardinality((o: CorrespondenceOptions<L, R>, ruleId?: string) =>
-        completeness(o, opts.direction ?? 'both', ruleId),
-      ),
-    )
+    void opts // what it checks is noted as it is made (below), and judged by the kernel
+    this._checks.push(marksAssertsCardinality({ check: 'complete' }))
     return this
   }
 
@@ -141,31 +127,18 @@ export class CorrespondenceBuilder<L, R> extends TerminalBuilder {
    * for the same reason `beComplete()` is.
    */
   preserveRelations(spec: RelationSpec<L, R>): this {
-    this._checks.push(
-      marksAssertsCardinality((o: CorrespondenceOptions<L, R>, ruleId?: string) =>
-        relations(o, spec, ruleId),
-      ),
-    )
+    void spec // what it checks is noted as it is made (below), and judged by the kernel
+    this._checks.push(marksAssertsCardinality({ check: 'relations' }))
     return this
   }
 
+  /**
+   * What the chained checks collect, judged by the kernel's `correspondence` rule (finding 5291):
+   * each check's findings and the units it read (ADR-010 §1), summed over the chain, and a side whose
+   * source loaded nothing outranking what the join examined (spike 0640).
+   */
   protected collectViolations(): CollectResult {
-    const ruleId = this._metadata?.id
-    const results = this._checks.map((check) => check(this.opts, ruleId))
-    // ADR-010 §1: the unit is what each check read — the side(s) a `beComplete()` checks, the pairs
-    // a `preserveRelations()` compared — summed over the chain. No check chained reads nothing.
-    const examined = results.reduce((sum, r) => sum + r.examined, 0)
-    const joined = collectResult(
-      results.flatMap((r) => r.violations),
-      { examined },
-    )
-    // Spike 0640 (bug 0477): a side whose source loaded nothing outranks everything the join
-    // examined (ADR-014 §4), reported once, by the rule's one owner (plan 0652). One empty side or
-    // two report alike: the merge reports the first empty member it finds.
-    return withSourceEmpty(
-      this.opts.left.sourceEmpty === true || this.opts.right.sourceEmpty === true,
-      joined,
-    )
+    return kernelCollected(this)
   }
 
   /**
@@ -183,129 +156,22 @@ export class CorrespondenceBuilder<L, R> extends TerminalBuilder {
    * An empty `_checks` list is not exempt — nothing was asserted yet.
    */
   protected override assertsCardinality(): boolean {
-    if (this._checks.length === 0) return false
-    return this._checks.every((check) => checkAssertsCardinality(check))
+    // The kernel's reading of the checks as it noted them (finding 5956).
+    return (
+      kernelCall('correspondenceAssertsCardinality', [this._checks.map((c) => checkNoted(c))]) ===
+      true
+    )
   }
 }
+nativeSteps(CorrespondenceBuilder)
 
 /** Bind two selections into a correspondence. */
 export function correspondence<L, R>(
   opts: CorrespondenceOptions<L, R>,
 ): CorrespondenceBuilder<L, R> {
-  return new CorrespondenceBuilder(opts)
-}
-
-// --- matching internals (delegate to the shared matchSelections engine) ---
-
-function matchOptsFor<L, R>(o: CorrespondenceOptions<L, R>): MatchOptions<L, R> {
-  if (o.matchBy) return { matchBy: o.matchBy }
-  const { keyBy, left, right } = o
-  // Omitted → key by each side's identify().name. A function → same key both
-  // sides. A { left, right } pair → each side keyed by its own extractor.
-  if (keyBy === undefined) {
-    return {
-      leftKey: (el) => left.identify(el).name,
-      rightKey: (el) => right.identify(el).name,
-    }
-  }
-  if (typeof keyBy === 'function') {
-    return { leftKey: keyBy, rightKey: keyBy }
-  }
-  return { leftKey: keyBy.left, rightKey: keyBy.right }
-}
-
-function completeness<L, R>(
-  o: CorrespondenceOptions<L, R>,
-  direction: Direction,
-  ruleId?: string,
-): CheckResult {
-  const out: ArchViolation[] = []
-  const suggestLeft = o.suggest?.left
-  const suggestRight = o.suggest?.right
-  const result = matchSelections(o.left.elements, o.right.elements, matchOptsFor(o))
-
-  if (direction !== 'right-to-left') {
-    for (const l of result.leftUnmatched) {
-      const info = o.left.identify(l)
-      const extra = suggestLeft ? `\n  ${suggestLeft(info, o.right)}` : ''
-      out.push(
-        violationFor(
-          info,
-          `${o.left.label} "${info.name}" has no matching ${o.right.label}${extra}`,
-          ruleId,
-        ),
-      )
-    }
-    for (const l of result.leftAmbiguous) {
-      const info = o.left.identify(l)
-      out.push(
-        violationFor(
-          info,
-          `${o.left.label} "${info.name}" matches multiple ${o.right.label}s — the correspondence is ambiguous`,
-          ruleId,
-        ),
-      )
-    }
-  }
-  if (direction !== 'left-to-right') {
-    for (const r of result.rightUnmatched) {
-      const info = o.right.identify(r)
-      const extra = suggestRight ? `\n  ${suggestRight(info, o.left)}` : ''
-      out.push(
-        violationFor(
-          info,
-          `${o.right.label} "${info.name}" has no matching ${o.left.label}${extra}`,
-          ruleId,
-        ),
-      )
-    }
-  }
-  const examined =
-    (direction === 'right-to-left' ? 0 : o.left.elements.length) +
-    (direction === 'left-to-right' ? 0 : o.right.elements.length)
-  return { violations: out, examined }
-}
-
-function relations<L, R>(
-  o: CorrespondenceOptions<L, R>,
-  spec: RelationSpec<L, R>,
-  ruleId?: string,
-): CheckResult {
-  const out: ArchViolation[] = []
-  const direction = spec.direction ?? 'both'
-  const result = matchSelections(o.left.elements, o.right.elements, matchOptsFor(o))
-
-  // group right counterparts by their left element (object identity)
-  const byLeft = new Map<L, R[]>()
-  for (const p of result.pairs) {
-    const list = byLeft.get(p.left)
-    if (list) list.push(p.right)
-    else byLeft.set(p.left, [p.right])
-  }
-
-  // Counts only the left elements compared: a right-to-left spec compares none (bug 0084).
-  let examined = 0
-  if (direction !== 'right-to-left') {
-    for (const l of o.left.elements) {
-      const counterparts = byLeft.get(l) ?? []
-      if (counterparts.length === 0) continue
-      examined++
-      const rightRelations = new Set(counterparts.flatMap((r) => spec.right(r)))
-      const info = o.left.identify(l)
-      for (const rel of spec.left(l)) {
-        if (!rightRelations.has(rel)) {
-          out.push(
-            violationFor(
-              info,
-              `${o.left.label} "${info.name}" relates to "${rel}" but its ${o.right.label} counterpart does not`,
-              ruleId,
-            ),
-          )
-        }
-      }
-    }
-  }
-  return { violations: out, examined }
+  return nativeCalled('correspondence', '@nielspeter/eess', nativePassed([opts]), () => {
+    return new CorrespondenceBuilder(opts)
+  })
 }
 
 /**
@@ -361,3 +227,41 @@ export function matchingElements<T>(
   refuseUndecided(undecided, door)
   return admitted
 }
+
+// Finding 4630: the kernel judges `correspondence()` itself.
+registerKernelBuilders({ correspondence: CorrespondenceBuilder })
+
+// What each check is, noted as `beComplete()`/`preserveRelations()` make it, from outside their
+// bodies, which stay eess's (finding 4832).
+const lastCheck = (b: CorrespondenceBuilder<unknown, unknown>): object | undefined =>
+  b['_checks'][b['_checks'].length - 1]
+/** `name` of the builder, its pushed check noted with what `dataOf` reads of its argument. */
+const noteMade = <A>(
+  name: 'beComplete' | 'preserveRelations',
+  dataOf: (arg: A) => Parameters<typeof noteCheck>[0],
+): void => {
+  const own: unknown = Reflect.get(CorrespondenceBuilder.prototype, name)
+  if (typeof own !== 'function') return
+  const d: PropertyDescriptor = {
+    value: function (this: CorrespondenceBuilder<unknown, unknown>, arg: A): unknown {
+      const out: unknown = Reflect.apply(own, this, [arg])
+      const made = out instanceof CorrespondenceBuilder ? lastCheck(out) : undefined
+      if (made !== undefined) noteCheck(dataOf(arg), made)
+      return out
+    },
+    configurable: true,
+    writable: true,
+    enumerable: false,
+  }
+  nativeStep(CorrespondenceBuilder.prototype, name, d)
+  Object.defineProperty(CorrespondenceBuilder.prototype, name, d) // a step, as the method it replaces (finding 4281)
+}
+noteMade('beComplete', (opts: { direction?: Direction } = {}) => ({
+  check: 'complete',
+  direction: opts.direction,
+}))
+noteMade('preserveRelations', (spec: RelationSpec<unknown, unknown>) => ({
+  check: 'relations',
+  direction: spec.direction,
+  spec,
+}))

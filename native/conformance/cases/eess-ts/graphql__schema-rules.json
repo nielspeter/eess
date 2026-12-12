@@ -1,0 +1,2159 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/graphql/schema-rules.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "80f724b92c44",
+   "tests": [
+    "SchemaRuleBuilder — predicates > queries() filters to Query type fields"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "queries",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "acceptArgs",
+      "args": [
+       "skip"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that are queries should accept args \"skip\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Query.user",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Field \"Query.user\" is missing argument \"skip\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "schema that are queries should accept args \"skip\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Query.post",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Field \"Query.post\" is missing argument \"skip\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: schema that are queries should accept args \"skip\"\n\n  Field \"Query.user\" is missing argument \"skip\"\n  <inline>:1 — Query.user\n\nArchitecture Violation [2 of 2]\n\n  Rule: schema that are queries should accept args \"skip\"\n\n  Field \"Query.post\" is missing argument \"skip\"\n  <inline>:1 — Query.post\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: schema that are queries should accept args \"skip\"\n\n  Field \"Query.user\" is missing argument \"skip\"\n  <inline>:1 — Query.user\n\nArchitecture Violation [2 of 2]\n\n  Rule: schema that are queries should accept args \"skip\"\n\n  Field \"Query.post\" is missing argument \"skip\"\n  <inline>:1 — Query.post\n"
+     ],
+     "tests": [
+      "SchemaRuleBuilder — predicates > queries() filters to Query type fields"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — predicates > queries() filters to Query type fields": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ec044265ccbf",
+   "tests": [
+    "SchemaRuleBuilder — predicates > mutations() filters to Mutation type fields"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "mutations",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "acceptArgs",
+      "args": [
+       "name"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that are mutations should accept args \"name\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Mutation.deleteUser",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Field \"Mutation.deleteUser\" is missing argument \"name\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "schema that are mutations should accept args \"name\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Mutation.createPost",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Field \"Mutation.createPost\" is missing argument \"name\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: schema that are mutations should accept args \"name\"\n\n  Field \"Mutation.deleteUser\" is missing argument \"name\"\n  <inline>:1 — Mutation.deleteUser\n\nArchitecture Violation [2 of 2]\n\n  Rule: schema that are mutations should accept args \"name\"\n\n  Field \"Mutation.createPost\" is missing argument \"name\"\n  <inline>:1 — Mutation.createPost\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: schema that are mutations should accept args \"name\"\n\n  Field \"Mutation.deleteUser\" is missing argument \"name\"\n  <inline>:1 — Mutation.deleteUser\n\nArchitecture Violation [2 of 2]\n\n  Rule: schema that are mutations should accept args \"name\"\n\n  Field \"Mutation.createPost\" is missing argument \"name\"\n  <inline>:1 — Mutation.createPost\n"
+     ],
+     "tests": [
+      "SchemaRuleBuilder — predicates > mutations() filters to Mutation type fields"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — predicates > mutations() filters to Mutation type fields": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4c071e1a4be8",
+   "tests": [
+    "SchemaRuleBuilder — predicates > typesNamed() with exact string"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       "UserCollection"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "total",
+       "skip",
+       "limit",
+       "items"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SchemaRuleBuilder — predicates > typesNamed() with exact string"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — predicates > typesNamed() with exact string": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a52ae49ff757",
+   "tests": [
+    "SchemaRuleBuilder — predicates > typesNamed() with regex matches multiple types",
+    "SchemaRuleBuilder — chain methods > .warn() does not throw"
+   ],
+   "terminals": [
+    "check",
+    "warn"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       {
+        "regex": "Collection$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "total",
+       "skip",
+       "limit",
+       "items"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"BadCollection\" is missing field \"total\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"BadCollection\" is missing field \"skip\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"BadCollection\" is missing field \"limit\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"total\"\n  <inline>:1 — BadCollection\n\nArchitecture Violation [2 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"skip\"\n  <inline>:1 — BadCollection\n\nArchitecture Violation [3 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"limit\"\n  <inline>:1 — BadCollection\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"total\"\n  <inline>:1 — BadCollection\n\nArchitecture Violation [2 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"skip\"\n  <inline>:1 — BadCollection\n\nArchitecture Violation [3 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"limit\"\n  <inline>:1 — BadCollection\n"
+     ],
+     "tests": [
+      "SchemaRuleBuilder — predicates > typesNamed() with regex matches multiple types"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — predicates > typesNamed() with regex matches multiple types": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"total\"\n  <inline>:1 — BadCollection\n\nArchitecture Violation [2 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"skip\"\n  <inline>:1 — BadCollection\n\nArchitecture Violation [3 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"limit\"\n  <inline>:1 — BadCollection\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"total\"\n  <inline>:1 — BadCollection\n\nArchitecture Violation [2 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"skip\"\n  <inline>:1 — BadCollection\n\nArchitecture Violation [3 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"limit\"\n  <inline>:1 — BadCollection\n"
+     ],
+     "tests": [
+      "SchemaRuleBuilder — chain methods > .warn() does not throw"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — chain methods > .warn() does not throw": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "178f4d39f403",
+   "tests": [
+    "SchemaRuleBuilder — predicates > typesNamed() matching nothing now FAILS at the floor — plan 0099"
+   ],
+   "terminals": [
+    "check",
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       {
+        "regex": "Nonexistent$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "whatever"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that types named /Nonexistent$/ should have fields \"whatever\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "schema that types named /Nonexistent$/ should have fields \"whatever\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule examined 0 schema types, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "because": null,
+     "suggestion": "This rule examined 0 schema types, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ],
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: schema that types named /Nonexistent$/ should have fields \"whatever\"\n\n  This rule examined 0 schema types, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: schema that types named /Nonexistent$/ should have fields \"whatever\"\n\n  This rule examined 0 schema types, so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\n"
+     ],
+     "tests": [
+      "SchemaRuleBuilder — predicates > typesNamed() matching nothing now FAILS at the floor — plan 0099"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — predicates > typesNamed() matching nothing now FAILS at the floor — plan 0099": 1
+     }
+    },
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SchemaRuleBuilder — predicates > typesNamed() matching nothing now FAILS at the floor — plan 0099"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — predicates > typesNamed() matching nothing now FAILS at the floor — plan 0099": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "87f0134b47ac",
+   "tests": [
+    "SchemaRuleBuilder — predicates > returnListOf() filters to fields returning lists"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\n      type Query {\n        users: [User!]!\n        user: User\n        count: Int\n      }\n      type User { id: ID! }\n    "
+      ]
+     },
+     {
+      "name": "returnListOf",
+      "args": [
+       "User"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "acceptArgs",
+      "args": [
+       "limit"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that return list of \"User\" should accept args \"limit\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Query.users",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Field \"Query.users\" is missing argument \"limit\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: schema that return list of \"User\" should accept args \"limit\"\n\n  Field \"Query.users\" is missing argument \"limit\"\n  <inline>:1 — Query.users\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: schema that return list of \"User\" should accept args \"limit\"\n\n  Field \"Query.users\" is missing argument \"limit\"\n  <inline>:1 — Query.users\n"
+     ],
+     "tests": [
+      "SchemaRuleBuilder — predicates > returnListOf() filters to fields returning lists"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — predicates > returnListOf() filters to fields returning lists": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6bb6d922c93f",
+   "tests": [
+    "SchemaRuleBuilder — conditions > haveFields() passes when all fields exist"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       "User"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "id",
+       "name",
+       "email"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SchemaRuleBuilder — conditions > haveFields() passes when all fields exist"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — conditions > haveFields() passes when all fields exist": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "31e5ed8bb9d2",
+   "tests": [
+    "SchemaRuleBuilder — conditions > haveFields() fails when a field is missing"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       "User"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "id",
+       "name",
+       "nonexistent"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that types named \"User\" should have fields \"id\", \"name\", \"nonexistent\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "User",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"User\" is missing field \"nonexistent\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: schema that types named \"User\" should have fields \"id\", \"name\", \"nonexistent\"\n\n  Type \"User\" is missing field \"nonexistent\"\n  <inline>:1 — User\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: schema that types named \"User\" should have fields \"id\", \"name\", \"nonexistent\"\n\n  Type \"User\" is missing field \"nonexistent\"\n  <inline>:1 — User\n"
+     ],
+     "tests": [
+      "SchemaRuleBuilder — conditions > haveFields() fails when a field is missing"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — conditions > haveFields() fails when a field is missing": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3676f472bd06",
+   "tests": [
+    "SchemaRuleBuilder — conditions > acceptArgs() passes when all args exist"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "queries",
+      "args": []
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "returnListOf",
+      "args": [
+       "User"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "acceptArgs",
+      "args": [
+       "skip",
+       "limit"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SchemaRuleBuilder — conditions > acceptArgs() passes when all args exist"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — conditions > acceptArgs() passes when all args exist": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1f1ebc35d33c",
+   "tests": [
+    "SchemaRuleBuilder — conditions > acceptArgs() fails when an arg is missing"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "queries",
+      "args": []
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "returnListOf",
+      "args": [
+       "User"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "acceptArgs",
+      "args": [
+       "skip",
+       "limit",
+       "filter"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that are queries and return list of \"User\" should accept args \"skip\", \"limit\", \"filter\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Query.users",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Field \"Query.users\" is missing argument \"filter\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: schema that are queries and return list of \"User\" should accept args \"skip\", \"limit\", \"filter\"\n\n  Field \"Query.users\" is missing argument \"filter\"\n  <inline>:1 — Query.users\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: schema that are queries and return list of \"User\" should accept args \"skip\", \"limit\", \"filter\"\n\n  Field \"Query.users\" is missing argument \"filter\"\n  <inline>:1 — Query.users\n"
+     ],
+     "tests": [
+      "SchemaRuleBuilder — conditions > acceptArgs() fails when an arg is missing"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — conditions > acceptArgs() fails when an arg is missing": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c3d187f30dc8",
+   "tests": [
+    "SchemaRuleBuilder — conditions > haveMatchingResolver() checks for resolver presence"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "notData": [
+    "instance of Map"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "queries",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveMatchingResolver",
+      "args": [
+       {
+        "opaque": "instance of Map"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that are queries should have matching resolver",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Query.posts",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Field \"Query.posts\" has no matching resolver",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "schema that are queries should have matching resolver",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Query.post",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Field \"Query.post\" has no matching resolver",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: schema that are queries should have matching resolver\n\n  Field \"Query.posts\" has no matching resolver\n  <inline>:1 — Query.posts\n\nArchitecture Violation [2 of 2]\n\n  Rule: schema that are queries should have matching resolver\n\n  Field \"Query.post\" has no matching resolver\n  <inline>:1 — Query.post\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: schema that are queries should have matching resolver\n\n  Field \"Query.posts\" has no matching resolver\n  <inline>:1 — Query.posts\n\nArchitecture Violation [2 of 2]\n\n  Rule: schema that are queries should have matching resolver\n\n  Field \"Query.post\" has no matching resolver\n  <inline>:1 — Query.post\n"
+     ],
+     "tests": [
+      "SchemaRuleBuilder — conditions > haveMatchingResolver() checks for resolver presence"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — conditions > haveMatchingResolver() checks for resolver presence": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "39a575c6c0c3",
+   "tests": [
+    "SchemaRuleBuilder — conditions > haveMatchingResolver() passes when all fields have resolvers"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "notData": [
+    "instance of Map"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "queries",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveMatchingResolver",
+      "args": [
+       {
+        "opaque": "instance of Map"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SchemaRuleBuilder — conditions > haveMatchingResolver() passes when all fields have resolvers"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — conditions > haveMatchingResolver() passes when all fields have resolvers": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "14b63e1dffc9",
+   "tests": [
+    "SchemaRuleBuilder — chain methods > .because() includes reason in error"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       {
+        "regex": "Collection$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "total",
+       "skip",
+       "limit",
+       "items"
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "collections must have standard pagination fields"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"BadCollection\" is missing field \"total\"",
+     "because": "collections must have standard pagination fields",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"BadCollection\" is missing field \"skip\"",
+     "because": "collections must have standard pagination fields",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"BadCollection\" is missing field \"limit\"",
+     "because": "collections must have standard pagination fields",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"total\"\n  <inline>:1 — BadCollection\n  Why: collections must have standard pagination fields\n\nArchitecture Violation [2 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"skip\"\n  <inline>:1 — BadCollection\n  Why: collections must have standard pagination fields\n\nArchitecture Violation [3 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"limit\"\n  <inline>:1 — BadCollection\n  Why: collections must have standard pagination fields\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"total\"\n  <inline>:1 — BadCollection\n  Why: collections must have standard pagination fields\n\nArchitecture Violation [2 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"skip\"\n  <inline>:1 — BadCollection\n  Why: collections must have standard pagination fields\n\nArchitecture Violation [3 of 3]\n\n  Rule: schema that types named /Collection$/ should have fields \"total\", \"skip\", \"limit\", \"items\"\n\n  Type \"BadCollection\" is missing field \"limit\"\n  <inline>:1 — BadCollection\n  Why: collections must have standard pagination fields\n"
+     ],
+     "tests": [
+      "SchemaRuleBuilder — chain methods > .because() includes reason in error"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — chain methods > .because() includes reason in error": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d868552a2c6d",
+   "tests": [
+    "SchemaRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held schema is not narrowed by the first"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       {
+        "regex": "^User$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "id",
+       "name"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held schema is not narrowed by the first"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held schema is not narrowed by the first": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b7e7382427c0",
+   "tests": [
+    "SchemaRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held schema is not narrowed by the first"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       {
+        "regex": "^BadCollection$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "total"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that types named /^BadCollection$/ should have fields \"total\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"BadCollection\" is missing field \"total\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: schema that types named /^BadCollection$/ should have fields \"total\"\n\n  Type \"BadCollection\" is missing field \"total\"\n  <inline>:1 — BadCollection\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: schema that types named /^BadCollection$/ should have fields \"total\"\n\n  Type \"BadCollection\" is missing field \"total\"\n  <inline>:1 — BadCollection\n"
+     ],
+     "tests": [
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held schema is not narrowed by the first"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held schema is not narrowed by the first": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e65ac35d612f",
+   "tests": [
+    "SchemaRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held schema does not inherit the first condition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       {
+        "regex": "Collection$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "total"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that types named /Collection$/ should have fields \"total\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"BadCollection\" is missing field \"total\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held schema does not inherit the first condition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held schema does not inherit the first condition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d3971d502636",
+   "tests": [
+    "SchemaRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held schema does not inherit the first condition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       {
+        "regex": "Collection$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "total"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that types named /Collection$/ should have fields \"total\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"BadCollection\" is missing field \"total\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held schema does not inherit the first condition"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > a second rule off a held schema does not inherit the first condition": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1a437c191fe4",
+   "tests": [
+    "SchemaRuleBuilder — a held selection is immutable (bug 0016) > narrowing a held schema leaves the original selection whole"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       {
+        "regex": "Collection$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       {
+        "regex": "^Bad",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "total"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that types named /Collection$/ and types named /^Bad/ should have fields \"total\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"BadCollection\" is missing field \"total\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > narrowing a held schema leaves the original selection whole"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > narrowing a held schema leaves the original selection whole": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "82ced537cf60",
+   "tests": [
+    "SchemaRuleBuilder — a held selection is immutable (bug 0016) > narrowing a held schema leaves the original selection whole"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       {
+        "regex": "Collection$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "total"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that types named /Collection$/ should have fields \"total\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"BadCollection\" is missing field \"total\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > narrowing a held schema leaves the original selection whole"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > narrowing a held schema leaves the original selection whole": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "501dd56a9fdb",
+   "tests": [
+    "SchemaRuleBuilder — a held selection is immutable (bug 0016) > narrowing a held schema leaves the original selection whole"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "\ntype User {\n  id: ID!\n  name: String!\n  email: String!\n  posts: [Post!]!\n}\n\ntype Post {\n  id: ID!\n  title: String!\n  body: String!\n  author: User!\n}\n\ntype UserCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [User!]!\n}\n\ntype PostCollection {\n  total: Int!\n  skip: Int!\n  limit: Int!\n  items: [Post!]!\n}\n\ntype BadCollection {\n  items: [User!]!\n}\n\ntype Query {\n  users(skip: Int, limit: Int): [User!]!\n  user(id: ID!): User\n  posts(skip: Int, limit: Int): [Post!]!\n  post(id: ID!): Post\n}\n\ntype Mutation {\n  createUser(name: String!, email: String!): User!\n  updateUser(id: ID!, name: String, email: String): User\n  deleteUser(id: ID!): Boolean!\n  createPost(title: String!, body: String!, authorId: ID!): Post!\n}\n"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "typesNamed",
+      "args": [
+       {
+        "regex": "Collection$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveFields",
+      "args": [
+       "nothing"
+      ]
+     }
+    ]
+   },
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "schema that types named /Collection$/ should have fields \"nothing\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"UserCollection\" is missing field \"nothing\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "schema that types named /Collection$/ should have fields \"nothing\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "PostCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"PostCollection\" is missing field \"nothing\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "schema that types named /Collection$/ should have fields \"nothing\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BadCollection",
+     "file": "<inline>",
+     "line": 1,
+     "kind": "violation",
+     "message": "Type \"BadCollection\" is missing field \"nothing\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > narrowing a held schema leaves the original selection whole"
+     ],
+     "executions": 1,
+     "byTest": {
+      "SchemaRuleBuilder — a held selection is immutable (bug 0016) > narrowing a held schema leaves the original selection whole": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "SchemaRuleBuilder — predicates > typesNamed() matching nothing now FAILS at the floor — plan 0099": [
+   "method ArchRuleError.toString"
+  ]
+ }
+}

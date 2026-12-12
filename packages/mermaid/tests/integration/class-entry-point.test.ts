@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest'
 import path from 'node:path'
 import { diagram } from '../../src/core/diagram.js'
 import { classes } from '../../src/builders/class-rule-builder.js'
-import { fromDiagram } from '../../src/bridge/from-diagram.js'
 import { ArchRuleError } from '@nielspeter/eess'
 
 const fixture = path.resolve(import.meta.dirname, '../fixtures/classes/layered.mmd')
@@ -74,27 +73,5 @@ describe('classes() entry point — file fixture integration', () => {
     expect(err.violations).toHaveLength(1)
     expect(err.violations[0]!.ruleId).toBe('arch/no-service-from-repo')
     expect(err.violations[0]!.element).toBe('BadService')
-  })
-})
-
-describe('fromDiagram bridge — file fixture integration', () => {
-  const d = diagram(fixture)
-
-  it('emits eess-ts-shaped layered config', () => {
-    const out = fromDiagram(d, {
-      stereotypeToFolder: {
-        abstract: 'src/abstract/**',
-        service: 'src/services/**',
-        repository: 'src/repositories/**',
-      },
-    })
-    expect(out.allowed).toContainEqual(['service', 'repository'])
-    expect(out.layers).toMatchObject({
-      service: 'src/services/**',
-      repository: 'src/repositories/**',
-    })
-    expect(out.rules.some((r) => r.kind === 'inheritance')).toBe(true)
-    expect(out.rules.some((r) => r.kind === 'allowed-edge')).toBe(true)
-    expect(out.rules.some((r) => r.kind === 'forbidden-edge')).toBe(true)
   })
 })

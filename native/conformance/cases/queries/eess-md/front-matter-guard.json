@@ -1,0 +1,86 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/front-matter-guard.test.ts",
+ "corpora": {
+  "cf991d5d8cbfa60b": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "---\n[x]: ./b.md\n---\n\n# A\n\nSee [x].\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4cf3e2d9631cc690",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "ae23ac4699a2",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/front-matter-guard.test.ts",
+     "test": "a link only one reading holds is reported, never judged (bugs 0572, 0610, 0611, 0612) > select() refuses a link only one reading holds, naming it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cf991d5d8cbfa60b"
+       }
+      ]
+     },
+     {
+      "name": "select",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "identify"
+        ],
+        "data": {
+         "label": "l"
+        },
+        "sources": {
+         "identify": "(l) => ({ name: l.url })"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "LinkRuleBuilder",
+   "threw": "ArchConfigError: select() cannot answer: a predicate cannot judge a subject, and select() hands back no findings to report it. docs/a.md:7: the link to \"./b.md\" (the definition of [x] at line 2) is a link only where the line-1 `---` block is read as Markdown: a renderer that drops front matter (GitHub, VitePress) an",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "cf991d5d8cbfa60b"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

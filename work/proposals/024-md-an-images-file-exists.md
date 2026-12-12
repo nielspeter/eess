@@ -25,11 +25,11 @@ the inline link only. The three missing images produce nothing.
 
 ## Existing code survey
 
-- **`links()` reads links, inline and (since [bug 0558](../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md)'s part (a)) reference-style, not images** (`packages/md/src/model/links.ts:197`); its docs scope it to
+- **`links()` reads links, inline and (since [bug 0558](../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md)'s part (a)) reference-style, not images** (`packages/md/src/model/links.ts` line 197 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/links.rs`)); its docs scope it to
   `[text](url)` (`docs/markdown.md:232`), so images are not claimed.
 - **Image nodes are known** elsewhere: the phrasing walk reads an `image` and an `imageReference`
-  (`packages/md/src/model/phrasing.ts:188`), and the fix check compares images by URL
-  (`packages/md/src/model/fix-check.ts:80`). No element type or rule resolves one.
+  (`packages/md/src/model/phrasing.ts` line 188 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/handoff/mentions.rs`)), and the fix check compares images by URL
+  (`packages/md/src/model/fix-check.ts` line 80 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/mention_fix.rs`)). No element type or rule resolves one.
 - **Resolution is `resolveLink`** ([plan 0404](../plans/completed/0404-md-one-link-resolver-names-each-case.md)): an image's URL resolves the way a link's does, so
   no second resolver is needed. _Corrected 2026-11-01 (review): one resolver is enough, but the
   link door's accepted cases are not the image door's. `![a]()`, `![a](#)`, a directory and a
@@ -115,11 +115,11 @@ and 4.8 s, and the repository census 6.3 s. No suite, validate or nonvacuity run
 ### Existing code survey, corrected
 
 - **Ask A is new as an element type, and every part it needs exists.** `definitionsOf`
-  (`packages/md/src/model/definitions.ts:48`) and `resolveLink`
-  (`packages/md/src/model/resolve-link.ts:203`, over `LinkToResolve` at `:56`) are reused as they
+  (`packages/md/src/model/definitions.ts` line 48 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/links.rs`)) and `resolveLink`
+  (`packages/md/src/model/resolve-link.ts` line 203 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/resolve.rs`), over `LinkToResolve` at `:56`) are reused as they
   are. Two pieces need a narrower input type and must not be copied: `movedLinkFix`
-  (`packages/md/src/model/resolve-link.ts:273`) and the body of `linkResolves`
-  (`packages/md/src/conditions/resolve.ts:31`). The precedent is `pointers()`, a separate element
+  (`packages/md/src/model/resolve-link.ts` line 273 at 8595143) and the body of `linkResolves`
+  (`packages/md/src/conditions/resolve.ts` line 31 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/resolve.rs`)). The precedent is `pointers()`, a separate element
   type with its own `resolve()` (`packages/md/src/builders/pointers.ts`).
 - **The dangling `![alt][gone]` criterion is already met**, by a decided different design. The
   example's pattern, `mentions()` with `notExist()`
@@ -128,10 +128,10 @@ and 4.8 s, and the repository census 6.3 s. No suite, validate or nonvacuity run
   [Bug 0558](../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md) part (b)
   decided that a dangling reference is text, and shipped it as an example, not a builder element.
 - **Ask B is new.** No HTML scan exists. The only recogniser is the inline-only `OPENS_A`
-  (`packages/md/src/model/phrasing.ts:64` on `6bcd35e6`), which reads `<a href>` and nothing else.
+  (`packages/md/src/model/phrasing.ts` line 64 at 8595143 on `6bcd35e6`), which reads `<a href>` and nothing else.
 - **Alt text has a precedent in a sibling dialect**: eess-ts's
   `jsxElements(p).that().areHtmlElements('img').should().haveAttribute('alt')`
-  (`packages/ts/src/builders/jsx-rule-builder.ts:50`).
+  (`packages/ts/src/builders/jsx-rule-builder.ts:28`).
 
 ### Placement
 
@@ -155,11 +155,11 @@ Each of these is decided here so the work can move, and each can be overruled.
    has one element type per kind: links, pointers, mentions, task items, rows and sections, each
    in `packages/md/src/builders/`. Widening `links()` would make three other readers take an image
    for a link. `sections().haveLink` reads every link in a section
-   (`packages/md/src/model/section-holds.ts:50`), so a section holding only a badge would "have a
+   (`packages/md/src/model/section-holds.ts` line 50 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/sections_rule.rs`)), so a section holding only a badge would "have a
    link". `beLinkedBack` walks the same links
-   (`packages/md/src/conditions/linked-back.ts:18`), so `![x](./other.md)` would count as a link
+   (`packages/md/src/conditions/linked-back.ts` line 18 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/link_rule.rs`)), so `![x](./other.md)` would count as a link
    back. `areLabelled`'s scan does too
-   (`packages/md/src/builders/declaration-findings.ts:49`). Some of those changes turn a red into a
+   (`packages/md/src/builders/declaration-findings.ts` line 49 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/findings.rs`)). Some of those changes turn a red into a
    green, which no migration line can undo. That is the regression class that got
    [bug 0558](../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md) part (b)'s
    first build reverted. All three lenses' evidence leans the same way. An additive `images()` is
@@ -231,11 +231,11 @@ Each of these is decided here so the work can move, and each can be overruled.
   chooses: no autofix for images, the fix offered in the message only, or a stricter match.
 - **Missing false-red classes** (measured):
   - a query string: `./x.png?raw=true` and `./a.md?plain=1` are "broken link" today, because
-    `linkTargets` strips only `#` (`resolve-link.ts` as it stood on 2026-11-01). _Fixed since by [bug 0583](../bugs/fixed/0583-a-local-link-with-a-query-string-never-resolves.md): `splitPath` (`packages/md/src/model/resolve-link.ts:131`) ends the path at the first `?` or `#`._ That is a resolver
+    `linkTargets` strips only `#` (`resolve-link.ts` as it stood on 2026-11-01). _Fixed since by [bug 0583](../bugs/fixed/0583-a-local-link-with-a-query-string-never-resolves.md): `splitPath` (`packages/md/src/model/resolve-link.ts` line 131 at 8595143) ends the path at the first `?` or `#`._ That is a resolver
     defect of its own, now recorded as
     [bug 0583](../bugs/fixed/0583-a-local-link-with-a-query-string-never-resolves.md), and this work
     depends on it;
-  - a file under the built-in ignore list (`packages/md/src/corpus.ts:78`): a committed
+  - a file under the built-in ignore list (`packages/md/src/corpus.ts` line 78 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/corpus_load.rs`)): a committed
     `coverage/badge.svg` or `dist/logo.png` is reported as absent, so the message must name the
     cause;
   - a static-site asset root, such as VitePress's `docs/public/` or Docusaurus's `static/`. The
@@ -250,11 +250,11 @@ Each of these is decided here so the work can move, and each can be overruled.
   - ask B inherits [proposal 022](./promoted/022-md-a-raw-html-link-is-resolved.md)'s rules by name: the
     attribute's own line, and entity decoding.
 - **What the finding says.** An image finding opens with "missing image" and names the alt and the
-  URL, never "broken link" (`packages/md/src/conditions/resolve.ts:81`). `[![b](./gone.png)](./gone.md)`
+  URL, never "broken link" (`packages/md/src/conditions/resolve.ts` line 81 at 8595143). `[![b](./gone.png)](./gone.md)`
   gives two findings on one line, and a definition shared by a link and an image gives one per
   rule at the definition's line. The directory hint about `resolveDirectories` would hand an image
   a remedy that clears the finding and not the defect. The element string also differs from the
-  link's (`packages/md/src/conditions/resolve.ts:77`), so a waiver can tell the two apart.
+  link's (`packages/md/src/conditions/resolve.ts` line 77 at 8595143), so a waiver can tell the two apart.
 - **"A fixture row per break class" cannot fail as written.** Each row names the sabotage it goes
   red under: the walk skipping `image`, `imageReference`, link children, headings or footnotes;
   the dedupe removed; `self` or a directory accepted; `srcset` split on every comma or read as one
@@ -283,7 +283,7 @@ Each of these is decided here so the work can move, and each can be overruled.
   `url`, `external` and `doc.relPath`, so it stays a `LinkToResolve` and can be a
   `correspondence()` side, for orphan assets.
 - Move `areInternal()` and `areExternal()` from module-private in
-  `packages/md/src/builders/links.ts:23` to `predicates/`, typed on `{ external: boolean }`, rather
+  `packages/md/src/builders/links.ts` line 23 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/link_rule.rs`) to `predicates/`, typed on `{ external: boolean }`, rather
   than copying them.
 - The dedupe set stays inside `evaluate`, so a fork's second `.check()` is not suppressed.
 - [ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) applies only

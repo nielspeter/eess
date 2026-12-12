@@ -1,0 +1,445 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "collectObjectLiteralFunctions",
+ "projects": {
+  "4a4d808089fb5361": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "const x = { a: { b: { GET: () => {} } } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "88929665625eeed2": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "const x = { GET: () => {}, POST: function () {}, PUT() {}, notFn: 1, s: \"x\" }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "e26cfc9d12f8c2f0": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "const k = \"x\"; const o = { [k]: () => {} }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "3629de46b2681db5": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "const x = { a: { GET: () => {} } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "dd017794c44d2564": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "const app = { routes: { \"/a\": { GET: () => {} } } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "f880bad5f4c6e51e": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "const o = { GET: () => { const cfg = { onError: () => {} } } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "fc9f3a02b6541fd8": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "const x = { a: { b: { c: { GET: () => {} } } } }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "d2d2c5e9944f62f6": {
+   "kind": "morph",
+   "files": {
+    "/t.ts": "const x = 1"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "043163fbd6fe",
+   "function": "collectObjectLiteralFunctions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (the shared object-literal traversal) > stops at the depth limit (default 3)"
+    },
+    {
+     "file": "packages/ts/tests/helpers/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (F3 — shared object-literal traversal) > stops at the depth limit (default 3)"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:core/object-literal-functions.ts",
+   "module": "ts:core/object-literal-functions",
+   "args": [
+    {
+     "$node": "ObjectLiteralExpression",
+     "file": "/t.ts",
+     "start": 10,
+     "end": 41,
+     "line": 1
+    }
+   ],
+   "output": [
+    {
+     "node": {
+      "$node": "ArrowFunction",
+      "file": "/t.ts",
+      "start": 27,
+      "end": 35,
+      "line": 1
+     },
+     "keyPath": [
+      "a",
+      "b",
+      "GET"
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "4a4d808089fb5361"
+   ]
+  },
+  {
+   "key": "0b1fcfa9af9e",
+   "function": "collectObjectLiteralFunctions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (the shared object-literal traversal) > collects arrows, function expressions, and method shorthand; ignores non-functions"
+    },
+    {
+     "file": "packages/ts/tests/helpers/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (F3 — shared object-literal traversal) > collects arrows, function expressions, and method shorthand; ignores non-functions"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:core/object-literal-functions.ts",
+   "module": "ts:core/object-literal-functions",
+   "args": [
+    {
+     "$node": "ObjectLiteralExpression",
+     "file": "/t.ts",
+     "start": 10,
+     "end": 77,
+     "line": 1
+    }
+   ],
+   "output": [
+    {
+     "node": {
+      "$node": "ArrowFunction",
+      "file": "/t.ts",
+      "start": 17,
+      "end": 25,
+      "line": 1
+     },
+     "keyPath": [
+      "GET"
+     ]
+    },
+    {
+     "node": {
+      "$node": "FunctionExpression",
+      "file": "/t.ts",
+      "start": 33,
+      "end": 47,
+      "line": 1
+     },
+     "keyPath": [
+      "POST"
+     ]
+    },
+    {
+     "node": {
+      "$node": "MethodDeclaration",
+      "file": "/t.ts",
+      "start": 49,
+      "end": 57,
+      "line": 1,
+      "name": "PUT"
+     },
+     "keyPath": [
+      "PUT"
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "88929665625eeed2"
+   ]
+  },
+  {
+   "key": "23fb6cc28f1a",
+   "function": "collectObjectLiteralFunctions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (the shared object-literal traversal) > degrades a computed key to <computed>"
+    },
+    {
+     "file": "packages/ts/tests/helpers/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (F3 — shared object-literal traversal) > degrades a computed key to <computed>"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:core/object-literal-functions.ts",
+   "module": "ts:core/object-literal-functions",
+   "args": [
+    {
+     "$node": "ObjectLiteralExpression",
+     "file": "/t.ts",
+     "start": 25,
+     "end": 42,
+     "line": 1
+    }
+   ],
+   "output": [
+    {
+     "node": {
+      "$node": "ArrowFunction",
+      "file": "/t.ts",
+      "start": 32,
+      "end": 40,
+      "line": 1
+     },
+     "keyPath": [
+      "<computed>"
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "e26cfc9d12f8c2f0"
+   ]
+  },
+  {
+   "key": "6c096383336d",
+   "function": "collectObjectLiteralFunctions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (the shared object-literal traversal) > stops at the depth limit (default 3)"
+    },
+    {
+     "file": "packages/ts/tests/helpers/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (F3 — shared object-literal traversal) > stops at the depth limit (default 3)"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:core/object-literal-functions.ts",
+   "module": "ts:core/object-literal-functions",
+   "args": [
+    {
+     "$node": "ObjectLiteralExpression",
+     "file": "/t.ts",
+     "start": 10,
+     "end": 34,
+     "line": 1
+    }
+   ],
+   "output": [
+    {
+     "node": {
+      "$node": "ArrowFunction",
+      "file": "/t.ts",
+      "start": 22,
+      "end": 30,
+      "line": 1
+     },
+     "keyPath": [
+      "a",
+      "GET"
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "3629de46b2681db5"
+   ]
+  },
+  {
+   "key": "7281fee5b90f",
+   "function": "collectObjectLiteralFunctions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (the shared object-literal traversal) > records the full key path through nested object literals"
+    },
+    {
+     "file": "packages/ts/tests/helpers/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (F3 — shared object-literal traversal) > records the full key path through nested object literals"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:core/object-literal-functions.ts",
+   "module": "ts:core/object-literal-functions",
+   "args": [
+    {
+     "$node": "ObjectLiteralExpression",
+     "file": "/t.ts",
+     "start": 12,
+     "end": 51,
+     "line": 1
+    }
+   ],
+   "output": [
+    {
+     "node": {
+      "$node": "ArrowFunction",
+      "file": "/t.ts",
+      "start": 37,
+      "end": 45,
+      "line": 1
+     },
+     "keyPath": [
+      "routes",
+      "/a",
+      "GET"
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "dd017794c44d2564"
+   ]
+  },
+  {
+   "key": "aa875ee9633e",
+   "function": "collectObjectLiteralFunctions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (the shared object-literal traversal) > does not descend into function bodies (only nested object-literal values)"
+    },
+    {
+     "file": "packages/ts/tests/helpers/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (F3 — shared object-literal traversal) > does not descend into function bodies (only nested object-literal values)"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:core/object-literal-functions.ts",
+   "module": "ts:core/object-literal-functions",
+   "args": [
+    {
+     "$node": "ObjectLiteralExpression",
+     "file": "/t.ts",
+     "start": 10,
+     "end": 62,
+     "line": 1
+    }
+   ],
+   "output": [
+    {
+     "node": {
+      "$node": "ArrowFunction",
+      "file": "/t.ts",
+      "start": 17,
+      "end": 60,
+      "line": 1
+     },
+     "keyPath": [
+      "GET"
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f880bad5f4c6e51e"
+   ]
+  },
+  {
+   "key": "affa9211ae9e",
+   "function": "collectObjectLiteralFunctions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (the shared object-literal traversal) > stops at the depth limit (default 3)"
+    },
+    {
+     "file": "packages/ts/tests/helpers/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (F3 — shared object-literal traversal) > stops at the depth limit (default 3)"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:core/object-literal-functions.ts",
+   "module": "ts:core/object-literal-functions",
+   "args": [
+    {
+     "$node": "ObjectLiteralExpression",
+     "file": "/t.ts",
+     "start": 10,
+     "end": 48,
+     "line": 1
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "fc9f3a02b6541fd8"
+   ]
+  },
+  {
+   "key": "c221eb3bcaec",
+   "function": "collectObjectLiteralFunctions",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (the shared object-literal traversal) > returns [] for a non-object-literal node"
+    },
+    {
+     "file": "packages/ts/tests/helpers/object-literal-functions.test.ts",
+     "test": "collectObjectLiteralFunctions (F3 — shared object-literal traversal) > returns [] for a non-object-literal node"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:core/object-literal-functions.ts",
+   "module": "ts:core/object-literal-functions",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "/t.ts",
+     "start": 0,
+     "end": 11,
+     "line": 1
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "d2d2c5e9944f62f6"
+   ]
+  }
+ ]
+}

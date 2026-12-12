@@ -1,0 +1,66 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "relativeToRepoRoot",
+ "modules": [
+  "core/project-relative"
+ ],
+ "cases": [
+  {
+   "key": "64c9d3b30b07",
+   "function": "relativeToRepoRoot",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > adds no match under a checkout with no dot-segment"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of SourceFile"
+    },
+    "/tmp/eess-0348-qE92sf/plain/repo/apps/identity/src/services/jwt.service.ts",
+    "/tmp/eess-0348-qE92sf/plain/repo/apps/api/tsconfig.json"
+   ],
+   "output": "apps/identity/src/services/jwt.service.ts",
+   "inputNotData": [
+    "instance of SourceFile"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f7d6a328b573",
+   "function": "relativeToRepoRoot",
+   "module": "core/project-relative",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > adds no match under a checkout with no dot-segment"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of SourceFile"
+    },
+    "/tmp/eess-0348-qE92sf/plain/repo/apps/api/src/thing.ts",
+    "/tmp/eess-0348-qE92sf/plain/repo/apps/api/tsconfig.json"
+   ],
+   "output": "apps/api/src/thing.ts",
+   "inputNotData": [
+    "instance of SourceFile"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

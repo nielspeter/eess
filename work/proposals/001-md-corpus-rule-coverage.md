@@ -349,11 +349,11 @@ the mistake `ledger.ts` already shows: one hard-coded regex per field name.
 
 > **Correction to this proposal's second draft.** This section proposed a new
 > `fields()` element type. The labelled-value line is **already** a first-class
-> element: `terms()` / `MdTerm` (`packages/md/src/builders/vocabulary.ts:177`,
+> element: `terms()` / `MdTerm` (`packages/md/src/builders/vocabulary.ts` line 177 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/terms_rule.rs`),
 > exported from the package index). `MdTerm { value, raw, doc, line }` is the
 > proposed `MdField` minus `name`/`rawName`. Worse for the draft: its headline
 > finding — the unbolded, `·`-separated third syntax — **already works**. The
-> default extractor at `vocabulary.ts:98-102` strips `*`/`_`/backticks and then
+> default extractor at `vocabulary.ts:43-47` strips `*`/`_`/backticks and then
 > does `.replace(/\s+[·—–|].*$/, '')`, so `- Status: refining · Readiness: 🟡`
 > yields `refining` today, unchanged. The draft cited "vocabulary terms" in
 > passing and still described the element as unmodelled. Recorded rather than
@@ -361,7 +361,7 @@ the mistake `ledger.ts` already shows: one hard-coded regex per field name.
 > surveying it.**
 
 `terms(c, { label })` already yields the element, blanks fenced code
-line-preservingly, through the family’s one prose reader since [bug 0287](../bugs/fixed/0287-four-copies-of-one-fence-lexer-across-three-packages.md) (`vocabulary.ts:110-112`), scopes with `resideInFile(glob)`,
+line-preservingly, through the family’s one prose reader since [bug 0287](../bugs/fixed/0287-four-copies-of-one-fence-lexer-across-three-packages.md) (`vocabulary.ts:55-57`), scopes with `resideInFile(glob)`,
 and checks an enum via `resolveAgainst(vocabulary(c, { terms: [...] }))` — which
 is `beOneOf` under another name. Evidence rule 4's enum half is expressible
 today:
@@ -392,7 +392,7 @@ element rather than a new one:
    frontmatter and a `**State:**` in the header yield **two** terms, and nothing
    says which came from where. A `region: 'header' | 'frontmatter' | 'document'`
    option makes the source explicit; `'header'` confines to the region before
-   the first `##`, which `headerRegion()` in `rules/ledger.ts:70` already
+   the first `##`, which `headerRegion()` in `rules/ledger.ts:54` already
    computes. This costs no new dependency and no new extractor — and it is what
    turns the precedence question below from theoretical into enforceable, since
    a rule cannot express "frontmatter wins" without naming the two sources.
@@ -400,7 +400,7 @@ element rather than a new one:
    blockquoted `> **State:** Done` is skipped today only because the `^` anchor
    fails on `>` — incidental, not designed, and an mdast-based extractor would
    silently lose it. Reuse the explicit `inBlockquote` walk in
-   `model/task-items.ts:37-46`, which is tested against a fixture.
+   `model/task-items.ts` lines 37-46 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/tasks.rs`), which is tested against a fixture.
 4. **`beFresherThan(duration)`** — see below.
 
 > **Caveat on frontmatter, and a prerequisite.** Reading it is free; the _AST_ is
@@ -539,7 +539,7 @@ sugar that _builds_ the projection, not in the kernel.
 
 **Prerequisite — a kernel bug in the primitive this sits beside.**
 `preserveRelations({ direction: 'right-to-left' })` silently checks nothing:
-`relations()` in `packages/core/src/correspondence.ts:212` guards the left→right
+`relations()` in `packages/core/src/correspondence.ts` line 212 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/host_rule.rs`) guards the left→right
 loop and there is no right→left block, so the function returns `[]`. Compare
 `completeness()` in the same file, which has both guards — so `beComplete` is
 correct and `preserveRelations` is half-implemented. A green gate that inspects
@@ -693,7 +693,7 @@ violation must _say_. Colour alone is not the proof; attribution is.
 - [ ] **Frontmatter — no phantom section.** A frontmatter-bearing document
       reports the sections it actually has. _Fixed 2026-10-14 by [bug 0087](../bugs/fixed/0087-frontmatter-parsed-as-setext-heading.md): front matter
       that is a YAML mapping now parses to a `yaml` node
-      (`packages/md/src/model/prose.ts:128`); the rest of this item is the record as
+      (`packages/md/src/model/prose.ts` line 128 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/prose.rs`)); the rest of this item is the record as
       written._ Today it does not: the closing `---`
       yields a depth-2 heading containing the frontmatter block
       ([bug 0087](../bugs/fixed/0087-frontmatter-parsed-as-setext-heading.md)). This
@@ -732,7 +732,7 @@ violation must _say_. Colour alone is not the proof; attribution is.
       clause with `mechanism: governance` goes **green**. Failing on low
       hardness rather than on missing declaration is a failed criterion.
 - [x] ~~**`fields()` — the third syntax.**~~ **Already passes.** The default
-      extractor at `vocabulary.ts:98-102` strips `*`/`_`/backticks and splits
+      extractor at `vocabulary.ts:43-47` strips `*`/`_`/backticks and splits
       on `·`, so `- Status: refining · Readiness: 🟡` yields `refining` today.
       Kept as a regression fixture, not as new work.
 - [ ] **Conditional — antecedent false.** A document whose `Status` is _not_

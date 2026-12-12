@@ -1,0 +1,525 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/archunit/dogfood.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "65b902128312",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/archunit/dogfood.test.ts",
+     "test": "smells: the detectors the floor lives by > duplicate bodies: the wither triple no longer pairs, and the real duplicate still does"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "ignoreTests",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": 844,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ]
+  },
+  {
+   "key": "0db13ffd945a",
+   "function": "examinedUnits",
+   "tests": [
+    {
+     "file": "packages/ts/tests/archunit/dogfood.test.ts",
+     "test": "inconsistentSiblings: the second detector the floor gates > plan 0102: the poisoned row, re-measured — bug 0077(A) liquidated"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/src/builders/**"
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.copy"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": 13,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ]
+  },
+  {
+   "key": "87b27f52cd0b",
+   "function": "inertAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/archunit/dogfood.test.ts",
+     "test": "inconsistentSiblings: the second detector the floor gates > plan 0102: the poisoned row, re-measured — bug 0077(A) liquidated"
+    }
+   ],
+   "calls": 2,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/src/builders/**"
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.copy"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "This detector examined 13 sibling files, but only 4 of them hold the pattern 'call to 'this.copy'', and no folder is within an edit of a majority — so as written it cannot produce a finding today. It reports a file that diverges from what its siblings do; with no majority reachable by adopting files, there is no divergence to report. If this rule asserts a convention the codebase is still adopting, replace it with crossProject().side(...).beComplete(), which fails the day a file falls short — until adoption is complete, so expect that red. If the intent is to police divergence rather than the convention itself, widen the folder so a majority forms, or choose a pattern the sibling files already share.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ]
+  },
+  {
+   "key": "e22bb7dcaea2",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/archunit/dogfood.test.ts",
+     "test": "the rules in this file can all enforce something > diagnoses every rule, and finds exactly the one poisoned row — plan 0102"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "tsconfig",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "requires",
+        "args": [
+         {
+          "strict": true,
+          "noUncheckedIndexedAccess": true
+         }
+        ]
+       },
+       {
+        "name": "because",
+        "args": [
+         "ADR-001: strict mode with noUncheckedIndexedAccess"
+        ]
+       }
+      ]
+     },
+     {
+      "chain": [
+       {
+        "name": "crossProject",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "builder",
+         [
+          "call",
+          "class",
+          "correspondence",
+          "cross-layer",
+          "function",
+          "jsx",
+          "module",
+          "scoped-function",
+          "slice",
+          "type"
+         ]
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "test",
+         [
+          "call",
+          "calls-identified-by-arg",
+          "class",
+          "correspondence",
+          "cross-layer",
+          "function-rule-builder-object-literal",
+          "function",
+          "jsx",
+          "module",
+          "scoped-function",
+          "slice",
+          "type",
+          "within"
+         ]
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "beComplete",
+        "args": []
+       },
+       {
+        "name": "because",
+        "args": [
+         "a builder with no test file is a surface nothing exercises"
+        ]
+       }
+      ]
+     },
+     {
+      "chain": [
+       {
+        "name": "types",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "areExported",
+        "args": []
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "haveNameMatching",
+        "args": [
+         {
+          "regex": "^[A-Z]",
+          "flags": ""
+         }
+        ]
+       },
+       {
+        "name": "because",
+        "args": [
+         "exported type names are public API"
+        ]
+       }
+      ]
+     },
+     {
+      "chain": [
+       {
+        "name": "crossLayer",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "layer",
+        "args": [
+         "builder",
+         "**/src/builders/**"
+        ]
+       },
+       {
+        "name": "layer",
+        "args": [
+         "test",
+         "**/tests/builders/**"
+        ]
+       },
+       {
+        "name": "mapping",
+        "args": [
+         {
+          "opaque": "function",
+          "source": "(a, b) => stem(a.getFilePath()) === stem(b.getFilePath())"
+         }
+        ]
+       },
+       {
+        "name": "forEachPair",
+        "args": []
+       },
+       {
+        "name": "should",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "satisfyPairCondition",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "the test file imports the builder it covers",
+             {
+              "opaque": "function",
+              "source": "(pair) => {\n\t\t\t// RESOLVED module files, not module-specifier basenames. The first\n\t\t\t// version compared `stem(specifier)` to `stem(builderPath)`, which\n\t\t\t// let `../../src/predicates/type.js` satisfy \"imports\n\t\t\t// type-rule-builder\" — a basename collision. Sabotage proved it:\n\t\t\t// repointing `type-rule-builder.test.ts` at the barrel left the\n\t\t\t// rule green. Every builder with a same-named file elsewhere\n\t\t\t// (`type`, `call`, `class`, `module`, `function`) was unguarded.\n\t\t\tconst target = pair.left.getFilePath();\n\t\t\tconst resolved = pair.right.getImportDeclarations().map((d) => d.getModuleSpecifierSourceFile()?.getFilePath());\n\t\t\treturn resolved.includes(target) ? null : {\n\t\t\t\trule: \"builder test imports its builder\",\n\t\t\t\telement: __vite_ssr_import_2__.default.basename(pair.right.getFilePath()),\n\t\t\t\tfile: pair.right.getFilePath(),\n\t\t\t\tline: 1,\n\t\t\t\tmessage: `${__vite_ssr_import_2__.default.basename(pair.right.getFilePath())} is paired with ${__vite_ssr_import_2__.default.basename(target)} but does not import it`\n\t\t\t};\n\t\t}"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "because",
+        "args": [
+         "a test file that does not import its builder is covering something else"
+        ]
+       }
+      ]
+     },
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "inconsistentSiblings",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "inFolder",
+        "args": [
+         "**/src/builders/**"
+        ]
+       },
+       {
+        "name": "forPattern",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "call",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "this.copy"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "inert",
+     "rule": "Sibling files should consistently use call to 'this.copy'",
+     "advice": "This detector examined 13 sibling files, but only 4 of them hold the pattern 'call to 'this.copy'', and no folder is within an edit of a majority — so as written it cannot produce a finding today. It reports a file that diverges from what its siblings do; with no majority reachable by adopting files, there is no divergence to report. If this rule asserts a convention the codebase is still adopting, replace it with crossProject().side(...).beComplete(), which fails the day a file falls short — until adoption is complete, so expect that red. If the intent is to police divergence rather than the convention itself, widen the folder so a majority forms, or choose a pattern the sibling files already share."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  }
+ ]
+}

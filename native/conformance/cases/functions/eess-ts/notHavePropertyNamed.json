@@ -1,0 +1,64 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "notHavePropertyNamed",
+ "modules": [
+  "conditions/members"
+ ],
+ "cases": [
+  {
+   "key": "60db246c0541",
+   "function": "notHavePropertyNamed",
+   "module": "conditions/members",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > leaves conditions that take a name rather than a path undeclared"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "secret"
+   ],
+   "output": {
+    "$members": {
+     "description": "not have properties named \"secret\"",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a801ea69c17d",
+   "function": "notHavePropertyNamed",
+   "module": "conditions/members",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/members.test.ts",
+     "test": "notHavePropertyNamed > throws on zero arguments"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "notHavePropertyNamed() requires at least one property name",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "notHavePropertyNamed"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

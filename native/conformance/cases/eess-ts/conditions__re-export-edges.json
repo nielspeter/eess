@@ -1,0 +1,5014 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/re-export-edges.test.ts",
+ "projects": {
+  "d14ce5e3169cc5b0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "export { beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "19c1e59539b514f9": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "export { beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "export { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "03f72c6e84108797": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "export * from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "export * from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "b28edc57df350456": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "export type { Beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "export type { Alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "0fb29c4d34d2ef67": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "export { beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "export type { Alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "eec14d02eaae9579": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "export const localOnly = 1\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "8a347f52f15b6063": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/outside/index.ts",
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/outside/index.ts": "export const outside = 1\n",
+    "/src/a/index.ts": "export { outside } from '../outside/index.js'\n",
+    "/src/b/index.ts": "export const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "d274c5c98ffa7a54": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "export const lazy = () => import('../a/index.js')\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "52de5656fa3e3b10": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "export type Ref = import('../a/index.js').Alpha\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "749912d5dd44a2b5": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/data/index.ts",
+     "./src/ui/index.ts"
+    ]
+   },
+   "files": {
+    "/src/data/index.ts": "export const row = 1\n",
+    "/src/ui/index.ts": "export { row } from '../data/index.js'\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "e6326b79a475e368": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/ui/index.ts",
+     "./src/data/index.ts"
+    ]
+   },
+   "files": {
+    "/src/ui/index.ts": "export const widget = 1\n",
+    "/src/data/index.ts": "export { widget } from '../ui/index.js'\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "19c8f1b006450997": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/data/index.ts",
+     "./src/ui/index.ts"
+    ]
+   },
+   "files": {
+    "/src/data/index.ts": "export const row = 1\n",
+    "/src/ui/index.ts": "import type { row } from '../data/index.js'\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "cc3ecb563f5d5da1": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/data/index.ts",
+     "./src/ui/index.ts"
+    ]
+   },
+   "files": {
+    "/src/data/index.ts": "export const row = 1\nexport type Row = { n: number }\n",
+    "/src/ui/index.ts": "import { row } from '../data/index.js'\nimport type { Row } from '../data/index.js'\nexport const use = row\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "7240c469148d7535": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import type { Beta } from '../b/index.js'\nimport { beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha: number = beta\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = alpha\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "39bd3a29af458c7a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "verbatimModuleSyntax": true,
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/ui/index.ts",
+     "./src/data/index.ts"
+    ]
+   },
+   "files": {
+    "/src/ui/index.ts": "export type Widget = { n: number }\n",
+    "/src/data/index.ts": "import { type Widget } from '../ui/index.js'\nexport const row: Widget = { n: 1 }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "verbatimModuleSyntax": true,
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "6c2ba6c44ae3d8fd": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/ui/index.ts",
+     "./src/data/index.ts"
+    ]
+   },
+   "files": {
+    "/src/ui/index.ts": "export const widget = 1\nexport type Widget = { n: number }\n",
+    "/src/data/index.ts": "import { widget } from '../ui/index.js'\nimport type { Widget } from '../ui/index.js'\nexport const row: Widget = { n: widget }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "ebbc5f516afcfe3b": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "verbatimModuleSyntax": true,
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/ui/index.ts",
+     "./src/data/index.ts"
+    ]
+   },
+   "files": {
+    "/src/ui/index.ts": "export const widget = 1\nexport type Widget = { n: number }\n",
+    "/src/data/index.ts": "import { widget } from '../ui/index.js'\nimport { type Widget } from '../ui/index.js'\nexport const row: Widget = { n: widget }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "verbatimModuleSyntax": true,
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "0850d22884724419": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/ui/index.ts",
+     "./src/data/index.ts"
+    ]
+   },
+   "files": {
+    "/src/ui/index.ts": "export type Widget = { n: number }\n",
+    "/src/data/index.ts": "import type { Widget } from '../ui/index.js'\nexport const row: Widget = { n: 1 }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "dbb8cba27a7c06b8": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts",
+     "./src/c/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { beta } from '../b/index.js'\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nexport { gamma } from '../c/index.js'\nexport const beta = 1\n",
+    "/src/c/index.ts": "import { alpha } from '../a/index.js'\nexport const gamma = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "0b6c629730fb",
+   "tests": [
+    "the slice graph sees re-export edges (plan 0085) > a value re-export is an edge — the barrel case"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d14ce5e3169cc5b0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" re-exports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the slice graph sees re-export edges (plan 0085) > a value re-export is an edge — the barrel case"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the slice graph sees re-export edges (plan 0085) > a value re-export is an edge — the barrel case": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3067470c8d1a",
+   "tests": [
+    "the slice graph sees re-export edges (plan 0085) > two value re-exports are a cycle — barrel to barrel"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19c1e59539b514f9",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" re-exports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" re-exports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the slice graph sees re-export edges (plan 0085) > two value re-exports are a cycle — barrel to barrel"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the slice graph sees re-export edges (plan 0085) > two value re-exports are a cycle — barrel to barrel": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "75ce4ffbedc5",
+   "tests": [
+    "the slice graph sees re-export edges (plan 0085) > `export * from` is an edge"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "03f72c6e84108797",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" re-exports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" re-exports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the slice graph sees re-export edges (plan 0085) > `export * from` is an edge"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the slice graph sees re-export edges (plan 0085) > `export * from` is an edge": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "39ead8837fe2",
+   "tests": [
+    "the slice graph sees re-export edges (plan 0085) > a type-only re-export is NOT an edge by default, and IS with the option off"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b28edc57df350456",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the slice graph sees re-export edges (plan 0085) > a type-only re-export is NOT an edge by default, and IS with the option off"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the slice graph sees re-export edges (plan 0085) > a type-only re-export is NOT an edge by default, and IS with the option off": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "72bc91093f92",
+   "tests": [
+    "the slice graph sees re-export edges (plan 0085) > a type-only re-export is NOT an edge by default, and IS with the option off"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b28edc57df350456",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" re-exports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" re-exports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the slice graph sees re-export edges (plan 0085) > a type-only re-export is NOT an edge by default, and IS with the option off"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the slice graph sees re-export edges (plan 0085) > a type-only re-export is NOT an edge by default, and IS with the option off": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "969627057d02",
+   "tests": [
+    "the slice graph sees re-export edges (plan 0085) > a MIXED re-export pair: value one way, type the other, is not a cycle"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0fb29c4d34d2ef67",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the slice graph sees re-export edges (plan 0085) > a MIXED re-export pair: value one way, type the other, is not a cycle"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the slice graph sees re-export edges (plan 0085) > a MIXED re-export pair: value one way, type the other, is not a cycle": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "49357727188b",
+   "tests": [
+    "the slice graph sees re-export edges (plan 0085) > a bare `export { x }` with no `from` is not an edge, and does not throw"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "eec14d02eaae9579",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the slice graph sees re-export edges (plan 0085) > a bare `export { x }` with no `from` is not an edge, and does not throw"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the slice graph sees re-export edges (plan 0085) > a bare `export { x }` with no `from` is not an edge, and does not throw": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6c5c6f1bc68c",
+   "tests": [
+    "the slice graph sees re-export edges (plan 0085) > a re-export to a file OUTSIDE any slice is not an edge"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8a347f52f15b6063",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the slice graph sees re-export edges (plan 0085) > a re-export to a file OUTSIDE any slice is not an edge"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the slice graph sees re-export edges (plan 0085) > a re-export to a file OUTSIDE any slice is not an edge": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5bf57c727e7c",
+   "tests": [
+    "which edge KINDS the slice graph counts (plan 0085) > a DYNAMIC import is not an edge, even with ignoreTypeImports off"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d274c5c98ffa7a54",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "which edge KINDS the slice graph counts (plan 0085) > a DYNAMIC import is not an edge, even with ignoreTypeImports off"
+     ],
+     "executions": 1,
+     "byTest": {
+      "which edge KINDS the slice graph counts (plan 0085) > a DYNAMIC import is not an edge, even with ignoreTypeImports off": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2ad92b95fa8f",
+   "tests": [
+    "which edge KINDS the slice graph counts (plan 0085) > a DYNAMIC import is not an edge, even with ignoreTypeImports off"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d274c5c98ffa7a54",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "which edge KINDS the slice graph counts (plan 0085) > a DYNAMIC import is not an edge, even with ignoreTypeImports off"
+     ],
+     "executions": 1,
+     "byTest": {
+      "which edge KINDS the slice graph counts (plan 0085) > a DYNAMIC import is not an edge, even with ignoreTypeImports off": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5846aaf41b4c",
+   "tests": [
+    "which edge KINDS the slice graph counts (plan 0085) > a TYPE-EXPRESSION import is not an edge, and is excluded by KIND"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "52de5656fa3e3b10",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "which edge KINDS the slice graph counts (plan 0085) > a TYPE-EXPRESSION import is not an edge, and is excluded by KIND"
+     ],
+     "executions": 1,
+     "byTest": {
+      "which edge KINDS the slice graph counts (plan 0085) > a TYPE-EXPRESSION import is not an edge, and is excluded by KIND": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "84ac49c018d6",
+   "tests": [
+    "which edge KINDS the slice graph counts (plan 0085) > a TYPE-EXPRESSION import is not an edge, and is excluded by KIND"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "52de5656fa3e3b10",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "which edge KINDS the slice graph counts (plan 0085) > a TYPE-EXPRESSION import is not an edge, and is excluded by KIND"
+     ],
+     "executions": 1,
+     "byTest": {
+      "which edge KINDS the slice graph counts (plan 0085) > a TYPE-EXPRESSION import is not an edge, and is excluded by KIND": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4fc03f744ed8",
+   "tests": [
+    "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > notDependOn reports a dependency that exists ONLY as a re-export"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "data": "**/src/data/**",
+        "ui": "**/src/ui/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "data"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "749912d5dd44a2b5",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [data, ui] should not depend on [data]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/ui/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"ui\" re-exports forbidden slice \"data\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "ui->data::/src/ui/index.ts::reexport::../data/index.js::row"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > notDependOn reports a dependency that exists ONLY as a re-export"
+     ],
+     "executions": 1,
+     "byTest": {
+      "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > notDependOn reports a dependency that exists ONLY as a re-export": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4439e4d55991",
+   "tests": [
+    "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > respectLayerOrder reports an upward dependency that exists only as a re-export",
+    "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > respectLayerOrder counts a value re-export under EITHER option value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ui": "**/src/ui/**",
+        "data": "**/src/data/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       "ui",
+       "data"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e6326b79a475e368",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [ui, data] should respect layer order [ui -> data]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/data/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"data\" re-exports higher layer \"ui\" (allowed: none)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "data->ui::/src/data/index.ts::reexport::../ui/index.js::widget"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > respectLayerOrder reports an upward dependency that exists only as a re-export",
+      "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > respectLayerOrder counts a value re-export under EITHER option value"
+     ],
+     "executions": 2,
+     "byTest": {
+      "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > respectLayerOrder reports an upward dependency that exists only as a re-export": 1,
+      "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > respectLayerOrder counts a value re-export under EITHER option value": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "564e6b321e99",
+   "tests": [
+    "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > notDependOn COUNTS a type-only edge by default — deliberately unlike cycles"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "data": "**/src/data/**",
+        "ui": "**/src/ui/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "data"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19c8f1b006450997",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [data, ui] should not depend on [data]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/ui/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"ui\" imports forbidden slice \"data\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "ui->data::/src/ui/index.ts::import::../data/index.js::row"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > notDependOn COUNTS a type-only edge by default — deliberately unlike cycles"
+     ],
+     "executions": 1,
+     "byTest": {
+      "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > notDependOn COUNTS a type-only edge by default — deliberately unlike cycles": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "41e0d42ed2b7",
+   "tests": [
+    "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > notDependOn COUNTS a type-only edge by default — deliberately unlike cycles"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "data": "**/src/data/**",
+        "ui": "**/src/ui/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       [
+        "data"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19c8f1b006450997",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > notDependOn COUNTS a type-only edge by default — deliberately unlike cycles"
+     ],
+     "executions": 1,
+     "byTest": {
+      "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > notDependOn COUNTS a type-only edge by default — deliberately unlike cycles": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4af701128e82",
+   "tests": [
+    "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > respectLayerOrder counts a value re-export under EITHER option value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ui": "**/src/ui/**",
+        "data": "**/src/data/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "ui",
+        "data"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e6326b79a475e368",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [ui, data] should respect layer order [ui -> data]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/data/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"data\" re-exports higher layer \"ui\" (allowed: none)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "data->ui::/src/data/index.ts::reexport::../ui/index.js::widget"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > respectLayerOrder counts a value re-export under EITHER option value"
+     ],
+     "executions": 1,
+     "byTest": {
+      "notDependOn and respectLayerOrder see re-export edges too (plan 0085) > respectLayerOrder counts a value re-export under EITHER option value": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a336662ed495",
+   "tests": [
+    "the graph and the details lookup must agree (plan 0085) > a type-only site is not reported when the graph was told to ignore type edges"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "data": "**/src/data/**",
+        "ui": "**/src/ui/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       [
+        "data"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "cc3ecb563f5d5da1",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [data, ui] should not depend on [data]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/ui/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"ui\" imports forbidden slice \"data\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "ui->data::/src/ui/index.ts::import::../data/index.js::row"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the graph and the details lookup must agree (plan 0085) > a type-only site is not reported when the graph was told to ignore type edges"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the graph and the details lookup must agree (plan 0085) > a type-only site is not reported when the graph was told to ignore type edges": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "dfd62ac9ab1e",
+   "tests": [
+    "the graph and the details lookup must agree (plan 0085) > a cycle is LOCATED at a runtime edge, never at an erased one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7240c469148d7535",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:2, part of a cycle with: a, b",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the graph and the details lookup must agree (plan 0085) > a cycle is LOCATED at a runtime edge, never at an erased one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the graph and the details lookup must agree (plan 0085) > a cycle is LOCATED at a runtime edge, never at an erased one": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "af4f4c80270f",
+   "tests": [
+    "the graph and the details lookup must agree (plan 0085) > respectLayerOrder asks the COUPLING question, not the cycle question"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ui": "**/src/ui/**",
+        "data": "**/src/data/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "ui",
+        "data"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "39bd3a29af458c7a",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the graph and the details lookup must agree (plan 0085) > respectLayerOrder asks the COUPLING question, not the cycle question"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the graph and the details lookup must agree (plan 0085) > respectLayerOrder asks the COUPLING question, not the cycle question": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4ca27c2e091a",
+   "tests": [
+    "the graph and the details lookup must agree (plan 0085) > respectLayerOrder asks the COUPLING question, not the cycle question"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ui": "**/src/ui/**",
+        "data": "**/src/data/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       "ui",
+       "data"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "39bd3a29af458c7a",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [ui, data] should respect layer order [ui -> data]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/data/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"data\" imports higher layer \"ui\" (allowed: none)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "data->ui::/src/data/index.ts::import::../ui/index.js::Widget"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the graph and the details lookup must agree (plan 0085) > respectLayerOrder asks the COUPLING question, not the cycle question"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the graph and the details lookup must agree (plan 0085) > respectLayerOrder asks the COUPLING question, not the cycle question": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "22ce2fa19327",
+   "tests": [
+    "the graph and the details lookup must agree (plan 0085) > respectLayerOrder passes its options to the details lookup too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ui": "**/src/ui/**",
+        "data": "**/src/data/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "ui",
+        "data"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6c2ba6c44ae3d8fd",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [ui, data] should respect layer order [ui -> data]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/data/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"data\" imports higher layer \"ui\" (allowed: none)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "data->ui::/src/data/index.ts::import::../ui/index.js::widget"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the graph and the details lookup must agree (plan 0085) > respectLayerOrder passes its options to the details lookup too"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the graph and the details lookup must agree (plan 0085) > respectLayerOrder passes its options to the details lookup too": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f72b1bba9d99",
+   "tests": [
+    "the graph and the details lookup must agree (plan 0085) > the DETAILS question alone is observable, given a value edge to find the pair"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ui": "**/src/ui/**",
+        "data": "**/src/data/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "ui",
+        "data"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ebbc5f516afcfe3b",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [ui, data] should respect layer order [ui -> data]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/data/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"data\" imports higher layer \"ui\" (allowed: none)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "data->ui::/src/data/index.ts::import::../ui/index.js::widget"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the graph and the details lookup must agree (plan 0085) > the DETAILS question alone is observable, given a value edge to find the pair"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the graph and the details lookup must agree (plan 0085) > the DETAILS question alone is observable, given a value edge to find the pair": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6177f4d48c65",
+   "tests": [
+    "the graph and the details lookup must agree (plan 0085) > respectLayerOrder honours the option, proven where it CHANGES the answer"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ui": "**/src/ui/**",
+        "data": "**/src/data/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       "ui",
+       "data"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0850d22884724419",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [ui, data] should respect layer order [ui -> data]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/data/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"data\" imports higher layer \"ui\" (allowed: none)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "data->ui::/src/data/index.ts::import::../ui/index.js::Widget"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the graph and the details lookup must agree (plan 0085) > respectLayerOrder honours the option, proven where it CHANGES the answer"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the graph and the details lookup must agree (plan 0085) > respectLayerOrder honours the option, proven where it CHANGES the answer": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "02c8bdc41518",
+   "tests": [
+    "the graph and the details lookup must agree (plan 0085) > respectLayerOrder honours the option, proven where it CHANGES the answer"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "ui": "**/src/ui/**",
+        "data": "**/src/data/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "ui",
+        "data"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0850d22884724419",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the graph and the details lookup must agree (plan 0085) > respectLayerOrder honours the option, proven where it CHANGES the answer"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the graph and the details lookup must agree (plan 0085) > respectLayerOrder honours the option, proven where it CHANGES the answer": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8c91fa71d68b",
+   "tests": [
+    "ON DISK: our own barrel, through a real tsconfig (plan 0085) > the root barrel has re-export edges into the folders it re-exports"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "barrel": "**/src/index.ts",
+        "core": "**/src/core/**",
+        "helpers": "**/src/helpers/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "core",
+       "helpers"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 30,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 31,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 74,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 75,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 107,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 108,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 156,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 311,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 312,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 368,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 464,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 465,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 491,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 492,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 554,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 555,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 556,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 557,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 558,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 219,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 220,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 232,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 245,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 265,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 301,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 304,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 305,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 308,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 319,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 346,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 347,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 350,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 351,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "index.ts",
+     "file": "<EESS>/packages/ts/src/index.ts",
+     "line": 398,
+     "kind": "violation",
+     "message": "Slice \"barrel\" re-exports forbidden slice \"helpers\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "body-traversal.ts",
+     "file": "<EESS>/packages/ts/src/helpers/body-traversal.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "Slice \"helpers\" imports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "callback-extractor.ts",
+     "file": "<EESS>/packages/ts/src/helpers/callback-extractor.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Slice \"helpers\" imports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "callback-extractor.ts",
+     "file": "<EESS>/packages/ts/src/helpers/callback-extractor.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Slice \"helpers\" imports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "complexity.ts",
+     "file": "<EESS>/packages/ts/src/helpers/complexity.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Slice \"helpers\" imports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "global-binding.ts",
+     "file": "<EESS>/packages/ts/src/helpers/global-binding.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Slice \"helpers\" imports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slice-graph.ts",
+     "file": "<EESS>/packages/ts/src/helpers/slice-graph.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Slice \"helpers\" imports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slice-graph.ts",
+     "file": "<EESS>/packages/ts/src/helpers/slice-graph.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Slice \"helpers\" imports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "slice-graph.ts",
+     "file": "<EESS>/packages/ts/src/helpers/slice-graph.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Slice \"helpers\" imports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, core, helpers] should not depend on [core, helpers]",
+     "ruleId": null,
+     "severity": "error",
+     "element": "type-matchers.ts",
+     "file": "<EESS>/packages/ts/src/helpers/type-matchers.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Slice \"helpers\" imports forbidden slice \"core\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/project.js::project,resetProjectCache,workspace",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/check-all.js::checkAll",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/project.js::ArchProject",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/combinators.js::and,not,or",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/violation.js::createViolation,getElementFile,getElementLine,getElementName",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/rule-builder.js::RuleBuilder",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/terminal-builder.js::TerminalBuilder",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/diagnose.js::DiagnosableRule,DiagnosticFinding",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/diagnose.js::diagnose",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/import-options.js::ImportOptions",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/import-options.js::isTypeOnlyImport",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/object-literal-functions.js::ObjectLiteralFunction",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/exclusion-comments.js::isExcludedByComment,parseExclusionComments",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/exclusion-comments.js::ExclusionComment,ExclusionWarning,ParseResult",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/pair-condition.js::PairCondition",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/orphan-exclusions.js::orphanExclusions",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/orphan-exclusions.js::OrphanExclusion",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/project-relative.js::relativeToRoot,rootFromTsConfigPath,rootOf",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/glob-diagnosis.js::syntacticFault",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/terminal-builder.js::CollectResult",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/disk-set.js::DiskSet,OnDisk",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/disk-set.js::diskSet",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/glob-diagnosis.js::GlobFault",
+    "barrel->core::<EESS>/packages/ts/src/index.ts::reexport::./core/path-universe.js::pathUniverse",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/type-matchers.js::TypeMatcher",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/type-matchers.js::arrayOf,exactly,isBoolean,isNumber,isString,isStringLiteral,isUnionOfLiterals,matching",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/matchers.js::STUB_PATTERNS,access,call,comment,expression,jsxElement,jsxText,newExpr,nonNullAssertion,property,typeAssertion",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/matchers.js::ExpressionMatcher,TypeAssertionOptions",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/body-traversal.js::ModuleBodyOptions",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/baseline.js::Baseline,generateBaseline,withBaseline",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/baseline.js::BaselineDelta",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/baseline.js::BaselineEntry,BaselineFile,BaselineOptions",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/diff-aware.js::DiffFilter,diffAware",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/baseline-generator.js::collectViolations",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/callback-extractor.js::extractCallbacks",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/callback-extractor.js::ExtractedCallback",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/pattern.js::definePattern",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/pattern.js::ArchPattern,PropertyConstraint",
+    "barrel->helpers::<EESS>/packages/ts/src/index.ts::reexport::./helpers/complexity.js::cyclomaticComplexity,linesOfCode",
+    "helpers->core::<EESS>/packages/ts/src/helpers/body-traversal.ts::import::../core/descendant-cache.js::allDescendants,descendantsOfKind",
+    "helpers->core::<EESS>/packages/ts/src/helpers/callback-extractor.ts::import::../core/through-wrappers.js::isValueWrapper,throughWrappers",
+    "helpers->core::<EESS>/packages/ts/src/helpers/callback-extractor.ts::import::../core/object-literal-functions.js::collectObjectLiteralFunctions",
+    "helpers->core::<EESS>/packages/ts/src/helpers/complexity.ts::import::../core/line-index.js::countCodeLines",
+    "helpers->core::<EESS>/packages/ts/src/helpers/global-binding.ts::import::../core/through-wrappers.js::throughWrappers",
+    "helpers->core::<EESS>/packages/ts/src/helpers/slice-graph.ts::import::../core/import-options.js::ImportOptions",
+    "helpers->core::<EESS>/packages/ts/src/helpers/slice-graph.ts::import::../core/module-edges.js::ModuleEdge,ModuleEdgeKind",
+    "helpers->core::<EESS>/packages/ts/src/helpers/slice-graph.ts::import::../core/module-edges.js::FORWARD_EDGE_KINDS,edgesOf",
+    "helpers->core::<EESS>/packages/ts/src/helpers/type-matchers.ts::import::../core/type-matcher.js::TypeMatcher"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "ON DISK: our own barrel, through a real tsconfig (plan 0085) > the root barrel has re-export edges into the folders it re-exports"
+     ],
+     "executions": 1,
+     "byTest": {
+      "ON DISK: our own barrel, through a real tsconfig (plan 0085) > the root barrel has re-export edges into the folders it re-exports": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "24bddd62aaea",
+   "tests": [
+    "what the new edges do to identity and to vacuity (plan 0085) > MIGRATION: a re-export joining a slice to a cycle changes the cycle identity"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**",
+        "c": "**/src/c/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dbb8cba27a7c06b8",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> c",
+     "file": "/src/b/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" re-exports \"c\" at index.ts:2, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b, c] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "c -> a",
+     "file": "/src/c/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"c\" imports \"a\" at index.ts:1, part of a cycle with: a, b, c",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a",
+    "cycle-edge::b->c",
+    "cycle-edge::c->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "what the new edges do to identity and to vacuity (plan 0085) > MIGRATION: a re-export joining a slice to a cycle changes the cycle identity"
+     ],
+     "executions": 1,
+     "byTest": {
+      "what the new edges do to identity and to vacuity (plan 0085) > MIGRATION: a re-export joining a slice to a cycle changes the cycle identity": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "11bd589bead6",
+   "tests": [
+    "what the new edges do to identity and to vacuity (plan 0085) > a re-export-only cycle is reported at a real file and line, not unknown:0"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-cycles",
+        "because": "cycles break module init order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19c1e59539b514f9",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" re-exports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "test/no-cycles",
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" re-exports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": "cycles break module init order",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "what the new edges do to identity and to vacuity (plan 0085) > a re-export-only cycle is reported at a real file and line, not unknown:0"
+     ],
+     "executions": 1,
+     "byTest": {
+      "what the new edges do to identity and to vacuity (plan 0085) > a re-export-only cycle is reported at a real file and line, not unknown:0": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "97cca0162d8b",
+   "tests": [
+    "what the new edges do to identity and to vacuity (plan 0085) > VACUITY: the fixtures really resolve two slices with files in each"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19c1e59539b514f9",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" re-exports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": null,
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" re-exports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "what the new edges do to identity and to vacuity (plan 0085) > VACUITY: the fixtures really resolve two slices with files in each"
+     ],
+     "executions": 1,
+     "byTest": {
+      "what the new edges do to identity and to vacuity (plan 0085) > VACUITY: the fixtures really resolve two slices with files in each": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "what the new edges do to identity and to vacuity (plan 0085) > MIGRATION: a re-export joining a slice to a cycle changes the cycle identity": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ]
+ }
+}

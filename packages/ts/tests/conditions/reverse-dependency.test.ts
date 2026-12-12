@@ -93,6 +93,7 @@ describe('Reverse dependency conditions', () => {
           .should()
           .beImported()
           .excluding('unused.ts')
+          .expectAllExcluded()
           .check()
       }).not.toThrow()
     })

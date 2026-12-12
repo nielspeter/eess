@@ -1,0 +1,2408 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/rules/ledger-state-beside-another-label.test.ts",
+ "corpora": {
+  "a91d0d969864677f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n\n## Status: Done\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/046bc72e13e9602b",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "84e2c5f511086884": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**Status:** Done\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e8480a824f8358bd",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "8ef41fe459cc6c47": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**Status:** Draft\n**Phase:** Done\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/05b558e2cda1c3ea",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a5f4138bfb6a80ed": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Done\n\n## Status: Done\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/203466932a999c08",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2f1d4937f052aaaf": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Done\n**Status:** done\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e5d39cfec763c698",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "75d452de4b8c0d0e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**Status:** waiting on review\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/1d45fd69abb55728",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "02ca2fca69d1cfd0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n\n## Status: Open questions\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5a3e98256859ce74",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ed87b5b191ea51f0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n\n## Tasks\n\n- [ ] an open box\n\n## Notes\n\n**Status:** Done\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/6e03841dfd3a11b1",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "22527b43d882b5fb": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Shipped\n**Status:** Done\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/69ed01b4bbeaac54",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "754d4d42626d4547": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/completed/0009-x.md": "# Plan 9\n\n**State:** Done\n**Status:** Done\n\n- [x] done\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/850b08a1425f5719",
+   "documents": [
+    {
+     "relPath": "work/plans/completed/0009-x.md",
+     "frozen": true
+    }
+   ]
+  },
+  "d48c6cfa1ad0f3f9": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/completed/0009-x.md": "# Plan 9\n\n## Status\n\n- **State:** Done — built and closed.\n  Previously read: Ready — frozen 2026-09-05.\n\n- [x] done\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5edd2a308402583f",
+   "documents": [
+    {
+     "relPath": "work/plans/completed/0009-x.md",
+     "frozen": true
+    }
+   ]
+  },
+  "3ad09db99ecc4495": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/completed/0009-x.md": "# Plan 9\n\n## Status\n\n- **State:** Done — built and closed.\n- Status: Draft\n\n- [x] done\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b9bcc3817b610c62",
+   "documents": [
+    {
+     "relPath": "work/plans/completed/0009-x.md",
+     "frozen": true
+    }
+   ]
+  },
+  "679acfd0b843b528": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\nStatus: Done\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/2a372620b60fc699",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "41272b0ec7c8d3cf": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n- **Phase 1:** Done (40/40 pages)\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/60b81863074e2fb2",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "cbd3596005545821": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**Note:** Done with the spike\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a3164008c0f402f7",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ae7c91916bf909d9": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\nContext: Open source adoption is slow.\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/bce834e0db907a5a",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "47cdf2f124ce7a4d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n- **Review:** Ready for Ann\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/72fa96a55e79bffa",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "215d9d78b64e7bce": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**Status:** Done — merged in #12\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/480b8c75331582f1",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "144f6982edda5873": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**Status:** Done – merged\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/608c67900522adda",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "16125c77f2dec939": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**Status:** **Done**\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/05431fd825423b33",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "00fe9ccfe0300618": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**Status:** `Done`\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4b437f560c996655",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d1e532f8f42244f6": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**Status:** ✅ Done\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ee5996ef2c2fd273",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "32cb0122d07bf046": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**Status:** Done.\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/1cffffeba1efb667",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4e6e2988debed5ff": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n## Status: Done — merged\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e120e7410afbe83d",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "015e43e96de33778": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n## Status: **Done**\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ac3e0b9208e85c61",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "922d6669f8ebddb7": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n## Status: Done.\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c60dcb3108075625",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "0bac9f64a724ca84": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**Status:** Done\nPhase: Open\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a179d1ee9bd8d885",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "5aebbaa37b16c3fb": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n\n  Status: Done\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/98f7b0dfb4e600ba",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "8185740747e0f60e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/completed/0009-x.md": "# Plan 9\n\n- **State:** Done — closed.\nPreviously read: Draft — frozen.\n\n- [x] done\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/9e07e07b5801bba4",
+   "documents": [
+    {
+     "relPath": "work/plans/completed/0009-x.md",
+     "frozen": true
+    }
+   ]
+  },
+  "f44db96537919143": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/completed/0009-x.md": "# Plan 9\n\n- **State:** Done — closed.\n  - Previously: Draft\n\n- [x] done\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b1af86e35ef904db",
+   "documents": [
+    {
+     "relPath": "work/plans/completed/0009-x.md",
+     "frozen": true
+    }
+   ]
+  },
+  "cd0a716c82a6bb31": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n- **State:** Draft\n  **Status:** Done\n\n- [ ] open\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c19dc1a5cb291131",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "2ce24bff4d9a3bfd": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n- **State:** Draft\n- **Owner:** Ann\n  Status: Done\n\n- [ ] open\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b1ff774caaf0cba5",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "482d1ce9f7697396": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**Status:** Done (merged)\n\n- [ ] open\n",
+      "work/plans/0008-y.md": "# Plan 8\n\n**State:** Draft\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/2915a506e8c46e68",
+   "documents": [
+    {
+     "relPath": "work/plans/0008-y.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "7cb167a4acf9ca42": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n**State:** Draft\n**Status:** Done\nPhase: Open\n**Step:** Ready\n\n## Tasks\n\n- [ ] an open box\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d4b1c6f53141b9a1",
+   "documents": [
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  },
+  "07e2d297786a6e17": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/plans/0009-x.md": "# Plan 9\n\n## Status: Done — merged\n\n## Tasks\n\n- [ ] open\n",
+      "work/plans/0008-y.md": "# Plan 8\n\n**State:** Draft\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f09b448faf577f1f",
+   "documents": [
+    {
+     "relPath": "work/plans/0008-y.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/plans/0009-x.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "4c48f1e56f60",
+   "tests": [
+    "a state word under another label beside the read state (bug 0627) > State: Draft beside ## Status: Done is reported, naming both lines"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "a91d0d969864677f"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a91d0d969864677f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/046bc72e13e9602b/work/plans/0009-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 5), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 5 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "6a833f4821a8",
+   "tests": [
+    "a state word under another label beside the read state (bug 0627) > the wrapped form under another label is reported the same way",
+    "a state word under another label beside the read state (bug 0627) > the remedy says how to keep each meaning"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 2,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "84e2c5f511086884"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "84e2c5f511086884"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/e8480a824f8358bd/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 4 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "e3f0aca0dc66",
+   "tests": [
+    "a state word under another label beside the read state (bug 0627) > a later disagreeing line is found past an agreeing one"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "8ef41fe459cc6c47"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8ef41fe459cc6c47"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/05b558e2cda1c3ea/work/plans/0009-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Phase:` holds 'Done' (line 5), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Phase:` is this record's state, keep one of the two lines (pass aliases: ['Phase'] to read it); if it is not, reword line 5 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "368b4e1291d7",
+   "tests": [
+    "a state word under another label beside the read state (bug 0627) > State: Done beside ## Status: Done agrees, so it reads as Done, as before"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "a5f4138bfb6a80ed"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a5f4138bfb6a80ed"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/203466932a999c08/work/plans/0009-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/203466932a999c08/work/plans/0009-x.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "fb229d5509c7",
+   "tests": [
+    "a state word under another label beside the read state (bug 0627) > a case variant agrees: done beside Done"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "2f1d4937f052aaaf"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "2f1d4937f052aaaf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/e5d39cfec763c698/work/plans/0009-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/e5d39cfec763c698/work/plans/0009-x.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "7a0fa8e2802e",
+   "tests": [
+    "a state word under another label beside the read state (bug 0627) > a Status: value that is no state word is not a state, so nothing is reported"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "75d452de4b8c0d0e"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "75d452de4b8c0d0e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "03105acd5ccb",
+   "tests": [
+    "a state word under another label beside the read state (bug 0627) > a Status: value that is no state word is not a state, so nothing is reported"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "02ca2fca69d1cfd0"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "02ca2fca69d1cfd0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "01727281a9fa",
+   "tests": [
+    "a state word under another label beside the read state (bug 0627) > a state word under another label after the header is prose, as before"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "ed87b5b191ea51f0"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ed87b5b191ea51f0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "7e9cdd82a96c",
+   "tests": [
+    "a state word under another label beside the read state (bug 0627) > an unreadable read state is reported as unknown, not compared"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "22527b43d882b5fb"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "22527b43d882b5fb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/unknown-state",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/69ed01b4bbeaac54/work/plans/0009-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Shipped is not a state this corpus declares — expected one of Draft, Ready, Open, Done, Won't-do. An unreadable state cannot be checked against its folder, so it is reported rather than skipped.",
+     "because": "a state nobody can read is a check that silently stops running",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "fa92e6597bed",
+   "tests": [
+    "a state word under another label beside the read state (bug 0627) > a closed record agreeing with itself in a done folder passes"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "754d4d42626d4547"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "754d4d42626d4547"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "d792886154e2",
+   "tests": [
+    "history inside the state bullet is prose, not a second field (bug 0627) > an indented \"Previously read: Ready\" continuing the State bullet is not compared"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "d48c6cfa1ad0f3f9"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d48c6cfa1ad0f3f9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "823e5ad3cdfb",
+   "tests": [
+    "history inside the state bullet is prose, not a second field (bug 0627) > a plain label opening its own list item is a field, and is compared"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "3ad09db99ecc4495"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3ad09db99ecc4495"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/completed/0009-x.md",
+     "file": "/__eess_text_corpus__/b9bcc3817b610c62/work/plans/completed/0009-x.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "State is 'Done' (line 5), but the header's `Status:` holds 'Draft' (line 6), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 6 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "6799508b8b9d",
+   "tests": [
+    "history inside the state bullet is prose, not a second field (bug 0627) > a plain label at the start of a line is a field, and is compared"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "679acfd0b843b528"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "679acfd0b843b528"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/2a372620b60fc699/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 4 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "cbf28384ff03",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > a value that only starts with a state word is not a state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "41272b0ec7c8d3cf"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "41272b0ec7c8d3cf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "d0bcd1b1268e",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > a value that only starts with a state word is not a state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "cbd3596005545821"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cbd3596005545821"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "a5c7dacbcf85",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > a value that only starts with a state word is not a state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "ae7c91916bf909d9"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ae7c91916bf909d9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "59b4f2cf1982",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > a value that only starts with a state word is not a state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "47cdf2f124ce7a4d"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "47cdf2f124ce7a4d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "04599ef21c39",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > a state word cut at the dash, marked up, or with a period is a state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "215d9d78b64e7bce"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "215d9d78b64e7bce"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/480b8c75331582f1/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 4 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "0d56d8107333",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > a state word cut at the dash, marked up, or with a period is a state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "144f6982edda5873"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "144f6982edda5873"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/608c67900522adda/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 4 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "4e609d2821d1",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > a state word cut at the dash, marked up, or with a period is a state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "16125c77f2dec939"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "16125c77f2dec939"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/05431fd825423b33/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 4 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "895d52bdcee6",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > a state word cut at the dash, marked up, or with a period is a state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "00fe9ccfe0300618"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "00fe9ccfe0300618"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/4b437f560c996655/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 4 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "1517b4856363",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > a state word cut at the dash, marked up, or with a period is a state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "d1e532f8f42244f6"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d1e532f8f42244f6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/ee5996ef2c2fd273/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 4 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "96ffbb25a87c",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > a state word cut at the dash, marked up, or with a period is a state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "32cb0122d07bf046"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "32cb0122d07bf046"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/1cffffeba1efb667/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 4 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "b0a242f9edea",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > a state word cut at the dash, marked up, or with a period is a state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "4e6e2988debed5ff"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4e6e2988debed5ff"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/e120e7410afbe83d/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 4 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "f38f85e8437b",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > a state word cut at the dash, marked up, or with a period is a state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "015e43e96de33778"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "015e43e96de33778"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/ac3e0b9208e85c61/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 4 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "97393633b9c6",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > a state word cut at the dash, marked up, or with a period is a state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "922d6669f8ebddb7"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "922d6669f8ebddb7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/c60dcb3108075625/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 4 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "c23d289c9de5",
+   "tests": [
+    "only a whole value that is a state word contradicts the record (bug 0627, its review) > every disagreeing line is named in the one finding, at the first"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "0bac9f64a724ca84"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0bac9f64a724ca84"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/a179d1ee9bd8d885/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), and `Phase:` holds 'Open' (line 5), states from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If one of these labels is this record's state, keep one state line (pass that label in aliases to read it); reword line 4, and line 5 where a value is not this record's state.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "ca99eb91999e",
+   "tests": [
+    "a field opens a line; a list item continued is its prose (bug 0627, its review) > after a blank line, an indented plain label opens a paragraph, so it is compared"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "5aebbaa37b16c3fb"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "5aebbaa37b16c3fb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/98f7b0dfb4e600ba/work/plans/0009-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 5), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 5 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "652dde9ce134",
+   "tests": [
+    "a field opens a line; a list item continued is its prose (bug 0627, its review) > an unindented line continuing the State bullet is its history, not a field"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "8185740747e0f60e"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8185740747e0f60e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "619fba0573c1",
+   "tests": [
+    "a field opens a line; a list item continued is its prose (bug 0627, its review) > a nested item is a field of its own, so it is compared: it fails closed"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "f44db96537919143"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f44db96537919143"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/completed/0009-x.md",
+     "file": "/__eess_text_corpus__/b1af86e35ef904db/work/plans/completed/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Done' (line 3), but the header's `Previously:` holds 'Draft' (line 4), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Previously:` is this record's state, keep one of the two lines (pass aliases: ['Previously'] to read it); if it is not, reword line 4 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "3f81142a9266",
+   "tests": [
+    "a field opens a line; a list item continued is its prose (bug 0627, its review) > a wrapped label continuing a list item is still a field"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "cd0a716c82a6bb31"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cd0a716c82a6bb31"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/c19dc1a5cb291131/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), a state from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If `Status:` is this record's state, keep one of the two lines (pass aliases: ['Status'] to read it); if it is not, reword line 4 so its value is not a state word.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "57cb4530dbfb",
+   "tests": [
+    "a field opens a line; a list item continued is its prose (bug 0627, its review) > stated limit: a plain label continuing another bullet stays quiet"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "2ce24bff4d9a3bfd"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "2ce24bff4d9a3bfd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "9b2625f28804",
+   "tests": [
+    "the no-state path keeps its wider reading (bug 0444), unchanged here > with no State line, a value starting with a state word is still reported"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "482d1ce9f7697396"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "482d1ce9f7697396"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-under-another-label",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/2915a506e8c46e68/work/plans/0009-x.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "this record has no `State:` line, and its header's `Status:` holds Done, a state from the vocabulary — so no state is read and its folder is not checked",
+     "because": "a record whose state is never read passes the state/folder check with nothing checked",
+     "suggestion": "If `Status:` is this record's state, pass aliases: ['Status'] (or label: 'Status'). If it is not, add a `State:` line, or list this document in boardFiles if it is not a record.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2,
+   "innerTerminals": 3
+  },
+  {
+   "key": "82502c5cc7fc",
+   "tests": [
+    "a finding naming several lines (bug 0627, its re-check) > three lines are listed, and the remedy names each"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "7cb167a4acf9ca42"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7cb167a4acf9ca42"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/states-disagree",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/plans/0009-x.md",
+     "file": "/__eess_text_corpus__/d4b1c6f53141b9a1/work/plans/0009-x.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "State is 'Draft' (line 3), but the header's `Status:` holds 'Done' (line 4), `Phase:` holds 'Open' (line 5), and `Step:` holds 'Ready' (line 6), states from the vocabulary. A record whose state disagrees with itself cannot be placed.",
+     "because": "a record read by one label passes whatever another label in its header says",
+     "suggestion": "If one of these labels is this record's state, keep one state line (pass that label in aliases to read it); reword line 4, line 5, and line 6 where a value is not this record's state.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "f9e1366b14c2",
+   "tests": [
+    "a finding naming several lines (bug 0627, its re-check) > the no-state path still reads a heading strictly: Done — merged alone is not reported there"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "07e2d297786a6e17"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "07e2d297786a6e17"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2,
+   "innerTerminals": 3
+  }
+ ]
+}

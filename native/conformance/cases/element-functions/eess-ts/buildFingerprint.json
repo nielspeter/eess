@@ -1,0 +1,3920 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "buildFingerprint",
+ "projects": {
+  "42b14d487d8751af": {
+   "kind": "morph",
+   "files": {
+    "/src/small.ts": "export function f() {\n  const x = 1\n  const y = x + x\n  return y\n}\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "f8fbe7ba800bf704": {
+   "kind": "morph",
+   "files": {
+    "/subject.ts": "\n      function check(options: string): void {\n        executeCheck(gather(), { reason: 1, metadata: 2 }, options)\n      }\n      function warn(options: string): void {\n        executeWarn(gather(), { reason: 1, metadata: 2 }, options)\n      }\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "b48e0fcff176ed0d": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+  },
+  "209496081f29aed5": {
+   "kind": "morph",
+   "files": {
+    "/subject.ts": "\n      function timestampPrefixA(now: Date): string {\n        const iso = now.toISOString()\n        return iso.replace(/[-:.]/g, '').slice(0, 14)\n      }\n      function timestampPrefixB(now: Date): string {\n        const iso = now.toISOString()\n        return iso.replace(/[-:.]/g, '').slice(0, 14)\n      }\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "e09dc05ce0e76cb1": {
+   "kind": "morph",
+   "files": {
+    "/subject.ts": "\n      function isAlpha(v: Record<string, unknown>): boolean {\n        return typeof v.harbour === 'string' && typeof v.lantern === 'string' && typeof v.quarry === 'string'\n      }\n      function isBeta(v: Record<string, unknown>): boolean {\n        return typeof v.cobbles === 'string' && typeof v.driftwood === 'string' && typeof v.gantry === 'string'\n      }\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "7a9655cecf3a81b8": {
+   "kind": "morph",
+   "files": {
+    "/subject.ts": "\n      function overCls(items: string[]): number {\n        let cls = 0\n        for (const each of items) { cls = cls + each.length + cls }\n        return cls\n      }\n      function overFn(items: string[]): number {\n        let fn = 0\n        for (const each of items) { fn = fn + each.length + fn }\n        return fn\n      }\n    "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "2819d1a5e3bc",
+   "function": "buildFingerprint",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > buildFingerprint() > counts DISTINCT identifier/literal texts, not occurrences (plan 0103)"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:smells/fingerprint",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/src/small.ts",
+     "start": 20,
+     "end": 66,
+     "line": 1
+    }
+   ],
+   "output": {
+    "kinds": [
+     19,
+     353,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     9,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     227,
+     80,
+     40,
+     80,
+     254,
+     107,
+     80,
+     20
+    ],
+    "texts": [
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "x",
+     {
+      "$undefined": true
+     },
+     "1",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "y",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "x",
+     {
+      "$undefined": true
+     },
+     "x",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "y",
+     {
+      "$undefined": true
+     }
+    ],
+    "calls": [],
+    "nodeCount": 25,
+    "distinctVocabulary": 3
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "42b14d487d8751af"
+   ]
+  },
+  {
+   "key": "290ff276dd3c",
+   "function": "buildFingerprint",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/variation.test.ts",
+     "test": "variationBetween > reports ONE axis for a pair differing only in a call target"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:smells/fingerprint",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/subject.ts",
+     "start": 45,
+     "end": 122,
+     "line": 2
+    }
+   ],
+   "output": {
+    "kinds": [
+     19,
+     353,
+     245,
+     214,
+     80,
+     21,
+     353,
+     214,
+     80,
+     21,
+     353,
+     22,
+     28,
+     211,
+     19,
+     353,
+     304,
+     80,
+     59,
+     9,
+     28,
+     304,
+     80,
+     59,
+     9,
+     20,
+     28,
+     80,
+     22,
+     20
+    ],
+    "texts": [
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "executeCheck",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "gather",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "reason",
+     {
+      "$undefined": true
+     },
+     "1",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "metadata",
+     {
+      "$undefined": true
+     },
+     "2",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "options",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     }
+    ],
+    "calls": [
+     "executeCheck",
+     "gather"
+    ],
+    "nodeCount": 30,
+    "distinctVocabulary": 7
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f8fbe7ba800bf704"
+   ]
+  },
+  {
+   "key": "2e96a62e757d",
+   "function": "buildFingerprint",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > buildFingerprint() > captures similar kinds for near-clone structures"
+    },
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > computeSimilarity() > produces high similarity for near-identical bodies"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:smells/fingerprint",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts",
+     "start": 292,
+     "end": 1278,
+     "line": 5
+    }
+   ],
+   "output": {
+    "kinds": [
+     19,
+     353,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     214,
+     212,
+     80,
+     25,
+     80,
+     21,
+     353,
+     80,
+     22,
+     246,
+     101,
+     21,
+     227,
+     225,
+     54,
+     80,
+     57,
+     227,
+     222,
+     114,
+     80,
+     38,
+     11,
+     22,
+     242,
+     19,
+     353,
+     258,
+     111,
+     215,
+     105,
+     80,
+     21,
+     353,
+     11,
+     22,
+     20,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     214,
+     80,
+     21,
+     353,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     28,
+     9,
+     22,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     2,
+     246,
+     101,
+     21,
+     227,
+     80,
+     30,
+     9,
+     22,
+     242,
+     19,
+     353,
+     258,
+     111,
+     215,
+     105,
+     80,
+     21,
+     353,
+     11,
+     22,
+     20,
+     254,
+     107,
+     211,
+     19,
+     353,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     20,
+     20
+    ],
+    "texts": [
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "JSON",
+     {
+      "$undefined": true
+     },
+     "parse",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "raw",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "'object'",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "Error",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "'Invalid content type payload'",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "identifier",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "id",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "total",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "parseInt",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "amount",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "10",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "cur",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "currency",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "source",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "source",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "region",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "region",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "channel",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "channel",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "priority",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "priority",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "status",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "status",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "note",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "note",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "tags",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "tags",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "label",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "label",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "owner",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "owner",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "method",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "payload",
+     {
+      "$undefined": true
+     },
+     "method",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "total",
+     {
+      "$undefined": true
+     },
+     "0",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "Error",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "'Negative amount'",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "identifier",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "total",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "cur",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "source",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "region",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "channel",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "priority",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "status",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "note",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "tags",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "label",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "owner",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "method",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     }
+    ],
+    "calls": [
+     "JSON.parse",
+     "parseInt"
+    ],
+    "nodeCount": 303,
+    "distinctVocabulary": 27
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "b48e0fcff176ed0d"
+   ]
+  },
+  {
+   "key": "2fe1636e3db0",
+   "function": "buildFingerprint",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > buildFingerprint() > produces a non-empty fingerprint for a real function"
+    },
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > buildFingerprint() > captures call targets"
+    },
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > buildFingerprint() > captures similar kinds for near-clone structures"
+    },
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > computeSimilarity() > produces high similarity for near-identical bodies"
+    },
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > computeSimilarity() > produces low similarity for completely different bodies"
+    },
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > computeSimilarity() > produces 1.0 for the same body compared to itself"
+    },
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > computeSimilarity() > produces 0.0 when one fingerprint is empty and the other is not"
+    }
+   ],
+   "calls": 7,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:smells/fingerprint",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts",
+     "start": 426,
+     "end": 1231,
+     "line": 7
+    }
+   ],
+   "output": {
+    "kinds": [
+     19,
+     353,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     214,
+     212,
+     80,
+     25,
+     80,
+     21,
+     353,
+     80,
+     22,
+     246,
+     101,
+     21,
+     227,
+     225,
+     54,
+     80,
+     57,
+     227,
+     222,
+     114,
+     80,
+     38,
+     11,
+     22,
+     242,
+     19,
+     353,
+     258,
+     111,
+     215,
+     105,
+     80,
+     21,
+     353,
+     11,
+     22,
+     20,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     214,
+     80,
+     21,
+     353,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     28,
+     9,
+     22,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     235,
+     212,
+     80,
+     25,
+     80,
+     130,
+     154,
+     254,
+     107,
+     211,
+     19,
+     353,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     305,
+     80,
+     28,
+     20,
+     20
+    ],
+    "texts": [
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "JSON",
+     {
+      "$undefined": true
+     },
+     "parse",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "raw",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "'object'",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "Error",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "'Invalid webhook payload'",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "id",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "id",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "amount",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "parseInt",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "amount",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "10",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "currency",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "currency",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "source",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "source",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "region",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "region",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "channel",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "channel",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "priority",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "priority",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "status",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "status",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "note",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "note",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "tags",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "tags",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "label",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "label",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "owner",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "owner",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "method",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "data",
+     {
+      "$undefined": true
+     },
+     "method",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "id",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "amount",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "currency",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "source",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "region",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "channel",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "priority",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "status",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "note",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "tags",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "label",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "owner",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "method",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     }
+    ],
+    "calls": [
+     "JSON.parse",
+     "parseInt"
+    ],
+    "nodeCount": 281,
+    "distinctVocabulary": 22
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "b48e0fcff176ed0d"
+   ]
+  },
+  {
+   "key": "327b570518cb",
+   "function": "buildFingerprint",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/variation.test.ts",
+     "test": "variationBetween > reports ONE axis for a pair differing only in a call target"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:smells/fingerprint",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/subject.ts",
+     "start": 166,
+     "end": 242,
+     "line": 5
+    }
+   ],
+   "output": {
+    "kinds": [
+     19,
+     353,
+     245,
+     214,
+     80,
+     21,
+     353,
+     214,
+     80,
+     21,
+     353,
+     22,
+     28,
+     211,
+     19,
+     353,
+     304,
+     80,
+     59,
+     9,
+     28,
+     304,
+     80,
+     59,
+     9,
+     20,
+     28,
+     80,
+     22,
+     20
+    ],
+    "texts": [
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "executeWarn",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "gather",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "reason",
+     {
+      "$undefined": true
+     },
+     "1",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "metadata",
+     {
+      "$undefined": true
+     },
+     "2",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "options",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     }
+    ],
+    "calls": [
+     "executeWarn",
+     "gather"
+    ],
+    "nodeCount": 30,
+    "distinctVocabulary": 7
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f8fbe7ba800bf704"
+   ]
+  },
+  {
+   "key": "727feaa92f7f",
+   "function": "buildFingerprint",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/variation.test.ts",
+     "test": "variationBetween > reports zero axes for a literal copy"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:smells/fingerprint",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/subject.ts",
+     "start": 52,
+     "end": 153,
+     "line": 2
+    }
+   ],
+   "output": {
+    "kinds": [
+     19,
+     353,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     214,
+     212,
+     80,
+     25,
+     80,
+     21,
+     353,
+     22,
+     254,
+     107,
+     214,
+     212,
+     214,
+     212,
+     80,
+     25,
+     80,
+     21,
+     353,
+     14,
+     28,
+     11,
+     22,
+     25,
+     80,
+     21,
+     353,
+     9,
+     28,
+     9,
+     22,
+     20
+    ],
+    "texts": [
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "iso",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "now",
+     {
+      "$undefined": true
+     },
+     "toISOString",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "iso",
+     {
+      "$undefined": true
+     },
+     "replace",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "''",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "slice",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "0",
+     {
+      "$undefined": true
+     },
+     "14",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     }
+    ],
+    "calls": [
+     "now.toISOString",
+     "iso.replace(/[-:.]/g, '').slice",
+     "iso.replace"
+    ],
+    "nodeCount": 41,
+    "distinctVocabulary": 8
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "209496081f29aed5"
+   ]
+  },
+  {
+   "key": "860e728d2077",
+   "function": "buildFingerprint",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/fingerprint.test.ts",
+     "test": "Fingerprint > computeSimilarity() > produces low similarity for completely different bodies"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:smells/fingerprint",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-c.ts",
+     "start": 130,
+     "end": 262,
+     "line": 2
+    }
+   ],
+   "output": {
+    "kinds": [
+     19,
+     353,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     215,
+     105,
+     212,
+     80,
+     25,
+     80,
+     21,
+     353,
+     11,
+     28,
+     211,
+     19,
+     353,
+     304,
+     80,
+     59,
+     11,
+     28,
+     305,
+     80,
+     28,
+     20,
+     22,
+     254,
+     107,
+     214,
+     212,
+     80,
+     25,
+     80,
+     21,
+     353,
+     80,
+     22,
+     20
+    ],
+    "texts": [
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "formatter",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "Intl",
+     {
+      "$undefined": true
+     },
+     "NumberFormat",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "'en-US'",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "style",
+     {
+      "$undefined": true
+     },
+     "'currency'",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "currency",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "formatter",
+     {
+      "$undefined": true
+     },
+     "format",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "amount",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     }
+    ],
+    "calls": [
+     "formatter.format"
+    ],
+    "nodeCount": 44,
+    "distinctVocabulary": 9
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "b48e0fcff176ed0d"
+   ]
+  },
+  {
+   "key": "93524c13d2f2",
+   "function": "buildFingerprint",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/variation.test.ts",
+     "test": "variationBetween > reports zero axes for a literal copy"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:smells/fingerprint",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/subject.ts",
+     "start": 205,
+     "end": 306,
+     "line": 6
+    }
+   ],
+   "output": {
+    "kinds": [
+     19,
+     353,
+     244,
+     262,
+     87,
+     353,
+     261,
+     80,
+     64,
+     214,
+     212,
+     80,
+     25,
+     80,
+     21,
+     353,
+     22,
+     254,
+     107,
+     214,
+     212,
+     214,
+     212,
+     80,
+     25,
+     80,
+     21,
+     353,
+     14,
+     28,
+     11,
+     22,
+     25,
+     80,
+     21,
+     353,
+     9,
+     28,
+     9,
+     22,
+     20
+    ],
+    "texts": [
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "iso",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "now",
+     {
+      "$undefined": true
+     },
+     "toISOString",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "iso",
+     {
+      "$undefined": true
+     },
+     "replace",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "''",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "slice",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "0",
+     {
+      "$undefined": true
+     },
+     "14",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     }
+    ],
+    "calls": [
+     "now.toISOString",
+     "iso.replace(/[-:.]/g, '').slice",
+     "iso.replace"
+    ],
+    "nodeCount": 41,
+    "distinctVocabulary": 8
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "209496081f29aed5"
+   ]
+  },
+  {
+   "key": "9b782b6fd7cf",
+   "function": "buildFingerprint",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/variation.test.ts",
+     "test": "variationBetween > reports MANY axes when two bodies share a shape and nothing else"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:smells/fingerprint",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/subject.ts",
+     "start": 61,
+     "end": 180,
+     "line": 2
+    }
+   ],
+   "output": {
+    "kinds": [
+     19,
+     353,
+     254,
+     107,
+     227,
+     227,
+     227,
+     222,
+     114,
+     212,
+     80,
+     25,
+     80,
+     37,
+     11,
+     56,
+     227,
+     222,
+     114,
+     212,
+     80,
+     25,
+     80,
+     37,
+     11,
+     56,
+     227,
+     222,
+     114,
+     212,
+     80,
+     25,
+     80,
+     37,
+     11,
+     20
+    ],
+    "texts": [
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "v",
+     {
+      "$undefined": true
+     },
+     "harbour",
+     {
+      "$undefined": true
+     },
+     "'string'",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "v",
+     {
+      "$undefined": true
+     },
+     "lantern",
+     {
+      "$undefined": true
+     },
+     "'string'",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "v",
+     {
+      "$undefined": true
+     },
+     "quarry",
+     {
+      "$undefined": true
+     },
+     "'string'",
+     {
+      "$undefined": true
+     }
+    ],
+    "calls": [],
+    "nodeCount": 36,
+    "distinctVocabulary": 5
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "e09dc05ce0e76cb1"
+   ]
+  },
+  {
+   "key": "ad453728de44",
+   "function": "buildFingerprint",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/variation.test.ts",
+     "test": "variationBetween > counts a systematic rename as ONE axis, not one per occurrence"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:smells/fingerprint",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/subject.ts",
+     "start": 49,
+     "end": 165,
+     "line": 2
+    }
+   ],
+   "output": {
+    "kinds": [
+     19,
+     353,
+     244,
+     262,
+     121,
+     353,
+     261,
+     80,
+     64,
+     9,
+     251,
+     99,
+     21,
+     262,
+     87,
+     353,
+     261,
+     80,
+     165,
+     80,
+     22,
+     242,
+     19,
+     353,
+     245,
+     227,
+     80,
+     64,
+     227,
+     227,
+     80,
+     40,
+     212,
+     80,
+     25,
+     80,
+     40,
+     80,
+     20,
+     254,
+     107,
+     80,
+     20
+    ],
+    "texts": [
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "cls",
+     {
+      "$undefined": true
+     },
+     "0",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "each",
+     {
+      "$undefined": true
+     },
+     "items",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "cls",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "cls",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "each",
+     {
+      "$undefined": true
+     },
+     "length",
+     {
+      "$undefined": true
+     },
+     "cls",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "cls",
+     {
+      "$undefined": true
+     }
+    ],
+    "calls": [],
+    "nodeCount": 43,
+    "distinctVocabulary": 5
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "7a9655cecf3a81b8"
+   ]
+  },
+  {
+   "key": "c5bc9d8b4298",
+   "function": "buildFingerprint",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/variation.test.ts",
+     "test": "variationBetween > reports MANY axes when two bodies share a shape and nothing else"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:smells/fingerprint",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/subject.ts",
+     "start": 240,
+     "end": 361,
+     "line": 5
+    }
+   ],
+   "output": {
+    "kinds": [
+     19,
+     353,
+     254,
+     107,
+     227,
+     227,
+     227,
+     222,
+     114,
+     212,
+     80,
+     25,
+     80,
+     37,
+     11,
+     56,
+     227,
+     222,
+     114,
+     212,
+     80,
+     25,
+     80,
+     37,
+     11,
+     56,
+     227,
+     222,
+     114,
+     212,
+     80,
+     25,
+     80,
+     37,
+     11,
+     20
+    ],
+    "texts": [
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "v",
+     {
+      "$undefined": true
+     },
+     "cobbles",
+     {
+      "$undefined": true
+     },
+     "'string'",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "v",
+     {
+      "$undefined": true
+     },
+     "driftwood",
+     {
+      "$undefined": true
+     },
+     "'string'",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "v",
+     {
+      "$undefined": true
+     },
+     "gantry",
+     {
+      "$undefined": true
+     },
+     "'string'",
+     {
+      "$undefined": true
+     }
+    ],
+    "calls": [],
+    "nodeCount": 36,
+    "distinctVocabulary": 5
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "e09dc05ce0e76cb1"
+   ]
+  },
+  {
+   "key": "ff6f0c13d498",
+   "function": "buildFingerprint",
+   "tests": [
+    {
+     "file": "packages/ts/tests/smells/variation.test.ts",
+     "test": "variationBetween > counts a systematic rename as ONE axis, not one per occurrence"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:smells/fingerprint",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/subject.ts",
+     "start": 213,
+     "end": 324,
+     "line": 7
+    }
+   ],
+   "output": {
+    "kinds": [
+     19,
+     353,
+     244,
+     262,
+     121,
+     353,
+     261,
+     80,
+     64,
+     9,
+     251,
+     99,
+     21,
+     262,
+     87,
+     353,
+     261,
+     80,
+     165,
+     80,
+     22,
+     242,
+     19,
+     353,
+     245,
+     227,
+     80,
+     64,
+     227,
+     227,
+     80,
+     40,
+     212,
+     80,
+     25,
+     80,
+     40,
+     80,
+     20,
+     254,
+     107,
+     80,
+     20
+    ],
+    "texts": [
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "fn",
+     {
+      "$undefined": true
+     },
+     "0",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "each",
+     {
+      "$undefined": true
+     },
+     "items",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "fn",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "fn",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "each",
+     {
+      "$undefined": true
+     },
+     "length",
+     {
+      "$undefined": true
+     },
+     "fn",
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     },
+     "fn",
+     {
+      "$undefined": true
+     }
+    ],
+    "calls": [],
+    "nodeCount": 43,
+    "distinctVocabulary": 5
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "7a9655cecf3a81b8"
+   ]
+  }
+ ]
+}

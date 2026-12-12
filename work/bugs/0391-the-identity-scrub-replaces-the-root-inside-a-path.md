@@ -19,7 +19,7 @@
 
 ## Symptom
 
-`normalizeIdentityText(text, root)` (`packages/core/src/identity-root.ts:156-166`) does
+`normalizeIdentityText(text, root)` (`packages/core/src/identity-root.ts` lines 156-166 at 8595143) does
 `text.replaceAll(root, '<root>')` and then folds `<root>/` into `<root>`. Measured with the built
 kernel:
 
@@ -40,6 +40,11 @@ kernel:
   fails closed.
 
 ## Root cause
+
+At the native cutover the scrub is eess-kernel-native's (crates/eess-kernel-native/src/baseline.rs
+`normalize_identity_text`, about lines 83-93, replacing the root everywhere);
+packages/core/src/identity-root.ts is gone. The fix goes there with a HASH_VERSION bump and
+migration.
 
 The root is replaced as a bare substring, wherever it occurs. The checkout path is an occurrence
 that a separator or the end of a token follows; `/app` inside `src/app/user.ts` is followed by

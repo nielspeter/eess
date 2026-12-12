@@ -67,13 +67,3 @@ export const UNSUPPRESSABLE =
 export const DECLARE_INSTEAD =
   'If the rule genuinely has nothing to check, declare that instead — a declaration ' +
   'is an assertion that expires, where deleting the rule is not.'
-
-/** The mechanism names the sentence claims to refuse, for the parity guard. */
-export const UNSUPPRESSABLE_MECHANISMS = [
-  '.warn()',
-  ".asSeverity('warn')",
-  '.excluding()',
-  '// eess-exclude',
-  'baseline',
-  'diff-aware',
-] as const

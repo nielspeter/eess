@@ -20,7 +20,7 @@ Three leftovers, collected because one review found them together:
    the override, so a later md diagnosis for dead globs on positive rules would have to be combined
    with it, not override it. A scoped `notExist()` ratchet that examined zero still computes the
    diagnosis's step 2 and throws it away: the kernel calls the hook eagerly
-   (`packages/core/src/rule-builder.ts:397`), and `zeroExaminedFinding` returns first for a
+   (`packages/core/src/rule-builder.ts` line 397 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/recorded_rule.rs`)), and `zeroExaminedFinding` returns first for a
    cardinality rule.
 2. **Hand-written lifts beside the shared one.** `pointers()` keeps private `areLive`/`areFrozen`
    over `MdPointer` (`packages/md/src/builders/pointers.ts`), now hand lifts of the document
@@ -34,12 +34,19 @@ Three leftovers, collected because one review found them together:
 
 ## Fix
 
-Each item separately: rename the hook in the kernel (with its changeset and dependents named); move
-the two hand lifts onto `liftToDocument`; deprecate `documentsLoaded`.
+Item 2 is dropped (removed at the cutover: pointers()' areLive/areFrozen and terms().resideInFile
+are now plan-recording stubs judged in eess-md-native). Items 1 and 3 stand:
+`RuleBuilder.deadGlobDiagnosis()` (`packages/core/src/rule-builder.ts` about line 283) and
+`CollectResult.deadGlob` (`collect-result.ts` about line 59) keep the name, and
+`ParsedCodeBlocks.documentsLoaded` (`packages/md/src/model/code-block-parse.ts` line 97, filled in
+`native-functions.ts` line 501) still duplicates `documents`.
+
+Each item separately: rename the hook in the kernel (with its changeset and dependents named);
+deprecate `documentsLoaded`.
 
 ## Verification
 
-- [ ] Red test written first, where an item changes behaviour (item 2: the rule text stays the same).
+- [ ] Red test written first, where an item changes behaviour.
 - [ ] `npm run validate` green.
 
 Deferred: none

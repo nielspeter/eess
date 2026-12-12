@@ -1,0 +1,41 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "shouldImplement",
+ "modules": [
+  "conditions/class"
+ ],
+ "cases": [
+  {
+   "key": "cc8f2ad0dce6",
+   "function": "shouldImplement",
+   "module": "conditions/class",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > leaves conditions that take a name rather than a path undeclared"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "Repository"
+   ],
+   "output": {
+    "$members": {
+     "globs": {
+      "$undefined": true
+     },
+     "description": "implement \"Repository\"",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

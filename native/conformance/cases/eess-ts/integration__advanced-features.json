@@ -1,0 +1,3483 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/advanced-features.test.ts",
+ "projects": {
+  "8a2e87007700f576": {
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2024",
+     "module": "Node16",
+     "moduleResolution": "Node16",
+     "noEmit": true
+    },
+    "files": [
+     "./src/paginated-correct.ts"
+    ]
+   },
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n"
+   },
+   "extra": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2024\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 11,
+     "module": 100,
+     "moduleResolution": 3,
+     "noEmit": true,
+     "configFilePath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+    },
+    "disk": true,
+    "also": {
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+    }
+   }
+  },
+  "3428719096dddc79": {
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2024",
+     "module": "Node16",
+     "moduleResolution": "Node16",
+     "noEmit": true
+    },
+    "files": [
+     "./src/paginated-missing.ts"
+    ]
+   },
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n"
+   },
+   "extra": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2024\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 11,
+     "module": 100,
+     "moduleResolution": 3,
+     "noEmit": true,
+     "configFilePath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+    },
+    "disk": true,
+    "also": {
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+    }
+   }
+  },
+  "8864b110fd8d7ac5": {
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2024",
+     "module": "Node16",
+     "moduleResolution": "Node16",
+     "noEmit": true
+    },
+    "files": [
+     "./src/paginated-async.ts"
+    ]
+   },
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n"
+   },
+   "extra": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2024\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 11,
+     "module": 100,
+     "moduleResolution": 3,
+     "noEmit": true,
+     "configFilePath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+    },
+    "disk": true,
+    "also": {
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+    }
+   }
+  },
+  "42890f8c28aec3f0": {
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2024",
+     "module": "Node16",
+     "moduleResolution": "Node16",
+     "noEmit": true
+    },
+    "files": [
+     "./src/paginated-wrong-type.ts"
+    ]
+   },
+   "files": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: string; skip: number; limit: number; items: User[] } {\n  return { total: 'many', skip: 0, limit: 10, items: [] }\n}\n"
+   },
+   "extra": {
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+    "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n"
+   },
+   "originalTsconfig": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2024\",\n    \"module\": \"Node16\",\n    \"moduleResolution\": \"Node16\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}\n",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 11,
+     "module": 100,
+     "moduleResolution": 3,
+     "noEmit": true,
+     "configFilePath": "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+    },
+    "disk": true,
+    "also": {
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-async.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport async function listUsers(): Promise<{\n  total: number\n  skip: number\n  limit: number\n  items: User[]\n}> {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-correct.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; skip: number; limit: number; items: User[] } {\n  return { total: 100, skip: 0, limit: 10, items: [] }\n}\n",
+     "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts": "interface User {\n  id: number\n  name: string\n}\n\nexport function listUsers(): { total: number; items: User[] } {\n  return { total: 50, items: [] }\n}\n"
+    }
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "c9cb54cdd457",
+   "tests": [
+    "output formats > format: json — writes JSON to stdout when violations occur",
+    "output formats > format: github — writes GitHub annotation commands to stdout"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "because",
+      "args": [
+       "abstract classes should not exist"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are abstract should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BaseService should not exist",
+     "because": "abstract classes should not exist",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "format": "json"
+      }
+     ],
+     "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": \"abstract classes should not exist\",\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": \"abstract classes should not exist\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+     "stderr": "",
+     "stdoutWrites": [
+      "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": \"abstract classes should not exist\",\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": \"abstract classes should not exist\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n"
+     ],
+     "stderrWrites": [],
+     "tests": [
+      "output formats > format: json — writes JSON to stdout when violations occur"
+     ],
+     "executions": 1,
+     "byTest": {
+      "output formats > format: json — writes JSON to stdout when violations occur": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "format": "github"
+      }
+     ],
+     "stdout": "::error file=tests/fixtures/poc/src/base-service.ts,line=1,title=Architecture Violation%3A that are abstract should not exist::BaseService should not exist (abstract classes should not exist)\n",
+     "stderr": "",
+     "stdoutWrites": [
+      "::error file=tests/fixtures/poc/src/base-service.ts,line=1,title=Architecture Violation%3A that are abstract should not exist::BaseService should not exist (abstract classes should not exist)\n"
+     ],
+     "stderrWrites": [],
+     "tests": [
+      "output formats > format: github — writes GitHub annotation commands to stdout"
+     ],
+     "executions": 1,
+     "byTest": {
+      "output formats > format: github — writes GitHub annotation commands to stdout": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a7437672ac4c",
+   "tests": [
+    "output formats > format: terminal (default) — writes to stderr",
+    "structural conditions > notExist — abstract classes should not exist (fails for BaseService)",
+    "warn terminal method > .warn() with format: json writes to stderr",
+    "warn terminal method > .warn() with format: github writes ::warning annotations"
+   ],
+   "terminals": [
+    "check",
+    "warn"
+   ],
+   "executions": 4,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are abstract should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BaseService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n"
+     ],
+     "tests": [
+      "output formats > format: terminal (default) — writes to stderr",
+      "structural conditions > notExist — abstract classes should not exist (fails for BaseService)"
+     ],
+     "executions": 2,
+     "byTest": {
+      "output formats > format: terminal (default) — writes to stderr": 1,
+      "structural conditions > notExist — abstract classes should not exist (fails for BaseService)": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [
+      {
+       "format": "json"
+      }
+     ],
+     "stdout": "",
+     "stderr": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 0,\n    \"warnings\": 1,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"warn\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 0,\n    \"warnings\": 1,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"warn\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n"
+     ],
+     "tests": [
+      "warn terminal method > .warn() with format: json writes to stderr"
+     ],
+     "executions": 1,
+     "byTest": {
+      "warn terminal method > .warn() with format: json writes to stderr": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [
+      {
+       "format": "github"
+      }
+     ],
+     "stdout": "::warning file=tests/fixtures/poc/src/base-service.ts,line=1,title=Architecture Violation%3A that are abstract should not exist::BaseService should not exist\n",
+     "stderr": "",
+     "stdoutWrites": [
+      "::warning file=tests/fixtures/poc/src/base-service.ts,line=1,title=Architecture Violation%3A that are abstract should not exist::BaseService should not exist\n"
+     ],
+     "stderrWrites": [],
+     "tests": [
+      "warn terminal method > .warn() with format: github writes ::warning annotations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "warn terminal method > .warn() with format: github writes ::warning annotations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f33e6011eba9",
+   "tests": [
+    "definePredicate — custom predicates > custom predicate filters elements in .that().satisfy()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePredicate",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "is abstract",
+           {
+            "opaque": "function",
+            "source": "(cls) => cls.isAbstract()"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that is abstract should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BaseService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that is abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that is abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n"
+     ],
+     "tests": [
+      "definePredicate — custom predicates > custom predicate filters elements in .that().satisfy()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "definePredicate — custom predicates > custom predicate filters elements in .that().satisfy()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7383b800ed93",
+   "tests": [
+    "definePredicate — custom predicates > custom predicate that matches nothing yields no violations"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePredicate",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "has name \"Foobar\"",
+           {
+            "opaque": "function",
+            "source": "(cls) => cls.getName() === \"Foobar\""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "definePredicate — custom predicates > custom predicate that matches nothing yields no violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "definePredicate — custom predicates > custom predicate that matches nothing yields no violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d03865e1d816",
+   "tests": [
+    "definePredicate — custom predicates > custom predicate combines with built-in predicates via .and()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePredicate",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "has a getTotal method",
+           {
+            "opaque": "function",
+            "source": "(cls) => cls.getMethods().some((m) => m.getName() === \"getTotal\")"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "definePredicate — custom predicates > custom predicate combines with built-in predicates via .and()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "definePredicate — custom predicates > custom predicate combines with built-in predicates via .and()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e16a795a35a0",
+   "tests": [
+    "defineCondition — custom conditions > custom condition in .should().satisfy() evaluates correctly"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "defineCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "have at least one method",
+           {
+            "opaque": "function",
+            "source": "(elements, context) => {\n\t\t\treturn elements.filter((cls) => cls.getMethods().length === 0).map((cls) => ({\n\t\t\t\trule: context.rule,\n\t\t\t\telement: cls.getName() ?? \"<anonymous>\",\n\t\t\t\tfile: cls.getSourceFile().getFilePath(),\n\t\t\t\tline: cls.getStartLineNumber(),\n\t\t\t\tmessage: `${cls.getName() ?? \"<anonymous>\"} has no methods`,\n\t\t\t\tbecause: context.because\n\t\t\t}));\n\t\t}"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have at least one method",
+     "ruleId": null,
+     "severity": "error",
+     "element": "DomainError",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "DomainError has no methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have at least one method",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ReadonlyClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 96,
+     "kind": "violation",
+     "message": "ReadonlyClass has no methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have at least one method",
+     "ruleId": null,
+     "severity": "error",
+     "element": "MutableClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 101,
+     "kind": "violation",
+     "message": "MutableClass has no methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have at least one method",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ClassWithForbiddenProp",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 106,
+     "kind": "violation",
+     "message": "ClassWithForbiddenProp has no methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have at least one method",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceAcceptingDb",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 121,
+     "kind": "violation",
+     "message": "ServiceAcceptingDb has no methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have at least one method",
+     "ruleId": null,
+     "severity": "error",
+     "element": "CleanService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 127,
+     "kind": "violation",
+     "message": "CleanService has no methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have at least one method",
+     "ruleId": null,
+     "severity": "error",
+     "element": "RepoAcceptingDb",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 139,
+     "kind": "violation",
+     "message": "RepoAcceptingDb has no methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have at least one method",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithDbSetter",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 160,
+     "kind": "violation",
+     "message": "ServiceWithDbSetter has no methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have at least one method",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithLoggerSetter",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 169,
+     "kind": "violation",
+     "message": "ServiceWithLoggerSetter has no methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 19,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 9]\n\n  Rule: should have at least one method\n\n  DomainError has no methods\n  tests/fixtures/poc/src/base-service.ts:13 — DomainError\n\nArchitecture Violation [2 of 9]\n\n  Rule: should have at least one method\n\n  ReadonlyClass has no methods\n  tests/fixtures/poc/src/members.ts:96 — ReadonlyClass\n\nArchitecture Violation [3 of 9]\n\n  Rule: should have at least one method\n\n  MutableClass has no methods\n  tests/fixtures/poc/src/members.ts:101 — MutableClass\n\nArchitecture Violation [4 of 9]\n\n  Rule: should have at least one method\n\n  ClassWithForbiddenProp has no methods\n  tests/fixtures/poc/src/members.ts:106 — ClassWithForbiddenProp\n\nArchitecture Violation [5 of 9]\n\n  Rule: should have at least one method\n\n  ServiceAcceptingDb has no methods\n  tests/fixtures/poc/src/members.ts:121 — ServiceAcceptingDb\n\nArchitecture Violation [6 of 9]\n\n  Rule: should have at least one method\n\n  CleanService has no methods\n  tests/fixtures/poc/src/members.ts:127 — CleanService\n\nArchitecture Violation [7 of 9]\n\n  Rule: should have at least one method\n\n  RepoAcceptingDb has no methods\n  tests/fixtures/poc/src/members.ts:139 — RepoAcceptingDb\n\nArchitecture Violation [8 of 9]\n\n  Rule: should have at least one method\n\n  ServiceWithDbSetter has no methods\n  tests/fixtures/poc/src/members.ts:160 — ServiceWithDbSetter\n\nArchitecture Violation [9 of 9]\n\n  Rule: should have at least one method\n\n  ServiceWithLoggerSetter has no methods\n  tests/fixtures/poc/src/members.ts:169 — ServiceWithLoggerSetter\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 9]\n\n  Rule: should have at least one method\n\n  DomainError has no methods\n  tests/fixtures/poc/src/base-service.ts:13 — DomainError\n\nArchitecture Violation [2 of 9]\n\n  Rule: should have at least one method\n\n  ReadonlyClass has no methods\n  tests/fixtures/poc/src/members.ts:96 — ReadonlyClass\n\nArchitecture Violation [3 of 9]\n\n  Rule: should have at least one method\n\n  MutableClass has no methods\n  tests/fixtures/poc/src/members.ts:101 — MutableClass\n\nArchitecture Violation [4 of 9]\n\n  Rule: should have at least one method\n\n  ClassWithForbiddenProp has no methods\n  tests/fixtures/poc/src/members.ts:106 — ClassWithForbiddenProp\n\nArchitecture Violation [5 of 9]\n\n  Rule: should have at least one method\n\n  ServiceAcceptingDb has no methods\n  tests/fixtures/poc/src/members.ts:121 — ServiceAcceptingDb\n\nArchitecture Violation [6 of 9]\n\n  Rule: should have at least one method\n\n  CleanService has no methods\n  tests/fixtures/poc/src/members.ts:127 — CleanService\n\nArchitecture Violation [7 of 9]\n\n  Rule: should have at least one method\n\n  RepoAcceptingDb has no methods\n  tests/fixtures/poc/src/members.ts:139 — RepoAcceptingDb\n\nArchitecture Violation [8 of 9]\n\n  Rule: should have at least one method\n\n  ServiceWithDbSetter has no methods\n  tests/fixtures/poc/src/members.ts:160 — ServiceWithDbSetter\n\nArchitecture Violation [9 of 9]\n\n  Rule: should have at least one method\n\n  ServiceWithLoggerSetter has no methods\n  tests/fixtures/poc/src/members.ts:169 — ServiceWithLoggerSetter\n"
+     ],
+     "tests": [
+      "defineCondition — custom conditions > custom condition in .should().satisfy() evaluates correctly"
+     ],
+     "executions": 1,
+     "byTest": {
+      "defineCondition — custom conditions > custom condition in .should().satisfy() evaluates correctly": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "460f3dcdac4e",
+   "tests": [
+    "defineCondition — custom conditions > custom condition passes when all elements satisfy it"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "defineCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "have a name",
+           {
+            "opaque": "function",
+            "source": "(elements, context) => {\n\t\t\treturn elements.filter((cls) => cls.getName() === undefined).map((cls) => ({\n\t\t\t\trule: context.rule,\n\t\t\t\telement: \"<anonymous>\",\n\t\t\t\tfile: cls.getSourceFile().getFilePath(),\n\t\t\t\tline: cls.getStartLineNumber(),\n\t\t\t\tmessage: \"class has no name\",\n\t\t\t\tbecause: context.because\n\t\t\t}));\n\t\t}"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 19,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "defineCondition — custom conditions > custom condition passes when all elements satisfy it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "defineCondition — custom conditions > custom condition passes when all elements satisfy it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2df9f4f1ea7d",
+   "tests": [
+    "pattern templates — definePattern + followPattern > passes when functions follow the defined pattern"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "followPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePattern",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "paginated-collection",
+           {
+            "returnShape": {
+             "total": "number",
+             "skip": "number",
+             "limit": "number",
+             "items": "T[]"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8a2e87007700f576",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "pattern templates — definePattern + followPattern > passes when functions follow the defined pattern"
+     ],
+     "executions": 1,
+     "byTest": {
+      "pattern templates — definePattern + followPattern > passes when functions follow the defined pattern": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "dd6ce412ae8a",
+   "tests": [
+    "pattern templates — definePattern + followPattern > fails when functions are missing pattern properties"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "followPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePattern",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "paginated-collection",
+           {
+            "returnShape": {
+             "total": "number",
+             "skip": "number",
+             "limit": "number",
+             "items": "T[]"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3428719096dddc79",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should follow pattern \"paginated-collection\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "listUsers",
+     "file": "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-missing.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "\"listUsers\" does not follow pattern \"paginated-collection\": missing property \"skip\"; missing property \"limit\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should follow pattern \"paginated-collection\"\n\n  \"listUsers\" does not follow pattern \"paginated-collection\": missing property \"skip\"; missing property \"limit\"\n  tests/fixtures/patterns/src/paginated-missing.ts:6 — listUsers\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should follow pattern \"paginated-collection\"\n\n  \"listUsers\" does not follow pattern \"paginated-collection\": missing property \"skip\"; missing property \"limit\"\n  tests/fixtures/patterns/src/paginated-missing.ts:6 — listUsers\n"
+     ],
+     "tests": [
+      "pattern templates — definePattern + followPattern > fails when functions are missing pattern properties"
+     ],
+     "executions": 1,
+     "byTest": {
+      "pattern templates — definePattern + followPattern > fails when functions are missing pattern properties": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a84d3235f2eb",
+   "tests": [
+    "pattern templates — definePattern + followPattern > handles async functions by unwrapping Promise<T>"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "followPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePattern",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "paginated-collection",
+           {
+            "returnShape": {
+             "total": "number",
+             "skip": "number",
+             "limit": "number",
+             "items": "T[]"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8864b110fd8d7ac5",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "pattern templates — definePattern + followPattern > handles async functions by unwrapping Promise<T>"
+     ],
+     "executions": 1,
+     "byTest": {
+      "pattern templates — definePattern + followPattern > handles async functions by unwrapping Promise<T>": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f0262a8035d0",
+   "tests": [
+    "pattern templates — definePattern + followPattern > detects wrong property types"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/patterns/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "followPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePattern",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "paginated-collection",
+           {
+            "returnShape": {
+             "total": "number",
+             "skip": "number",
+             "limit": "number",
+             "items": "T[]"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "42890f8c28aec3f0",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should follow pattern \"paginated-collection\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "listUsers",
+     "file": "<EESS>/packages/ts/tests/fixtures/patterns/src/paginated-wrong-type.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "\"listUsers\" does not follow pattern \"paginated-collection\": property \"total\" has type 'string', expected 'number'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should follow pattern \"paginated-collection\"\n\n  \"listUsers\" does not follow pattern \"paginated-collection\": property \"total\" has type 'string', expected 'number'\n  tests/fixtures/patterns/src/paginated-wrong-type.ts:6 — listUsers\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should follow pattern \"paginated-collection\"\n\n  \"listUsers\" does not follow pattern \"paginated-collection\": property \"total\" has type 'string', expected 'number'\n  tests/fixtures/patterns/src/paginated-wrong-type.ts:6 — listUsers\n"
+     ],
+     "tests": [
+      "pattern templates — definePattern + followPattern > detects wrong property types"
+     ],
+     "executions": 1,
+     "byTest": {
+      "pattern templates — definePattern + followPattern > detects wrong property types": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f326fbd69696",
+   "tests": [
+    "structural conditions > resideInFile — classes reside in .ts files"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldResideInFile",
+      "args": [
+       "**/*.ts"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "structural conditions > resideInFile — classes reside in .ts files"
+     ],
+     "executions": 1,
+     "byTest": {
+      "structural conditions > resideInFile — classes reside in .ts files": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "aa59e3a3bb63",
+   "tests": [
+    "structural conditions > resideInFolder — BaseService subclasses reside in src folder"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "shouldResideInFolder",
+      "args": [
+       "**/src"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "structural conditions > resideInFolder — BaseService subclasses reside in src folder"
+     ],
+     "executions": 1,
+     "byTest": {
+      "structural conditions > resideInFolder — BaseService subclasses reside in src folder": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "34b9061cd2cf",
+   "tests": [
+    "structural conditions > haveNameMatching via conditionHaveNameMatching"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "conditionHaveNameMatching",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "structural conditions > haveNameMatching via conditionHaveNameMatching"
+     ],
+     "executions": 1,
+     "byTest": {
+      "structural conditions > haveNameMatching via conditionHaveNameMatching": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1acf661a0501",
+   "tests": [
+    "structural conditions > beExported — all BaseService subclasses should be exported"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "structural conditions > beExported — all BaseService subclasses should be exported"
+     ],
+     "executions": 1,
+     "byTest": {
+      "structural conditions > beExported — all BaseService subclasses should be exported": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8937d2ed590f",
+   "tests": [
+    "structural conditions > notExist — non-existent classes do not produce violations"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^ZZZNonExistent",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "structural conditions > notExist — non-existent classes do not produce violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "structural conditions > notExist — non-existent classes do not produce violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c8bf462b3b9a",
+   "tests": [
+    "excluding — suppress specific violations > excluding a specific element by name suppresses its violation"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "BaseService"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "excluding — suppress specific violations > excluding a specific element by name suppresses its violation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "excluding — suppress specific violations > excluding a specific element by name suppresses its violation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f76577c33c58",
+   "tests": [
+    "excluding — suppress specific violations > excluding with regex suppresses matching violations"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": "^Base",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "excluding — suppress specific violations > excluding with regex suppresses matching violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "excluding — suppress specific violations > excluding with regex suppresses matching violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c4f4197da1ac",
+   "tests": [
+    "excluding — suppress specific violations > excluding warns on unused exclusions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "BaseService",
+       "NonExistent"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] Unused exclusion 'NonExistent' in rule 'unnamed'. It matched zero violations — it may be stale after a rename.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] Unused exclusion 'NonExistent' in rule 'unnamed'. It matched zero violations — it may be stale after a rename.\n"
+     ],
+     "tests": [
+      "excluding — suppress specific violations > excluding warns on unused exclusions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "excluding — suppress specific violations > excluding warns on unused exclusions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6f7ed2daf266",
+   "tests": [
+    "rule metadata — .rule({ id, because, suggestion, docs }) > metadata appears in violation output"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/no-abstract",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/no-abstract",
+        "because": "abstract classes couple subclasses",
+        "suggestion": "Use composition over inheritance",
+        "docs": "https://example.com/adr/001"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are abstract should not exist",
+     "ruleId": "arch/no-abstract",
+     "severity": "error",
+     "element": "BaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BaseService should not exist",
+     "because": "abstract classes couple subclasses",
+     "suggestion": "Use composition over inheritance",
+     "docs": "https://example.com/adr/001",
+     "codeFrame": "  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: arch/no-abstract — that are abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n  Why: abstract classes couple subclasses\n  Fix: Use composition over inheritance\n  Docs: https://example.com/adr/001\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: arch/no-abstract — that are abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n  Why: abstract classes couple subclasses\n  Fix: Use composition over inheritance\n  Docs: https://example.com/adr/001\n"
+     ],
+     "tests": [
+      "rule metadata — .rule({ id, because, suggestion, docs }) > metadata appears in violation output"
+     ],
+     "executions": 1,
+     "byTest": {
+      "rule metadata — .rule({ id, because, suggestion, docs }) > metadata appears in violation output": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d0ca33c45a0f",
+   "tests": [
+    "rule metadata — .rule({ id, because, suggestion, docs }) > rule metadata .because overrides standalone .because()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/no-abstract",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "because",
+      "args": [
+       "this reason is overridden"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/no-abstract",
+        "because": "metadata reason wins"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are abstract should not exist",
+     "ruleId": "arch/no-abstract",
+     "severity": "error",
+     "element": "BaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BaseService should not exist",
+     "because": "metadata reason wins",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: arch/no-abstract — that are abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n  Why: metadata reason wins\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: arch/no-abstract — that are abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n  Why: metadata reason wins\n"
+     ],
+     "tests": [
+      "rule metadata — .rule({ id, because, suggestion, docs }) > rule metadata .because overrides standalone .because()"
+     ],
+     "executions": 1,
+     "byTest": {
+      "rule metadata — .rule({ id, because, suggestion, docs }) > rule metadata .because overrides standalone .because()": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "38d0972f813e",
+   "tests": [
+    "rule metadata — .rule({ id, because, suggestion, docs }) > rule metadata with only id — no because/suggestion/docs"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/no-abstract-simple",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/no-abstract-simple"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are abstract should not exist",
+     "ruleId": "arch/no-abstract-simple",
+     "severity": "error",
+     "element": "BaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BaseService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: arch/no-abstract-simple — that are abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: arch/no-abstract-simple — that are abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n"
+     ],
+     "tests": [
+      "rule metadata — .rule({ id, because, suggestion, docs }) > rule metadata with only id — no because/suggestion/docs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "rule metadata — .rule({ id, because, suggestion, docs }) > rule metadata with only id — no because/suggestion/docs": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e2ae40209589",
+   "tests": [
+    "warn terminal method > .warn() does not throw even with violations"
+   ],
+   "terminals": [
+    "warn"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "because",
+      "args": [
+       "should not exist"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are abstract should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BaseService should not exist",
+     "because": "should not exist",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n  Why: should not exist\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are abstract should not exist\n\n  BaseService should not exist\n  tests/fixtures/poc/src/base-service.ts:1 — BaseService\n\n  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {\n  Why: should not exist\n"
+     ],
+     "tests": [
+      "warn terminal method > .warn() does not throw even with violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "warn terminal method > .warn() does not throw even with violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fdc14a1cf623",
+   "tests": [
+    "json output includes rule metadata > json format includes ruleId, because, suggestion, and docs"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/no-abstract-json",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/no-abstract-json",
+        "because": "composition over inheritance",
+        "suggestion": "Use interfaces",
+        "docs": "https://example.com/docs"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are abstract should not exist",
+     "ruleId": "arch/no-abstract-json",
+     "severity": "error",
+     "element": "BaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BaseService should not exist",
+     "because": "composition over inheritance",
+     "suggestion": "Use interfaces",
+     "docs": "https://example.com/docs",
+     "codeFrame": "  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "format": "json"
+      }
+     ],
+     "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": \"composition over inheritance\",\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": \"arch/no-abstract-json\",\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": \"composition over inheritance\",\n      \"suggestion\": \"Use interfaces\",\n      \"docs\": \"https://example.com/docs\",\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+     "stderr": "",
+     "stdoutWrites": [
+      "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": \"composition over inheritance\",\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": \"arch/no-abstract-json\",\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": \"composition over inheritance\",\n      \"suggestion\": \"Use interfaces\",\n      \"docs\": \"https://example.com/docs\",\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n"
+     ],
+     "stderrWrites": [],
+     "tests": [
+      "json output includes rule metadata > json format includes ruleId, because, suggestion, and docs"
+     ],
+     "executions": 1,
+     "byTest": {
+      "json output includes rule metadata > json format includes ruleId, because, suggestion, and docs": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "afc3aae4a397",
+   "tests": [
+    "github output includes metadata in annotations > github format includes suggestion and docs in annotation message"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "arch/no-abstract-gh",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/no-abstract-gh",
+        "because": "coupling risk",
+        "suggestion": "Use composition",
+        "docs": "https://example.com/docs"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are abstract should not exist",
+     "ruleId": "arch/no-abstract-gh",
+     "severity": "error",
+     "element": "BaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "BaseService should not exist",
+     "because": "coupling risk",
+     "suggestion": "Use composition",
+     "docs": "https://example.com/docs",
+     "codeFrame": "  > 1 | export abstract class BaseService {\n    2 |   protected db: Record<string, unknown> = {}\n    3 | \n    4 |   protected normalizeCount(result: { count: string | number }): number {",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "format": "github"
+      }
+     ],
+     "stdout": "::error file=tests/fixtures/poc/src/base-service.ts,line=1,title=Architecture Violation%3A arch/no-abstract-gh::BaseService should not exist (coupling risk). Fix: Use composition. Docs: https://example.com/docs\n",
+     "stderr": "",
+     "stdoutWrites": [
+      "::error file=tests/fixtures/poc/src/base-service.ts,line=1,title=Architecture Violation%3A arch/no-abstract-gh::BaseService should not exist (coupling risk). Fix: Use composition. Docs: https://example.com/docs\n"
+     ],
+     "stderrWrites": [],
+     "tests": [
+      "github output includes metadata in annotations > github format includes suggestion and docs in annotation message"
+     ],
+     "executions": 1,
+     "byTest": {
+      "github output includes metadata in annotations > github format includes suggestion and docs in annotation message": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "925885814461",
+   "tests": [
+    "custom predicate + custom condition combined > definePredicate + defineCondition together through full fluent chain"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePredicate",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "extends BaseService",
+           {
+            "opaque": "function",
+            "source": "(cls) => {\n\t\t\tconst baseClass = cls.getBaseClass();\n\t\t\treturn baseClass?.getName() === \"BaseService\";\n\t\t}"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "defineCondition",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "have a getTotal method",
+           {
+            "opaque": "function",
+            "source": "(elements, context) => {\n\t\t\treturn elements.filter((cls) => !cls.getMethods().some((m) => m.getName() === \"getTotal\")).map((cls) => ({\n\t\t\t\trule: context.rule,\n\t\t\t\telement: cls.getName() ?? \"<anonymous>\",\n\t\t\t\tfile: cls.getSourceFile().getFilePath(),\n\t\t\t\tline: cls.getStartLineNumber(),\n\t\t\t\tmessage: `${cls.getName() ?? \"<anonymous>\"} is missing getTotal()`,\n\t\t\t\tbecause: context.because\n\t\t\t}));\n\t\t}"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "all services need a getTotal method"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extends BaseService should have a getTotal method",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService is missing getTotal()",
+     "because": "all services need a getTotal method",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that extends BaseService should have a getTotal method\n\n  EdgeCaseService is missing getTotal()\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n  Why: all services need a getTotal method\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that extends BaseService should have a getTotal method\n\n  EdgeCaseService is missing getTotal()\n  tests/fixtures/poc/src/edge-cases.ts:3 — EdgeCaseService\n  Why: all services need a getTotal method\n"
+     ],
+     "tests": [
+      "custom predicate + custom condition combined > definePredicate + defineCondition together through full fluent chain"
+     ],
+     "executions": 1,
+     "byTest": {
+      "custom predicate + custom condition combined > definePredicate + defineCondition together through full fluent chain": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c2b0882e392d",
+   "tests": [
+    "function-level custom predicate via definePredicate > custom ArchFunction predicate filters functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "notData": [
+    "function"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "definePredicate",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "starts with \"parse\"",
+           {
+            "opaque": "function",
+            "source": "(fn) => {\n\t\t\tconst name = fn.getName();\n\t\t\treturn name !== undefined && name.startsWith(\"parse\");\n\t\t}"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "because",
+      "args": [
+       "use shared utility instead"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that starts with \"parse\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": "use shared utility instead",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that starts with \"parse\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": "use shared utility instead",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that starts with \"parse\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 27,
+     "kind": "violation",
+     "message": "parseConfig should not exist",
+     "because": "use shared utility instead",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that starts with \"parse\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": "use shared utility instead",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 4]\n\n  Rule: that starts with \"parse\" should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n  Why: use shared utility instead\n\nArchitecture Violation [2 of 4]\n\n  Rule: that starts with \"parse\" should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n  Why: use shared utility instead\n\nArchitecture Violation [3 of 4]\n\n  Rule: that starts with \"parse\" should not exist\n\n  parseConfig should not exist\n  tests/fixtures/poc/src/routes.ts:27 — parseConfig\n  Why: use shared utility instead\n\nArchitecture Violation [4 of 4]\n\n  Rule: that starts with \"parse\" should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n  Why: use shared utility instead\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 4]\n\n  Rule: that starts with \"parse\" should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n  Why: use shared utility instead\n\nArchitecture Violation [2 of 4]\n\n  Rule: that starts with \"parse\" should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n  Why: use shared utility instead\n\nArchitecture Violation [3 of 4]\n\n  Rule: that starts with \"parse\" should not exist\n\n  parseConfig should not exist\n  tests/fixtures/poc/src/routes.ts:27 — parseConfig\n  Why: use shared utility instead\n\nArchitecture Violation [4 of 4]\n\n  Rule: that starts with \"parse\" should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n  Why: use shared utility instead\n"
+     ],
+     "tests": [
+      "function-level custom predicate via definePredicate > custom ArchFunction predicate filters functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "function-level custom predicate via definePredicate > custom ArchFunction predicate filters functions": 1
+     }
+    }
+   ]
+  }
+ ]
+}

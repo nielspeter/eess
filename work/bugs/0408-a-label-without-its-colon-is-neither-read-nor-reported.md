@@ -44,14 +44,19 @@ r.rule({ id: 'x' }).violations() // one finding: the `related to` near miss
 
 ## Root cause
 
-[Plan 0405](../plans/completed/0405-md-select-the-links-a-block-declares.md)'s label grammar requires the colon in every form (`packages/md/src/model/label.ts:13`), so
+At the native cutover labels are read by eess-md-native (crates/eess-md-native/src/links.rs
+`wrapped_label_of`, about line 644, which requires the colon, and link_rule.rs `unread_labels`,
+about lines 896-932); packages/md/src/model/label.ts and builders/declaration-findings.ts are gone.
+The fix goes there.
+
+[Plan 0405](../plans/completed/0405-md-select-the-links-a-block-declares.md)'s label grammar requires the colon in every form (`packages/md/src/model/label.ts` line 13 at 8595143), so
 a bold word with no colon is not a label to `wrappedLabelOf` (`:60`). Neither of the two scans that
 report what the selector cannot read looks at it:
 
-- the near-miss scan (`packages/md/src/builders/declaration-findings.ts:82`) runs only over what
-  `wrappedLabelOf` returns, and `isNearMiss` (`label.ts:72`) compares case and inner spacing only, so
+- the near-miss scan (`packages/md/src/builders/declaration-findings.ts` line 82 at 8595143) runs only over what
+  `wrappedLabelOf` returns, and `isNearMiss` (`label.ts` line 72 at 8595143) compares case and inner spacing only, so
   a different spelling (`Related` for `Related to`) is not a near miss either;
-- the unread-label scan (`declaration-findings.ts:130`), which reports a label at a block's start
+- the unread-label scan (`declaration-findings.ts` line 130 at 8595143), which reports a label at a block's start
   "written with formatting eess-md does not read", only sees a bold run whose text contains a
   colon or is followed by one.
 

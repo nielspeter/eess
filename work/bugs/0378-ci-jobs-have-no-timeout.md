@@ -14,6 +14,9 @@
 
 ## Symptom
 
+The test job in `.github/workflows/ci.yml` and the publish job still have no `timeout-minutes`;
+three later CI jobs have one (20, 10, 10).
+
 `grep -rn timeout .github/workflows/` returns nothing. `.github/workflows/ci.yml`'s `test` job
 and `publish.yml` run under GitHub's default `timeout-minutes: 360`.
 
@@ -21,11 +24,10 @@ Synchronous walks are the known way to hang: the heritage walks in `eess-ts` and
 `eess-mermaid` ([ADR-017](../../adr/017-a-heritage-predicate-names-a-relation-not-a-clause.md) C5) have no bound by design, since a bound would be an [ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)
 instrument that can run out. If a guard on one of them regressed, vitest's per-test timeout
 could not interrupt the loop. Measured for `eess-mermaid`: removing its visited guard makes a
-cycle test run until killed (60 s in the sabotage matrix, killed by process group). The
-`eess-ts` class walk instead fails with `RangeError: Invalid array length` when its chain array
-overflows — in seconds to a minute or so for one looping shape, longer for a whole block (see
-`classChain` in `packages/ts/src/helpers/heritage.ts`). _Corrected 2026-10-04: first written as
-"crashes its worker in about 26 s", which was neither the failure mode nor a bound._
+cycle test run until killed (60 s in the sabotage matrix, killed by process group).
+`packages/ts/src/helpers/heritage.ts`'s `classChain` is gone at the cutover; the eess-ts heritage
+walk is eess-ts-native's (`crates/eess-ts-native/src/rest.rs`) and stops after 64 base classes (our
+finding 6081).
 
 ## Fix
 

@@ -1,0 +1,105 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "loadedNothing",
+ "projects": {
+  "ab99502c7dca38e0": {
+   "tsconfigPath": "/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/f0.ts"
+    ]
+   },
+   "files": {
+    "/repo/src/f0.ts": "export {}"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "e241232936d4a7f9": {
+   "tsconfigPath": "/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "ed70e5c17854",
+   "function": "loadedNothing",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/empty-project-advice.test.ts",
+     "test": "loadedNothing > false when the project has at least one source file"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/empty-project-advice.ts",
+   "module": "ts:core/empty-project-advice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/repo/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ab99502c7dca38e0",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "f2e3506b5dad",
+   "function": "loadedNothing",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/empty-project-advice.test.ts",
+     "test": "loadedNothing > true when the project has zero source files"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:core/empty-project-advice.ts",
+   "module": "ts:core/empty-project-advice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/repo/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e241232936d4a7f9",
+     "sourceFiles": 0
+    }
+   ]
+  }
+ ]
+}

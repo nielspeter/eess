@@ -21,7 +21,7 @@
 
 `diagram(fenceString)` parses a lifted fence today, but returns a project with
 `filePath: undefined`. So every violation from it is attributed to `<inline>`
-(`packages/mermaid/src/conditions/class.ts:14` — `file: c.project.filePath ?? '<inline>'`)
+(`packages/mermaid/src/conditions/class.ts` line 14 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-mermaid-native/src/rules.rs`) — `file: c.project.filePath ?? '<inline>'`)
 with a line number that is an offset into the fence body, pointing at nothing on disk.
 
 `md-mermaid` works around it by re-attributing inside `identify`:

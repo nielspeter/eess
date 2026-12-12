@@ -277,7 +277,7 @@ Deferred: [0283](../0283-ledger-findings-name-no-remedy-and-one-names-a-false-ca
 
 - [0283](../0283-ledger-findings-name-no-remedy-and-one-names-a-false-cause.md) — the
   message whose advice leads here, and which names no option at all.
-- [0120](../0120-no-state-and-cannot-find-it-are-the-same-answer.md) — the decision
+- [0120](./0120-no-state-and-cannot-find-it-are-the-same-answer.md) — the decision
   that an unreadable state is reported rather than skipped. This record is its
   mirror: a state that is readable, declared, and renders the check inert.
 - [0151](../0151-honesty-at-close-options-undiscoverable-past-source.md) — none of

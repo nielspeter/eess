@@ -1,0 +1,6897 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/presets/import-options-forwarding.test.ts",
+ "projects": {
+  "d8edc8699fe28aa0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import type { Beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import type { Alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "c1888d1d2f2ad48c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import { beta } from '../b/index.js'\nvoid beta\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import { alpha } from '../a/index.js'\nvoid alpha\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "ca7f5aabb11b947e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/routes/h.ts",
+     "./src/core/c.ts"
+    ]
+   },
+   "files": {
+    "/src/routes/h.ts": "export type Ctx = { n: number }\nexport const h = 1\n",
+    "/src/core/c.ts": "import type { Ctx } from '../routes/h.js'\nexport type Z = Ctx\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "29dcaa962c11b5f8": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/routes/h.ts",
+     "./src/repositories/r.ts"
+    ]
+   },
+   "files": {
+    "/src/routes/h.ts": "import type { Knex } from 'knex'\nexport type Z = Knex\n",
+    "/src/repositories/r.ts": "export const r = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "2652513d14acc42a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import type { Beta } from '../b/index.js'\nexport type R = Beta\n",
+    "/src/b/index.ts": "export type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "9b8f4e1f321bb5c7": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shared/s.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/shared/s.ts": "import type { Beta } from '../b/index.js'\nexport type R = Beta\n",
+    "/src/b/index.ts": "export type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "da5f5b39f419be34": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/a.test.ts",
+     "./src/b/b.test.ts"
+    ]
+   },
+   "files": {
+    "/src/a/a.test.ts": "import type { F } from '../b/b.test.js'\nexport type R = F\n",
+    "/src/b/b.test.ts": "export type F = { n: number }\nexport const f = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "48dcb7e178ec",
+   "tests": [
+    "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "services": "**/services/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "routes",
+        "services"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [routes, services] should respect layer order [routes -> services]",
+     "ruleId": "preset/layered/layer-order",
+     "severity": "error",
+     "element": "order-service.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/src/services/order-service.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "Layer \"services\" imports higher layer \"routes\" (allowed: none)",
+     "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+     "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "services->routes::<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/src/services/order-service.ts::import::../routes/handler.js::HandlerContext"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "80dcc95794dc",
+   "tests": [
+    "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "services": "**/services/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "63b78eb6a1d2",
+   "tests": [
+    "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "services": "**/services/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "routes",
+        "services"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d963a7b79417",
+   "tests": [
+    "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "services": "**/services/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f88ee3028f18",
+   "tests": [
+    "importOptions reaches the layer conditions (plan 0089) > an explicit false is today’s behaviour — the additive claim, asserted"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "services": "**/services/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "routes",
+        "services"
+       ],
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [routes, services] should respect layer order [routes -> services]",
+     "ruleId": "preset/layered/layer-order",
+     "severity": "error",
+     "element": "order-service.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/src/services/order-service.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "Layer \"services\" imports higher layer \"routes\" (allowed: none)",
+     "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+     "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "services->routes::<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/src/services/order-service.ts::import::../routes/handler.js::HandlerContext"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the layer conditions (plan 0089) > an explicit false is today’s behaviour — the additive claim, asserted"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the layer conditions (plan 0089) > an explicit false is today’s behaviour — the additive claim, asserted": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f5449708a2ee",
+   "tests": [
+    "importOptions reaches the layer conditions (plan 0089) > an explicit false is today’s behaviour — the additive claim, asserted"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "services": "**/services/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the layer conditions (plan 0089) > an explicit false is today’s behaviour — the additive claim, asserted"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the layer conditions (plan 0089) > an explicit false is today’s behaviour — the additive claim, asserted": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e7b24b94cf07",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "/src/a/**",
+        "b": "/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cycles",
+        "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+        "imperative": "Do NOT create an import cycle between boundaries",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "82748a8e0953",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/a/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/a/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"/src/a/**\" should only import from \"/src/a/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/b/index.ts\" which does not match any of [/src/a/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/a/index.ts::import::/src/b/index.ts::Beta"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a26278b89ed0",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/b/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"/src/b/**\" should only import from \"/src/b/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/a/index.ts\" which does not match any of [/src/b/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/b/index.ts::import::/src/a/index.ts::Alpha"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3f5984266e48",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "/src/a/**",
+        "b": "/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cycles",
+        "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+        "imperative": "Do NOT create an import cycle between boundaries",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "preset/boundaries/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+     "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "preset/boundaries/no-cycles",
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+     "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7685fd1f5fd7",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/a/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/a/**"
+       ],
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"/src/a/**\" should only import from \"/src/a/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/b/index.ts\" which does not match any of [/src/a/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/a/index.ts::import::/src/b/index.ts::Beta"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7c24095340b3",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/b/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**"
+       ],
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"/src/b/**\" should only import from \"/src/b/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/a/index.ts\" which does not match any of [/src/b/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/b/index.ts::import::/src/a/index.ts::Alpha"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2f6f9bd3f808",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "a",
+        "b"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should respect layer order [a -> b]",
+     "ruleId": "preset/layered/layer-order",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"b\" imports higher layer \"a\" (allowed: none)",
+     "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+     "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "b->a::/src/b/index.ts::import::../a/index.js::Alpha"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5336441253c9",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "721bd0adc3c7",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "a",
+        "b"
+       ],
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should respect layer order [a -> b]",
+     "ruleId": "preset/layered/layer-order",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"b\" imports higher layer \"a\" (allowed: none)",
+     "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+     "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "b->a::/src/b/index.ts::import::../a/index.js::Alpha"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "aa096bdc2f02",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "**/src/a/**",
+        "b": "**/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": false
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d8edc8699fe28aa0",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "preset/layered/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+     "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "preset/layered/no-cycles",
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+     "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "022dff200fe7",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "/src/a/**",
+        "b": "/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cycles",
+        "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+        "imperative": "Do NOT create an import cycle between boundaries",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c1888d1d2f2ad48c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "preset/boundaries/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+     "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "preset/boundaries/no-cycles",
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+     "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7245df5d2ab4",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/a/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/a/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c1888d1d2f2ad48c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"/src/a/**\" should only import from \"/src/a/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/b/index.ts\" which does not match any of [/src/a/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/a/index.ts::import::/src/b/index.ts::beta"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "282292d0e422",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/b/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c1888d1d2f2ad48c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"/src/b/**\" should only import from \"/src/b/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/a/index.ts\" which does not match any of [/src/b/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/b/index.ts::import::/src/a/index.ts::alpha"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5ccfcc965ad4",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "/src/a/**",
+        "b": "/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cycles",
+        "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+        "imperative": "Do NOT create an import cycle between boundaries",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c1888d1d2f2ad48c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "preset/boundaries/no-cycles",
+     "severity": "error",
+     "element": "a -> b",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"a\" imports \"b\" at index.ts:1, part of a cycle with: a, b",
+     "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+     "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [a, b] should be free of cycles",
+     "ruleId": "preset/boundaries/no-cycles",
+     "severity": "error",
+     "element": "b -> a",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"b\" imports \"a\" at index.ts:1, part of a cycle with: a, b",
+     "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+     "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "cycle-edge::a->b",
+    "cycle-edge::b->a"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2c526bb5dae8",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/a/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/a/**"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c1888d1d2f2ad48c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"/src/a/**\" should only import from \"/src/a/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/b/index.ts\" which does not match any of [/src/a/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/a/index.ts::import::/src/b/index.ts::beta"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f142df693370",
+   "tests": [
+    "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/b/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c1888d1d2f2ad48c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"/src/b/**\" should only import from \"/src/b/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/b/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/a/index.ts\" which does not match any of [/src/b/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/b/index.ts::import::/src/a/index.ts::alpha"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "11c5520b3f65",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "core": "**/core/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "routes",
+        "core"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ca7f5aabb11b947e",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [routes, core] should respect layer order [routes -> core]",
+     "ruleId": "preset/layered/layer-order",
+     "severity": "error",
+     "element": "c.ts",
+     "file": "/src/core/c.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"core\" imports higher layer \"routes\" (allowed: none)",
+     "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+     "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "core->routes::/src/core/c.ts::import::../routes/h.js::Ctx"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7336230512c6",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "core": "**/core/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ca7f5aabb11b947e",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cf2a27721950",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/innermost-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/core/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "**/core/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/innermost-isolation",
+        "because": "the innermost layer is the one everything else depends on, so any dependency it takes is inherited by the entire system",
+        "suggestion": "Keep it self-contained: move the dependency outwards, or express what it needs as an interface the innermost layer declares and an outer layer implements.",
+        "imperative": "Do NOT add dependencies to the innermost layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/innermost-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ca7f5aabb11b947e",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/core/**\" should only import from \"**/core/**\"",
+     "ruleId": "preset/layered/innermost-isolation",
+     "severity": "error",
+     "element": "c.ts",
+     "file": "/src/core/c.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "c.ts imports \"/src/routes/h.ts\" which does not match any of [**/core/**]",
+     "because": "the innermost layer is the one everything else depends on, so any dependency it takes is inherited by the entire system",
+     "suggestion": "Keep it self-contained: move the dependency outwards, or express what it needs as an interface the innermost layer declares and an outer layer implements.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/core/c.ts::import::/src/routes/h.ts::Ctx"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a7ec7711ca2e",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "core": "**/core/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "routes",
+        "core"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ca7f5aabb11b947e",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "88fe8a114a85",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "core": "**/core/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ca7f5aabb11b947e",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "13078b6c484d",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/innermost-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/core/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "**/core/**"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/innermost-isolation",
+        "because": "the innermost layer is the one everything else depends on, so any dependency it takes is inherited by the entire system",
+        "suggestion": "Keep it self-contained: move the dependency outwards, or express what it needs as an interface the innermost layer declares and an outer layer implements.",
+        "imperative": "Do NOT add dependencies to the innermost layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/innermost-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ca7f5aabb11b947e",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bfc17095c0ca",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "repositories": "**/repositories/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "routes",
+        "repositories"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "29dcaa962c11b5f8",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "65182ddbb2bb",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "repositories": "**/repositories/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "29dcaa962c11b5f8",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b44b5e95dc65",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/restricted-packages",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "**/repositories/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "knex"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/restricted-packages",
+        "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+        "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+        "imperative": "Do NOT import a restricted package in this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "29dcaa962c11b5f8",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that not (reside in folder matching \"**/repositories/**\") should not import from \"knex\"",
+     "ruleId": "preset/layered/restricted-packages",
+     "severity": "error",
+     "element": "h.ts",
+     "file": "/src/routes/h.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "h.ts imports \"knex\" which matches forbidden [knex]",
+     "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+     "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/routes/h.ts::import::knex::Knex"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "122e0494c0e1",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "repositories": "**/repositories/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "routes",
+        "repositories"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "29dcaa962c11b5f8",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e980c1a6c24d",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "routes": "**/routes/**",
+        "repositories": "**/repositories/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "29dcaa962c11b5f8",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "88433bb728d8",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/restricted-packages",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "**/repositories/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "knex"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/restricted-packages",
+        "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+        "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+        "imperative": "Do NOT import a restricted package in this layer",
+        "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "29dcaa962c11b5f8",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "18f399c9285b",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "/src/a/**",
+        "b": "/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cycles",
+        "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+        "imperative": "Do NOT create an import cycle between boundaries",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2652513d14acc42a",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fa8d8c18613b",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/a/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/a/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2652513d14acc42a",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"/src/a/**\" should only import from \"/src/a/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/a/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/b/index.ts\" which does not match any of [/src/a/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/a/index.ts::import::/src/b/index.ts::Beta"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "74a7c42b2eb4",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/b/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2652513d14acc42a",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "053d6461baab",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "/src/a/**",
+        "b": "/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cycles",
+        "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+        "imperative": "Do NOT create an import cycle between boundaries",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2652513d14acc42a",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "de22e6029895",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/a/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/a/**"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2652513d14acc42a",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ef529fb8d11a",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/b/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2652513d14acc42a",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "be8df9c41279",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "b": "/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cycles",
+        "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+        "imperative": "Do NOT create an import cycle between boundaries",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9b8f4e1f321bb5c7",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "911e2164d24c",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/b/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**",
+        "**/shared/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "Move the code both boundaries need into a shared folder (**/shared/**), or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9b8f4e1f321bb5c7",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fec3603d28c2",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/shared-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/shared/**",
+           "shared"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/shared-isolation",
+        "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+        "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+        "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9b8f4e1f321bb5c7",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/shared/**\" or reside in folder matching \"**/shared/**\" should not import from \"/src/b/**\"",
+     "ruleId": "preset/boundaries/shared-isolation",
+     "severity": "error",
+     "element": "s.ts",
+     "file": "/src/shared/s.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "s.ts imports \"/src/b/index.ts\" which matches forbidden [/src/b/**]",
+     "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+     "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/shared/s.ts::import::/src/b/index.ts::Beta"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bb02cacd4c8f",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "b": "/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cycles",
+        "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+        "imperative": "Do NOT create an import cycle between boundaries",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9b8f4e1f321bb5c7",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ab57b1172275",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/b/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**",
+        "**/shared/**"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "Move the code both boundaries need into a shared folder (**/shared/**), or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9b8f4e1f321bb5c7",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b01d165651e8",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/shared-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "atPath",
+          "from": "@nielspeter/eess-ts/presets",
+          "args": [
+           "**/shared/**",
+           "shared"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/shared-isolation",
+        "because": "shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it",
+        "suggestion": "Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.",
+        "imperative": "Do NOT import a boundary from shared code — invert the dependency",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9b8f4e1f321bb5c7",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ddb714c007d0",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "/src/a/**",
+        "b": "/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cycles",
+        "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+        "imperative": "Do NOT create an import cycle between boundaries",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "da5f5b39f419be34",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5a1cd54c06d1",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/a/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/a/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "da5f5b39f419be34",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"/src/a/**\" should only import from \"/src/a/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "a.test.ts",
+     "file": "/src/a/a.test.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.test.ts imports \"/src/b/b.test.ts\" which does not match any of [/src/a/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/a/a.test.ts::import::/src/b/b.test.ts::F"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "08aa422447c4",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/b/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "da5f5b39f419be34",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "62f581349035",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/test-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "/src/a/**/*.test.*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**/*.test.*"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/test-isolation",
+        "because": "one boundary's tests reaching into another's makes the two impossible to move, delete or run independently",
+        "suggestion": "Duplicate the small fixture it needs, or promote the shared helper into a test-support module both boundaries may import.",
+        "imperative": "Do NOT import another boundary's tests — duplicate the fixture or share it explicitly",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/test-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "da5f5b39f419be34",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"/src/a/**/*.test.*\" should not import from \"/src/b/**/*.test.*\"",
+     "ruleId": "preset/boundaries/test-isolation",
+     "severity": "error",
+     "element": "a.test.ts",
+     "file": "/src/a/a.test.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.test.ts imports \"/src/b/b.test.ts\" which matches forbidden [/src/b/**/*.test.*]",
+     "because": "one boundary's tests reaching into another's makes the two impossible to move, delete or run independently",
+     "suggestion": "Duplicate the small fixture it needs, or promote the shared helper into a test-support module both boundaries may import.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/a/a.test.ts::import::/src/b/b.test.ts::F"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "df4f00b32f94",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/test-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "/src/b/**/*.test.*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "/src/a/**/*.test.*"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/test-isolation",
+        "because": "one boundary's tests reaching into another's makes the two impossible to move, delete or run independently",
+        "suggestion": "Duplicate the small fixture it needs, or promote the shared helper into a test-support module both boundaries may import.",
+        "imperative": "Do NOT import another boundary's tests — duplicate the fixture or share it explicitly",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/test-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "da5f5b39f419be34",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "667b7d46072d",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "a": "/src/a/**",
+        "b": "/src/b/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cycles",
+        "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+        "imperative": "Do NOT create an import cycle between boundaries",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "da5f5b39f419be34",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ee01525e21f6",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/a/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/a/**"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "da5f5b39f419be34",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "872a883f67fb",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/b/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "da5f5b39f419be34",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d2ddaca80bfa",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/test-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "/src/a/**/*.test.*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "/src/b/**/*.test.*"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/test-isolation",
+        "because": "one boundary's tests reaching into another's makes the two impossible to move, delete or run independently",
+        "suggestion": "Duplicate the small fixture it needs, or promote the shared helper into a test-support module both boundaries may import.",
+        "imperative": "Do NOT import another boundary's tests — duplicate the fixture or share it explicitly",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/test-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "da5f5b39f419be34",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "eedab745a71e",
+   "tests": [
+    "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/test-isolation",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "/src/b/**/*.test.*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromWithOptions",
+      "args": [
+       [
+        "/src/a/**/*.test.*"
+       ],
+       {
+        "ignoreTypeImports": true
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/test-isolation",
+        "because": "one boundary's tests reaching into another's makes the two impossible to move, delete or run independently",
+        "suggestion": "Duplicate the small fixture it needs, or promote the shared helper into a test-support module both boundaries may import.",
+        "imperative": "Do NOT import another boundary's tests — duplicate the fixture or share it explicitly",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/test-isolation'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "da5f5b39f419be34",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "importOptions reaches the layer conditions (plan 0089) > an explicit false is today’s behaviour — the additive claim, asserted": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "importOptions reaches beFreeOfCycles (plan 0089) > flips whether a type-only cycle is reported, through strictBoundaries": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "importOptions reaches beFreeOfCycles (plan 0089) > CONTROL: the same two slices in a VALUE cycle report either way": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ],
+  "importOptions reaches the isolation conditions too (plan 0089) > boundaries: no-cross-boundary": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "importOptions reaches the isolation conditions too (plan 0089) > boundaries: shared-isolation": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "importOptions reaches the isolation conditions too (plan 0089) > boundaries: test-isolation": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ]
+ }
+}

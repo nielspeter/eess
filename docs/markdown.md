@@ -15,9 +15,9 @@ npm install -D @nielspeter/eess-md
 ```typescript
 import { corpus, links, pointers } from '@nielspeter/eess-md'
 
-// `frozen` omitted: the default freezes `completed/` and `archived/` folders
+// `frozen` names the folders that hold history; nothing is frozen unless named
 // (historical: links still checked, pointers not)
-const c = corpus({ roots: ['docs/**'] })
+const c = corpus({ roots: ['docs/**'], frozen: ['**/completed/**', '**/archived/**'] })
 
 // markdown-to-markdown links resolve
 links(c).that().areInternal().should().resolve().check()
@@ -61,8 +61,9 @@ back, and defaults to `process.cwd()` as the second bullet below explains).
 
 A root that matches no file, or only ignored files, while another root loads is refused with an
 `ArchConfigError` that names it: a mistyped root would otherwise drop its documents without a word
-([bug 0465](../work/bugs/fixed/0465-a-corpus-root-that-matches-no-file-is-dropped-silently.md)). A root that is empty on purpose, such as a lane with no records yet or a test fixture that
-writes only the folder its rule reads, is named in `expectEmptyRoots`. That declaration expires: once
+([bug 0465](../work/bugs/fixed/0465-a-corpus-root-that-matches-no-file-is-dropped-silently.md)). A root that matches files but no Markdown document, such as a code glob (`src/**`) listed beside the
+documents, is refused the same way ([bug 0478](../work/bugs/fixed/0478-a-root-with-files-but-no-markdown-contributes-nothing-silently.md)). A root that loads no Markdown on purpose, such as a lane with no records yet, a code glob
+a rule reads through the index, or a test fixture that writes only the folder its rule reads, is named in `expectEmptyRoots`. That declaration expires: once
 the root loads a document, it is refused until you remove the name ([bug 0475](../work/bugs/fixed/0475-a-corpus-root-cannot-be-declared-empty-and-a-non-markdown-root-is-silent.md)). A test fixture that
 builds a shared multi-root corpus can pass `ROOTS.filter((r) => r !== populatedRoot)`.
 
@@ -71,8 +72,8 @@ a `../`) is refused with its correction, and one that marks none of the loaded d
 unless it is named in `expectEmptyFrozen`, the declaration for a lifecycle folder with no record yet.
 That declaration expires too: once the glob marks a document, it is refused until you drop the name.
 Do not remove a dead frozen glob instead: a record filed there later is read as live, and an absence
-rule over the frozen documents never sees it. Writing the default list out makes it yours, and it is
-judged; the omitted default is not.
+rule over the frozen documents never sees it. A corpus that names no `frozen` glob freezes nothing
+([bug 0497](../work/bugs/fixed/0497-corpus-freezes-two-folder-names-by-default.md)): which folders hold history is yours to say.
 
 `ignore` is narrower than it sounds, in three ways worth knowing before you rely
 on it. It is a **glob over repo-relative file paths**, so a bare directory name
@@ -89,7 +90,9 @@ those two are separate mechanisms that never see each other.
 (`name`, `depth`, `line`), `MdTable` (`header`, `rows`, `rowLines` — one real
 source line per body row, parallel to `rows`, so a table finding cites the
 exact row — `line`, and `sectionPath`, the enclosing heading names outermost
-first), and `MdCodeBlock` (`lang`, `value`, `line`; every code block at any depth, one in a list item or a
+first; every table, one in a list item or a blockquote included, under the headings open where its
+container is, the top-level tables first so a first-match reader takes one of them where one matches,
+[bug 0292](../work/bugs/fixed/0292-a-table-nested-in-a-list-never-reaches-the-model.md)), and `MdCodeBlock` (`lang`, `value`, `line`; every code block at any depth, one in a list item or a
 blockquote included, in document order). Every `line` is 1-based
 and comes from the real mdast position, not a derived offset.
 
@@ -179,18 +182,19 @@ Leave `root` unset. A record that holds a waiver directive reads like any other:
 rule, and the corpus no longer refuses the directive.
 
 The cost depends on whether the texts are new to the process. eess-md keeps a per-process memo of
-parsed texts, and a board that reads another branch reads texts it has not seen. Measured 2026-11-06
-by [plan 0632](../work/plans/completed/0632-a-text-corpus-honours-its-waivers.md)'s build review, Node 24.22, over the 597 `.md` files under this repository's `work/`
-(records, boards and indexes), with the options in the example above:
+parsed texts, and a board that reads another branch reads texts it has not seen. Measured 2026-12-11
+on eess's native engine (the library `npm run build` makes), Node 24.22, over the 652 `.md` files git
+lists under this repository's `work/` (records, boards and indexes), with the options in the example
+above, by [plan 0632](../work/plans/completed/0632-a-text-corpus-honours-its-waivers.md)'s method:
+the files read into memory before timing, three runs, a new process each:
 
 | what                                   | first read (texts new to the process) | repeat read (texts seen before)     |
 | -------------------------------------- | ------------------------------------- | ----------------------------------- |
-| one corpus over all 597                | 4.5–4.8 s to build                    | about 0.6 s to build                |
-| reading every document's field         | 0.41–0.50 s                           | the same: the memo does not help it |
-| a corpus per record, reading one field | about 8.5 ms a record                 | about 1.7 ms a record               |
+| one corpus over all 652                | 0.69–0.72 s to build                  | about 0.28 s to build               |
+| reading every document's field         | 0.28–0.32 s                           | the same: the memo does not help it |
+| a corpus per record, reading one field | about 2.5 ms a record                 | about 1.25 ms a record              |
 
-So the first read of a large board costs seconds, not fractions of one; the parse is most of it
-([plan 0632](../work/plans/completed/0632-a-text-corpus-honours-its-waivers.md)).
+So the first read of a large board costs most of a second; the parse is most of it.
 
 ## What it checks
 
@@ -335,7 +339,7 @@ within its line (`broken fragment: "./a.ts#L40" — "#L40" is past the end of sr
 blockquote or a list item too) plus the HTML anchors its renderer keeps. They come from
 the **anchor rule** of the renderer that publishes the linking document, passed as
 `LinkResolveOptions.anchorRule`; the default, `githubAnchors`, is github.com's: heading ids
-from `github-slugger` (lowercased, punctuation removed, a repeated heading numbered
+as `github-slugger` makes them (lowercased, punctuation removed, a repeated heading numbered
 `-1`, `-2`), each also reached as `user-content-…`, and `id` or `name` on an `<a>`. A
 heading's text is its text and inline code, without raw HTML, an image's alt or a break.
 The comparison is exact after percent-decoding, letter case included, and the finding
@@ -967,8 +971,8 @@ shows every row below.
   and one on each side (a table row as a table of that one row); the fixes kept are then checked
   together over the whole document, and when that fails each is added in turn, at one more parse
   of the document per fix. The cost grows with the number of fixes, not with the corpus: over
-  eess's 580 documents, 4,427 fixes took 12 s against 0.45 s for `beLinked()` alone, and a corpus
-  with no plain mention left pays nothing;
+  eess's 580 documents, 4,427 fixes took 12 s against 0.45 s for `beLinked()` alone (measured on the
+  TypeScript engine before 1.0), and a corpus with no plain mention left pays nothing;
 - its target cannot be written: a `|` when the mention sits in a table cell, a `<`, `>`, `\` or
   line break, a `#` or `?` in a path, or a path that is absolute or climbs out of the repository. A
   space or a parenthesis is kept by writing the destination in `<…>`;
@@ -1078,10 +1082,14 @@ before. `collectMentions(root, pattern, { keepBackticks: true })` reads the same
 
 ### A named code reference's name is in the cited file: `appearInTheCitedFile()`
 
+<!-- eess-exclude-start corpus/pointers-resolve: illustrative, not a live claim (the file it names went with the TypeScript engine at the native cutover) -->
+
 A sentence that names code and points at a file, `` `pathSuffixIndex` (`packages/core/src/path-suffix.ts:48`) ``, keeps
 passing `pointers().resolve()` after the function is renamed: the file and the line still exist.
 `appearInTheCitedFile()` reds such a reference when the cited file no longer holds the name at all.
 It needs no code facts, so it serves any language whose names are ASCII identifiers.
+
+<!-- eess-exclude-end -->
 
 ```ts
 import { areLive, corpus, inDocuments, mentions } from '@nielspeter/eess-md'
@@ -1211,6 +1219,13 @@ Each `both` method's selector is also a predicate on the root, for `inSections()
 columns; `sections().haveTable({ columns })` asserts it of every selected section, and refuses a
 `section` option. `haveSection(name, { depth })` (the condition, `docs().haveSection()` and
 `predicateHaveSection`) counts only a heading at that level. A depth that is not 1 to 6 is refused.
+
+A heading answers to a name as written and as a reader sees it: `` ## `Context` ``,
+`## <a id="ctx"></a>Context` and `## Context <!-- note -->` are each the section `Context` (inline
+code read by its value; raw HTML, images, breaks and footnote references left out, as link
+fragments read a heading). That holds wherever a section is named: `haveSection`, `areNamed`,
+`areInSection`, `haveSubsection`, `inSections`, a table's or a field's `section`. A section's `name`
+and `sectionPath` are the heading as written.
 
 What a section holds is read from its heading through its last line, subsections included, so a
 block in the next section never counts, and a link or pointer in the heading's own text is the
@@ -1512,7 +1527,8 @@ Row extraction itself — shared by `rows()` and `haveTableRowsSatisfying`
 is a `RowMatchMode`: `'all'` (the default, and what `rows()` uses — every
 matching table across the document contributes rows, so a correspondence
 source never silently drops a second matching table) or `'first'` (what
-`haveTableRowsSatisfying` uses, preserving its older single-table behavior).
+`haveTableRowsSatisfying` uses, preserving its older single-table behavior: the first matching
+table, a top-level one where one matches, a table in a list item or a blockquote only where none does).
 
 `docs().should().haveTable(opts)`, and the standalone `haveTable(opts)`
 condition for composing a custom preset, both take `HaveTableOptions`: an
@@ -1526,9 +1542,8 @@ your ADRs don't fit the tier model (see "ADR enforcement tables" below).
 `HaveTableRowsOptions` (`section`, the same `columns: ColumnSpec` `rows()`
 takes, and `row` — a callback returning violation messages for a row, `[]`
 meaning the row is fine) and runs `row` once per body row of the _first_
-matching table. The callback's argument type is exported as `TableRowContext`,
-a named alias kept for back-compat — it is exactly `MdRow`, and new code can
-reference `MdRow` directly. This is the primitive `adrEnforcement`'s own tier
+matching table. The callback's argument is an `MdRow`, the element type of
+`rows()`. This is the primitive `adrEnforcement`'s own tier
 and citation checks are written against.
 
 ## Code blocks that parse
@@ -2089,7 +2104,10 @@ without checking cited paths). It extends the kernel's `PresetBaseOptions`, so
 ### Citing something that is not a file or a test
 
 `adrEnforcement` resolves one citation form in a Mechanism cell, a backticked
-file path; an `it('…')` title is `eess-crossvalidate`'s to resolve. A team whose mechanism is a **named rule in
+file path: a name with a `/`, one that starts with a dot, or one whose extension is a file's
+(`vitest.config.ts`, `package.json`). A dotted identifier such as `` `it.skip` ``,
+`` `describe.each` `` or `` `process.env` ``, or a version such as `` `1.2` ``, is not a file and is
+not reported missing ([bug 0447](../work/bugs/fixed/0447-adr-enforcement-reads-a-dotted-name-as-a-file.md)). An `it('…')` title is `eess-crossvalidate`'s to resolve. A team whose mechanism is a **named rule in
 its own architecture tool** — `` `acme/handlers-validate-input` ``, defined in
 its `arch.rules.ts` — cites neither, and the preset takes no plugin for it: what
 counts as a _live_ id is the team's fact, not the corpus's, and a plugin host
@@ -2168,7 +2186,7 @@ primitive.
 `@nielspeter/eess-md/rules/ledger` ships a second opt-in preset,
 `honestyAtClose` — the working-method's "an item closes with nothing silently
 lost" gate. It reads GFM task boxes (via `collectTaskItems`, above) and a
-document's `State:` header line, and reports nine things: a done item with an
+document's `State:` header line, and reports ten things: a done item with an
 open box carrying no disposition token (`ledger/silent-open-box`), a
 `Deferred: none` summary that contradicts a box disposed as
 `deferred→<home>` (`ledger/deferred-none-lie`), a `State:` value that
@@ -2183,12 +2201,17 @@ cannot tell such a record from a document that is not one — a guide in the lan
 the template in a code block — so `ledger/state-in-code` reports that too; name a
 document like that in `boardFiles`.
 
-The last two are about a state the preset could not read at all ([bug 0444](../work/bugs/fixed/0444-honesty-at-close-reads-state-only-and-says-nothing.md)):
+The last three are about a state the preset could not read at all ([bug 0444](../work/bugs/fixed/0444-honesty-at-close-reads-state-only-and-says-nothing.md)):
 
 - **`ledger/state-under-another-label`**: a record with no `State:` line whose header holds a
   value from the vocabulary under another label, such as `**Status:** Done` or `Status: Done`. A
   page that is not a record but carries such a line (`**Questions:** Open`) is reported too; list
   it in `boardFiles`.
+- **`ledger/state-outside-header`**: a document whose header (its preamble and first section, where
+  the state is read) holds no state line while a later line does, such as a `- **State:** Done`
+  under a second `## Status` section ([bug 0120](../work/bugs/fixed/0120-no-state-and-cannot-find-it-are-the-same-answer.md)). The finding names that line: move it into the
+  header, or, if it is not the record's state (an option's), add the record's own line to the header;
+  list a document that is not a record in `boardFiles`.
 - **`ledger/no-readable-state`**: a call in which no document carries a state line at all.
   Raised once per call. Its first remedy is to narrow the corpus you pass to the folders that hold
   records, because the preset has no lane list: each call is one lane.
@@ -2221,7 +2244,7 @@ not an ignore**: the default vocabulary is `Draft | Ready | Open | Done |
 Won't-do`, so a corpus using `In Review` or `Shipped` reds until you pass your own
 `states`/`terminalStates`. An unreadable state is reported rather than skipped on
 purpose — a record whose status nobody can parse is indistinguishable from one
-that has none, which is what [bug 0120](../work/bugs/0120-no-state-and-cannot-find-it-are-the-same-answer.md) is about.
+that has none, which is what [bug 0120](../work/bugs/fixed/0120-no-state-and-cannot-find-it-are-the-same-answer.md) is about.
 
 `findState(text, vocabulary, root?, labels?)` is the same scan the preset uses to read a
 document's status, exported so a caller reads it as the preset does. It is not `haveField`'s

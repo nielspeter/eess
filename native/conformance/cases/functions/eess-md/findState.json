@@ -1,0 +1,277 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "findState",
+ "modules": [
+  "rules/ledger"
+ ],
+ "cases": [
+  {
+   "key": "2f3a28d8264f",
+   "function": "findState",
+   "module": "rules/ledger",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "a text is parsed once per process, and no verdict depends on it > a reader handed no tree reads the line-1 block as the corpus does, after the fallback"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "---\n```\n**State:** Done\n```\n---\n",
+    [
+     "Done"
+    ],
+    {
+     "type": "root",
+     "children": [
+      {
+       "type": "thematicBreak",
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 1,
+         "column": 4,
+         "offset": 3
+        }
+       }
+      },
+      {
+       "type": "code",
+       "lang": null,
+       "meta": null,
+       "value": "**State:** Done",
+       "position": {
+        "start": {
+         "line": 2,
+         "column": 1,
+         "offset": 4
+        },
+        "end": {
+         "line": 4,
+         "column": 4,
+         "offset": 27
+        }
+       }
+      },
+      {
+       "type": "thematicBreak",
+       "position": {
+        "start": {
+         "line": 5,
+         "column": 1,
+         "offset": 28
+        },
+        "end": {
+         "line": 5,
+         "column": 4,
+         "offset": 31
+        }
+       }
+      }
+     ],
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 6,
+       "column": 1,
+       "offset": 32
+      }
+     }
+    }
+   ],
+   "output": null,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3a2d2d215da2",
+   "function": "findState",
+   "module": "rules/ledger",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo-wiring.test.ts",
+     "test": "the memo every entry point reads through > a text read by two corpora and by findState without its tree is parsed once"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "# Plan 1\n\n- **State:** Done\n\n- [x] a\n",
+    [
+     "Done"
+    ]
+   ],
+   "output": {
+    "state": "Done",
+    "raw": "Done",
+    "line": 3
+   },
+   "self": "bound",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4c64ceffaa3a",
+   "function": "findState",
+   "module": "rules/ledger",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "a text is parsed once per process, and no verdict depends on it > a reader handed no tree reads the line-1 block as the corpus does, after the fallback"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "**State:** Done\n",
+    [
+     "Done"
+    ]
+   ],
+   "output": {
+    "state": "Done",
+    "raw": "Done",
+    "line": 1
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "70721fad7520",
+   "function": "findState",
+   "module": "rules/ledger",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+     "test": "a field heading in a non-ASCII label continues the header (bug 0604) > the ledger reads a state under a non-ASCII heading label"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "# T\n\n**Zustände:** Done\n",
+    [
+     "Done"
+    ],
+    {
+     "$undefined": true
+    },
+    [
+     "Zustände"
+    ]
+   ],
+   "output": {
+    "state": "Done",
+    "raw": "Done",
+    "line": 3
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "83d530dbb66e",
+   "function": "findState",
+   "module": "rules/ledger",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields.test.ts",
+     "test": "the review verification (plan 0468) > the shared grammar reads a State after a numbered marker in the ledger too"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "# A\n\n1. **State:** Done\n",
+    [
+     "Draft",
+     "Done"
+    ]
+   ],
+   "output": {
+    "state": "Done",
+    "raw": "Done",
+    "line": 3
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bc8523840778",
+   "function": "findState",
+   "module": "rules/ledger",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+     "test": "a field heading in a non-ASCII label continues the header (bug 0604) > the ledger reads a state under a non-ASCII heading label"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "# T\n\n## Zustände: Done\n",
+    [
+     "Done"
+    ],
+    {
+     "$undefined": true
+    },
+    [
+     "Zustände"
+    ]
+   ],
+   "output": {
+    "state": "Done",
+    "raw": "Done",
+    "line": 3
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d43bd9397473",
+   "function": "findState",
+   "module": "rules/ledger",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/parse-memo.test.ts",
+     "test": "a text is parsed once per process, and no verdict depends on it > a reader handed no tree reads the line-1 block as the corpus does, after the fallback"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "---\n```\n**State:** Done\n```\n---\n",
+    [
+     "Done"
+    ]
+   ],
+   "output": null,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

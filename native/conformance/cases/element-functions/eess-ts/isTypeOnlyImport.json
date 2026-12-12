@@ -1,0 +1,932 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "isTypeOnlyImport",
+ "projects": {
+  "822722724df9aa5d": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/b.ts": "import type { Alpha } from './a.js'\nimport { type Alpha } from './a.js'\nimport { type Alpha, alpha } from './a.js'\nimport { alpha } from './a.js'\nexport type { Alpha } from './a.js'\nexport { type Alpha } from './a.js'\nexport { type Alpha, alpha } from './a.js'\nexport { alpha } from './a.js'\nexport * from './a.js'\nexport type * as NS from './a.js'\nexport type Ref = import('./a.js').Alpha\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {
+    "verbatimModuleSyntax": true,
+    "module": "ESNext",
+    "target": "ESNext"
+   },
+   "memory": true
+  },
+  "f3093315dc7123c2": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/b.ts": "import type { Alpha } from './a.js'\nimport { type Alpha } from './a.js'\nimport { type Alpha, alpha } from './a.js'\nimport { alpha } from './a.js'\nexport type { Alpha } from './a.js'\nexport { type Alpha } from './a.js'\nexport { type Alpha, alpha } from './a.js'\nexport { alpha } from './a.js'\nexport * from './a.js'\nexport type * as NS from './a.js'\nexport type Ref = import('./a.js').Alpha\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {
+    "verbatimModuleSyntax": false,
+    "module": "ESNext",
+    "target": "ESNext"
+   },
+   "memory": true
+  },
+  "27df245277129b60": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export const a = 1",
+    "/b.ts": "export const b = 2",
+    "/ordered.ts": "const later = await import('./b.js')\nimport { a } from './a.js'\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "0abd38e751789508": {
+   "kind": "morph",
+   "files": {
+    "/test-0.022111151211247848.ts": "import type Foo from './foo.js'",
+    "/test-0.8690292079427681.ts": "import type { Foo } from './foo.js'"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "bdb4db3a0524289f": {
+   "kind": "morph",
+   "files": {
+    "/test-0.022111151211247848.ts": "import type Foo from './foo.js'",
+    "/test-0.05460722503174564.ts": "import Foo from './foo.js'",
+    "/test-0.6452666906462335.ts": "import { type Foo, type Bar } from './foo.js'",
+    "/test-0.7253638910324326.ts": "import { type Foo, Bar } from './foo.js'",
+    "/test-0.7587313996159536.ts": "import { Foo } from './foo.js'",
+    "/test-0.8690292079427681.ts": "import type { Foo } from './foo.js'",
+    "/test-0.873631920961587.ts": "import Foo, { type Bar } from './foo.js'",
+    "/test-0.998889845593079.ts": "import * as Foo from './foo.js'"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "c7cf7a9abe519b09": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export const a = 1",
+    "/b.ts": "export const b = 2",
+    "/c.ts": "export const c = 3",
+    "/main.ts": "import { a } from './a.js'\nimport { b } from './b.js'\nimport { c } from './c.js'\nimport { d } from \"./d.js\";\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "44ead9bb26d7e1a0": {
+   "kind": "morph",
+   "files": {
+    "/test-0.022111151211247848.ts": "import type Foo from './foo.js'",
+    "/test-0.05460722503174564.ts": "import Foo from './foo.js'",
+    "/test-0.7587313996159536.ts": "import { Foo } from './foo.js'",
+    "/test-0.8690292079427681.ts": "import type { Foo } from './foo.js'"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "e7ab467f21a0f1e6": {
+   "kind": "morph",
+   "files": {
+    "/test-0.022111151211247848.ts": "import type Foo from './foo.js'",
+    "/test-0.05460722503174564.ts": "import Foo from './foo.js'",
+    "/test-0.6452666906462335.ts": "import { type Foo, type Bar } from './foo.js'",
+    "/test-0.7587313996159536.ts": "import { Foo } from './foo.js'",
+    "/test-0.8690292079427681.ts": "import type { Foo } from './foo.js'",
+    "/test-0.998889845593079.ts": "import * as Foo from './foo.js'"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "5bdae48e97395d2a": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export const a = 1",
+    "/b.ts": "export const b = 2",
+    "/c.ts": "export const c = 3",
+    "/main.ts": "import { a } from './a.js'\nimport { b } from './b.js'\nimport { c } from './c.js'\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "e47c670ca18065b1": {
+   "kind": "morph",
+   "files": {
+    "/test-0.022111151211247848.ts": "import type Foo from './foo.js'",
+    "/test-0.7587313996159536.ts": "import { Foo } from './foo.js'",
+    "/test-0.8690292079427681.ts": "import type { Foo } from './foo.js'"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "5d4887f42f7bf297": {
+   "kind": "morph",
+   "files": {
+    "/test-0.022111151211247848.ts": "import type Foo from './foo.js'",
+    "/test-0.05460722503174564.ts": "import Foo from './foo.js'",
+    "/test-0.7587313996159536.ts": "import { Foo } from './foo.js'",
+    "/test-0.8690292079427681.ts": "import type { Foo } from './foo.js'",
+    "/test-0.998889845593079.ts": "import * as Foo from './foo.js'"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "950ee28a863dff3d": {
+   "kind": "morph",
+   "files": {
+    "/test-0.022111151211247848.ts": "import type Foo from './foo.js'",
+    "/test-0.05460722503174564.ts": "import Foo from './foo.js'",
+    "/test-0.6452666906462335.ts": "import { type Foo, type Bar } from './foo.js'",
+    "/test-0.7253638910324326.ts": "import { type Foo, Bar } from './foo.js'",
+    "/test-0.7587313996159536.ts": "import { Foo } from './foo.js'",
+    "/test-0.8690292079427681.ts": "import type { Foo } from './foo.js'",
+    "/test-0.998889845593079.ts": "import * as Foo from './foo.js'"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "7d17df3b08abce72": {
+   "kind": "morph",
+   "files": {
+    "/test-0.022111151211247848.ts": "import type Foo from './foo.js'",
+    "/test-0.05460722503174564.ts": "import Foo from './foo.js'",
+    "/test-0.6452666906462335.ts": "import { type Foo, type Bar } from './foo.js'",
+    "/test-0.7253638910324326.ts": "import { type Foo, Bar } from './foo.js'",
+    "/test-0.7587313996159536.ts": "import { Foo } from './foo.js'",
+    "/test-0.8690292079427681.ts": "import type { Foo } from './foo.js'",
+    "/test-0.873631920961587.ts": "import Foo, { type Bar } from './foo.js'",
+    "/test-0.9003717116726183.ts": "import './foo.js'",
+    "/test-0.998889845593079.ts": "import * as Foo from './foo.js'"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "eb8c34086a824d86": {
+   "kind": "morph",
+   "files": {
+    "/a.ts": "export const a = 1",
+    "/b.ts": "export const b = 2",
+    "/ordered2.ts": "const later = await import('./b.js')\nimport { a } from './a.js'\n"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "7b99739a4e6b3893": {
+   "kind": "morph",
+   "files": {
+    "/test-0.8690292079427681.ts": "import type { Foo } from './foo.js'"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "05259f99086e",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/b.ts",
+     "start": 72,
+     "end": 114,
+     "line": 3
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "822722724df9aa5d"
+   ]
+  },
+  {
+   "key": "1641335b85d7",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/b.ts",
+     "start": 36,
+     "end": 71,
+     "line": 2
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f3093315dc7123c2"
+   ]
+  },
+  {
+   "key": "19b4edc65ce5",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > agrees with edgesOf as a SEQUENCE, cold and warm — since bug 0059"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/ordered.ts",
+     "start": 37,
+     "end": 63,
+     "line": 2
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "27df245277129b60"
+   ]
+  },
+  {
+   "key": "21f22e44f389",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/import-options.test.ts",
+     "test": "isTypeOnlyImport() > returns true for declaration-level default type-only import"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/test-0.022111151211247848.ts",
+     "start": 0,
+     "end": 31,
+     "line": 1
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "0abd38e751789508"
+   ]
+  },
+  {
+   "key": "38ee210348bd",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/import-options.test.ts",
+     "test": "isTypeOnlyImport() > returns false for default import combined with type-only specifiers"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/test-0.873631920961587.ts",
+     "start": 0,
+     "end": 40,
+     "line": 1
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "bdb4db3a0524289f"
+   ]
+  },
+  {
+   "key": "4c327b7b0dc2",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > sees an edit through the stream too"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/main.ts",
+     "start": 0,
+     "end": 26,
+     "line": 1
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "c7cf7a9abe519b09"
+   ]
+  },
+  {
+   "key": "58c79036b598",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > sees an edit through the stream too"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/main.ts",
+     "start": 27,
+     "end": 53,
+     "line": 2
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "c7cf7a9abe519b09"
+   ]
+  },
+  {
+   "key": "590806724dd5",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/import-options.test.ts",
+     "test": "isTypeOnlyImport() > returns false for default import (runtime binding)"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/test-0.05460722503174564.ts",
+     "start": 0,
+     "end": 26,
+     "line": 1
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "44ead9bb26d7e1a0"
+   ]
+  },
+  {
+   "key": "5bf66e5891a4",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/b.ts",
+     "start": 0,
+     "end": 35,
+     "line": 1
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "822722724df9aa5d"
+   ]
+  },
+  {
+   "key": "9133d5c5d3a6",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/import-options.test.ts",
+     "test": "isTypeOnlyImport() > returns true when all named specifiers are individually type-only"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/test-0.6452666906462335.ts",
+     "start": 0,
+     "end": 45,
+     "line": 1
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "e7ab467f21a0f1e6"
+   ]
+  },
+  {
+   "key": "99f66bba6e4b",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > stops at the first edge on a cold file"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/main.ts",
+     "start": 27,
+     "end": 53,
+     "line": 2
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "5bdae48e97395d2a"
+   ]
+  },
+  {
+   "key": "a597885d422d",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/import-options.test.ts",
+     "test": "isTypeOnlyImport() > returns false for regular named import"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/test-0.7587313996159536.ts",
+     "start": 0,
+     "end": 30,
+     "line": 1
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "e47c670ca18065b1"
+   ]
+  },
+  {
+   "key": "a8ad3a1f06f9",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/b.ts",
+     "start": 36,
+     "end": 71,
+     "line": 2
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "822722724df9aa5d"
+   ]
+  },
+  {
+   "key": "aa68c2feb163",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > stops at the first edge on a cold file"
+    },
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > does not populate the cache from a cold stream"
+    }
+   ],
+   "calls": 3,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/main.ts",
+     "start": 0,
+     "end": 26,
+     "line": 1
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "5bdae48e97395d2a"
+   ]
+  },
+  {
+   "key": "ab88925ee2f9",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/import-options.test.ts",
+     "test": "isTypeOnlyImport() > returns false for namespace import (runtime binding)"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/test-0.998889845593079.ts",
+     "start": 0,
+     "end": 31,
+     "line": 1
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "5d4887f42f7bf297"
+   ]
+  },
+  {
+   "key": "ae9846df2275",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/b.ts",
+     "start": 115,
+     "end": 145,
+     "line": 4
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "822722724df9aa5d"
+   ]
+  },
+  {
+   "key": "aec4ef87580d",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > sees an edit through the stream too"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/main.ts",
+     "start": 54,
+     "end": 80,
+     "line": 3
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "c7cf7a9abe519b09"
+   ]
+  },
+  {
+   "key": "ba73b9dbc57f",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/b.ts",
+     "start": 0,
+     "end": 35,
+     "line": 1
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f3093315dc7123c2"
+   ]
+  },
+  {
+   "key": "baa157dd96fa",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/import-options.test.ts",
+     "test": "isTypeOnlyImport() > returns false for mixed specifiers (some type-only, some runtime)"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/test-0.7253638910324326.ts",
+     "start": 0,
+     "end": 40,
+     "line": 1
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "950ee28a863dff3d"
+   ]
+  },
+  {
+   "key": "bcf7b8c4d6c9",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > stops at the first edge on a cold file"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/main.ts",
+     "start": 54,
+     "end": 80,
+     "line": 3
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "5bdae48e97395d2a"
+   ]
+  },
+  {
+   "key": "be4a47e146ce",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/import-options.test.ts",
+     "test": "isTypeOnlyImport() > returns false for side-effect import (no specifiers)"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/test-0.9003717116726183.ts",
+     "start": 0,
+     "end": 17,
+     "line": 1
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "7d17df3b08abce72"
+   ]
+  },
+  {
+   "key": "c2cb0a9d6e04",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > sees an edit through the stream too"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/main.ts",
+     "start": 81,
+     "end": 108,
+     "line": 4
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "c7cf7a9abe519b09"
+   ]
+  },
+  {
+   "key": "cc675adb683d",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/module-edge-cache.test.ts",
+     "test": "edgeStream keeps its early exit > yields the SAME order warm and cold — the ordinal depends on it"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/ordered2.ts",
+     "start": 37,
+     "end": 63,
+     "line": 2
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "eb8c34086a824d86"
+   ]
+  },
+  {
+   "key": "d3e54602262e",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/b.ts",
+     "start": 72,
+     "end": 114,
+     "line": 3
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f3093315dc7123c2"
+   ]
+  },
+  {
+   "key": "ebfb0868ca40",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/verbatim-module-syntax.test.ts",
+     "test": "the erasure fields, per form (plan 0087) > edgeStream and edgesOf agree on EVERY field, at both flag positions"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/b.ts",
+     "start": 115,
+     "end": 145,
+     "line": 4
+    }
+   ],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "f3093315dc7123c2"
+   ]
+  },
+  {
+   "key": "fa9290b4436a",
+   "function": "isTypeOnlyImport",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/import-options.test.ts",
+     "test": "isTypeOnlyImport() > returns true for declaration-level type-only import"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/import-options",
+   "args": [
+    {
+     "$node": "ImportDeclaration",
+     "file": "/test-0.8690292079427681.ts",
+     "start": 0,
+     "end": 35,
+     "line": 1
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "7b99739a4e6b3893"
+   ]
+  }
+ ]
+}

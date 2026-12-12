@@ -42,7 +42,7 @@ describe('classes() entry point integration', () => {
 
   it('classes with getTotal should extend BaseService', () => {
     expect(() => {
-      classes(p).that().haveMethodNamed('getTotal').should().shouldExtend('BaseService').check()
+      classes(p).that().haveMethodNamed('getTotal').should().extend('BaseService').check()
     }).not.toThrow()
   })
 
@@ -55,7 +55,7 @@ describe('classes() entry point integration', () => {
         .and()
         .haveNameMatching(/^Order/)
         .should()
-        .shouldHaveMethodNamed('getTotal')
+        .haveMethodNamed('getTotal')
         .because('order services must expose a total')
         .check()
     }).not.toThrow()

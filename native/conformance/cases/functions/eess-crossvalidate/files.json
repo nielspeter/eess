@@ -1,0 +1,1769 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "files",
+ "modules": [
+  "files"
+ ],
+ "cases": [
+  {
+   "key": "16de79f9e097",
+   "function": "files",
+   "module": "files",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/files.test.ts",
+     "test": "files() > returns an empty selection when nothing matches (not an error)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-files-096F0N",
+     "entries": [
+      {
+       "name": "a.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "b.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "node_modules",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "sub",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-files-096F0N/sub",
+     "entries": [
+      {
+       "name": "c.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "d.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    }
+   ],
+   "input": [
+    {
+     "glob": "**/*.xyz",
+     "cwd": "/tmp/eess-files-096F0N",
+     "label": "file",
+     "identify": {
+      "$notData": "function",
+      "source": "(f) => ({\n\t\t\tname: f.path,\n\t\t\tfile: f.path,\n\t\t\tline: 1\n\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "elements": [],
+    "label": "file",
+    "identify": {
+     "$notData": "function",
+     "source": "(f) => ({\n\t\t\tname: f.path,\n\t\t\tfile: f.path,\n\t\t\tline: 1\n\t\t})"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1807a7c88716",
+   "function": "files",
+   "module": "files",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/files.test.ts",
+     "test": "files() > accepts multiple globs (union)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-files-096F0N",
+     "entries": [
+      {
+       "name": "a.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "b.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "node_modules",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "sub",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-files-096F0N/sub",
+     "entries": [
+      {
+       "name": "c.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "d.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    }
+   ],
+   "input": [
+    {
+     "glob": [
+      "*.md",
+      "sub/*.txt"
+     ],
+     "cwd": "/tmp/eess-files-096F0N",
+     "label": "file",
+     "identify": {
+      "$notData": "function",
+      "source": "(f) => ({\n\t\t\tname: f.path,\n\t\t\tfile: f.path,\n\t\t\tline: 1\n\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "elements": [
+     {
+      "path": "a.md",
+      "absPath": "/tmp/eess-files-096F0N/a.md"
+     },
+     {
+      "path": "b.md",
+      "absPath": "/tmp/eess-files-096F0N/b.md"
+     },
+     {
+      "path": "sub/d.txt",
+      "absPath": "/tmp/eess-files-096F0N/sub/d.txt"
+     }
+    ],
+    "label": "file",
+    "identify": {
+     "$notData": "function",
+     "source": "(f) => ({\n\t\t\tname: f.path,\n\t\t\tfile: f.path,\n\t\t\tline: 1\n\t\t})"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "292bc03a6f7e",
+   "function": "files",
+   "module": "files",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/files.test.ts",
+     "test": "files() > a top-level glob does not cross directories"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-files-096F0N",
+     "entries": [
+      {
+       "name": "a.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "b.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "node_modules",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "sub",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-files-096F0N/sub",
+     "entries": [
+      {
+       "name": "c.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "d.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    }
+   ],
+   "input": [
+    {
+     "glob": "*.md",
+     "cwd": "/tmp/eess-files-096F0N",
+     "label": "file",
+     "identify": {
+      "$notData": "function",
+      "source": "(f) => ({\n\t\t\tname: f.path,\n\t\t\tfile: f.path,\n\t\t\tline: 1\n\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "elements": [
+     {
+      "path": "a.md",
+      "absPath": "/tmp/eess-files-096F0N/a.md"
+     },
+     {
+      "path": "b.md",
+      "absPath": "/tmp/eess-files-096F0N/b.md"
+     }
+    ],
+    "label": "file",
+    "identify": {
+     "$notData": "function",
+     "source": "(f) => ({\n\t\t\tname: f.path,\n\t\t\tfile: f.path,\n\t\t\tline: 1\n\t\t})"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "41bc36210e0b",
+   "function": "files",
+   "module": "files",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "a loaded input that selects nothing is not an empty source (bug 0642, the false-red side) > files() with a cwd that does not exist says its source is empty"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/no-such-dir",
+     "error": "ENOENT"
+    }
+   ],
+   "input": [
+    {
+     "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project/no-such-dir",
+     "glob": "**/*",
+     "label": "f",
+     "identify": {
+      "$notData": "function",
+      "source": "(f) => ({ name: f.path })"
+     }
+    }
+   ],
+   "output": {
+    "elements": [],
+    "label": "f",
+    "identify": {
+     "$notData": "function",
+     "source": "(f) => ({ name: f.path })"
+    },
+    "sourceEmpty": true
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "47f55d1b1699",
+   "function": "files",
+   "module": "files",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/files.test.ts",
+     "test": "files() > exposes repo-relative POSIX path and an absolute absPath"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-files-096F0N",
+     "entries": [
+      {
+       "name": "a.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "b.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "node_modules",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "sub",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-files-096F0N/sub",
+     "entries": [
+      {
+       "name": "c.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "d.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    }
+   ],
+   "input": [
+    {
+     "glob": "a.md",
+     "cwd": "/tmp/eess-files-096F0N",
+     "label": "file",
+     "identify": {
+      "$notData": "function",
+      "source": "(f) => ({\n\t\t\tname: f.path,\n\t\t\tfile: f.path,\n\t\t\tline: 1\n\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "elements": [
+     {
+      "path": "a.md",
+      "absPath": "/tmp/eess-files-096F0N/a.md"
+     }
+    ],
+    "label": "file",
+    "identify": {
+     "$notData": "function",
+     "source": "(f) => ({\n\t\t\tname: f.path,\n\t\t\tfile: f.path,\n\t\t\tline: 1\n\t\t})"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "85b415ed150f",
+   "function": "files",
+   "module": "files",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the other doors over an input that loaded nothing (bug 0642) > files() over a tree with no file says its source is empty; a dead glob over a loaded tree does not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests",
+     "entries": [
+      {
+       "name": "an-input-side-loaded-nothing.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "files.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "fixtures",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "gherkin-ts.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "it-title.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "md-gherkin-reads-fences-through-the-parser.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "md-gherkin.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "md-mermaid-er.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "md-mermaid-text-corpus-waiver.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "md-mermaid.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "md-ts.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "mermaid-parser-port.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "mermaid-ts.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "preset-warn-configuration-finding.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "scenario-binding.spec.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures",
+     "entries": [
+      {
+       "name": "calc",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "citations",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "empty-project",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "gherkin-citations",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "gherkin-ts",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "mermaid-parser",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "table-er",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/calc",
+     "entries": [
+      {
+       "name": "complete.mmd",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "docs",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "drift.mmd",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "src",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/calc/docs",
+     "entries": [
+      {
+       "name": "embedded-bad.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-both-reject.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-capitalised.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-classdiagram-v2.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-complete.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-directive-bad.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-directive-good.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-foreign-only.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-frontmatter-foreign.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-good.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-grammar-gap.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-list-bad.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-list-good.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-malformed.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-mid-line-directive.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-mixed-bad.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-mixed.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-mmd.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-multiline-directive.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-none.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-quote-bad.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-themed-foreign.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "embedded-two-diagrams.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/calc/src",
+     "entries": [
+      {
+       "name": "add.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "calculator.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "modulo.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/citations",
+     "entries": [
+      {
+       "name": "docs",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "orphan",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "tests",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/citations/docs",
+     "entries": [
+      {
+       "name": "adr",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/citations/docs/adr",
+     "entries": [
+      {
+       "name": "0001-good.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "0002-bad.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "0003-backticked.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "0004-delimiters.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "0005-renamed.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "0006-modifiers.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "0007-cited-in-modifier-form.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "0008-not-tests.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "0009-prefix.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/citations/orphan",
+     "entries": [
+      {
+       "name": "orphan.cases.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/citations/tests",
+     "entries": [
+      {
+       "name": "example.test.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "modifiers.cases.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "quoted.cases.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+     "entries": [
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations",
+     "entries": [
+      {
+       "name": "docs",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "features",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "other",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/docs",
+     "entries": [
+      {
+       "name": "bad-ambiguous.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-missing-feature.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-missing-scenario.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "good.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features",
+     "entries": [
+      {
+       "name": "job-management.feature",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "nested",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/features/nested",
+     "entries": [
+      {
+       "name": "dup.feature",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations/other",
+     "entries": [
+      {
+       "name": "dup.feature",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts",
+     "entries": [
+      {
+       "name": "aliases",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "covered",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "features",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "green",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "quoted",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "quoted-features",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "red",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/aliases",
+     "entries": [
+      {
+       "name": "aliases.cases.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/covered",
+     "entries": [
+      {
+       "name": "all.cases.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features",
+     "entries": [
+      {
+       "name": "checkout.feature",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "dup.feature",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "nested",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/features/nested",
+     "entries": [
+      {
+       "name": "dup.feature",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/green",
+     "entries": [
+      {
+       "name": "all-resolve.cases.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted",
+     "entries": [
+      {
+       "name": "quoted.cases.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/quoted-features",
+     "entries": [
+      {
+       "name": "discount.feature",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-ts/red",
+     "entries": [
+      {
+       "name": "ambiguous.cases.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-title.cases.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "dangling.cases.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "tsconfig.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/mermaid-parser",
+     "entries": [
+      {
+       "name": "cli",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "hook",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/mermaid-parser/cli",
+     "entries": [
+      {
+       "name": "docs",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "parse.rules.ts",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/mermaid-parser/cli/docs",
+     "entries": [
+      {
+       "name": "ok.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/mermaid-parser/hook",
+     "entries": [
+      {
+       "name": "register.mjs",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "settle.mjs",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "stub-mermaid",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/mermaid-parser/hook/stub-mermaid",
+     "entries": [
+      {
+       "name": "index.mjs",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "package.json",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "<EESS>/packages/crossvalidate/tests/fixtures/table-er",
+     "entries": [
+      {
+       "name": "bad-beside-a-sequence.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-capitalised-extra-attribute.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-extra-attribute.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-frontmatter-extra-attribute.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-init-kind-same-line-extra-attribute.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-init-mid-line-extra-attribute.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-missing-entity.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-multiline-init-extra-attribute.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-nested-extra-attribute.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-quoted-extra-attribute.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-themed-extra-attribute.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-type-mismatch.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-unparseable.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "bad-untagged-extra-attribute.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "good-entity.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "mmd-tagged-er.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "no-diagram.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "sql-tagged-er.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "untagged-sequence-only.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    }
+   ],
+   "input": [
+    {
+     "cwd": "<EESS>/packages/crossvalidate/tests",
+     "glob": "no-such/**",
+     "label": "f",
+     "identify": {
+      "$notData": "function",
+      "source": "(f) => ({ name: f.path })"
+     }
+    }
+   ],
+   "output": {
+    "elements": [],
+    "label": "f",
+    "identify": {
+     "$notData": "function",
+     "source": "(f) => ({ name: f.path })"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ac0dbc00e734",
+   "function": "files",
+   "module": "files",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/files.test.ts",
+     "test": "files() > honours the ignore option"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-files-096F0N",
+     "entries": [
+      {
+       "name": "a.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "b.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "node_modules",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "sub",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-files-096F0N/sub",
+     "entries": [
+      {
+       "name": "c.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "d.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    }
+   ],
+   "input": [
+    {
+     "glob": "**/*.md",
+     "ignore": [
+      "**/b.md"
+     ],
+     "cwd": "/tmp/eess-files-096F0N",
+     "label": "file",
+     "identify": {
+      "$notData": "function",
+      "source": "(f) => ({\n\t\t\tname: f.path,\n\t\t\tfile: f.path,\n\t\t\tline: 1\n\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "elements": [
+     {
+      "path": "a.md",
+      "absPath": "/tmp/eess-files-096F0N/a.md"
+     },
+     {
+      "path": "sub/c.md",
+      "absPath": "/tmp/eess-files-096F0N/sub/c.md"
+     }
+    ],
+    "label": "file",
+    "identify": {
+     "$notData": "function",
+     "source": "(f) => ({\n\t\t\tname: f.path,\n\t\t\tfile: f.path,\n\t\t\tline: 1\n\t\t})"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bcf6d9750fdf",
+   "function": "files",
+   "module": "files",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/files.test.ts",
+     "test": "files() > globs recursively, sorted, and skips built-in ignore dirs"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-files-096F0N",
+     "entries": [
+      {
+       "name": "a.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "b.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "node_modules",
+       "dir": true,
+       "file": false,
+       "link": false
+      },
+      {
+       "name": "sub",
+       "dir": true,
+       "file": false,
+       "link": false
+      }
+     ]
+    },
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-files-096F0N/sub",
+     "entries": [
+      {
+       "name": "c.md",
+       "dir": false,
+       "file": true,
+       "link": false
+      },
+      {
+       "name": "d.txt",
+       "dir": false,
+       "file": true,
+       "link": false
+      }
+     ]
+    }
+   ],
+   "input": [
+    {
+     "glob": "**/*.md",
+     "cwd": "/tmp/eess-files-096F0N",
+     "label": "file",
+     "identify": {
+      "$notData": "function",
+      "source": "(f) => ({\n\t\t\tname: f.path,\n\t\t\tfile: f.path,\n\t\t\tline: 1\n\t\t})"
+     }
+    }
+   ],
+   "output": {
+    "elements": [
+     {
+      "path": "a.md",
+      "absPath": "/tmp/eess-files-096F0N/a.md"
+     },
+     {
+      "path": "b.md",
+      "absPath": "/tmp/eess-files-096F0N/b.md"
+     },
+     {
+      "path": "sub/c.md",
+      "absPath": "/tmp/eess-files-096F0N/sub/c.md"
+     }
+    ],
+    "label": "file",
+    "identify": {
+     "$notData": "function",
+     "source": "(f) => ({\n\t\t\tname: f.path,\n\t\t\tfile: f.path,\n\t\t\tline: 1\n\t\t})"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "daeef06ec6db",
+   "function": "files",
+   "module": "files",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the other doors over an input that loaded nothing (bug 0642) > files() over a tree with no file says its source is empty; a dead glob over a loaded tree does not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "reads": [
+    {
+     "op": "readdirSync",
+     "path": "/tmp/eess-0642-IsLZXJ",
+     "entries": []
+    }
+   ],
+   "input": [
+    {
+     "cwd": "/tmp/eess-0642-IsLZXJ",
+     "glob": "**/*",
+     "label": "f",
+     "identify": {
+      "$notData": "function",
+      "source": "(f) => ({ name: f.path })"
+     }
+    }
+   ],
+   "output": {
+    "elements": [],
+    "label": "f",
+    "identify": {
+     "$notData": "function",
+     "source": "(f) => ({ name: f.path })"
+    },
+    "sourceEmpty": true
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

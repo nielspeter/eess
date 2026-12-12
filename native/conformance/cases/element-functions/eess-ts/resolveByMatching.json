@@ -1,0 +1,2294 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "resolveByMatching",
+ "projects": {
+  "604a9ed70b08a799": {
+   "tsconfigPath": "/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/features/billing/order.ts",
+     "./src/features/auth/user.ts"
+    ]
+   },
+   "files": {
+    "/repo/src/features/billing/order.ts": "import '../auth/user.js'\nexport const o = 1",
+    "/repo/src/features/auth/user.ts": "import '../billing/order.js'\nexport const u = 1"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "86d9d80666b79f1f": {
+   "kind": "morph",
+   "files": {
+    "/repo/src/features/billing/order.ts": "import '../auth/user.js'\nexport const o = 1",
+    "/repo/src/features/auth/user.ts": "import '../billing/order.js'\nexport const u = 1"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "e081f5189013fcb0": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+  },
+  "f09715e79def3ca5": {
+   "tsconfigPath": "/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/app/settings/s.ts",
+     "./src/app/login/l.ts",
+     "./src/app/[slug]/a/x.ts",
+     "./src/app/[slug]/b/y.ts"
+    ]
+   },
+   "files": {
+    "/repo/src/app/settings/s.ts": "export const s = 1",
+    "/repo/src/app/login/l.ts": "export const l = 1",
+    "/repo/src/app/[slug]/a/x.ts": "import '../b/y.js'\nexport const x = 1",
+    "/repo/src/app/[slug]/b/y.ts": "import '../a/x.js'\nexport const y = 1"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "3a6600ff9233b814": {
+   "kind": "morph",
+   "files": {
+    "/repo/src/app/settings/s.ts": "export const s = 1",
+    "/repo/src/app/login/l.ts": "export const l = 1",
+    "/repo/src/app/[slug]/a/x.ts": "import '../b/y.js'\nexport const x = 1",
+    "/repo/src/app/[slug]/b/y.ts": "import '../a/x.js'\nexport const y = 1"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "0e2def23bb6eb4aa": {
+   "tsconfigPath": "/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/feature-a/x/1.ts",
+     "./src/feature-b/x/2.ts"
+    ]
+   },
+   "files": {
+    "/repo/src/feature-a/x/1.ts": "export const a = 1",
+    "/repo/src/feature-b/x/2.ts": "export const b = 1"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "c9523ce786cd06ba": {
+   "kind": "morph",
+   "files": {
+    "/repo/src/feature-a/x/1.ts": "export const a = 1",
+    "/repo/src/feature-b/x/2.ts": "export const b = 1"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "92dfce0f56b5ad6e": {
+   "tsconfigPath": "/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./packages/app-a/src/mod/x.ts",
+     "./packages/app-b/src/mod/y.ts"
+    ]
+   },
+   "files": {
+    "/repo/packages/app-a/src/mod/x.ts": "export const x = 1",
+    "/repo/packages/app-b/src/mod/y.ts": "export const y = 1"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "a0f86dbbc7528de5": {
+   "kind": "morph",
+   "files": {
+    "/repo/packages/app-a/src/mod/x.ts": "export const x = 1",
+    "/repo/packages/app-b/src/mod/y.ts": "export const y = 1"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "a54a23fd24663402": {
+   "tsconfigPath": "/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "..<EESS>/packages/ts/C:/repo/src/a.ts"
+    ]
+   },
+   "files": {
+    "C:/repo/src/a.ts": "export const a = 1"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "0a621506e384",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching on shapes the fixture cannot express > agrees with the wildcard spellings of the same intent"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/repo/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "src/features/*/"
+   ],
+   "output": [
+    {
+     "name": "billing",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/src/features/billing/order.ts",
+       "start": 0,
+       "end": 43,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "auth",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/src/features/auth/user.ts",
+       "start": 0,
+       "end": 47,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "604a9ed70b08a799",
+     "sourceFiles": 2
+    }
+   ],
+   "morphProjects": [
+    "86d9d80666b79f1f"
+   ]
+  },
+  {
+   "key": "0d797353543b",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > resolves nothing for globs with no literal prefix (stays a loud failure)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    ""
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ]
+  },
+  {
+   "key": "19cc0e19726e",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > treats every spelling of one intent as identical"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "src/*"
+   ],
+   "output": [
+    {
+     "name": "bad",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts",
+       "start": 0,
+       "end": 130,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "controllers",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/controllers/order-controller.ts",
+       "start": 0,
+       "end": 125,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "domain",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/entity.ts",
+       "start": 0,
+       "end": 41,
+       "line": 1
+      },
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/value-object.ts",
+       "start": 0,
+       "end": 67,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-c",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-c/standalone.ts",
+       "start": 0,
+       "end": 61,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "services",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/services/order-service.ts",
+       "start": 0,
+       "end": 119,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "morphProjects": [
+    "e081f5189013fcb0"
+   ]
+  },
+  {
+   "key": "22387fb0bc1e",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching on shapes the fixture cannot express > treats a directory whose NAME contains glob metacharacters as literal"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/repo/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "src/app/[slug]/*"
+   ],
+   "output": [
+    {
+     "name": "a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/src/app/[slug]/a/x.ts",
+       "start": 0,
+       "end": 37,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/src/app/[slug]/b/y.ts",
+       "start": 0,
+       "end": 37,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f09715e79def3ca5",
+     "sourceFiles": 4
+    }
+   ],
+   "morphProjects": [
+    "3a6600ff9233b814"
+   ]
+  },
+  {
+   "key": "22949c2ca5e6",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching on shapes the fixture cannot express > a wildcard-free trailing slash means \"the directories inside\", not one slice"
+    },
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching on shapes the fixture cannot express > agrees with the wildcard spellings of the same intent"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/repo/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "src/features/"
+   ],
+   "output": [
+    {
+     "name": "billing",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/src/features/billing/order.ts",
+       "start": 0,
+       "end": 43,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "auth",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/src/features/auth/user.ts",
+       "start": 0,
+       "end": 47,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "604a9ed70b08a799",
+     "sourceFiles": 2
+    }
+   ],
+   "morphProjects": [
+    "86d9d80666b79f1f"
+   ]
+  },
+  {
+   "key": "2455687efa5f",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > treats every spelling of one intent as identical"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "./src/*/"
+   ],
+   "output": [
+    {
+     "name": "bad",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts",
+       "start": 0,
+       "end": 130,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "controllers",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/controllers/order-controller.ts",
+       "start": 0,
+       "end": 125,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "domain",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/entity.ts",
+       "start": 0,
+       "end": 41,
+       "line": 1
+      },
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/value-object.ts",
+       "start": 0,
+       "end": 67,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-c",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-c/standalone.ts",
+       "start": 0,
+       "end": 61,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "services",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/services/order-service.ts",
+       "start": 0,
+       "end": 119,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "morphProjects": [
+    "e081f5189013fcb0"
+   ]
+  },
+  {
+   "key": "2bcc72563e4b",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > names one slice per FILE when files sit directly in the prefix dir"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "**/src/domain/*"
+   ],
+   "output": [
+    {
+     "name": "entity.ts",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/entity.ts",
+       "start": 0,
+       "end": 41,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "value-object.ts",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/value-object.ts",
+       "start": 0,
+       "end": 67,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "morphProjects": [
+    "e081f5189013fcb0"
+   ]
+  },
+  {
+   "key": "355a40c3d9a1",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > resolves nothing for globs with no literal prefix (stays a loud failure)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "*"
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ]
+  },
+  {
+   "key": "39454dc85aad",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > treats every spelling of one intent as identical"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "./src/*"
+   ],
+   "output": [
+    {
+     "name": "bad",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts",
+       "start": 0,
+       "end": 130,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "controllers",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/controllers/order-controller.ts",
+       "start": 0,
+       "end": 125,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "domain",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/entity.ts",
+       "start": 0,
+       "end": 41,
+       "line": 1
+      },
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/value-object.ts",
+       "start": 0,
+       "end": 67,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-c",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-c/standalone.ts",
+       "start": 0,
+       "end": 61,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "services",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/services/order-service.ts",
+       "start": 0,
+       "end": 119,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "morphProjects": [
+    "e081f5189013fcb0"
+   ]
+  },
+  {
+   "key": "5fc942c9a691",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > treats every spelling of one intent as identical"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "**/./src/*"
+   ],
+   "output": [
+    {
+     "name": "bad",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts",
+       "start": 0,
+       "end": 130,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "controllers",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/controllers/order-controller.ts",
+       "start": 0,
+       "end": 125,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "domain",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/entity.ts",
+       "start": 0,
+       "end": 41,
+       "line": 1
+      },
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/value-object.ts",
+       "start": 0,
+       "end": 67,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-c",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-c/standalone.ts",
+       "start": 0,
+       "end": 61,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "services",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/services/order-service.ts",
+       "start": 0,
+       "end": 119,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "morphProjects": [
+    "e081f5189013fcb0"
+   ]
+  },
+  {
+   "key": "610560fa582c",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching on shapes the fixture cannot express > cuts baseDir before a PARTIAL wildcard segment too"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/repo/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "src/feature-*/x/*"
+   ],
+   "output": [
+    {
+     "name": "feature-a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/src/feature-a/x/1.ts",
+       "start": 0,
+       "end": 18,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/src/feature-b/x/2.ts",
+       "start": 0,
+       "end": 18,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0e2def23bb6eb4aa",
+     "sourceFiles": 2
+    }
+   ],
+   "morphProjects": [
+    "c9523ce786cd06ba"
+   ]
+  },
+  {
+   "key": "61db12a58f05",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > treats every spelling of one intent as identical"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "**/**/src/*"
+   ],
+   "output": [
+    {
+     "name": "bad",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts",
+       "start": 0,
+       "end": 130,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "controllers",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/controllers/order-controller.ts",
+       "start": 0,
+       "end": 125,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "domain",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/entity.ts",
+       "start": 0,
+       "end": 41,
+       "line": 1
+      },
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/value-object.ts",
+       "start": 0,
+       "end": 67,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-c",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-c/standalone.ts",
+       "start": 0,
+       "end": 61,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "services",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/services/order-service.ts",
+       "start": 0,
+       "end": 119,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "morphProjects": [
+    "e081f5189013fcb0"
+   ]
+  },
+  {
+   "key": "725ca85854b4",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > treats every spelling of one intent as identical"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "**/src/*/"
+   ],
+   "output": [
+    {
+     "name": "bad",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts",
+       "start": 0,
+       "end": 130,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "controllers",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/controllers/order-controller.ts",
+       "start": 0,
+       "end": 125,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "domain",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/entity.ts",
+       "start": 0,
+       "end": 41,
+       "line": 1
+      },
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/value-object.ts",
+       "start": 0,
+       "end": 67,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-c",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-c/standalone.ts",
+       "start": 0,
+       "end": 61,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "services",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/services/order-service.ts",
+       "start": 0,
+       "end": 119,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "morphProjects": [
+    "e081f5189013fcb0"
+   ]
+  },
+  {
+   "key": "730892a27423",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching on shapes the fixture cannot express > cuts baseDir at the FIRST wildcard, not the last slash (interior wildcard)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/repo/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "packages/*/src/*"
+   ],
+   "output": [
+    {
+     "name": "app-a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/packages/app-a/src/mod/x.ts",
+       "start": 0,
+       "end": 18,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "app-b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/packages/app-b/src/mod/y.ts",
+       "start": 0,
+       "end": 18,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "92dfce0f56b5ad6e",
+     "sourceFiles": 2
+    }
+   ],
+   "morphProjects": [
+    "a0f86dbbc7528de5"
+   ]
+  },
+  {
+   "key": "796ee2d8fc50",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > resolves nothing for globs with no literal prefix (stays a loud failure)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "**"
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ]
+  },
+  {
+   "key": "80b64b9b8f4b",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > resolves the documented directory-level form (was 0 slices)"
+    },
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > treats every spelling of one intent as identical"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "src/*/"
+   ],
+   "output": [
+    {
+     "name": "bad",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts",
+       "start": 0,
+       "end": 130,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "controllers",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/controllers/order-controller.ts",
+       "start": 0,
+       "end": 125,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "domain",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/entity.ts",
+       "start": 0,
+       "end": 41,
+       "line": 1
+      },
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/value-object.ts",
+       "start": 0,
+       "end": 67,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-c",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-c/standalone.ts",
+       "start": 0,
+       "end": 61,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "services",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/services/order-service.ts",
+       "start": 0,
+       "end": 119,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "morphProjects": [
+    "e081f5189013fcb0"
+   ]
+  },
+  {
+   "key": "9aa83b03224f",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > treats every spelling of one intent as identical"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "**/src/*"
+   ],
+   "output": [
+    {
+     "name": "bad",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts",
+       "start": 0,
+       "end": 130,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "controllers",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/controllers/order-controller.ts",
+       "start": 0,
+       "end": 125,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "domain",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/entity.ts",
+       "start": 0,
+       "end": 41,
+       "line": 1
+      },
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/value-object.ts",
+       "start": 0,
+       "end": 67,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-c",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-c/standalone.ts",
+       "start": 0,
+       "end": 61,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "services",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/services/order-service.ts",
+       "start": 0,
+       "end": 119,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "morphProjects": [
+    "e081f5189013fcb0"
+   ]
+  },
+  {
+   "key": "a5e314e9d9ed",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > names one slice per FILE when files sit directly in the prefix dir"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "src/domain/*"
+   ],
+   "output": [
+    {
+     "name": "entity.ts",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/entity.ts",
+       "start": 0,
+       "end": 41,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "value-object.ts",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/domain/value-object.ts",
+       "start": 0,
+       "end": 67,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "morphProjects": [
+    "e081f5189013fcb0"
+   ]
+  },
+  {
+   "key": "b4de33344126",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching on shapes the fixture cannot express > treats a directory whose NAME contains glob metacharacters as literal"
+    }
+   ],
+   "calls": 3,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/repo/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "src/app/[slug]/"
+   ],
+   "output": [
+    {
+     "name": "a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/src/app/[slug]/a/x.ts",
+       "start": 0,
+       "end": 37,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/src/app/[slug]/b/y.ts",
+       "start": 0,
+       "end": 37,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f09715e79def3ca5",
+     "sourceFiles": 4
+    }
+   ],
+   "morphProjects": [
+    "3a6600ff9233b814"
+   ]
+  },
+  {
+   "key": "cbee72bc8591",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching on shapes the fixture cannot express > agrees with the wildcard spellings of the same intent"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/repo/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "src/features/*"
+   ],
+   "output": [
+    {
+     "name": "billing",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/src/features/billing/order.ts",
+       "start": 0,
+       "end": 43,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "auth",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "/repo/src/features/auth/user.ts",
+       "start": 0,
+       "end": 47,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "604a9ed70b08a799",
+     "sourceFiles": 2
+    }
+   ],
+   "morphProjects": [
+    "86d9d80666b79f1f"
+   ]
+  },
+  {
+   "key": "d553c81da5e8",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/slice.test.ts",
+     "test": "beFreeOfCycles > detects cycles between feature slices"
+    },
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching > creates slices from directories matching the glob"
+    },
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching > assigns files to the correct slice"
+    },
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > keeps the literal-prefix form working"
+    }
+   ],
+   "calls": 5,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "src/feature-"
+   ],
+   "output": [
+    {
+     "name": "feature-a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-c",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-c/standalone.ts",
+       "start": 0,
+       "end": 61,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "morphProjects": [
+    "e081f5189013fcb0"
+   ]
+  },
+  {
+   "key": "d62c848ba694",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching on shapes the fixture cannot express > fails loudly rather than minting one slice per drive root"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/repo/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "**"
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a54a23fd24663402",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "d684cfe38f4d",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching on shapes the fixture cannot express > fails loudly rather than minting one slice per drive root"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/repo/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "*"
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a54a23fd24663402",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "e4a2fafb67f4",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > resolves nothing for globs with no literal prefix (stays a loud failure)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "**/"
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ]
+  },
+  {
+   "key": "e83d5b7f917b",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching glob spellings (bug 0009) > keeps the literal-prefix form working"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "**/src/feature-"
+   ],
+   "output": [
+    {
+     "name": "feature-a",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-b",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+       "start": 0,
+       "end": 108,
+       "line": 1
+      }
+     ]
+    },
+    {
+     "name": "feature-c",
+     "files": [
+      {
+       "$node": "SourceFile",
+       "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-c/standalone.ts",
+       "start": 0,
+       "end": 61,
+       "line": 1
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ],
+   "morphProjects": [
+    "e081f5189013fcb0"
+   ]
+  },
+  {
+   "key": "f3b4ffbb0fd3",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching on shapes the fixture cannot express > fails loudly rather than minting one slice per drive root"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/repo/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "src"
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a54a23fd24663402",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "f40affa9ba10",
+   "function": "resolveByMatching",
+   "tests": [
+    {
+     "file": "packages/ts/tests/models/slice.test.ts",
+     "test": "resolveByMatching > returns empty array when no directories match"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:models/slice.ts",
+   "module": "ts:models/slice",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    "src/nonexistent-*/"
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ]
+  }
+ ]
+}

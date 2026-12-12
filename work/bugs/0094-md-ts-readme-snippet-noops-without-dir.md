@@ -30,7 +30,12 @@ check zero documents (green-but-empty)".
 
 ## Root cause
 
-`packages/crossvalidate/src/md-ts.ts:103`:
+The default `dir: 'docs/adr/**'` is at the native cutover in eess-crossvalidate-native
+(`crates/eess-crossvalidate-native/src/md_ts.rs`, about line 28);
+`packages/crossvalidate/src/md-ts.ts` only forwards the options. The README snippet
+(packages/crossvalidate/README.md, about line 39) still omits `dir`, so the fix is still the README.
+
+`packages/crossvalidate/src/md-ts.ts` line 103 at 8595143:
 
 ```ts
 const dir = options.dir ?? 'docs/adr/**'

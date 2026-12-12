@@ -1,0 +1,73 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/cross-layer-finding-owns-its-remedy.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "c54e72f91e54",
+   "function": "mapping",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/cross-layer-finding-owns-its-remedy.test.ts",
+     "test": "a layer set too small to judge is reported, not passed (review M1) > the finding is not reachable through the DSL, which is why it is not a user-facing break"
+    }
+   ],
+   "calls": 1,
+   "builder": "CrossLayerBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "only",
+       "**/src/schemas/**"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "function",
+     "source": "() => true"
+    }
+   ],
+   "threw": {
+    "$error": "RangeError",
+    "message": "CrossLayerBuilder requires at least 2 layers before calling .mapping()"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  }
+ ]
+}

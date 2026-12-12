@@ -30,15 +30,14 @@ const p = workspace([
 ])
 
 /**
- * ADR-022 clause 3. The md root, and the eess-md modules `honestyAtClose` still imports past it (one
- * entry per edge: plan 0498 removes `label`, plan 0504 `prose` and `task-items`). An exclusion matches
- * the edge's message by its module; which symbols cross each edge is pinned by
- * `packages/md/tests/rules/ledger-debt.test.ts`.
+ * ADR-022 clause 3. The md root, and the one edge `honestyAtClose`'s module takes past it: the
+ * native engine answers `findState` and `ledgerStats` (ADR-025), asked through eess-md's
+ * `native-functions.ts`. The three model edges the debt once held (`label`, `prose`, `task-items`)
+ * are paid: those readings are the engine's now, and `ledger.ts` imports none of the three modules.
+ * The exclusion matches the edge's message by its module.
  */
 const MD_ROOT = '**/packages/md/src/index.ts'
-const LEDGER_DEBT = ['label', 'prose', 'task-items']
-const ledgerEdge = (m: string): RegExp =>
-  new RegExp(`^ledger\\.ts imports "[^"]*/packages/md/src/model/${m}\\.ts"`)
+const LEDGER_ENGINE_EDGE = /^ledger\.ts imports "[^"]*\/packages\/md\/src\/native-functions\.ts"/
 
 const only = (pkg: string): string => `**/packages/${pkg}/src/**`
 const inPkg = (pkg: string): string => `**/packages/${pkg}/**`
@@ -323,38 +322,25 @@ export default [
     }),
 
   // Plan 0624 — one reading of a document's field. `haveField`'s predicate and condition, the public
-  // `resolveFieldValue` (re-exported by src/index.ts) and `agreeWithFolder` all decide through
-  // `fieldVerdict` in model/field-verdict.ts, which alone reads occurrences through the resolver in
-  // model/field-resolve.ts. These two rules hold those import edges, so a second module that resolves
-  // a field cannot grow beside them unseen through either file.
+  // `resolveFieldValue` (re-exported by src/index.ts) and `agreeWithFolder` all decide through one
+  // verdict. That verdict, and the resolver of a field's occurrences beneath it, are the native
+  // engine's now (eess-md-native's `field_reading`, ADR-025): `resolveFieldValue` is one engine call
+  // in `native-functions.ts`, and model/field-verdict.ts holds only the reading's types. The rule that
+  // held the JavaScript resolver's import edges, `eess/md-one-field-resolver`, went with
+  // model/field-resolve.ts: no module of the package resolves a field, so there is no edge to hold.
+  // The rule below still holds the verdict's module to its importers.
   //
-  // Each rule selects its guarded file by path, so it stays selected when every importer goes: a
-  // file nobody imports passes `onlyBeImportedVia` (bug 0015's disclosure, not a failure), so each
-  // also asserts `beImported()`, and an orphaned or bypassed copy reds. A renamed file empties the
+  // It selects its guarded file by path, so it stays selected when every importer goes: a file
+  // nobody imports passes `onlyBeImportedVia` (bug 0015's disclosure, not a failure), so it also
+  // asserts `beImported()`, and an orphaned or bypassed copy reds. A renamed file empties the
   // selection, and the zero-examined finding says so. A type-only import counts as an importer, so a
   // new builder that only names `FieldVerdict` reds too: the safe direction.
   //
-  // What they cannot see, stated rather than implied (ADR-016 rule 7):
-  //  - a second reading built on `readFields` that never imports either file; that is how the
-  //    ledger's `findState` exists, a different reading on purpose (plan 0498 decides its future);
+  // What it cannot see, stated rather than implied (ADR-016 rule 7):
+  //  - a second reading that never imports the file;
   //  - an importer outside the build tsconfigs this workspace reads (tests, scripts).
   // Tier 1, on imports; that the readings agree is Tier 2, the agreement test in
   // packages/md/tests/builders/resolve-field-value.test.ts.
-  modules(p)
-    .that()
-    .resideInFile('**/packages/md/src/model/field-resolve.ts')
-    .should()
-    .onlyBeImportedVia('**/packages/md/src/model/field-verdict.ts')
-    .andShould()
-    .beImported()
-    .rule({
-      id: 'eess/md-one-field-resolver',
-      because:
-        "a second module resolving a field's occurrences is a second reading, and two readings disagree about a record's value",
-      suggestion:
-        'read the field through fieldVerdict() (or the public resolveFieldValue()) in model/field-verdict.ts',
-    }),
-
   modules(p)
     .that()
     .resideInFile('**/packages/md/src/model/field-verdict.ts')
@@ -396,10 +382,20 @@ export default [
   // the root names the parsed tree (`MdDocument['root']`), and a preset reads the disk through
   // `corpus()`, so neither is needed, and none is imported today.
   //
-  // The three exclusions are `honestyAtClose`'s debt, one per edge, each matched by its exact
-  // module so a fourth edge from ledger.ts still reds. A stale one prints an "Unused exclusion"
-  // warning and does not red (ADR-018 is Proposed), so the rules below pin each edge: paying one
-  // down reds its pin, and the pin and its exclusion go together.
+  // One part of the kernel's `/internal` is allowed: the seam's recorder (ADR-025), `nativeCalled`
+  // and `nativeEnginePreset` (which records a preset's call and finishes the engine's receipt). Each
+  // preset records its own call where it is defined, as the kernel's exported functions record
+  // theirs, so the engine judges it however it is imported. It is no block a preset is built from,
+  // and every other `/internal` import is plumbing all the same; that the recorder is the only part
+  // used is held by review, since the rule sees the module and not the symbol.
+  //
+  // `honestyAtClose`'s debt is paid: its three model edges (`label`, `prose`, `task-items`) went
+  // with the JavaScript readings they reached, so their exclusions and the three pins that kept the
+  // exclusions current are deleted. One edge stays, matched by its exact module so any other edge
+  // from ledger.ts still reds: `findState` and `ledgerStats` are the engine's answers, asked through
+  // eess-md's `native-functions.ts`. A stale exclusion prints an "Unused exclusion" warning and does
+  // not red (ADR-018 is Proposed), so the rule after this one pins the edge: once it goes, the pin
+  // reds, and the pin and its exclusion go together.
   //
   // What it cannot see (ADR-016 rule 7): a dynamic import of a computed string
   // (`const s = '../model/x.js'; import(s)`) is no edge to eess-ts, here or in any edge rule.
@@ -407,27 +403,28 @@ export default [
     .that()
     .resideInFolder('**/packages/md/src/rules/**')
     .should()
-    .onlyImportFrom(MD_ROOT, '@nielspeter/eess')
-    .excluding(...LEDGER_DEBT.map((m) => ledgerEdge(m)))
+    .onlyImportFrom(MD_ROOT, '@nielspeter/eess', '@nielspeter/eess/internal')
+    .excluding(LEDGER_ENGINE_EDGE)
+    .expectAllExcluded()
     .rule({
       id: 'md/rules-import-only-the-root',
       because:
-        "ADR-022: a preset under rules/* is built from eess-md's public root, as an adopter's rule is; an internal import is a block the root does not offer",
+        "ADR-022: a preset under rules/* is built from eess-md's public root, as an adopter's rule is; an internal import is a block the root does not offer (the kernel's /internal is allowed for the seam's recorder alone, ADR-025)",
       suggestion:
         "import it from '../index.js', or build it from root blocks; if the root lacks a block, add one whose every value the caller names (ADR-022 clause 1), never plumbing",
     }),
-  ...LEDGER_DEBT.map((m) =>
-    modules(p)
-      .that()
-      .resideInFile('**/packages/md/src/rules/ledger.ts')
-      .should()
-      .satisfy(dependOn(`**/packages/md/src/model/${m}.ts`))
-      .rule({
-        id: `md/rules-ledger-debt-is-current-${m}`,
-        because: `ADR-022: ledger.ts's import of model/${m}.ts is excluded from md/rules-import-only-the-root; once it is gone the exclusion would let it back silently`,
-        suggestion: `delete LEDGER_DEBT's '${m}' entry in arch.rules.ts, which removes this pin and its exclusion together`,
-      }),
-  ),
+  modules(p)
+    .that()
+    .resideInFile('**/packages/md/src/rules/ledger.ts')
+    .should()
+    .satisfy(dependOn('**/packages/md/src/native-functions.ts'))
+    .rule({
+      id: 'md/rules-ledger-engine-edge-is-current',
+      because:
+        "ADR-022: ledger.ts's import of native-functions.ts is excluded from md/rules-import-only-the-root; once it is gone the exclusion would let it back silently",
+      suggestion:
+        "delete LEDGER_ENGINE_EDGE in arch.rules.ts, with this pin and the rule's exclusion, together",
+    }),
 
   // ADR-019 C3 — one owner of the tag comparison. What it cannot see, stated rather than implied
   // (ADR-016 rule 7): the tag passed as an argument, or used as an operand of anything but an

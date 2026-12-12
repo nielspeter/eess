@@ -1,0 +1,896 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/function.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "ac34b2477275",
+   "tests": [
+    "beExported() > passes when function is exported"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "0a39b984435f",
+   "tests": [
+    "beAsync() > fails when function is not async"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beAsync",
+      "from": "internal:conditions/function.ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "parseFooOrder",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "parseFooOrder is not async",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "7f3aa0b0ad69",
+   "tests": [
+    "beAsync() > passes for async functions"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beAsync",
+      "from": "internal:conditions/function.ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "ProductService.getTotal",
+     "line": 4,
+     "node": {
+      "kind": "MethodDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 101,
+      "end": 324,
+      "line": 4,
+      "name": "getTotal"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "0d25f89583fc",
+   "tests": [
+    "haveNameMatching() > passes when function name matches the regex"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "2b468dc0f267",
+   "tests": [
+    "haveNameMatching() > fails when function name does not match"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^get",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "parseFooOrder",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "line": 2,
+      "kind": "violation",
+      "message": "parseFooOrder does not have a name matching /^get/",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "8e2d8425d39e",
+   "tests": [
+    "haveNameMatching() > checks multiple functions independently"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "parseFooOrder",
+     "line": 2,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    },
+    {
+     "wrapper": "function",
+     "name": "listItems",
+     "line": 22,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 888,
+      "end": 931,
+      "line": 22,
+      "name": "listItems"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "listItems",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "line": 22,
+      "kind": "violation",
+      "message": "listItems does not have a name matching /^parse/",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "5e55b61af576",
+   "tests": [
+    "haveReturnTypeMatching() > passes when return type matches"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveReturnTypeMatching",
+      "from": "internal:conditions/function.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "Promise",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "returnsPromiseNumber",
+     "line": 29,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 539,
+      "end": 627,
+      "line": 29,
+      "name": "returnsPromiseNumber"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "3e8f42e87b61",
+   "tests": [
+    "haveReturnTypeMatching() > fails when return type does not match"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveReturnTypeMatching",
+      "from": "internal:conditions/function.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "Collection",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "returnsVoid",
+     "line": 33,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 629,
+      "end": 683,
+      "line": 33,
+      "name": "returnsVoid"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "returnsVoid",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "line": 33,
+      "kind": "violation",
+      "message": "returnsVoid has return type 'void' which does not match the expected type constraint",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "f7679f3b6614",
+   "tests": [
+    "haveReturnTypeMatching() > works with isString() matcher"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveReturnTypeMatching",
+      "from": "internal:conditions/function.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "isString",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "returnsString",
+     "line": 25,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 477,
+      "end": 537,
+      "line": 25,
+      "name": "returnsString"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "d7bfc107d114",
+   "tests": [
+    "haveReturnTypeMatching() > works with not() combinator"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveReturnTypeMatching",
+      "from": "internal:conditions/function.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "isString",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "returnsVoid",
+     "line": 33,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 629,
+      "end": 683,
+      "line": 33,
+      "name": "returnsVoid"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "cdc876b9edff",
+   "tests": [
+    "haveReturnTypeMatching() > works with exactly() matcher"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveReturnTypeMatching",
+      "from": "internal:conditions/function.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "exactly",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "string"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "returnsString",
+     "line": 25,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 477,
+      "end": 537,
+      "line": 25,
+      "name": "returnsString"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "e5df18697399",
+   "tests": [
+    "haveReturnTypeMatching() > works on class methods via collectFunctions()"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveReturnTypeMatching",
+      "from": "internal:conditions/function.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "Collection",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "wrapper": "function",
+     "name": "listUsers",
+     "line": 42,
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+      "start": 750,
+      "end": 834,
+      "line": 42,
+      "name": "listUsers"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  }
+ ]
+}

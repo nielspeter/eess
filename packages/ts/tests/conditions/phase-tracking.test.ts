@@ -47,17 +47,6 @@ describe('Phase tracking', () => {
         modules(p).that().notImportFrom('**/infra/**').should().notExist().check()
       }).toThrow(ArchRuleError)
     })
-
-    it('deprecated notImportFromCondition() still works', () => {
-      expect(() => {
-        modules(p)
-          .that()
-          .resideInFolder('**/domain/**')
-          .should()
-          .notImportFromCondition('**/infra/**')
-          .check()
-      }).toThrow(ArchRuleError)
-    })
   })
 
   describe('modules — resideInFolder as condition', () => {
@@ -145,28 +134,6 @@ describe('Phase tracking', () => {
           .check()
       }).toThrow(ArchRuleError)
     })
-
-    it('deprecated shouldResideInFolder() still works', () => {
-      expect(() => {
-        classes(p)
-          .that()
-          .haveNameMatching(/Service$/)
-          .should()
-          .shouldResideInFolder('**/services/**')
-          .check()
-      }).toThrow(ArchRuleError)
-    })
-
-    it('deprecated shouldExtend() still works', () => {
-      expect(() => {
-        classes(p)
-          .that()
-          .haveNameMatching(/Error$/)
-          .should()
-          .shouldExtend('BaseService')
-          .check()
-      }).toThrow(ArchRuleError)
-    })
   })
 
   describe('functions — haveNameMatching', () => {
@@ -192,17 +159,6 @@ describe('Phase tracking', () => {
           .areExported()
           .should()
           .haveNameMatching(/^handle/)
-          .check()
-      }).toThrow(ArchRuleError)
-    })
-
-    it('deprecated conditionHaveNameMatching() still works', () => {
-      expect(() => {
-        functions(p)
-          .that()
-          .areExported()
-          .should()
-          .conditionHaveNameMatching(/^handle/)
           .check()
       }).toThrow(ArchRuleError)
     })

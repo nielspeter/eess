@@ -1,0 +1,47 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "getElementFile",
+ "projects": {
+  "42702129db225dd1": {
+   "kind": "morph",
+   "files": {
+    "/src/foo.ts": "class A {}"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "52f9770f696d",
+   "function": "getElementFile",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/structural.test.ts",
+     "test": "element metadata helpers > getElementFile returns absolute path"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/violation",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "/src/foo.ts",
+     "start": 0,
+     "end": 10,
+     "line": 1,
+     "name": "A"
+    }
+   ],
+   "output": "/src/foo.ts",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "42702129db225dd1"
+   ]
+  }
+ ]
+}

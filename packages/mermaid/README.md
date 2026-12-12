@@ -10,6 +10,12 @@ Formerly published as `@nielspeter/mermaidunit`. Runs on the shared [`@nielspete
 npm install -D @nielspeter/eess-mermaid
 ```
 
+Every rule is judged by eess's native library, which `@nielspeter/eess-binding` installs as an
+optional dependency of the kernel (never by hand) for Linux on x64 or arm64 with glibc and for macOS
+on arm64. Anywhere else (Windows, macOS on Intel, Alpine or another musl Linux) every rule fails
+with `no-binary-for-this-platform`
+([The native library](https://github.com/nielspeter/eess/blob/main/docs/getting-started.md#the-native-library)).
+
 ## Example
 
 Parse a Mermaid class diagram and assert structural rules over its classes, stereotypes, and relationships:
@@ -22,7 +28,7 @@ const d = diagram('docs/architecture.mmd')
 classes(d).that().haveStereotype('repository').should().haveNameEndingWith('Repository').check()
 ```
 
-The diagram is validated for internal consistency (valid class references, stereotypes, relationships) via the Langium grammar. Cross-validation against TypeScript code — binding a diagram to its implementation so either side drifting fails the build — ships as `diagramMatchesCode()` in [`@nielspeter/eess-crossvalidate`](https://www.npmjs.com/package/@nielspeter/eess-crossvalidate) (design history: [plan 0059](https://github.com/nielspeter/eess/blob/main/work/plans/completed/0059-cross-validation-eess-crossvalidate.md)).
+The diagram is validated for internal consistency (valid class references, stereotypes, relationships) by eess-mermaid's own grammar, which eess's native engine parses. Cross-validation against TypeScript code — binding a diagram to its implementation so either side drifting fails the build — ships as `diagramMatchesCode()` in [`@nielspeter/eess-crossvalidate`](https://www.npmjs.com/package/@nielspeter/eess-crossvalidate) (design history: [plan 0059](https://github.com/nielspeter/eess/blob/main/work/plans/completed/0059-cross-validation-eess-crossvalidate.md)).
 
 ## Does every Mermaid block parse?
 

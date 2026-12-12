@@ -1,0 +1,1377 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "DiffFilter.filterToChanged",
+ "module": "DiffFilter",
+ "cases": [
+  {
+   "key": "0307342863bb",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware.test.ts",
+     "test": "DiffFilter > filterToChanged returns empty for no changes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/a.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "TestElement"
+     },
+     {
+      "rule": "test rule",
+      "file": "/project/src/b.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "TestElement"
+     }
+    ]
+   ],
+   "output": [],
+   "receiver": {
+    "function": "new DiffFilter",
+    "input": [
+     {
+      "$set": []
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2403e7007668",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > returns empty when no violations match changed files"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/a.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "TestElement"
+     },
+     {
+      "rule": "test rule",
+      "file": "/b.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "TestElement"
+     }
+    ]
+   ],
+   "output": [],
+   "receiver": {
+    "function": "new DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/x.ts"
+      ]
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3417353396a0",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "diffAware() function > returns DiffFilter with null when git command fails"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/a.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "TestElement"
+     },
+     {
+      "rule": "test rule",
+      "file": "/b.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "TestElement"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "file": "/a.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "TestElement"
+    },
+    {
+     "rule": "test rule",
+     "file": "/b.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "TestElement"
+    }
+   ],
+   "receiver": {
+    "new": "DiffFilter",
+    "input": [
+     null,
+     "main"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3c16318291e7",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "diffAware() function > returns DiffFilter with resolved absolute paths from git output"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "<EESS>/packages/ts/src/a.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "A"
+     },
+     {
+      "rule": "test rule",
+      "file": "<EESS>/packages/ts/src/b.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "B"
+     },
+     {
+      "rule": "test rule",
+      "file": "<EESS>/packages/ts/src/c.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "C"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "file": "<EESS>/packages/ts/src/a.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "A"
+    },
+    {
+     "rule": "test rule",
+     "file": "<EESS>/packages/ts/src/b.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "B"
+    }
+   ],
+   "receiver": {
+    "new": "DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "<EESS>/packages/ts/src/a.ts",
+       "<EESS>/packages/ts/src/b.ts"
+      ]
+     },
+     "develop"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "44eb9f17c1d7",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > handles duplicate files in violations"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/a.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "A1"
+     },
+     {
+      "rule": "test rule",
+      "file": "/a.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "A2"
+     },
+     {
+      "rule": "test rule",
+      "file": "/b.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "B"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "file": "/a.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "A1"
+    },
+    {
+     "rule": "test rule",
+     "file": "/a.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "A2"
+    }
+   ],
+   "receiver": {
+    "function": "new DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/a.ts"
+      ]
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4bf108d9a400",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "diffAware() function > returns DiffFilter with empty set when git diff returns empty output"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/a.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "TestElement"
+     },
+     {
+      "rule": "test rule",
+      "file": "/b.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "TestElement"
+     }
+    ]
+   ],
+   "output": [],
+   "receiver": {
+    "new": "DiffFilter",
+    "input": [
+     {
+      "$set": []
+     },
+     "main"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "58bc7b8b9d92",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware.test.ts",
+     "test": "DiffFilter > keeps bypassFilters meta-findings even when their file did not change"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "",
+      "line": 1,
+      "message": "empty selector",
+      "element": "selector",
+      "bypassFilters": true
+     },
+     {
+      "rule": "test rule",
+      "file": "/project/src/other.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "Other"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "file": "",
+     "line": 1,
+     "message": "empty selector",
+     "element": "selector",
+     "bypassFilters": true
+    }
+   ],
+   "receiver": {
+    "function": "new DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/project/src/changed.ts"
+      ]
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8d5a38cdbdd3",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > handles mixed matches and non-matches"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/a.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "A"
+     },
+     {
+      "rule": "test rule",
+      "file": "/b.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "B"
+     },
+     {
+      "rule": "test rule",
+      "file": "/c.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "C"
+     },
+     {
+      "rule": "test rule",
+      "file": "/d.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "D"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "file": "/a.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "A"
+    },
+    {
+     "rule": "test rule",
+     "file": "/c.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "C"
+    }
+   ],
+   "receiver": {
+    "function": "new DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/a.ts",
+       "/c.ts"
+      ]
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a21e27a7749f",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > preserves violation metadata"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "my rule",
+      "element": "Elem",
+      "file": "/a.ts",
+      "line": 42,
+      "message": "test msg",
+      "because": "some reason"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "my rule",
+     "element": "Elem",
+     "file": "/a.ts",
+     "line": 42,
+     "message": "test msg",
+     "because": "some reason"
+    }
+   ],
+   "receiver": {
+    "function": "new DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/a.ts"
+      ]
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ba7070649379",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "DiffFilter with null changedFiles (git unavailable) > filterToChanged returns all violations unfiltered"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/a.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "A"
+     },
+     {
+      "rule": "test rule",
+      "file": "/project/src/b.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "B"
+     },
+     {
+      "rule": "test rule",
+      "file": "/project/src/c.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "C"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "file": "/project/src/a.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "A"
+    },
+    {
+     "rule": "test rule",
+     "file": "/project/src/b.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "B"
+    },
+    {
+     "rule": "test rule",
+     "file": "/project/src/c.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "C"
+    }
+   ],
+   "receiver": {
+    "function": "new DiffFilter",
+    "input": [
+     null
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dbf6033f235f",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "diffAware() function > handles single file in git diff output"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "<EESS>/packages/ts/src/only-file.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "Only"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "file": "<EESS>/packages/ts/src/only-file.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "Only"
+    }
+   ],
+   "receiver": {
+    "new": "DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "<EESS>/packages/ts/src/only-file.ts"
+      ]
+     },
+     "main"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e92abb1704a3",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware.test.ts",
+     "test": "DiffFilter > filterToChanged returns only violations in changed files"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/project/src/a.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "A"
+     },
+     {
+      "rule": "test rule",
+      "file": "/project/src/b.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "B"
+     },
+     {
+      "rule": "test rule",
+      "file": "/project/src/c.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "C"
+     },
+     {
+      "rule": "test rule",
+      "file": "/project/src/a.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "A2"
+     },
+     {
+      "rule": "test rule",
+      "file": "/project/src/d.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "D"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "file": "/project/src/a.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "A"
+    },
+    {
+     "rule": "test rule",
+     "file": "/project/src/b.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "B"
+    },
+    {
+     "rule": "test rule",
+     "file": "/project/src/a.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "A2"
+    }
+   ],
+   "receiver": {
+    "function": "new DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/project/src/a.ts",
+       "/project/src/b.ts"
+      ]
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e97353a3d335",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-function.test.ts",
+     "test": "DiffFilter with null changedFiles (git unavailable) > filterToChanged returns empty array when given empty violations and null files"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    []
+   ],
+   "output": [],
+   "receiver": {
+    "function": "new DiffFilter",
+    "input": [
+     null
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f5e9ddd5524c",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > works with empty violations array"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    []
+   ],
+   "output": [],
+   "receiver": {
+    "function": "new DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/a.ts"
+      ]
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f7f66cd66c45",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/diff-aware-extended.test.ts",
+     "test": "DiffFilter.filterToChanged (extended) > returns all violations when all files are in changed set"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "test rule",
+      "file": "/a.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "TestElement"
+     },
+     {
+      "rule": "test rule",
+      "file": "/b.ts",
+      "line": 1,
+      "message": "test message",
+      "element": "TestElement"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "test rule",
+     "file": "/a.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "TestElement"
+    },
+    {
+     "rule": "test rule",
+     "file": "/b.ts",
+     "line": 1,
+     "message": "test message",
+     "element": "TestElement"
+    }
+   ],
+   "receiver": {
+    "function": "new DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/a.ts",
+       "/b.ts"
+      ]
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "21d1a37deef0",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > a single changed file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "Only",
+      "file": "/tmp/eess-5209-diff-single-2qF6OS/src/only-file.ts",
+      "line": 1,
+      "message": "Only breaks r"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "Only",
+     "file": "/tmp/eess-5209-diff-single-2qF6OS/src/only-file.ts",
+     "line": 1,
+     "message": "Only breaks r"
+    }
+   ],
+   "receiver": {
+    "new": "DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/tmp/eess-5209-diff-single-2qF6OS/src/only-file.ts"
+      ]
+     },
+     "main"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2d59ef47d458",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > git that fails reports every violation, naming the base branch and the cause"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "A",
+      "file": "/tmp/eess-5209-diff-no-repo-5GAIxe/a.ts",
+      "line": 1,
+      "message": "A breaks r"
+     },
+     {
+      "rule": "r",
+      "element": "B",
+      "file": "/tmp/eess-5209-diff-no-repo-5GAIxe/b.ts",
+      "line": 1,
+      "message": "B breaks r"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "A",
+     "file": "/tmp/eess-5209-diff-no-repo-5GAIxe/a.ts",
+     "line": 1,
+     "message": "A breaks r"
+    },
+    {
+     "rule": "r",
+     "element": "B",
+     "file": "/tmp/eess-5209-diff-no-repo-5GAIxe/b.ts",
+     "line": 1,
+     "message": "B breaks r"
+    }
+   ],
+   "receiver": {
+    "new": "DiffFilter",
+    "input": [
+     null,
+     "main"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "336bcece61f7",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > git's output is trimmed as a whole, not line by line"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "\"lead.ts\"",
+      "file": "/tmp/eess-5209-diff-spaces-NmKE0q/lead.ts",
+      "line": 1,
+      "message": "\"lead.ts\" breaks r"
+     },
+     {
+      "rule": "r",
+      "element": "\"  lead.ts\"",
+      "file": "/tmp/eess-5209-diff-spaces-NmKE0q/  lead.ts",
+      "line": 1,
+      "message": "\"  lead.ts\" breaks r"
+     },
+     {
+      "rule": "r",
+      "element": "\"mid .ts\"",
+      "file": "/tmp/eess-5209-diff-spaces-NmKE0q/mid .ts",
+      "line": 1,
+      "message": "\"mid .ts\" breaks r"
+     },
+     {
+      "rule": "r",
+      "element": "\"trail.ts\"",
+      "file": "/tmp/eess-5209-diff-spaces-NmKE0q/trail.ts",
+      "line": 1,
+      "message": "\"trail.ts\" breaks r"
+     },
+     {
+      "rule": "r",
+      "element": "\"trail.ts  \"",
+      "file": "/tmp/eess-5209-diff-spaces-NmKE0q/trail.ts  ",
+      "line": 1,
+      "message": "\"trail.ts  \" breaks r"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "\"lead.ts\"",
+     "file": "/tmp/eess-5209-diff-spaces-NmKE0q/lead.ts",
+     "line": 1,
+     "message": "\"lead.ts\" breaks r"
+    },
+    {
+     "rule": "r",
+     "element": "\"mid .ts\"",
+     "file": "/tmp/eess-5209-diff-spaces-NmKE0q/mid .ts",
+     "line": 1,
+     "message": "\"mid .ts\" breaks r"
+    },
+    {
+     "rule": "r",
+     "element": "\"trail.ts\"",
+     "file": "/tmp/eess-5209-diff-spaces-NmKE0q/trail.ts",
+     "line": 1,
+     "message": "\"trail.ts\" breaks r"
+    }
+   ],
+   "receiver": {
+    "new": "DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/tmp/eess-5209-diff-spaces-NmKE0q/lead.ts",
+       "/tmp/eess-5209-diff-spaces-NmKE0q/mid .ts",
+       "/tmp/eess-5209-diff-spaces-NmKE0q/trail.ts"
+      ]
+     },
+     "main"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4e574f6036b7",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > from a folder below the repository's root, git's paths are read from the working directory"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "root",
+      "file": "/tmp/eess-5209-diff-below-oCwh1Z/src/a.ts",
+      "line": 1,
+      "message": "root breaks r"
+     },
+     {
+      "rule": "r",
+      "element": "below",
+      "file": "/tmp/eess-5209-diff-below-oCwh1Z/src/src/a.ts",
+      "line": 1,
+      "message": "below breaks r"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "below",
+     "file": "/tmp/eess-5209-diff-below-oCwh1Z/src/src/a.ts",
+     "line": 1,
+     "message": "below breaks r"
+    }
+   ],
+   "receiver": {
+    "new": "DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/tmp/eess-5209-diff-below-oCwh1Z/src/src/a.ts"
+      ]
+     },
+     "main"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5eca2e8eddf6",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > the changed files, resolved against the working directory"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "A",
+      "file": "/tmp/eess-5209-diff-changed-ZKpQkE/src/a.ts",
+      "line": 1,
+      "message": "A breaks r"
+     },
+     {
+      "rule": "r",
+      "element": "B",
+      "file": "/tmp/eess-5209-diff-changed-ZKpQkE/src/b.ts",
+      "line": 1,
+      "message": "B breaks r"
+     },
+     {
+      "rule": "r",
+      "element": "C",
+      "file": "/tmp/eess-5209-diff-changed-ZKpQkE/src/c.ts",
+      "line": 1,
+      "message": "C breaks r"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "A",
+     "file": "/tmp/eess-5209-diff-changed-ZKpQkE/src/a.ts",
+     "line": 1,
+     "message": "A breaks r"
+    },
+    {
+     "rule": "r",
+     "element": "B",
+     "file": "/tmp/eess-5209-diff-changed-ZKpQkE/src/b.ts",
+     "line": 1,
+     "message": "B breaks r"
+    }
+   ],
+   "receiver": {
+    "new": "DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/tmp/eess-5209-diff-changed-ZKpQkE/src/a.ts",
+       "/tmp/eess-5209-diff-changed-ZKpQkE/src/b.ts"
+      ]
+     },
+     "develop"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8376be6b2b71",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > no change filters every violation out but a configuration finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "A",
+      "file": "/tmp/eess-5209-diff-empty-tI7j4L/src/a.ts",
+      "line": 1,
+      "message": "A breaks r"
+     },
+     {
+      "rule": "r",
+      "element": "src/**",
+      "file": "",
+      "line": 1,
+      "message": "src/** breaks r",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "src/**",
+     "file": "",
+     "line": 1,
+     "message": "src/** breaks r",
+     "bypassFilters": true
+    }
+   ],
+   "receiver": {
+    "new": "DiffFilter",
+    "input": [
+     {
+      "$set": []
+     },
+     "main"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "893e4065f4fc",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > the default base branch is main, and a branch given is the one diffed against"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "X",
+      "file": "/tmp/eess-5209-diff-branches-ph0I5Q/src/x.ts",
+      "line": 1,
+      "message": "X breaks r"
+     },
+     {
+      "rule": "r",
+      "element": "Y",
+      "file": "/tmp/eess-5209-diff-branches-ph0I5Q/src/y.ts",
+      "line": 1,
+      "message": "Y breaks r"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "X",
+     "file": "/tmp/eess-5209-diff-branches-ph0I5Q/src/x.ts",
+     "line": 1,
+     "message": "X breaks r"
+    },
+    {
+     "rule": "r",
+     "element": "Y",
+     "file": "/tmp/eess-5209-diff-branches-ph0I5Q/src/y.ts",
+     "line": 1,
+     "message": "Y breaks r"
+    }
+   ],
+   "receiver": {
+    "new": "DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/tmp/eess-5209-diff-branches-ph0I5Q/src/x.ts",
+       "/tmp/eess-5209-diff-branches-ph0I5Q/src/y.ts"
+      ]
+     },
+     "main"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ec2e0d89b570",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > a base branch git does not know is named in the warning"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "A",
+      "file": "/tmp/eess-5209-diff-unknown-base-wpE2lI/src/a.ts",
+      "line": 1,
+      "message": "A breaks r"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "A",
+     "file": "/tmp/eess-5209-diff-unknown-base-wpE2lI/src/a.ts",
+     "line": 1,
+     "message": "A breaks r"
+    }
+   ],
+   "receiver": {
+    "new": "DiffFilter",
+    "input": [
+     null,
+     "develop"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ec4fd84ea8de",
+   "function": "DiffFilter.filterToChanged",
+   "module": "DiffFilter",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "diffAware over a real git repository > the default base branch is main, and a branch given is the one diffed against"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "r",
+      "element": "X",
+      "file": "/tmp/eess-5209-diff-branches-ph0I5Q/src/x.ts",
+      "line": 1,
+      "message": "X breaks r"
+     },
+     {
+      "rule": "r",
+      "element": "Y",
+      "file": "/tmp/eess-5209-diff-branches-ph0I5Q/src/y.ts",
+      "line": 1,
+      "message": "Y breaks r"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "r",
+     "element": "Y",
+     "file": "/tmp/eess-5209-diff-branches-ph0I5Q/src/y.ts",
+     "line": 1,
+     "message": "Y breaks r"
+    }
+   ],
+   "receiver": {
+    "new": "DiffFilter",
+    "input": [
+     {
+      "$set": [
+       "/tmp/eess-5209-diff-branches-ph0I5Q/src/y.ts"
+      ]
+     },
+     "develop"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

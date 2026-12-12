@@ -44,7 +44,7 @@ import { project } from '@nielspeter/eess-ts'
 const p = project('tsconfig.json')
 ```
 
-The project is loaded once using [ts-morph](https://ts-morph.com/) and cached per path. Subsequent calls to `project('tsconfig.json')` return the same instance. This means multiple rules in the same test file share the same loaded project -- no duplicate parsing.
+The project is read by eess's native engine and cached per path. Subsequent calls to `project('tsconfig.json')` return the same instance. This means multiple rules in the same test file share the same loaded project -- no duplicate parsing. eess makes a [ts-morph](https://ts-morph.com/) `Project` only when it needs one, as when your code reads `_project`.
 
 ### Monorepo: `workspace()`
 
@@ -122,51 +122,51 @@ Available on all entry points:
 
 ### How a path glob is matched
 
-A path glob is tried against up to **three** spellings of each path, and matches if
-any of them does:
+A path glob reads a path by its **names**, and matches if any of them does. A path is
+named from its **roots**, never by the folders your checkout sits under:
 
-1. the **absolute** file path;
-2. the path named from your **tsconfig's directory** — the "project root";
-3. the path named from your **repository root** (the nearest `.git` or workspace
-   marker above the tsconfig) — for a `'**/'`-led glob only, since v0.9.0.
+1. from your **tsconfig's directory** — the "project root" — for a project-relative
+   glob (`'src/**'`) or a `'**/'`-led one;
+2. from your **repository root** (the nearest `.git` or workspace marker above the
+   tsconfig) — for a `'**/'`-led glob only;
+3. from each root's **parent**, so that the root's own folder name leads — for a
+   `'**/'`-led glob only: `'**/clean/**'` selects `/clean/src/ok.ts` in a project
+   loaded from `/clean/tsconfig.json`.
 
-So the useful spellings keep their distinct meanings:
+The **absolute** path is a name only of a file outside every root the glob reads, and
+of every file for an absolute glob. A project built in memory from
+`/virtual/tsconfig.json` holds `/src/pages/Home.tsx`, outside its project root, and
+`'**/pages/**'` still selects it. In a clone at `~/src/app`, a file is
+`lib/x.ts` and `app/lib/x.ts`, never `src/app/lib/x.ts`: `'**/src/**'` does not select it.
 
-| glob                   | matches                                                                    |
-| ---------------------- | -------------------------------------------------------------------------- |
-| `'src/domain/**'`      | that folder **at the project root** — not a nested `packages/a/src/domain` |
-| `'**/domain/**'`       | a `domain/` **anywhere** — including above the project root                |
-| `'**/apps/api/src/**'` | how a monorepo names one package's folder from a rule run in that package  |
-| `'/abs/src/**'`        | exactly that absolute path                                                 |
+| glob                   | matches                                                                     |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `'src/domain/**'`      | that folder **at the project root** — not a nested `packages/a/src/domain`  |
+| `'**/domain/**'`       | a `domain/` **anywhere in the repository** — never in a folder above it     |
+| `'**/apps/api/src/**'` | how a monorepo names one package's folder from a rule run in that package   |
+| `'/abs/src/**'`        | exactly that absolute path                                                  |
+| `'!src/**'`            | every path that `'src/**'` does not match — nothing in the project's `src/` |
 
-**Why the third spelling exists.** In a monorepo your rules run against one
-package's tsconfig, and `'**/apps/api/src/**'` names segments that sit _above_ that
-package. Neither of the first two spellings can express it — the absolute path
-carries wherever the repository happens to sit on this machine, and the
-tsconfig-relative path has `apps/api/` stripped off the front. Only the third one
-can, which is why it exists.
+**A `!` negates over all the names.** `'!g'` holds for a path where `g` matches none of its
+names, so `resideInFolder('!src/**')` selects no file in or under `src/`, wherever the
+checkout sits. An import target (`importFrom`, `notImportFrom`, `onlyImportFrom`, `dependOn`)
+is named the same way: the resolved file by these names, and a bare specifier as written.
 
-**Why a project-relative glob does not get it.** `'src/**'` means "relative to the
-project root", and the project root is your tsconfig's directory. Giving it a second
-root would make one spelling name two different directories in a monorepo. If you
-mean the repository's, write `'**/'`.
+**Why the repository root is a root.** In a monorepo your rules run against one package's
+tsconfig, and `'**/apps/api/src/**'` names segments _above_ it, which the tsconfig-relative
+name strips off. `'src/**'` does not read it: a second root would make one spelling name two
+directories. If you mean the repository's, write `'**/'`.
 
-Three spellings are deliberately **not** given the second or third view, because
-each is a mistake in both readings and is reported as its own fault rather than
-quietly made to work: `'./x/**'`, `'../x/**'` and `'*/x/**'` (a single wildcard
-segment before the first literal one — write `'**/x/**'`).
+Three spellings are deliberately **not** read from either root, because each is a mistake
+in both readings and is reported as its own fault rather than quietly made to work:
+`'./x/**'`, `'../x/**'` and `'*/x/**'` (a single wildcard segment before the first
+literal one — write `'**/x/**'`).
 
-**One case has no working anywhere-glob.** `**` does not cross a path segment that
-begins with a dot, in either spelling — so `'**/*.ts'` never reaches
-`.storybook/main.ts` or anything else under a dot-directory _inside_ your project.
-Name the segment literally instead: `'.storybook/**'` works, because a
-project-relative glob is matched from the root where the dot segment is ordinary
-text. (A dot-segment in the path the project itself sits under — a worktree manager's
-layout, a cache directory, some CI workspaces — used to break rules too, and that
-took two releases to cover: v0.8.0 fixed a glob written relative to a package root,
-and v0.9.0 fixed a `'**/'` glob naming segments above it, which is the third
-spelling above. A glob naming a dot-segment _inside_ your project is the case that
-remains, and the paragraph above is how to write it.)
+**One case has no working anywhere-glob.** `**` does not cross a segment that begins with a
+dot, so `'**/*.ts'` never reaches `.storybook/main.ts` inside your project. Name the segment
+literally: `'.storybook/**'` works, because a project-relative glob is matched from the root,
+where the dot is ordinary text. A dot-segment in the path the project sits under (a worktree
+manager's layout, a cache directory, some CI workspaces) decides nothing: it is no name.
 
 ### Type-Specific Predicates
 
@@ -269,6 +269,10 @@ classes(p)
   .excluding('LegacyRepo', /Compat$/)
   .check()
 ```
+
+Exclusions that suppress every violation the rule found fail it, unless the rule declares
+`.expectAllExcluded()` after them: an allow-list rule, whose every current finding is an accepted
+exception. A violation no exclusion matches still fails the rule.
 
 See [Violation Reporting](/violation-reporting#excluding-intentional-violations) for full details including inline exclusion comments.
 

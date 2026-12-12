@@ -1,0 +1,406 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "searchClassBody",
+ "projects": {
+  "a63ee662f3879697": {
+   "kind": "disk",
+   "tsconfigPath": "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+  }
+ },
+ "cases": [
+  {
+   "key": "24cd4bffcd8d",
+   "function": "searchClassBody",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > finds new DomainError in OrderService"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:helpers/body-traversal.ts",
+   "module": "ts:helpers/body-traversal",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "start": 62,
+     "end": 542,
+     "line": 3,
+     "name": "OrderService"
+    },
+    {
+     "chain": [
+      {
+       "name": "newExpr",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "DomainError"
+       ]
+      }
+     ]
+    },
+    "all-code"
+   ],
+   "output": {
+    "found": true,
+    "matchingNodes": [
+     {
+      "$node": "NewExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 320,
+      "end": 362,
+      "line": 12
+     }
+    ],
+    "triviaPositions": [
+     {
+      "$undefined": true
+     }
+    ]
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a63ee662f3879697"
+   ]
+  },
+  {
+   "key": "6878765260a3",
+   "function": "searchClassBody",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > finds multiple violations in EdgeCaseService"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:helpers/body-traversal.ts",
+   "module": "ts:helpers/body-traversal",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "start": 49,
+     "end": 1004,
+     "line": 3,
+     "name": "EdgeCaseService"
+    },
+    {
+     "chain": [
+      {
+       "name": "newExpr",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "Error"
+       ]
+      }
+     ]
+    },
+    "all-code"
+   ],
+   "output": {
+    "found": true,
+    "matchingNodes": [
+     {
+      "$node": "NewExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "start": 970,
+      "end": 998,
+      "line": 32
+     }
+    ],
+    "triviaPositions": [
+     {
+      "$undefined": true
+     }
+    ]
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a63ee662f3879697"
+   ]
+  },
+  {
+   "key": "90a830b19aa5",
+   "function": "searchClassBody",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > does NOT find parseInt in OrderService (good service)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:helpers/body-traversal.ts",
+   "module": "ts:helpers/body-traversal",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "start": 62,
+     "end": 542,
+     "line": 3,
+     "name": "OrderService"
+    },
+    {
+     "chain": [
+      {
+       "name": "call",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "parseInt"
+       ]
+      }
+     ]
+    },
+    "all-code"
+   ],
+   "output": {
+    "found": false,
+    "matchingNodes": [],
+    "triviaPositions": []
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a63ee662f3879697"
+   ]
+  },
+  {
+   "key": "9cfefc87fe7c",
+   "function": "searchClassBody",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > finds parseInt in ProductService (bad service)"
+    },
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > returns matching nodes with correct line numbers"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:helpers/body-traversal.ts",
+   "module": "ts:helpers/body-traversal",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "start": 49,
+     "end": 826,
+     "line": 3,
+     "name": "ProductService"
+    },
+    {
+     "chain": [
+      {
+       "name": "call",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "parseInt"
+       ]
+      }
+     ]
+    },
+    "all-code"
+   ],
+   "output": {
+    "found": true,
+    "matchingNodes": [
+     {
+      "$node": "CallExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 279,
+      "end": 305,
+      "line": 7
+     }
+    ],
+    "triviaPositions": [
+     {
+      "$undefined": true
+     }
+    ]
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a63ee662f3879697"
+   ]
+  },
+  {
+   "key": "b138458d68b8",
+   "function": "searchClassBody",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > finds nested parseInt in EdgeCaseService.withNesting"
+    },
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > finds multiple violations in EdgeCaseService"
+    }
+   ],
+   "calls": 2,
+   "from": "internal:helpers/body-traversal.ts",
+   "module": "ts:helpers/body-traversal",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "start": 49,
+     "end": 1004,
+     "line": 3,
+     "name": "EdgeCaseService"
+    },
+    {
+     "chain": [
+      {
+       "name": "call",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "parseInt"
+       ]
+      }
+     ]
+    },
+    "all-code"
+   ],
+   "output": {
+    "found": true,
+    "matchingNodes": [
+     {
+      "$node": "CallExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "start": 609,
+      "end": 644,
+      "line": 19
+     },
+     {
+      "$node": "CallExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "start": 858,
+      "end": 876,
+      "line": 29
+     }
+    ],
+    "triviaPositions": [
+     {
+      "$undefined": true
+     },
+     {
+      "$undefined": true
+     }
+    ]
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a63ee662f3879697"
+   ]
+  },
+  {
+   "key": "b82b78470da7",
+   "function": "searchClassBody",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > finds new Error in ProductService"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:helpers/body-traversal.ts",
+   "module": "ts:helpers/body-traversal",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "start": 49,
+     "end": 826,
+     "line": 3,
+     "name": "ProductService"
+    },
+    {
+     "chain": [
+      {
+       "name": "newExpr",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "Error"
+       ]
+      }
+     ]
+    },
+    "all-code"
+   ],
+   "output": {
+    "found": true,
+    "matchingNodes": [
+     {
+      "$node": "NewExpression",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 470,
+      "end": 508,
+      "line": 14
+     }
+    ],
+    "triviaPositions": [
+     {
+      "$undefined": true
+     }
+    ]
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a63ee662f3879697"
+   ]
+  },
+  {
+   "key": "df1576556ed1",
+   "function": "searchClassBody",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > does NOT find new Error in OrderService (uses DomainError)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:helpers/body-traversal.ts",
+   "module": "ts:helpers/body-traversal",
+   "args": [
+    {
+     "$node": "ClassDeclaration",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "start": 62,
+     "end": 542,
+     "line": 3,
+     "name": "OrderService"
+    },
+    {
+     "chain": [
+      {
+       "name": "newExpr",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "Error"
+       ]
+      }
+     ]
+    },
+    "all-code"
+   ],
+   "output": {
+    "found": false,
+    "matchingNodes": [],
+    "triviaPositions": []
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a63ee662f3879697"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "access",
+ "modules": [
+  "helpers/matchers"
+ ],
+ "cases": [
+  {
+   "key": "4392b6bd1bcf",
+   "function": "access",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-extended.test.ts",
+     "test": "access() with real ts-morph nodes > has meaningful description for regex"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$regex": "^this\\.db",
+     "flags": ""
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "access matching /^this\\.db/",
+     "syntaxKinds": [
+      212
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "68ce26722b7d",
+   "function": "access",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-extended.test.ts",
+     "test": "access() with real ts-morph nodes > has meaningful description for string"
+    },
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > access() > has syntaxKinds for PropertyAccessExpression"
+    },
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > access() > has meaningful description"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "process.env"
+   ],
+   "output": {
+    "$members": {
+     "description": "access to 'process.env'",
+     "syntaxKinds": [
+      212
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1452 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+ "corpora": {
+  "0b18e60f26ce04ba": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee `one` and `two` here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/544528c2b3f5b662",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "133f5002e05e1444": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n[see `alpha` (`a.ts:1`)](./b.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/0af222b42763505b",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "70f4517504faf58c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee [`alpha` (`a.ts:1`)](./b.md) here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/12266a8037ba3c75",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "8268ab27266024b2": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee `one\ntwo` (`a.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c3dc999e42131821",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9f1d3154e573fc22": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nEvery `emitter/*` finding is built by `emitterFinding` with `suggestion: \\`${message} ${UNSUPPRESSABLE}\\``\n(`packages/core/src/emitter-findings.ts:142`). The formatters skip a `Fix:` line only when the\nsuggestion equals the message (`remedyRepeatsMessage`, `packages/core/src/violation.ts:189-191`).\nA suggestion that starts with the message is not caught. The docstring above it\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/69b51150ce6619c1",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b0d845d032a506c5": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee `pathSuffixIndex`\n(`packages/core/src/path-suffix.ts:48`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d6ec32bf8c90b7cd",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b52ed899e3019cd1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nSee `pathSuffixIndex` (`packages/core/src/path-suffix.ts:48`) here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/da76a121167914e5",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "caf730ce54b87a96": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\n``a`b`` then `x` (`a.ts:2`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c63a452c4745c240",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d283a6733e9b28fc": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nsee `foo` and a lone \\` tick here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/49bd41bfebf95ea8",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "e63f30b7976e46e5": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "a.md": "# A\n\nA literal \\`alpha\\` (`a.ts:1`) stands here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f42a5af55efce71b",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "b5a9e2db4a9c",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > reads a name and its pointer, each in its own code span, with every group in code"
+    },
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > a group that did not capture is not in codeGroups"
+    },
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > one RegExp object read first without the opt-in, then with it, gives the right codeGroups"
+    }
+   ],
+   "calls": 3,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b52ed899e3019cd1"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "`pathSuffixIndex` (`packages/core/src/path-suffix.ts:48`",
+      "groups": {
+       "name": "pathSuffixIndex",
+       "gap": " (",
+       "path": "packages/core/src/path-suffix.ts",
+       "line": "48"
+      },
+      "inCode": true,
+      "codeGroups": [
+       "name",
+       "path",
+       "line"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/da76a121167914e5/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "b52ed899e3019cd1"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "45189b598ff1",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > without the opt-in, the stock pattern finds nothing and no mention carries codeGroups"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b52ed899e3019cd1"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "b52ed899e3019cd1"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "7f1255a6eb9a",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > without the opt-in, the stock pattern finds nothing and no mention carries codeGroups"
+    },
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > one RegExp object read first without the opt-in, then with it, gives the right codeGroups"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b52ed899e3019cd1"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": false
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "b52ed899e3019cd1"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "f39128a3d87c",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > without the opt-in, the stock pattern finds nothing and no mention carries codeGroups"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b52ed899e3019cd1"
+       },
+       {
+        "pattern": {
+         "regex": "pathSuffixIndex",
+         "flags": "g"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "pathSuffixIndex",
+      "groups": {},
+      "inCode": true,
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/da76a121167914e5/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "b52ed899e3019cd1"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "1aa923651d56",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > a name forged from escaped backticks is matched but is not code"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e63f30b7976e46e5"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "`alpha` (`a.ts:1`",
+      "groups": {
+       "name": "alpha",
+       "gap": " (",
+       "path": "a.ts",
+       "line": "1"
+      },
+      "inCode": true,
+      "codeGroups": [
+       "path",
+       "line"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/f42a5af55efce71b/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "e63f30b7976e46e5"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "77a0efd4c460",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > a code span holding a backtick is one span, judged by its interior"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "caf730ce54b87a96"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<code>[^`]*`[^`]*)`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "`a`b`",
+      "groups": {
+       "code": "a`b"
+      },
+      "inCode": true,
+      "codeGroups": [
+       "code"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/c63a452c4745c240/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "line": 3,
+      "text": "`x` (`",
+      "groups": {
+       "code": "x` ("
+      },
+      "inCode": true,
+      "codeGroups": [],
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/c63a452c4745c240/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "caf730ce54b87a96"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "009199dd8edf",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > a group that spans two code spans, or code and prose, is not in codeGroups"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0b18e60f26ce04ba"
+       },
+       {
+        "pattern": {
+         "regex": "(?<both>`one` and `two`)",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "`one` and `two`",
+      "groups": {
+       "both": "`one` and `two`"
+      },
+      "inCode": true,
+      "codeGroups": [],
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/544528c2b3f5b662/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "0b18e60f26ce04ba"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "64da3fd818e1",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > a match across a soft break keeps its line and its code groups"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b0d845d032a506c5"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>\\w+)`\\s*\\(`(?<path>[\\w./-]+):(?<line>\\d+)`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "`pathSuffixIndex`\n(`packages/core/src/path-suffix.ts:48`",
+      "groups": {
+       "name": "pathSuffixIndex",
+       "path": "packages/core/src/path-suffix.ts",
+       "line": "48"
+      },
+      "inCode": true,
+      "codeGroups": [
+       "name",
+       "path",
+       "line"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/d6ec32bf8c90b7cd/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "b0d845d032a506c5"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "4e74a603cf11",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > a match inside a link keeps its place in the link text, backticks counted"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "133f5002e05e1444"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "`alpha` (`a.ts:1`",
+      "groups": {
+       "name": "alpha",
+       "gap": " (",
+       "path": "a.ts",
+       "line": "1"
+      },
+      "inCode": true,
+      "codeGroups": [
+       "name",
+       "path",
+       "line"
+      ],
+      "link": {
+       "url": "./b.md",
+       "text": "see `alpha` (`a.ts:1`)",
+       "target": {
+        "kind": "missing",
+        "tried": [
+         "b.md"
+        ]
+       },
+       "offset": 4
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/0af222b42763505b/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "133f5002e05e1444"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "573916b896f7",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > a match that opens on a link's first backtick is placed in that link"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "70f4517504faf58c"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "`alpha` (`a.ts:1`",
+      "groups": {
+       "name": "alpha",
+       "gap": " (",
+       "path": "a.ts",
+       "line": "1"
+      },
+      "inCode": true,
+      "codeGroups": [
+       "name",
+       "path",
+       "line"
+      ],
+      "link": {
+       "url": "./b.md",
+       "text": "`alpha` (`a.ts:1`)",
+       "target": {
+        "kind": "missing",
+        "tried": [
+         "b.md"
+        ]
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/12266a8037ba3c75/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "70f4517504faf58c"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "5b4088b628a1",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > a match that runs from prose onto code has no source span; one in prose keeps it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d283a6733e9b28fc"
+       },
+       {
+        "pattern": {
+         "regex": "see `foo`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "see `foo`",
+      "groups": {},
+      "inCode": true,
+      "codeGroups": [],
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/49bd41bfebf95ea8/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "d283a6733e9b28fc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "aee6b722a1aa",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > a match that runs from prose onto code has no source span; one in prose keeps it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d283a6733e9b28fc"
+       },
+       {
+        "pattern": {
+         "regex": "a lone",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "a lone",
+      "groups": {},
+      "inCode": false,
+      "span": {
+       "start": 19,
+       "end": 25
+      },
+      "codeGroups": [],
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/49bd41bfebf95ea8/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "d283a6733e9b28fc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "a13fd82b0fd1",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > the shape of bug 0608: a backslash inside a code span shifts the spans; the name is not code"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9f1d3154e573fc22"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 5,
+      "text": "`remedyRepeatsMessage`, `packages/core/src/violation.ts:189-191`",
+      "groups": {
+       "name": "remedyRepeatsMessage",
+       "gap": ", ",
+       "path": "packages/core/src/violation.ts",
+       "line": "189",
+       "end": "191"
+      },
+      "inCode": true,
+      "codeGroups": [
+       "gap"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/69b51150ce6619c1/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9f1d3154e573fc22"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "19337d7a1144",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > a group whose capture includes its own backticks is not in codeGroups"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b52ed899e3019cd1"
+       },
+       {
+        "pattern": {
+         "regex": "(?<ticked>`pathSuffixIndex`)",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "`pathSuffixIndex`",
+      "groups": {
+       "ticked": "`pathSuffixIndex`"
+      },
+      "inCode": true,
+      "codeGroups": [],
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/da76a121167914e5/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "b52ed899e3019cd1"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "d9f3ceb4f5a3",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > a match that opens on the backtick of a code span holding a line break keeps its line"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8268ab27266024b2"
+       },
+       {
+        "pattern": {
+         "regex": "`one[\\s\\S]*?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "`one\ntwo`",
+      "groups": {},
+      "inCode": true,
+      "codeGroups": [],
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/c3dc999e42131821/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "8268ab27266024b2"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "a86d761239b0",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > a caller's pattern that already carries the d flag reads under the opt-in"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b52ed899e3019cd1"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "dg"
+        },
+        "keepBackticks": true
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "`pathSuffixIndex` (`packages/core/src/path-suffix.ts:48`",
+      "groups": {
+       "name": "pathSuffixIndex",
+       "gap": " (",
+       "path": "packages/core/src/path-suffix.ts",
+       "line": "48"
+      },
+      "inCode": true,
+      "codeGroups": [
+       "name",
+       "path",
+       "line"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/__eess_text_corpus__/da76a121167914e5/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "b52ed899e3019cd1"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

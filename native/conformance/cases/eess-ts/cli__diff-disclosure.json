@@ -1,0 +1,170 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/cli/diff-disclosure.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "135f7a2918a0",
+   "tests": [
+    "the per-rule terminals state the configuration once > reaches stderr from a real .check({ diff }) — the per-rule call site"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 27,
+     "kind": "violation",
+     "message": "parseConfig should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "diff": {
+        "opaque": "instance of DiffFilter"
+       }
+      }
+     ],
+     "stdout": "",
+     "stderr": "[eess] Diff-aware mode is active: this run reports only findings in the 1 file changed since 'main'. Findings in unchanged files are suppressed and will not appear, however many there are. Remove `diff` from the check options to see every finding.\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] Diff-aware mode is active: this run reports only findings in the 1 file changed since 'main'. Findings in unchanged files are suppressed and will not appear, however many there are. Remove `diff` from the check options to see every finding.\n"
+     ],
+     "tests": [
+      "the per-rule terminals state the configuration once > reaches stderr from a real .check({ diff }) — the per-rule call site"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the per-rule terminals state the configuration once > reaches stderr from a real .check({ diff }) — the per-rule call site": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "the per-rule terminals state the configuration once > reaches stderr from a real .check({ diff }) — the per-rule call site": [
+   "fn core:diff-disclosure.js#resetDiffDisclosureForTests"
+  ]
+ }
+}

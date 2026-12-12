@@ -1,0 +1,406 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/a-root-decision-is-not-counted.test.ts",
+ "projects": {
+  "99dcafa33c911323": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/root.ts"
+    ]
+   },
+   "files": {
+    "/src/root.ts": "export class Root {\n  onAnd = (a: boolean, b: boolean) => a && b\n  onNullish = (a?: number) => a ?? 0\n  onTernary = (a: boolean) => a ? 1 : 2\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "cbc3ecb7f3eb0300": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/below.ts"
+    ]
+   },
+   "files": {
+    "/src/below.ts": "export class Below {\n  onParen = (a: boolean) => (a ? 1 : 2)\n  onBlock = (a: boolean) => { return a ? 1 : 2 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "30c3a6ae122f",
+   "tests": [
+    "bug 0310: a decision at the root of an expression body is not counted > KNOWN GAP — an expression body that is itself a decision measures complexity 1"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0310-root",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           0
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0310-root"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "99dcafa33c911323",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method with cyclomatic complexity > 0",
+     "ruleId": "test/0310-root",
+     "severity": "error",
+     "element": "Root.onAnd",
+     "file": "/src/root.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Root.onAnd has cyclomatic complexity 1 (max: 0) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Root {\n  > 2 |   onAnd = (a: boolean, b: boolean) => a && b\n    3 |   onNullish = (a?: number) => a ?? 0\n    4 |   onTernary = (a: boolean) => a ? 1 : 2\n    5 | }",
+     "measured": 1,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 0",
+     "ruleId": "test/0310-root",
+     "severity": "error",
+     "element": "Root.onNullish",
+     "file": "/src/root.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Root.onNullish has cyclomatic complexity 1 (max: 0) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Root {\n    2 |   onAnd = (a: boolean, b: boolean) => a && b\n  > 3 |   onNullish = (a?: number) => a ?? 0\n    4 |   onTernary = (a: boolean) => a ? 1 : 2\n    5 | }\n    6 | ",
+     "measured": 1,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 0",
+     "ruleId": "test/0310-root",
+     "severity": "error",
+     "element": "Root.onTernary",
+     "file": "/src/root.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Root.onTernary has cyclomatic complexity 1 (max: 0) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Root {\n    2 |   onAnd = (a: boolean, b: boolean) => a && b\n    3 |   onNullish = (a?: number) => a ?? 0\n  > 4 |   onTernary = (a: boolean) => a ? 1 : 2\n    5 | }\n    6 | ",
+     "measured": 1,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/root.ts::Root.onAnd::complexity",
+    "/src/root.ts::Root.onNullish::complexity",
+    "/src/root.ts::Root.onTernary::complexity"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0310: a decision at the root of an expression body is not counted > KNOWN GAP — an expression body that is itself a decision measures complexity 1"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0310: a decision at the root of an expression body is not counted > KNOWN GAP — an expression body that is itself a decision measures complexity 1": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f04c535bacda",
+   "tests": [
+    "bug 0310: a decision at the root of an expression body is not counted > CONTROL — the same decision one node below the body is counted"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0310-below",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0310-below"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "cbc3ecb7f3eb0300",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": "test/0310-below",
+     "severity": "error",
+     "element": "Below.onParen",
+     "file": "/src/below.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Below.onParen has cyclomatic complexity 2 (max: 1) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Below {\n  > 2 |   onParen = (a: boolean) => (a ? 1 : 2)\n    3 |   onBlock = (a: boolean) => { return a ? 1 : 2 }\n    4 | }\n    5 | ",
+     "measured": 2,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 1",
+     "ruleId": "test/0310-below",
+     "severity": "error",
+     "element": "Below.onBlock",
+     "file": "/src/below.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Below.onBlock has cyclomatic complexity 2 (max: 1) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Below {\n    2 |   onParen = (a: boolean) => (a ? 1 : 2)\n  > 3 |   onBlock = (a: boolean) => { return a ? 1 : 2 }\n    4 | }\n    5 | ",
+     "measured": 2,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/below.ts::Below.onParen::complexity",
+    "/src/below.ts::Below.onBlock::complexity"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0310: a decision at the root of an expression body is not counted > CONTROL — the same decision one node below the body is counted"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0310: a decision at the root of an expression body is not counted > CONTROL — the same decision one node below the body is counted": 1
+     }
+    }
+   ]
+  }
+ ]
+}

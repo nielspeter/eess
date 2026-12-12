@@ -1,0 +1,506 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "core",
+ "testFile": "packages/core/tests/not-exist.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "5088125961a1",
+   "tests": [
+    {
+     "file": "packages/core/tests/not-exist.test.ts",
+     "test": "notExistCondition (plan 0456) > an empty selection is green with no finding"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       {
+        "regex": "^zzz",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "f1582f6eea92",
+   "tests": [
+    {
+     "file": "packages/core/tests/not-exist.test.ts",
+     "test": "notExistCondition (plan 0456) > two selected elements give two findings through the dialect constructor"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       {
+        "regex": ".",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "w/none",
+        "because": "widgets are gone",
+        "suggestion": "delete it",
+        "docs": "u"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named /./ should not exist",
+      "ruleId": "w/none",
+      "element": "alpha",
+      "file": "a.ts",
+      "line": 3,
+      "message": "alpha should not exist",
+      "because": "widgets are gone",
+      "suggestion": "delete it",
+      "docs": "u"
+     },
+     {
+      "rule": "that named /./ should not exist",
+      "ruleId": "w/none",
+      "element": "beta",
+      "file": "b.ts",
+      "line": 7,
+      "message": "beta should not exist",
+      "because": "widgets are gone",
+      "suggestion": "delete it",
+      "docs": "u"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named /./ should not exist",
+      "ruleId": "w/none",
+      "element": "alpha",
+      "file": "a.ts",
+      "line": 3,
+      "message": "alpha should not exist",
+      "because": "widgets are gone",
+      "suggestion": "delete it",
+      "docs": "u"
+     },
+     {
+      "rule": "that named /./ should not exist",
+      "ruleId": "w/none",
+      "element": "beta",
+      "file": "b.ts",
+      "line": 7,
+      "message": "beta should not exist",
+      "because": "widgets are gone",
+      "suggestion": "delete it",
+      "docs": "u"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "1ddd3af1ed87",
+   "tests": [
+    {
+     "file": "packages/core/tests/not-exist.test.ts",
+     "test": "notExistCondition (plan 0456) > the name function sees the condition context"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       {
+        "regex": "^alpha$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "(w, ctx) => `${w.name} under ${ctx.rule}`"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named /^alpha$/ should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "alpha",
+      "file": "a.ts",
+      "line": 3,
+      "message": "alpha under that named /^alpha$/ should not exist should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named /^alpha$/ should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "alpha",
+      "file": "a.ts",
+      "line": 3,
+      "message": "alpha under that named /^alpha$/ should not exist should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "0971a6677d52",
+   "tests": [
+    {
+     "file": "packages/core/tests/not-exist.test.ts",
+     "test": "notExistCondition (plan 0456) > composed with another condition, an empty selection is not exempt"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       {
+        "regex": "^zzz",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "anything",
+        "evaluate": {
+         "opaque": "function",
+         "source": "() => []"
+        }
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named /^zzz/ should not exist and anything",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named /^zzz/ should not exist and anything",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named /^zzz/ should not exist and anything",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named /^zzz/ should not exist and anything",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  }
+ ]
+}

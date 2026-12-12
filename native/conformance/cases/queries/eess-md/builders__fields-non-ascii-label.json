@@ -1,0 +1,1015 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+ "corpora": {
+  "19268afc4de457f6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-i47HA7",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-i47HA7",
+   "documents": [
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "b.md": "# T\n\n**Owner:** Ann\nGröße: F7\n"
+   },
+   "fileIndex": [
+    "b.md"
+   ]
+  },
+  "3df6771f6babcb99": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-3EjD5M",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-3EjD5M",
+   "documents": [
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "b.md": "# T\n\n## Größe: F7\n\n**Owner:** Ann\n\n## Body\n"
+   },
+   "fileIndex": [
+    "b.md"
+   ]
+  },
+  "5d45fc75fd4a804f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-eP48oF",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-eP48oF",
+   "documents": [
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "b.md": "# T\n\n## Größe: F7\n\n**Owner:** Ann\n\n## Body\n"
+   },
+   "fileIndex": [
+    "b.md"
+   ]
+  },
+  "aac4404a2e4af903": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-uMdXZk",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-uMdXZk",
+   "documents": [
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "b.md": "# T\n\n**Owner:** Ann\nArea: F7\n"
+   },
+   "fileIndex": [
+    "b.md"
+   ]
+  },
+  "c20c42699fb8af47": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-htGDdf",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-htGDdf",
+   "documents": [
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "b.md": "# T\n\n**Owner:** Ann\nस्थिति: F7\n"
+   },
+   "fileIndex": [
+    "b.md"
+   ]
+  },
+  "de9bf84f69568231": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-JFogwQ",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-JFogwQ",
+   "documents": [
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "b.md": "# T\n\n**Owner:** Ann\nGröße: F7\n"
+   },
+   "fileIndex": [
+    "b.md"
+   ]
+  },
+  "ec669cc38cf220d6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-XDDHcH",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-XDDHcH",
+   "documents": [
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "b.md": "# T\n\n## स्थिति: F7\n\n**Owner:** Ann\n\n## Body\n"
+   },
+   "fileIndex": [
+    "b.md"
+   ]
+  },
+  "fa8edc7a76bd695e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-U6Zmci",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-U6Zmci",
+   "documents": [
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "b.md": "# T\n\n## Area: F7\n\n**Owner:** Ann\n\n## Background\n\n**Late:** x\n"
+   },
+   "fileIndex": [
+    "b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "84d73ef75fc1",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+     "test": "a field heading in a non-ASCII label continues the header (bug 0604) > ## Größe: F7 continues the header, its own value and the bold field below are read"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3df6771f6babcb99"
+       },
+       {
+        "label": "Owner",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "Ann",
+      "raw": " Ann",
+      "line": 5,
+      "label": "Owner",
+      "form": "bold",
+      "doc": {
+       "$document": "b.md",
+       "file": "/tmp/eess-md-tree-3EjD5M/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "3df6771f6babcb99"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "f8a8ae421a52",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+     "test": "a field heading in a non-ASCII label continues the header (bug 0604) > ## Größe: F7 continues the header, its own value and the bold field below are read"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3df6771f6babcb99"
+       },
+       {
+        "label": "Größe",
+        "forms": [
+         "heading"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "F7",
+      "raw": "F7",
+      "line": 3,
+      "label": "Größe",
+      "form": "heading",
+      "doc": {
+       "$document": "b.md",
+       "file": "/tmp/eess-md-tree-3EjD5M/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "3df6771f6babcb99"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "e627a70635c3",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+     "test": "a field heading in a non-ASCII label continues the header (bug 0604) > a continued value ends at a non-ASCII plain label"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "de9bf84f69568231"
+       },
+       {
+        "label": "Owner",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "Ann",
+      "raw": " Ann",
+      "line": 3,
+      "label": "Owner",
+      "form": "bold",
+      "doc": {
+       "$document": "b.md",
+       "file": "/tmp/eess-md-tree-JFogwQ/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "de9bf84f69568231"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "9e27bd969b4c",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+     "test": "a field heading in a non-ASCII label continues the header (bug 0604) > ASCII labels read as before, and a heading that is no label still ends the header"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fa8edc7a76bd695e"
+       },
+       {
+        "label": "Owner",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "Ann",
+      "raw": " Ann",
+      "line": 5,
+      "label": "Owner",
+      "form": "bold",
+      "doc": {
+       "$document": "b.md",
+       "file": "/tmp/eess-md-tree-U6Zmci/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "fa8edc7a76bd695e"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "c76f354b54a7",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+     "test": "a field heading in a non-ASCII label continues the header (bug 0604) > ASCII labels read as before, and a heading that is no label still ends the header"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fa8edc7a76bd695e"
+       },
+       {
+        "label": "Area",
+        "forms": [
+         "heading"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "F7",
+      "raw": "F7",
+      "line": 3,
+      "label": "Area",
+      "form": "heading",
+      "doc": {
+       "$document": "b.md",
+       "file": "/tmp/eess-md-tree-U6Zmci/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "fa8edc7a76bd695e"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "adcfa75928b0",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+     "test": "a field heading in a non-ASCII label continues the header (bug 0604) > ASCII labels read as before, and a heading that is no label still ends the header"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fa8edc7a76bd695e"
+       },
+       {
+        "label": "Late",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "fa8edc7a76bd695e"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "247e0384754c",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+     "test": "a field heading in a non-ASCII label continues the header (bug 0604) > ASCII labels read as before, and a heading that is no label still ends the header"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "aac4404a2e4af903"
+       },
+       {
+        "label": "Owner",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "Ann",
+      "raw": " Ann",
+      "line": 3,
+      "label": "Owner",
+      "form": "bold",
+      "doc": {
+       "$document": "b.md",
+       "file": "/tmp/eess-md-tree-uMdXZk/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "aac4404a2e4af903"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "8162f361b19a",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+     "test": "a field heading in a non-ASCII label continues the header (bug 0604) > a label with combining marks is a label: NFD Latin and Devanagari"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5d45fc75fd4a804f"
+       },
+       {
+        "label": "Owner",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "Ann",
+      "raw": " Ann",
+      "line": 5,
+      "label": "Owner",
+      "form": "bold",
+      "doc": {
+       "$document": "b.md",
+       "file": "/tmp/eess-md-tree-eP48oF/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "5d45fc75fd4a804f"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "3d66a5cfc908",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+     "test": "a field heading in a non-ASCII label continues the header (bug 0604) > a label with combining marks is a label: NFD Latin and Devanagari"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "19268afc4de457f6"
+       },
+       {
+        "label": "Owner",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "Ann",
+      "raw": " Ann",
+      "line": 3,
+      "label": "Owner",
+      "form": "bold",
+      "doc": {
+       "$document": "b.md",
+       "file": "/tmp/eess-md-tree-i47HA7/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "19268afc4de457f6"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "0ac0d6d8e61d",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+     "test": "a field heading in a non-ASCII label continues the header (bug 0604) > a label with combining marks is a label: NFD Latin and Devanagari"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ec669cc38cf220d6"
+       },
+       {
+        "label": "Owner",
+        "forms": [
+         "bold"
+        ],
+        "region": "header"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "Ann",
+      "raw": " Ann",
+      "line": 5,
+      "label": "Owner",
+      "form": "bold",
+      "doc": {
+       "$document": "b.md",
+       "file": "/tmp/eess-md-tree-XDDHcH/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "ec669cc38cf220d6"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "ad78a7f8997d",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/fields-non-ascii-label.test.ts",
+     "test": "a field heading in a non-ASCII label continues the header (bug 0604) > a label with combining marks is a label: NFD Latin and Devanagari"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c20c42699fb8af47"
+       },
+       {
+        "label": "Owner",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "field"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: `${t.label}:${t.value}` })"
+     }
+    }
+   ],
+   "builder": "TermRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "value": "Ann",
+      "raw": " Ann",
+      "line": 3,
+      "label": "Owner",
+      "form": "bold",
+      "doc": {
+       "$document": "b.md",
+       "file": "/tmp/eess-md-tree-htGDdf/b.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "field",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "c20c42699fb8af47"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

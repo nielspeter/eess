@@ -1,0 +1,29 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/conditions__reexport-slice-cycle.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "d8f36e0e7840",
+      "rulesFile": "// eess-ts rule case conditions__reexport-slice-cycle#d8f36e0e7840, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slice-reexport-cycle/tsconfig.json\"))\n    .matching(\"src/\")\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [reexport-x, reexport-y] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"reexport-x -> reexport-y\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slice-reexport-cycle/src/reexport-x/index.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"reexport-x\\\" re-exports \\\"reexport-y\\\" at index.ts:3, part of a cycle with: reexport-x, reexport-y\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"slices [reexport-x, reexport-y] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"reexport-y -> reexport-x\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slice-reexport-cycle/src/reexport-y/index.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"reexport-y\\\" re-exports \\\"reexport-x\\\" at index.ts:1, part of a cycle with: reexport-x, reexport-y\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

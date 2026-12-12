@@ -36,16 +36,17 @@ All public exports from `eess-ts`, organized by category.
 
 Chain methods available on all rule builders (`RuleBuilder`, `SliceRuleBuilder`).
 
-| Method            | Signature                                                          | Description                                                                                                                                                                                                                       |
-| ----------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.excluding()`    | `.excluding(...patterns: (string \| RegExp \| SilentExclusion)[])` | Permanently suppress violations matching element name (e.g., `'MyService.doWork'`), file path, or message. Strings use exact match; regex uses `.test()`. Warns on unused patterns. Wrap with `silent()` to suppress the warning. |
-| `.because()`      | `.because(reason: string)`                                         | Attach a human-readable rationale to the rule.                                                                                                                                                                                    |
-| `.rule()`         | `.rule(metadata: RuleMetadata)`                                    | Attach rich metadata (id, because, suggestion, docs).                                                                                                                                                                             |
-| `.check()`        | `.check(options?: CheckOptions)`                                   | Execute rule; throw on violations.                                                                                                                                                                                                |
-| `.warn()`         | `.warn(options?: CheckOptions)`                                    | Execute rule; log violations without throwing.                                                                                                                                                                                    |
-| `.severity()`     | `.severity(level: 'error' \| 'warn')`                              | Execute with the given severity.                                                                                                                                                                                                  |
-| `.violations()`   | `.violations(): CollectResult`                                     | Execute rule, return violations without throwing. For programmatic access and presets. `CollectResult` **is** an `ArchViolation[]` — it additionally carries `examined` (see The receipt below).                                  |
-| `.describeRule()` | `.describeRule(): RuleDescription`                                 | Return rule metadata without executing. Used by `explain` command.                                                                                                                                                                |
+| Method                 | Signature                                                          | Description                                                                                                                                                                                                                                                                                                |
+| ---------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.excluding()`         | `.excluding(...patterns: (string \| RegExp \| SilentExclusion)[])` | Permanently suppress violations matching element name (e.g., `'MyService.doWork'`), file path, or message. Strings use exact match; regex uses `.test()`. Warns on unused patterns. Wrap with `silent()` to suppress the warning.                                                                          |
+| `.expectAllExcluded()` | `.expectAllExcluded()`                                             | Declare that `.excluding()` may suppress every violation the rule finds (an allow-list rule). Without it, a rule whose exclusions suppress every violation fails with an unsuppressable configuration finding. A violation no exclusion matches still fails the rule; `silent()` does not stand in for it. |
+| `.because()`           | `.because(reason: string)`                                         | Attach a human-readable rationale to the rule.                                                                                                                                                                                                                                                             |
+| `.rule()`              | `.rule(metadata: RuleMetadata)`                                    | Attach rich metadata (id, because, suggestion, docs).                                                                                                                                                                                                                                                      |
+| `.check()`             | `.check(options?: CheckOptions)`                                   | Execute rule; throw on violations.                                                                                                                                                                                                                                                                         |
+| `.warn()`              | `.warn(options?: CheckOptions)`                                    | Execute rule; log violations without throwing.                                                                                                                                                                                                                                                             |
+| `.severity()`          | `.severity(level: 'error' \| 'warn')`                              | Execute with the given severity.                                                                                                                                                                                                                                                                           |
+| `.violations()`        | `.violations(): CollectResult`                                     | Execute rule, return violations without throwing. For programmatic access and presets. `CollectResult` **is** an `ArchViolation[]` — it additionally carries `examined` (see The receipt below).                                                                                                           |
+| `.describeRule()`      | `.describeRule(): RuleDescription`                                 | Return rule metadata without executing. Used by `explain` command.                                                                                                                                                                                                                                         |
 
 ## The receipt — evidence at every seam
 
@@ -414,8 +415,9 @@ See [Cross-Project Validation](/cross-project) for usage examples.
 
 ## Cross-Layer Validation
 
-> **Deprecated** — superseded by [`crossProject`](/cross-project) for pairings that
-> are key equality. Retained for the rest; see
+> **Which to use** — [`crossProject`](/cross-project) for pairings that are key
+> equality; `crossLayer` for the rest (a mapping that is not key equality,
+> `satisfyPairCondition`, 3+ layers in one rule); see
 > [Migrating From `crossLayer`](/cross-project#migrating-from-crosslayer).
 
 | Export                    | Signature                                                                                       | Description                                                              |
@@ -473,12 +475,12 @@ See [Cross-Layer Validation](/cross-layer) for usage examples.
 
 ## ArchFunction Model
 
-| Export                         | Signature                                          | Description                              |
-| ------------------------------ | -------------------------------------------------- | ---------------------------------------- |
-| `collectFunctions`             | `collectFunctions(sourceFiles): ArchFunction[]`    | Collect all functions from source files. |
-| `fromFunctionDeclaration`      | `fromFunctionDeclaration(node): ArchFunction`      | Wrap a function declaration.             |
-| `fromArrowVariableDeclaration` | `fromArrowVariableDeclaration(node): ArchFunction` | Wrap an arrow function variable.         |
-| `fromMethodDeclaration`        | `fromMethodDeclaration(node): ArchFunction`        | Wrap a class method declaration.         |
+| Export                               | Signature                                                | Description                                                         |
+| ------------------------------------ | -------------------------------------------------------- | ------------------------------------------------------------------- |
+| `collectFunctions`                   | `collectFunctions(sourceFiles): ArchFunction[]`          | Collect all functions from source files.                            |
+| `fromFunctionDeclaration`            | `fromFunctionDeclaration(node): ArchFunction`            | Wrap a function declaration.                                        |
+| `fromFunctionInitializerDeclaration` | `fromFunctionInitializerDeclaration(node): ArchFunction` | Wrap a variable initialized with an arrow or `function` expression. |
+| `fromMethodDeclaration`              | `fromMethodDeclaration(node): ArchFunction`              | Wrap a class method declaration.                                    |
 
 ## Callback Extraction
 
@@ -617,14 +619,15 @@ Requires the optional `graphql` peer dependency.
 
 Parameterized architecture rule bundles that generate multiple coordinated rules from a single function call.
 
-| Export                | Signature                                                 | Description                                                        |
-| --------------------- | --------------------------------------------------------- | ------------------------------------------------------------------ |
-| `layeredArchitecture` | `layeredArchitecture(p, options): void`                   | Layer ordering, cycles, isolation, restricted packages.            |
-| `dataLayerIsolation`  | `dataLayerIsolation(p, options): void`                    | Base class extension and typed error enforcement.                  |
-| `strictBoundaries`    | `strictBoundaries(p, options): void`                      | No cycles, no cross-boundary imports, shared isolation.            |
-| `dispatchRule`        | `dispatchRule(builder, ruleId, severity, overrides): V[]` | Run a single rule within a preset with severity control.           |
-| `finishPreset`        | `finishPreset(receipt, options?): CollectResult`          | Deliver a preset's receipt: `throw` (default), `return` or `warn`. |
-| `validateOverrides`   | `validateOverrides(overrides, knownIds): void`            | Warn on unrecognized override keys.                                |
+| Export                | Signature                               | Description                                             |
+| --------------------- | --------------------------------------- | ------------------------------------------------------- |
+| `layeredArchitecture` | `layeredArchitecture(p, options): void` | Layer ordering, cycles, isolation, restricted packages. |
+| `dataLayerIsolation`  | `dataLayerIsolation(p, options): void`  | Base class extension and typed error enforcement.       |
+| `strictBoundaries`    | `strictBoundaries(p, options): void`    | No cycles, no cross-boundary imports, shared isolation. |
+
+The preset-authoring seam, `dispatchRule`, `finishPreset` and `validateOverrides`, and the types of
+its options are on the root, `@nielspeter/eess-ts` (the native release removed their copies from
+this subpath).
 
 See [Architecture Presets](/presets) for full configuration options.
 

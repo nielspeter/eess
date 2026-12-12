@@ -1,0 +1,2978 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/an-accepted-list-is-portable.test.ts",
+ "projects": {
+  "414393e86140a4d6": {
+   "tsconfigPath": "/tmp/eess-0389-GBxlov/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0389-GBxlov/repo/src/a.ts": "import { x as y } from './b'\nexport const a = y\n",
+    "/tmp/eess-0389-GBxlov/repo/src/b.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0389-GBxlov/repo/package.json": "{\"name\":\"acme\"}"
+   },
+   "dirs": [
+    "/tmp/eess-0389-GBxlov/repo/.git"
+   ],
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0389-GBxlov/repo/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {},
+    "onDisk": [
+     "/tmp/eess-0389-GBxlov/repo/package.json"
+    ]
+   }
+  },
+  "a7e041a1358e22fe": {
+   "tsconfigPath": "/tmp/eess-0389-sfLfnp/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0389-sfLfnp/repo/src/a.ts": "import { x as y } from './b'\nexport const a = y\n",
+    "/tmp/eess-0389-sfLfnp/repo/src/b.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0389-sfLfnp/repo/package.json": "{\"name\":\"acme\"}"
+   },
+   "dirs": [
+    "/tmp/eess-0389-sfLfnp/repo/.git"
+   ],
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0389-sfLfnp/repo/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {},
+    "onDisk": [
+     "/tmp/eess-0389-sfLfnp/repo/package.json"
+    ]
+   }
+  },
+  "2f811e93265e85ad": {
+   "tsconfigPath": "/tmp/eess-0389-EWjFvv/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0389-EWjFvv/repo/src/a.ts": "import { x as y } from './b'\nexport const a = y\n",
+    "/tmp/eess-0389-EWjFvv/repo/src/b.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0389-EWjFvv/repo/package.json": "{\"name\":\"acme\"}"
+   },
+   "dirs": [
+    "/tmp/eess-0389-EWjFvv/repo/.git"
+   ],
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0389-EWjFvv/repo/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {},
+    "onDisk": [
+     "/tmp/eess-0389-EWjFvv/repo/package.json"
+    ]
+   }
+  },
+  "de3a53657c3ffe15": {
+   "tsconfigPath": "/tmp/eess-0389-EWjFvv/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0389-EWjFvv/repo/src/a.ts": "import { x as z } from './b'\nexport const a = z\n",
+    "/tmp/eess-0389-EWjFvv/repo/src/b.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0389-EWjFvv/repo/package.json": "{\"name\":\"acme\"}"
+   },
+   "dirs": [
+    "/tmp/eess-0389-EWjFvv/repo/.git"
+   ],
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0389-EWjFvv/repo/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {},
+    "onDisk": [
+     "/tmp/eess-0389-EWjFvv/repo/package.json"
+    ]
+   }
+  },
+  "0fe341e329efed47": {
+   "tsconfigPath": "/tmp/eess-0389-bFDqOB/wt/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0389-bFDqOB/wt/src/a.ts": "import { x as y } from './b'\nexport const a = y\n",
+    "/tmp/eess-0389-bFDqOB/wt/src/b.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0389-bFDqOB/wt/.git": "gitdir: elsewhere\n",
+    "/tmp/eess-0389-bFDqOB/wt/package.json": "{\"name\":\"acme\"}"
+   },
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0389-bFDqOB/wt/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {},
+    "onDisk": [
+     "/tmp/eess-0389-bFDqOB/wt/.git",
+     "/tmp/eess-0389-bFDqOB/wt/package.json"
+    ]
+   }
+  },
+  "18bb16e131c27b06": {
+   "tsconfigPath": "/tmp/eess-0389-calEwV/app/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0389-calEwV/app/src/a.ts": "import { x as y } from './b'\nexport const a = y\n",
+    "/tmp/eess-0389-calEwV/app/src/b.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0389-calEwV/app/package.json": "{\"workspaces\":[\"*\"],\"name\":\"acme\"}"
+   },
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0389-calEwV/app/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {},
+    "onDisk": [
+     "/tmp/eess-0389-calEwV/app/package.json"
+    ]
+   }
+  },
+  "e9533c82370e855a": {
+   "tsconfigPath": "/tmp/eess-0389-YdkBFI/pkgB/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0389-YdkBFI/pkgB/src/a.ts": "import { x as y } from './b'\nexport const a = y\n",
+    "/tmp/eess-0389-YdkBFI/pkgB/src/b.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0389-YdkBFI/pkgA/package.json": "{\"name\":\"a\"}",
+    "/tmp/eess-0389-YdkBFI/pkgB/package.json": "{\"name\":\"b\"}"
+   },
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0389-YdkBFI/pkgB/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {},
+    "onDisk": [
+     "/tmp/eess-0389-YdkBFI/pkgA/package.json",
+     "/tmp/eess-0389-YdkBFI/pkgB/package.json"
+    ]
+   }
+  },
+  "b0b3ee2580ef3bbc": {
+   "tsconfigPath": "/tmp/eess-0389-5kWVhp/pkgB/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0389-5kWVhp/pkgB/src/a.ts": "import { x as y } from './b'\nexport const a = y\n",
+    "/tmp/eess-0389-5kWVhp/pkgB/src/b.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0389-5kWVhp/package.json": "{\"name\":\"mono\"}",
+    "/tmp/eess-0389-5kWVhp/pkgA/package.json": "{\"name\":\"template\"}",
+    "/tmp/eess-0389-5kWVhp/pkgB/package.json": "{\"name\":\"template\"}"
+   },
+   "dirs": [
+    "/tmp/eess-0389-5kWVhp/.git"
+   ],
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0389-5kWVhp/pkgB/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {},
+    "onDisk": [
+     "/tmp/eess-0389-5kWVhp/package.json",
+     "/tmp/eess-0389-5kWVhp/pkgA/package.json",
+     "/tmp/eess-0389-5kWVhp/pkgB/package.json"
+    ]
+   }
+  },
+  "d2d93ce03edcec75": {
+   "tsconfigPath": "/tmp/eess-0389-CDr91q/pkgB/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0389-CDr91q/pkgB/src/a.ts": "import { x as y } from './b'\nexport const a = y\n",
+    "/tmp/eess-0389-CDr91q/pkgB/src/b.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0389-CDr91q/package.json": "{\"name\":\"mono\"}",
+    "/tmp/eess-0389-CDr91q/pkgA/.git": "gitdir: elsewhere\n",
+    "/tmp/eess-0389-CDr91q/pkgA/package.json": "{\"name\":\"a\"}",
+    "/tmp/eess-0389-CDr91q/pkgB/.git": "gitdir: elsewhere\n",
+    "/tmp/eess-0389-CDr91q/pkgB/package.json": "{\"name\":\"b\"}"
+   },
+   "dirs": [
+    "/tmp/eess-0389-CDr91q/.git"
+   ],
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0389-CDr91q/pkgB/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {},
+    "onDisk": [
+     "/tmp/eess-0389-CDr91q/package.json",
+     "/tmp/eess-0389-CDr91q/pkgA/.git",
+     "/tmp/eess-0389-CDr91q/pkgA/package.json",
+     "/tmp/eess-0389-CDr91q/pkgB/.git",
+     "/tmp/eess-0389-CDr91q/pkgB/package.json"
+    ]
+   }
+  },
+  "09c9b6b621a58b5c": {
+   "tsconfigPath": "/tmp/eess-0389-t44CMD/pkgB/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0389-t44CMD/pkgB/src/a.ts": "import { x as y } from './b'\nexport const a = y\n",
+    "/tmp/eess-0389-t44CMD/pkgB/src/b.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0389-t44CMD/pkgA/package.json": "{\"name\":\"a\"}",
+    "/tmp/eess-0389-t44CMD/pkgB/package.json": "{\"name\":\"b\"}"
+   },
+   "dirs": [
+    "/tmp/eess-0389-t44CMD/pkgA/.git",
+    "/tmp/eess-0389-t44CMD/pkgB/.git"
+   ],
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0389-t44CMD/pkgB/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {},
+    "onDisk": [
+     "/tmp/eess-0389-t44CMD/pkgA/package.json",
+     "/tmp/eess-0389-t44CMD/pkgB/package.json"
+    ]
+   }
+  },
+  "5f70eb594569dcc8": {
+   "tsconfigPath": "/tmp/eess-0389-1v41qt/pkgB/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0389-1v41qt/pkgB/src/a.ts": "import { x as y } from './b'\nexport const a = y\n",
+    "/tmp/eess-0389-1v41qt/pkgB/src/b.ts": "export const x = 1\n"
+   },
+   "extra": {},
+   "dirs": [
+    "/tmp/eess-0389-1v41qt/pkgA/.git",
+    "/tmp/eess-0389-1v41qt/pkgB/.git"
+   ],
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0389-1v41qt/pkgB/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "b1b14d8bd3ee6034": {
+   "tsconfigPath": "/tmp/eess-0389-z0a5wC/pkgB/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0389-z0a5wC/pkgB/src/a.ts": "import { x as y } from './b'\nexport const a = y\n",
+    "/tmp/eess-0389-z0a5wC/pkgB/src/b.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0389-z0a5wC/pkgA/package.json": "{\"name\":\"same\"}",
+    "/tmp/eess-0389-z0a5wC/pkgB/package.json": "{\"name\":\"same\"}"
+   },
+   "dirs": [
+    "/tmp/eess-0389-z0a5wC/pkgA/.git",
+    "/tmp/eess-0389-z0a5wC/pkgB/.git"
+   ],
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0389-z0a5wC/pkgB/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {},
+    "onDisk": [
+     "/tmp/eess-0389-z0a5wC/pkgA/package.json",
+     "/tmp/eess-0389-z0a5wC/pkgB/package.json"
+    ]
+   }
+  },
+  "435f5b1fdfbac657": {
+   "tsconfigPath": "/tmp/eess-0389-g6XmSj/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0389-g6XmSj/repo/src/a.ts": "import { x as y } from './b'\nexport const a = y\n",
+    "/tmp/eess-0389-g6XmSj/repo/src/b.ts": "export const x = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0389-g6XmSj/repo/package.json": "{\"name\":\"acme\"}"
+   },
+   "dirs": [
+    "/tmp/eess-0389-g6XmSj/repo/.git"
+   ],
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0389-g6XmSj/repo/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {},
+    "onDisk": [
+     "/tmp/eess-0389-g6XmSj/repo/package.json"
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "48ea7f651713",
+   "tests": [
+    "(outside a test)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-GBxlov/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "414393e86140a4d6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-GBxlov/repo/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/tmp/eess-0389-GBxlov/repo/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "(outside a test)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "(outside a test)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "18f9468e8ebb",
+   "tests": [
+    "bug 0389: a list pasted on one checkout holds on another > the fixture produces a finding whose identity carries the checkout path",
+    "bug 0389: a list pasted on one checkout holds on another > a list pasted before the fix, with the raw path, still holds in the checkout it was written in"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-sfLfnp/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a7e041a1358e22fe",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-sfLfnp/repo/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/tmp/eess-0389-sfLfnp/repo/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a list pasted on one checkout holds on another > the fixture produces a finding whose identity carries the checkout path",
+      "bug 0389: a list pasted on one checkout holds on another > a list pasted before the fix, with the raw path, still holds in the checkout it was written in"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0389: a list pasted on one checkout holds on another > the fixture produces a finding whose identity carries the checkout path": 1,
+      "bug 0389: a list pasted on one checkout holds on another > a list pasted before the fix, with the raw path, still holds in the checkout it was written in": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "dba7cd58a308",
+   "tests": [
+    "bug 0389: a list pasted on one checkout holds on another > a list pasted from the advice on one checkout keeps the finding at warn on another"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-EWjFvv/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "<root:acme>/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2f811e93265e85ad",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "warn",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-EWjFvv/repo/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "/tmp/eess-0389-EWjFvv/repo/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a list pasted on one checkout holds on another > a list pasted from the advice on one checkout keeps the finding at warn on another"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a list pasted on one checkout holds on another > a list pasted from the advice on one checkout keeps the finding at warn on another": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f419d2cf2d2b",
+   "tests": [
+    "bug 0389: a list pasted on one checkout holds on another > a list pasted before the fix, with the raw path, still holds in the checkout it was written in"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-sfLfnp/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "/tmp/eess-0389-sfLfnp/repo/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a7e041a1358e22fe",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "warn",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-sfLfnp/repo/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "/tmp/eess-0389-sfLfnp/repo/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a list pasted on one checkout holds on another > a list pasted before the fix, with the raw path, still holds in the checkout it was written in"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a list pasted on one checkout holds on another > a list pasted before the fix, with the raw path, still holds in the checkout it was written in": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "88566fb62d2e",
+   "tests": [
+    "bug 0389: a list pasted on one checkout holds on another > a different finding is still escalated, so the list did not become a blanket pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-EWjFvv/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "<root:acme>/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "de3a53657c3ffe15",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-EWjFvv/repo/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"z\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "/tmp/eess-0389-EWjFvv/repo/src/a.ts::aliased::x::z"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a list pasted on one checkout holds on another > a different finding is still escalated, so the list did not become a blanket pass"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a list pasted on one checkout holds on another > a different finding is still escalated, so the list did not become a blanket pass": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "be6969168921",
+   "tests": [
+    "bug 0389: a list pasted on one checkout holds on another > a worktree, whose .git is a file, is the same repository"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-bFDqOB/wt/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "<root:acme>/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0fe341e329efed47",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "warn",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-bFDqOB/wt/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "/tmp/eess-0389-bFDqOB/wt/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a list pasted on one checkout holds on another > a worktree, whose .git is a file, is the same repository"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a list pasted on one checkout holds on another > a worktree, whose .git is a file, is the same repository": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8351824e1480",
+   "tests": [
+    "bug 0389: a list pasted on one checkout holds on another > a checkout without .git is the same repository when a workspace manifest names it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-calEwV/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "<root:acme>/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "18bb16e131c27b06",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "warn",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-calEwV/app/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "/tmp/eess-0389-calEwV/app/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a list pasted on one checkout holds on another > a checkout without .git is the same repository when a workspace manifest names it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a list pasted on one checkout holds on another > a checkout without .git is the same repository when a workspace manifest names it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f1ef814ef5b6",
+   "tests": [
+    "bug 0389: a portable entry never accepts a different finding (spike 0392) > two packages with their own package.json and no repository marker"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-YdkBFI/pkgB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "/tmp/eess-0389-YdkBFI/pkgA/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e9533c82370e855a",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-YdkBFI/pkgB/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "/tmp/eess-0389-YdkBFI/pkgB/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a portable entry never accepts a different finding (spike 0392) > two packages with their own package.json and no repository marker"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a portable entry never accepts a different finding (spike 0392) > two packages with their own package.json and no repository marker": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "77cda0523f92",
+   "tests": [
+    "bug 0389: a portable entry never accepts a different finding (spike 0392) > two packages inside one repository that share a package name, such as copied templates"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-5kWVhp/pkgB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "<root:mono>/pkgA/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b0b3ee2580ef3bbc",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-5kWVhp/pkgB/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "/tmp/eess-0389-5kWVhp/pkgB/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a portable entry never accepts a different finding (spike 0392) > two packages inside one repository that share a package name, such as copied templates"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a portable entry never accepts a different finding (spike 0392) > two packages inside one repository that share a package name, such as copied templates": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6d7b134a891f",
+   "tests": [
+    "bug 0389: a portable entry never accepts a different finding (spike 0392) > submodules: each package has a .git file inside one repository"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-CDr91q/pkgB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "<root:a>/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d2d93ce03edcec75",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-CDr91q/pkgB/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "/tmp/eess-0389-CDr91q/pkgB/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a portable entry never accepts a different finding (spike 0392) > submodules: each package has a .git file inside one repository"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a portable entry never accepts a different finding (spike 0392) > submodules: each package has a .git file inside one repository": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "65dd52fe6ca2",
+   "tests": [
+    "bug 0389: a portable entry never accepts a different finding (spike 0392) > two separate repositories under one rule file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-t44CMD/pkgB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "<root:a>/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "09c9b6b621a58b5c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-t44CMD/pkgB/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "/tmp/eess-0389-t44CMD/pkgB/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a portable entry never accepts a different finding (spike 0392) > two separate repositories under one rule file"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a portable entry never accepts a different finding (spike 0392) > two separate repositories under one rule file": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "85b11d7a6150",
+   "tests": [
+    "bug 0389: a portable entry never accepts a different finding (spike 0392) > a repository with no package name keeps the raw subject, so nothing is shared"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-1v41qt/pkgB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "/tmp/eess-0389-1v41qt/pkgA/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f70eb594569dcc8",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-1v41qt/pkgB/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "/tmp/eess-0389-1v41qt/pkgB/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a portable entry never accepts a different finding (spike 0392) > a repository with no package name keeps the raw subject, so nothing is shared"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a portable entry never accepts a different finding (spike 0392) > a repository with no package name keeps the raw subject, so nothing is shared": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e2a2aeeed376",
+   "tests": [
+    "bug 0389: a portable entry never accepts a different finding (spike 0392) > KNOWN RESIDUAL — two separate repositories that share one package name do share an entry"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-z0a5wC/pkgB/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "<root:same>/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b1b14d8bd3ee6034",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "warn",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-z0a5wC/pkgB/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "/tmp/eess-0389-z0a5wC/pkgB/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a portable entry never accepts a different finding (spike 0392) > KNOWN RESIDUAL — two separate repositories that share one package name do share an entry"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a portable entry never accepts a different finding (spike 0392) > KNOWN RESIDUAL — two separate repositories that share one package name do share an entry": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bb20164379c3",
+   "tests": [
+    "bug 0389: a builder that names no project > leaves its subjects as they are"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0389",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0389-g6XmSj/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAliasedImports",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0389"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "435f5b1fdfbac657",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-g6XmSj/repo/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/tmp/eess-0389-g6XmSj/repo/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a builder that names no project > leaves its subjects as they are"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a builder that names no project > leaves its subjects as they are": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6c1099d39196",
+   "tests": [
+    "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > turns portable matching off for the rule, which then judges exactly as main did"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ProjectBuilder",
+   "handWritten": [
+    {
+     "class": "ProjectBuilder",
+     "extends": "TerminalBuilder",
+     "defines": [
+      "collectViolations",
+      "getProject"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new ProjectBuilder",
+      "handWritten": {
+       "class": "ProjectBuilder",
+       "extends": "TerminalBuilder",
+       "defines": [
+        "collectViolations",
+        "getProject"
+       ]
+      }
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "<root:acme>/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "414393e86140a4d6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "warn",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-GBxlov/repo/src/other.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-GBxlov/repo/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "<root:acme>/src/a.ts::aliased::x::y",
+    "/tmp/eess-0389-GBxlov/repo/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > turns portable matching off for the rule, which then judges exactly as main did"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > turns portable matching off for the rule, which then judges exactly as main did": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ca08fbe99ad4",
+   "tests": [
+    "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > the subjects its advice lists, pasted back, clear the findings",
+    "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > reports nothing when every finding is accepted, judging exactly as main did"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ProjectBuilder",
+   "handWritten": [
+    {
+     "class": "ProjectBuilder",
+     "extends": "TerminalBuilder",
+     "defines": [
+      "collectViolations",
+      "getProject"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new ProjectBuilder",
+      "handWritten": {
+       "class": "ProjectBuilder",
+       "extends": "TerminalBuilder",
+       "defines": [
+        "collectViolations",
+        "getProject"
+       ]
+      }
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "<root:acme>/src/a.ts::aliased::x::y",
+         "/tmp/eess-0389-GBxlov/repo/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "414393e86140a4d6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "warn",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-GBxlov/repo/src/other.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "warn",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-GBxlov/repo/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "<root:acme>/src/a.ts::aliased::x::y",
+    "/tmp/eess-0389-GBxlov/repo/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > the subjects its advice lists, pasted back, clear the findings",
+      "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > reports nothing when every finding is accepted, judging exactly as main did"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > the subjects its advice lists, pasted back, clear the findings": 1,
+      "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > reports nothing when every finding is accepted, judging exactly as main did": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "560dbb7c36e3",
+   "tests": [
+    "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > following its remedy, with the old entry removed, keeps the real finding reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ProjectBuilder",
+   "handWritten": [
+    {
+     "class": "ProjectBuilder",
+     "extends": "TerminalBuilder",
+     "defines": [
+      "collectViolations",
+      "getProject"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new ProjectBuilder",
+      "handWritten": {
+       "class": "ProjectBuilder",
+       "extends": "TerminalBuilder",
+       "defines": [
+        "collectViolations",
+        "getProject"
+       ]
+      }
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "custom::id"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "414393e86140a4d6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "warn",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-GBxlov/repo/src/other.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-GBxlov/repo/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    "custom::id",
+    "/tmp/eess-0389-GBxlov/repo/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > following its remedy, with the old entry removed, keeps the real finding reported"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > following its remedy, with the old entry removed, keeps the real finding reported": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bc5207f150c7",
+   "tests": [
+    "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > a subject without an identity counts too: element and message spell it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ProjectBuilder",
+   "handWritten": [
+    {
+     "class": "ProjectBuilder",
+     "extends": "TerminalBuilder",
+     "defines": [
+      "collectViolations",
+      "getProject"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new ProjectBuilder",
+      "handWritten": {
+       "class": "ProjectBuilder",
+       "extends": "TerminalBuilder",
+       "defines": [
+        "collectViolations",
+        "getProject"
+       ]
+      }
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "<root:acme>/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "414393e86140a4d6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "error",
+     "element": "x",
+     "file": "/tmp/eess-0389-GBxlov/repo/src/other.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "<root:acme>/src/a.ts::aliased::x::y",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "error",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-GBxlov/repo/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "acceptedWarnings": true,
+   "identities": [
+    null,
+    "/tmp/eess-0389-GBxlov/repo/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > a subject without an identity counts too: element and message spell it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > a subject without an identity counts too: element and message spell it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2426cd3dbcaf",
+   "tests": [
+    "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > KNOWN RESIDUAL — once the literal finding is gone, an entry written for it matches the real one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ProjectBuilder",
+   "handWritten": [
+    {
+     "class": "ProjectBuilder",
+     "extends": "TerminalBuilder",
+     "defines": [
+      "collectViolations",
+      "getProject"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new ProjectBuilder",
+      "handWritten": {
+       "class": "ProjectBuilder",
+       "extends": "TerminalBuilder",
+       "defines": [
+        "collectViolations",
+        "getProject"
+       ]
+      }
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn",
+       {
+        "accepted": [
+         "<root:acme>/src/a.ts::aliased::x::y"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "414393e86140a4d6",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/**\" should not have aliased imports",
+     "ruleId": "test/0389",
+     "severity": "warn",
+     "element": "a.ts",
+     "file": "/tmp/eess-0389-GBxlov/repo/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "a.ts aliases \"x\" as \"y\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "acceptedWarnings": true,
+   "identities": [
+    "/tmp/eess-0389-GBxlov/repo/src/a.ts::aliased::x::y"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > KNOWN RESIDUAL — once the literal finding is gone, an entry written for it matches the real one"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > KNOWN RESIDUAL — once the literal finding is gone, an entry written for it matches the real one": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "bug 0389: a list pasted on one checkout holds on another > the fixture produces a finding whose identity carries the checkout path": [
+   "fn core:violation.js#subjectOf"
+  ],
+  "bug 0389: a list pasted on one checkout holds on another > a list pasted before the fix, with the raw path, still holds in the checkout it was written in": [
+   "fn core:violation.js#subjectOf"
+  ],
+  "bug 0389: a subject that already spells the portable syntax turns portable matching off (spike 0393) > reports nothing when every finding is accepted, judging exactly as main did": [
+   "fn core:violation.js#subjectOf"
+  ]
+ }
+}

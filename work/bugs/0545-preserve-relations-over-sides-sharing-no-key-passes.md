@@ -13,6 +13,11 @@
 
 ## Symptom
 
+At the native cutover the exemption is eess-kernel-native
+(`crates/eess-kernel-native/src/host_rule.rs`: `correspondence_asserts_cardinality` about line 1026,
+applied about line 954); `zeroExaminedFinding` is gone from terminal-builder.ts. The fix (or docs
+line) goes there and in `packages/core/src/correspondence.ts`.
+
 Two sides that each hold elements but share no key. [Bug 0400](./fixed/0400-a-one-way-becomplete-counts-the-side-it-never-reads.md) made `preserveRelations()` count the
 left elements it compared, which is none here, so it now reports `examined` 0 honestly. The zero is
 then swallowed: `zeroExaminedFinding` (`packages/core/src/terminal-builder.ts`) returns no finding

@@ -1,0 +1,249 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__advanced-features.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "c9cb54cdd457",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#c9cb54cdd457, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areAbstract()\n    .should()\n    .notExist()\n    .because(\"abstract classes should not exist\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": \"abstract classes should not exist\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a7437672ac4c",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#a7437672ac4c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areAbstract()\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f33e6011eba9",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#f33e6011eba9, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, definePredicate } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .satisfy(definePredicate(\"is abstract\", ((cls) => cls.isAbstract())))\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that is abstract should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "7383b800ed93",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#7383b800ed93, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, definePredicate } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .satisfy(definePredicate(\"has name \\\"Foobar\\\"\", ((cls) => cls.getName() === \"Foobar\")))\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d03865e1d816",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#d03865e1d816, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, definePredicate } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .and()\n    .satisfy(definePredicate(\"has a getTotal method\", ((cls) => cls.getMethods().some((m) => m.getName() === \"getTotal\"))))\n    .should()\n    .beExported(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e16a795a35a0",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#e16a795a35a0, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, defineCondition } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .should()\n    .satisfy(defineCondition(\"have at least one method\", ((elements, context) => {\n\t\t\treturn elements.filter((cls) => cls.getMethods().length === 0).map((cls) => ({\n\t\t\t\trule: context.rule,\n\t\t\t\telement: cls.getName() ?? \"<anonymous>\",\n\t\t\t\tfile: cls.getSourceFile().getFilePath(),\n\t\t\t\tline: cls.getStartLineNumber(),\n\t\t\t\tmessage: `${cls.getName() ?? \"<anonymous>\"} has no methods`,\n\t\t\t\tbecause: context.because\n\t\t\t}));\n\t\t}))),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 9,\n    \"errors\": 9,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should have at least one method\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"DomainError\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 13,\n      \"kind\": \"violation\",\n      \"message\": \"DomainError has no methods\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should have at least one method\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ReadonlyClass\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 96,\n      \"kind\": \"violation\",\n      \"message\": \"ReadonlyClass has no methods\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should have at least one method\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"MutableClass\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 101,\n      \"kind\": \"violation\",\n      \"message\": \"MutableClass has no methods\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should have at least one method\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ClassWithForbiddenProp\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 106,\n      \"kind\": \"violation\",\n      \"message\": \"ClassWithForbiddenProp has no methods\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should have at least one method\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ServiceAcceptingDb\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 121,\n      \"kind\": \"violation\",\n      \"message\": \"ServiceAcceptingDb has no methods\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should have at least one method\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"CleanService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 127,\n      \"kind\": \"violation\",\n      \"message\": \"CleanService has no methods\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should have at least one method\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"RepoAcceptingDb\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 139,\n      \"kind\": \"violation\",\n      \"message\": \"RepoAcceptingDb has no methods\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should have at least one method\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ServiceWithDbSetter\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 160,\n      \"kind\": \"violation\",\n      \"message\": \"ServiceWithDbSetter has no methods\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"should have at least one method\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"ServiceWithLoggerSetter\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 169,\n      \"kind\": \"violation\",\n      \"message\": \"ServiceWithLoggerSetter has no methods\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "460f3dcdac4e",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#460f3dcdac4e, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, defineCondition } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .should()\n    .satisfy(defineCondition(\"have a name\", ((elements, context) => {\n\t\t\treturn elements.filter((cls) => cls.getName() === undefined).map((cls) => ({\n\t\t\t\trule: context.rule,\n\t\t\t\telement: \"<anonymous>\",\n\t\t\t\tfile: cls.getSourceFile().getFilePath(),\n\t\t\t\tline: cls.getStartLineNumber(),\n\t\t\t\tmessage: \"class has no name\",\n\t\t\t\tbecause: context.because\n\t\t\t}));\n\t\t}))),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f326fbd69696",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#f326fbd69696, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .shouldResideInFile(\"**/*.ts\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "aa59e3a3bb63",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#aa59e3a3bb63, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .shouldResideInFolder(\"**/src\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "34b9061cd2cf",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#34b9061cd2cf, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .conditionHaveNameMatching(new RegExp(\"Service$\", \"\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "1acf661a0501",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#1acf661a0501, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .extend(\"BaseService\")\n    .should()\n    .beExported(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "8937d2ed590f",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#8937d2ed590f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .haveNameMatching(new RegExp(\"^ZZZNonExistent\", \"\"))\n    .should()\n    .notExist(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "c8bf462b3b9a",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#c8bf462b3b9a, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areAbstract()\n    .should()\n    .notExist()\n    .excluding(\"BaseService\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "f76577c33c58",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#f76577c33c58, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areAbstract()\n    .should()\n    .notExist()\n    .excluding(new RegExp(\"^Base\", \"\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "c4f4197da1ac",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#c4f4197da1ac, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areAbstract()\n    .should()\n    .notExist()\n    .excluding(\"BaseService\", \"NonExistent\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": "[eess] Unused exclusion 'NonExistent' in rule 'unnamed'. It matched zero violations — it may be stale after a rename.\n"
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6f7ed2daf266",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#6f7ed2daf266, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areAbstract()\n    .should()\n    .notExist()\n    .rule({ \"id\": \"arch/no-abstract\", \"because\": \"abstract classes couple subclasses\", \"suggestion\": \"Use composition over inheritance\", \"docs\": \"https://example.com/adr/001\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": \"arch/no-abstract\",\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": \"abstract classes couple subclasses\",\n      \"suggestion\": \"Use composition over inheritance\",\n      \"docs\": \"https://example.com/adr/001\",\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "d0ca33c45a0f",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#d0ca33c45a0f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areAbstract()\n    .should()\n    .notExist()\n    .because(\"this reason is overridden\")\n    .rule({ \"id\": \"arch/no-abstract\", \"because\": \"metadata reason wins\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": \"arch/no-abstract\",\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": \"metadata reason wins\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "38d0972f813e",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#38d0972f813e, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areAbstract()\n    .should()\n    .notExist()\n    .rule({ \"id\": \"arch/no-abstract-simple\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": \"arch/no-abstract-simple\",\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e2ae40209589",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#e2ae40209589, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areAbstract()\n    .should()\n    .notExist()\n    .because(\"should not exist\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": \"should not exist\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "fdc14a1cf623",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#fdc14a1cf623, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areAbstract()\n    .should()\n    .notExist()\n    .rule({ \"id\": \"arch/no-abstract-json\", \"because\": \"composition over inheritance\", \"suggestion\": \"Use interfaces\", \"docs\": \"https://example.com/docs\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": \"arch/no-abstract-json\",\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": \"composition over inheritance\",\n      \"suggestion\": \"Use interfaces\",\n      \"docs\": \"https://example.com/docs\",\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "afc3aae4a397",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#afc3aae4a397, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .areAbstract()\n    .should()\n    .notExist()\n    .rule({ \"id\": \"arch/no-abstract-gh\", \"because\": \"coupling risk\", \"suggestion\": \"Use composition\", \"docs\": \"https://example.com/docs\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that are abstract should not exist\",\n      \"ruleId\": \"arch/no-abstract-gh\",\n      \"severity\": \"error\",\n      \"element\": \"BaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"BaseService should not exist\",\n      \"because\": \"coupling risk\",\n      \"suggestion\": \"Use composition\",\n      \"docs\": \"https://example.com/docs\",\n      \"codeFrame\": \"  > 1 | export abstract class BaseService {\\n    2 |   protected db: Record<string, unknown> = {}\\n    3 | \\n    4 |   protected normalizeCount(result: { count: string | number }): number {\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "925885814461",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#925885814461, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, classes, definePredicate, defineCondition } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .satisfy(definePredicate(\"extends BaseService\", ((cls) => {\n\t\t\tconst baseClass = cls.getBaseClass();\n\t\t\treturn baseClass?.getName() === \"BaseService\";\n\t\t})))\n    .should()\n    .satisfy(defineCondition(\"have a getTotal method\", ((elements, context) => {\n\t\t\treturn elements.filter((cls) => !cls.getMethods().some((m) => m.getName() === \"getTotal\")).map((cls) => ({\n\t\t\t\trule: context.rule,\n\t\t\t\telement: cls.getName() ?? \"<anonymous>\",\n\t\t\t\tfile: cls.getSourceFile().getFilePath(),\n\t\t\t\tline: cls.getStartLineNumber(),\n\t\t\t\tmessage: `${cls.getName() ?? \"<anonymous>\"} is missing getTotal()`,\n\t\t\t\tbecause: context.because\n\t\t\t}));\n\t\t})))\n    .because(\"all services need a getTotal method\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that extends BaseService should have a getTotal method\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"EdgeCaseService\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts\",\n      \"line\": 3,\n      \"kind\": \"violation\",\n      \"message\": \"EdgeCaseService is missing getTotal()\",\n      \"because\": \"all services need a getTotal method\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "c2b0882e392d",
+      "rulesFile": "// eess-ts rule case integration__advanced-features#c2b0882e392d, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, definePredicate } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\"))\n    .that()\n    .satisfy(definePredicate(\"starts with \\\"parse\\\"\", ((fn) => {\n\t\t\tconst name = fn.getName();\n\t\t\treturn name !== undefined && name.startsWith(\"parse\");\n\t\t})))\n    .should()\n    .notExist()\n    .because(\"use shared utility instead\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 4,\n    \"errors\": 4,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that starts with \\\"parse\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseFooOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"parseFooOrder should not exist\",\n      \"because\": \"use shared utility instead\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that starts with \\\"parse\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseBarOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts\",\n      \"line\": 8,\n      \"kind\": \"violation\",\n      \"message\": \"parseBarOrder should not exist\",\n      \"because\": \"use shared utility instead\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that starts with \\\"parse\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseConfig\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts\",\n      \"line\": 27,\n      \"kind\": \"violation\",\n      \"message\": \"parseConfig should not exist\",\n      \"because\": \"use shared utility instead\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"that starts with \\\"parse\\\" should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseBazOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts\",\n      \"line\": 15,\n      \"kind\": \"violation\",\n      \"message\": \"parseBazOrder should not exist\",\n      \"because\": \"use shared utility instead\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

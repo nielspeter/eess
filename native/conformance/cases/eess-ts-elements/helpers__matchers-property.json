@@ -1,0 +1,1283 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/helpers/matchers-property.test.ts",
+ "projects": {
+  "606f1a97a72abc1c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "const x = { schema: {} }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "c06eaa1366fd0792": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "const x = { additionalProperties: true }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "1d586b8fed305924": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "const x = { \"content-type\": \"application/json\" }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "a757416fd01f81d0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "const x = { additionalProperties: false }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "c6386e152ff24f9d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "declare const v: boolean\nconst x = { additionalProperties: v }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "f27ed0a0d159fcf8": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "const x = { maximum: 100 }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "c25267c639936d32": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "const x = { type: 'object' }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "d46c0552ced3025e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "const x = { type: 'string' }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "9f487a7e3cb65af4": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "declare const t: string\nconst x = { type: t }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "b7a958a6aed2e8dd": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "declare const schema: object\nconst x = { schema }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "2b349653eb36d8d1": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "const key = 'x'\nconst obj = { [key]: true }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "39ad7f7056908bdc": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./test.ts"
+    ]
+   },
+   "files": {
+    "/test.ts": "const x = 42"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "9c7216b6f0a5",
+   "tests": [
+    "property() ExpressionMatcher > name matching > matches property by exact name"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "schema"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 22,
+      "line": 1,
+      "name": "schema"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "606f1a97a72abc1c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "3a115bab47a8",
+   "tests": [
+    "property() ExpressionMatcher > name matching > rejects non-matching name"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "body"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 22,
+      "line": 1,
+      "name": "schema"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "606f1a97a72abc1c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "00863311ebd1",
+   "tests": [
+    "property() ExpressionMatcher > name matching > matches property name with regex"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^additional",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 38,
+      "line": 1,
+      "name": "additionalProperties"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c06eaa1366fd0792",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "ea2eef6392b5",
+   "tests": [
+    "property() ExpressionMatcher > name matching > rejects non-matching regex"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^body",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 22,
+      "line": 1,
+      "name": "schema"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "606f1a97a72abc1c",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "0dd6e88a04e7",
+   "tests": [
+    "property() ExpressionMatcher > name matching > matches quoted property name"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "content-type"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 46,
+      "line": 1,
+      "name": "\"content-type\""
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1d586b8fed305924",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "a3fec5285ca0",
+   "tests": [
+    "property() ExpressionMatcher > boolean value matching > matches boolean true"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "additionalProperties",
+       true
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 38,
+      "line": 1,
+      "name": "additionalProperties"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c06eaa1366fd0792",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "7fe3d56b17a5",
+   "tests": [
+    "property() ExpressionMatcher > boolean value matching > rejects false when true expected"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "additionalProperties",
+       true
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 39,
+      "line": 1,
+      "name": "additionalProperties"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a757416fd01f81d0",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "cb316df9d586",
+   "tests": [
+    "property() ExpressionMatcher > boolean value matching > matches boolean false"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "additionalProperties",
+       false
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 39,
+      "line": 1,
+      "name": "additionalProperties"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a757416fd01f81d0",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "ceafacfef349",
+   "tests": [
+    "property() ExpressionMatcher > boolean value matching > does not match identifier-valued initializer"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "additionalProperties",
+       true
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 37,
+      "end": 60,
+      "line": 2,
+      "name": "additionalProperties"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c6386e152ff24f9d",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "ba647fd1d270",
+   "tests": [
+    "property() ExpressionMatcher > number value matching > matches numeric value"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "maximum",
+       100
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 24,
+      "line": 1,
+      "name": "maximum"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f27ed0a0d159fcf8",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "2b00e2282c60",
+   "tests": [
+    "property() ExpressionMatcher > number value matching > rejects wrong numeric value"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "maximum",
+       50
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 24,
+      "line": 1,
+      "name": "maximum"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f27ed0a0d159fcf8",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "69938533808a",
+   "tests": [
+    "property() ExpressionMatcher > string value matching > matches string value via getLiteralValue (no quotes needed)"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "type",
+       "object"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 26,
+      "line": 1,
+      "name": "type"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c25267c639936d32",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "b3d2d927a1fa",
+   "tests": [
+    "property() ExpressionMatcher > string value matching > rejects non-matching string value"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "type",
+       "object"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 26,
+      "line": 1,
+      "name": "type"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d46c0552ced3025e",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "8f4bf664abf5",
+   "tests": [
+    "property() ExpressionMatcher > string value matching > does not match non-string-literal initializer"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "type",
+       "object"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 36,
+      "end": 43,
+      "line": 2,
+      "name": "type"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9f487a7e3cb65af4",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "6836b7fbf76d",
+   "tests": [
+    "property() ExpressionMatcher > regex value matching > matches regex against getText (raw text)"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "type",
+       {
+        "regex": "object",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 26,
+      "line": 1,
+      "name": "type"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c25267c639936d32",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "d1b2fdbcb97e",
+   "tests": [
+    "property() ExpressionMatcher > regex value matching > rejects non-matching regex"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "type",
+       {
+        "regex": "object",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 26,
+      "line": 1,
+      "name": "type"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d46c0552ced3025e",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "5f73e7ada93e",
+   "tests": [
+    "property() ExpressionMatcher > name-only matching > matches regardless of value when no value param"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "additionalProperties"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 38,
+      "line": 1,
+      "name": "additionalProperties"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c06eaa1366fd0792",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "a4fd70f6bdb5",
+   "tests": [
+    "property() ExpressionMatcher > name-only matching > matches non-boolean values too"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "type"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 12,
+      "end": 26,
+      "line": 1,
+      "name": "type"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c25267c639936d32",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "84c1c1ac792e",
+   "tests": [
+    "property() ExpressionMatcher > edge cases > does not match ShorthandPropertyAssignment"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "schema"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ShorthandPropertyAssignment",
+      "file": "/test.ts",
+      "start": 41,
+      "end": 47,
+      "line": 2,
+      "name": "schema"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b7a958a6aed2e8dd",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "4ab962eee1cb",
+   "tests": [
+    "property() ExpressionMatcher > edge cases > skips computed property names without throwing"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "key",
+       true
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "PropertyAssignment",
+      "file": "/test.ts",
+      "start": 30,
+      "end": 41,
+      "line": 2,
+      "name": "[key]"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b349653eb36d8d1",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "f40c8000c267",
+   "tests": [
+    "property() ExpressionMatcher > edge cases > does not match non-PropertyAssignment nodes"
+   ],
+   "executions": 1,
+   "method": "matches",
+   "plan": {
+    "chain": [
+     {
+      "name": "property",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "x"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "VariableStatement",
+      "file": "/test.ts",
+      "start": 0,
+      "end": 12,
+      "line": 1
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "39ad7f7056908bdc",
+     "sourceFiles": 1,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  }
+ ]
+}

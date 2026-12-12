@@ -5,6 +5,12 @@
 - **State:** Draft — reproduced 2026-11-28 on main (8595143c, Node 24.22.0) in a scratch directory;
   no red test yet. The 404 the report describes is [bug 0446](./0446-a-link-to-an-untracked-file-resolves.md)'s
   defect; what is new here is the `ignore` option's contract.
+- **Fixed in part, 2026-12-09, in the native release:** `CorpusOptions.ignore`'s comment says what
+  it does: a matching path stays in `fileIndex`, a link into it resolves, and only the built-in folders are
+  never walked (`packages/md/src/corpus.ts:39-45`), and the packages/md README's `ignore` example says
+  the same; the engine is unchanged, its reading pinned by 11 recorded corpora with `ignore` (the
+  native-engine work's findings 0007 and 6089). The record stays open: its Verification's two tests (the
+  `corpus.d.ts` comment, the `corpus()` pin) are not written.
 - **Severity:** Low — a link into an `ignore`d folder resolves, as [plan 0404](../plans/completed/0404-md-one-link-resolver-names-each-case.md)
   designed it to, and only a fragment on it is reported. The defect is the option's documentation,
   which promises the folder is never walked: a reader who adds `.claude/**` to `ignore` to keep
@@ -47,7 +53,7 @@ link into a built-in ignore, `../node_modules/pkg/x.md` with the file present, i
 `broken link: "../node_modules/pkg/x.md" does not resolve to a file in the repo`.
 
 The dot-directory asymmetry the report names is separate and is not a defect by itself: `roots` are
-picomatch globs without `dot: true` (`packages/md/src/corpus.ts:119`), so `**/*.md` loads no
+picomatch globs without `dot: true` (`packages/md/src/corpus.ts` line 119 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/corpus_load.rs`)), so `**/*.md` loads no
 document under `.claude/`, while the walk indexes every file outside the built-in ignores, as it must
 for a link to `.github/workflows/ci.yml` to resolve.
 
@@ -77,20 +83,20 @@ Prints `true 0`. By the option's documentation it would print `false 1`.
 ## Root cause
 
 The documentation and the code disagree. `CorpusOptions.ignore` says "Directories/globs never walked
-(build output, deps, VCS). Merged with a built-in set" (`packages/md/src/corpus.ts:43`), and its
+(build output, deps, VCS). Merged with a built-in set" (`packages/md/src/corpus.ts` line 43 at 8595143), and its
 example names 4 of the 7 built-in names (`node_modules`, `.git`, `dist`, `coverage`, `.output`, `.nuxt`,
 `.vercel`). The walk is
-given only the built-in names (`packages/md/src/corpus.ts:88`, `BUILTIN_IGNORE` at `:79`; the
-kernel's walk skips a directory by name, `packages/core/src/file-walk.ts:45`), and `fileIndex` is
-every walked path (`packages/md/src/corpus.ts:124`). The `ignore` matcher (`:121`) filters only the
-documents loaded (`:158`). Link resolution then finds the file in the index
-(`packages/md/src/model/resolve-link.ts:436`) and, for a fragment only, reports it as ignored (`:304`).
+given only the built-in names (`packages/md/src/corpus.ts` line 88 at 8595143, `BUILTIN_IGNORE` at line 79; the
+kernel's walk skips a directory by name, `packages/core/src/file-walk.ts` line 45 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-kernel-native/src/file_walk.rs`)), and `fileIndex` is
+every walked path (`packages/md/src/corpus.ts` line 124 at 8595143). The `ignore` matcher (line 121) filters only the
+documents loaded (line 158). Link resolution then finds the file in the index
+(`packages/md/src/model/resolve-link.ts` line 436 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/resolve.rs`)) and, for a fragment only, reports it as ignored (line 304).
 
 The code is the designed side: [plan 0404](../plans/completed/0404-md-one-link-resolver-names-each-case.md)
 made `ignored` a reason a file in the index is not a document, and contrasts it with the built-in
 ignores, which are never walked, so a link into one is `missing`. [Bug 0575](./fixed/0575-a-fragment-the-link-check-cannot-judge-passes.md)
 built the not-judged finding on it. `corpusFromText`'s `ignore` already says so: "matching paths
-stay in the index and are not loaded" (`packages/md/src/corpus.ts:210`). Only `corpus()`'s sentence
+stay in the index and are not loaded" (`packages/md/src/corpus.ts:140`). Only `corpus()`'s sentence
 is wrong. A glob such as `vendor/**` cannot be merged into a set of directory names in any case.
 
 The local-pass, GitHub-404 effect is not this: `.claude/worktrees/` is not tracked by the

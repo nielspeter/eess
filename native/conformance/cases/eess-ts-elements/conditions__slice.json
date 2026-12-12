@@ -1,0 +1,300 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/slice.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "878006b46e53",
+   "tests": [
+    "beFreeOfCycles > detects cycles between feature slices"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beFreeOfCycles",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    },
+    {
+     "opaque": "a hand-made object"
+    },
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "feature-a -> feature-b",
+      "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "Cycle detected: \"feature-a\" imports \"feature-b\" at index.ts:1, part of a cycle with: feature-a, feature-b",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "feature-b -> feature-a",
+      "file": "<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "Cycle detected: \"feature-b\" imports \"feature-a\" at helper.ts:1, part of a cycle with: feature-a, feature-b",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "1d7e0f8a27e9",
+   "tests": [
+    "beFreeOfCycles > passes when there are no cycles"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "beFreeOfCycles",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    },
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "3fb2ea704a14",
+   "tests": [
+    "respectLayerOrder > passes when dependencies flow downward"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "respectLayerOrder",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "controllers",
+       "services",
+       "domain"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    },
+    {
+     "opaque": "a hand-made object"
+    },
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "ac16cdff7fa8",
+   "tests": [
+    "respectLayerOrder > reports violations when a lower layer depends on a higher layer"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "respectLayerOrder",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "controllers",
+       "services",
+       "domain",
+       "bad"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    },
+    {
+     "opaque": "a hand-made object"
+    },
+    {
+     "opaque": "a hand-made object"
+    },
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "leaky-controller.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "Layer \"bad\" imports higher layer \"controllers\" (allowed: none)",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "72752d38d03d",
+   "tests": [
+    "notDependOn > passes when no slice depends on the forbidden slice"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notDependOn",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "controllers"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    },
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "9dcea35025da",
+   "tests": [
+    "notDependOn > reports violations when a slice depends on a forbidden slice"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notDependOn",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "controllers"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    },
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "leaky-controller.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/slices/src/bad/leaky-controller.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "Slice \"bad\" imports forbidden slice \"controllers\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

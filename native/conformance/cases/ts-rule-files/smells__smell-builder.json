@@ -1,0 +1,129 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/smells__smell-builder.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "2d44ba9671a5",
+      "rulesFile": "// eess-ts rule case smells__smell-builder#2d44ba9671a5, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .minLines(3)\n    .withMinSimilarity(0.8)\n    .ignoreTests(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring tests)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseWebhookOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "062be192e274",
+      "rulesFile": "// eess-ts rule case smells__smell-builder#062be192e274, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .inconsistentSiblings(project(\"<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json\"))\n    .forPattern(call(\"this.extractCount\"))\n    .minLines(2)\n    .ignoreTests(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"Sibling files should consistently use call to 'this.extractCount'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"archive-repo.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"Sibling files should consistently use call to 'this.extractCount'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"legacy-repo.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "8dde6d2f77fc",
+      "rulesFile": "// eess-ts rule case smells__smell-builder#8dde6d2f77fc, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .minLines(3)\n    .withMinSimilarity(0.8),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseWebhookOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "5c2635bc47eb",
+      "rulesFile": "// eess-ts rule case smells__smell-builder#5c2635bc47eb, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .minLines(3)\n    .withMinSimilarity(0.8)\n    .ignorePaths(\"**/file-b.ts\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a8c17bcfb3f4",
+      "rulesFile": "// eess-ts rule case smells__smell-builder#a8c17bcfb3f4, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .minLines(3)\n    .withMinSimilarity(0.8)\n    .ignorePaths(\"**/*.ts\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring **/*.ts)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring **/*.ts)\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(3), ignorePaths(**/*.ts). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(3), ignorePaths(**/*.ts). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "8ce191ca717b",
+      "rulesFile": "// eess-ts rule case smells__smell-builder#8ce191ca717b, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .inconsistentSiblings(project(\"<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json\"))\n    .forPattern(call(\"this.extractCount\"))\n    .minLines(2)\n    .ignorePaths(\"**/legacy-repo.ts\", \"**/archive-repo.ts\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6a2f5e6a77e3",
+      "rulesFile": "// eess-ts rule case smells__smell-builder#6a2f5e6a77e3, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .minLines(3)\n    .withMinSimilarity(0.8)\n    .ignorePaths(\"**/nonexistent/**\")\n    .ignorePaths(\"**/also-nonexistent/**\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8, ignoring **/nonexistent/**, **/also-nonexistent/**)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseWebhookOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e4b27c9ebb2c",
+      "rulesFile": "// eess-ts rule case smells__smell-builder#e4b27c9ebb2c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .minLines(3)\n    .withMinSimilarity(0.8)\n    .inFolder(\"**/duplicate-bodies/**\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in **/duplicate-bodies/** (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"parseWebhookOrder\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts\",\n      \"line\": 7,\n      \"kind\": \"violation\",\n      \"message\": \"parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "c39eef2f431e",
+      "rulesFile": "// eess-ts rule case smells__smell-builder#c39eef2f431e, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .minLines(3)\n    .withMinSimilarity(0.8)\n    .inFolder(\"**/nonexistent/**\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in **/nonexistent/** (similarity >= 0.8, minLines >= 3, minDistinctVocabulary >= 8)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"**/nonexistent/**\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule's discovery glob inFolder(\\\"**/nonexistent/**\\\") can never match anything in this project, so it discovers nothing to check and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \\\"(\\\", \\\")\\\", \\\"{\\\", \\\"}\\\" or \\\"!\\\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \\\"*\\\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\",\n      \"because\": null,\n      \"suggestion\": \"This rule's discovery glob inFolder(\\\"**/nonexistent/**\\\") can never match anything in this project, so it discovers nothing to check and cannot fail — no file or directory matching this was found under the project root (build and vendor directories are not searched, so a path inside one is not seen) — a path segment does not match what is on disk, or a literal \\\"(\\\", \\\")\\\", \\\"{\\\", \\\"}\\\" or \\\"!\\\" in a folder name is being read as pattern syntax rather than a literal character, in which case match that level with \\\"*\\\" instead. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "5d3d49f91ddc",
+      "rulesFile": "// eess-ts rule case smells__smell-builder#5d3d49f91ddc, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .minLines(3)\n    .withMinSimilarity(1),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "0c25b918caf6",
+      "rulesFile": "// eess-ts rule case smells__smell-builder#0c25b918caf6, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json\"))\n    .minLines(1000)\n    .withMinSimilarity(0.5),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.5, minLines >= 1000, minDistinctVocabulary >= 8)\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"No duplicate function bodies in all files (similarity >= 0.5, minLines >= 1000, minDistinctVocabulary >= 8)\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(1000). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 function bodies (the project loaded 3 files), so it enforces nothing as written today. Its narrowing was: minLines(1000). Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

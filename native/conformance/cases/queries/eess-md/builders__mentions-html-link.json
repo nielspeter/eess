@@ -1,0 +1,127 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/mentions-html-link.test.ts",
+ "corpora": {
+  "bc86e420760e7a79": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee <a href=\"./b.md\">bug 0001 in `b`</a>.\n",
+      "docs/b.md": "# B\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/62fc5023588160e9",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "8a46fc3df135",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-html-link.test.ts",
+     "test": "a mention inside an HTML link is judged linked (bug 0601) > the link’s text is the <a>’s whole text, inline code kept in backticks"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bc86e420760e7a79"
+       },
+       {
+        "pattern": {
+         "regex": "\\bbug (?<id>\\d{4})\\b",
+         "flags": "g"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "m"
+     },
+     "sources": {
+      "identify": "(m) => ({ name: m.text })"
+     }
+    }
+   ],
+   "builder": "MentionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "line": 3,
+      "text": "bug 0001",
+      "groups": {
+       "id": "0001"
+      },
+      "inCode": false,
+      "span": {
+       "start": 26,
+       "end": 34
+      },
+      "link": {
+       "url": "./b.md",
+       "text": "bug 0001 in `b`",
+       "target": {
+        "kind": "document",
+        "path": "docs/b.md",
+        "doc": {
+         "$document": "docs/b.md",
+         "file": "/__eess_text_corpus__/62fc5023588160e9/docs/b.md",
+         "frozen": false
+        }
+       },
+       "offset": 0
+      },
+      "doc": {
+       "$document": "docs/a.md",
+       "file": "/__eess_text_corpus__/62fc5023588160e9/docs/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "m",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "bc86e420760e7a79"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

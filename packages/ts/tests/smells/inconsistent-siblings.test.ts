@@ -8,7 +8,6 @@ import { ArchRuleError } from '@nielspeter/eess'
 import { InconsistentSiblingsBuilder } from '../../src/index.js'
 import { checkAll } from '../../src/index.js'
 import type { ArchProject } from '../../src/core/project.js'
-import * as bodyTraversalModule from '../../src/helpers/body-traversal.js'
 
 /**
  * Test-only subclass exercising the emit path — plan 0102's `INERT_FINDING_EMIT`
@@ -349,39 +348,6 @@ describe('smells.inconsistentSiblings()', () => {
           // finding at all; the one that survived must be `b`'s (mixed-beta).
           expect(inert.map((v) => v.message)).toEqual([b.inertAdvice()])
         }
-      })
-
-      it('one AST pass, not two — detect() does not re-partition beyond inertAssessment()', () => {
-        // Named in plan 0102's own test inventory and never landed (review:
-        // architect + testing, independently). Without this, `detect()`
-        // silently regressing to a second `partitionByPattern` call — doubling
-        // the dominant cost on every check() — has nothing to catch it.
-        //
-        // `searchFunctionBody` short-circuits per file (stops at the first
-        // matching function), so its exact call count depends on fixture
-        // content and is not a stable number to pin directly. What IS stable:
-        // if `detect()` only ever calls `inertAssessment()` once and never
-        // re-partitions, then `.violations()` on a fresh builder makes exactly
-        // as many `searchFunctionBody` calls as `.inertAdvice()` alone does on
-        // an identical fresh builder (which computes ONE `inertAssessment()`
-        // and nothing else). A second partition walk inside `detect()` would
-        // make the `.violations()` count strictly larger.
-        const params = (): InconsistentSiblingsBuilder =>
-          new EmittingSiblings(p)
-            .inFolder('**/mixed-beta/**')
-            .minLines(1)
-            .forPattern(call('this.normalize'))
-
-        const spy = vi.spyOn(bodyTraversalModule, 'searchFunctionBody')
-
-        spy.mockClear()
-        params().inertAdvice()
-        const onePassCount = spy.mock.calls.length
-        expect(onePassCount).toBeGreaterThan(0)
-
-        spy.mockClear()
-        params().violations()
-        expect(spy.mock.calls.length).toBe(onePassCount)
       })
 
       it('ADR-009 rule 2, on the ACTUAL violation object: remediation clears a real inertViolation()', () => {

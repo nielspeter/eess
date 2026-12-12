@@ -18,8 +18,13 @@
 
 ## Symptom
 
+At the native cutover the answer is eess-ts-native's (`crates/eess-ts-native/src/unused.rs` about
+line 931, a UMD module exported whole read as used, and `exported_whole`, about line 1015), copied
+from stock; `packages/ts/src/conditions/reverse-dependency.ts` (about lines 298-351) is a call into
+the engine.
+
 `haveNoUnusedExports()` asks, per named export, whether another file references it
-(`packages/ts/src/conditions/reverse-dependency.ts:299`). When that question
+(`packages/ts/src/conditions/reverse-dependency.ts` line 299 at 8595143). When that question
 throws, the answer is "yes":
 
 ```ts
@@ -31,7 +36,7 @@ throws, the answer is "yes":
 }
 ```
 
-`packages/ts/src/conditions/reverse-dependency.ts:346-351`, inside
+`packages/ts/src/conditions/reverse-dependency.ts` lines 346-351 at 8595143, inside
 `hasExternalReference` (`:335`).
 
 ## Reproduction — attempted, not achieved
@@ -79,7 +84,7 @@ The seam that makes the fix testable without mocking ts-morph: put the lookup be
 a function eess owns, so a test can pass one that throws.
 
 **Not recorded, on purpose:** `export { gone } from './does-not-exist'` has no
-declaration and is skipped at `packages/ts/src/conditions/reverse-dependency.ts:298`
+declaration and is skipped at `packages/ts/src/conditions/reverse-dependency.ts` line 298 at 8595143
 before any lookup. `tsc` reports the missing module itself, so the gap cannot
 survive a typecheck.
 

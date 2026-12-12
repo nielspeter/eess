@@ -1,0 +1,47 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "cyan",
+ "module": "ansi",
+ "cases": [
+  {
+   "key": "6c4be00fd6a2",
+   "function": "cyan",
+   "module": "ansi",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/ansi.test.ts",
+     "test": "ANSI color helpers > helpers are no-ops when NO_COLOR is set (non-TTY environment)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "hello"
+   ],
+   "output": "hello",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c3d560f70aea",
+   "function": "cyan",
+   "module": "ansi",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/ansi.test.ts",
+     "test": "ANSI color helpers > produces correct escape sequences when enabled"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "x"
+   ],
+   "output": "x",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

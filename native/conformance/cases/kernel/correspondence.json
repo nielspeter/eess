@@ -1,0 +1,1669 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "correspondence",
+ "module": "correspondence",
+ "cases": [
+  {
+   "key": "0e9a1e76cbcd",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > keys by each side identify().name when keyBy is omitted"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "A"
+       },
+       {
+        "name": "Ghost"
+       }
+      ],
+      "label": "L",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "A"
+       }
+      ],
+      "label": "R",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "11e0fa7af522",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > a left-to-right beComplete() over an empty left side reds its expectNonEmpty() declaration"
+    },
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > expectEmpty() on a one-way check does not expire because the side it never reads holds something"
+    },
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > a one-way beComplete() over an empty checked side, declaring nothing, passes as an absence assertion"
+    },
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > beComplete() in both directions still counts both sides"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [],
+      "label": "citation",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "x"
+       }
+      ],
+      "label": "test title",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2f70bc0ce178",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > detects ambiguous many-to-one matches"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "A"
+       }
+      ],
+      "label": "L",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "A"
+       },
+       {
+        "name": "A"
+       }
+      ],
+      "label": "R",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "568680084534",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > ADR-010 cardinality exemption — per-check, not blanket (plan 0088 review) > beComplete() over two empty sides passes — an absence assertion with nothing to be absent"
+    },
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > ADR-010 cardinality exemption — per-check, not blanket (plan 0088 review) > preserveRelations() over two empty sides passes too — the exemption is not beComplete()-only"
+    },
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > ADR-010 cardinality exemption — per-check, not blanket (plan 0088 review) > with no check chained at all, two empty sides is NOT exempt — an empty check list asserts nothing"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [],
+      "label": "index row",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [],
+      "label": "file",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "59925990bcb8",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > beComplete() in both directions over two empty sides reds its expectNonEmpty() declaration"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [],
+      "label": "citation",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [],
+      "label": "citation",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "76f0ea8ec90a",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > joins on the key even when it differs from the display name"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "display": "ADR 001",
+        "num": "001"
+       },
+       {
+        "display": "ADR 002",
+        "num": "002"
+       }
+      ],
+      "label": "index row",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.display })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "display": "file 001",
+        "num": "001"
+       }
+      ],
+      "label": "file",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.display })"
+      }
+     },
+     "keyBy": {
+      "left": {
+       "$notData": "function",
+       "source": "(x) => x.num"
+      },
+      "right": {
+       "$notData": "function",
+       "source": "(x) => x.num"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7880da7cd436",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > a right-to-left beComplete() over an empty right side reds its expectNonEmpty() declaration"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "x"
+       }
+      ],
+      "label": "test title",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [],
+      "label": "citation",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7b0c421bb2ea",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > is a TerminalBuilder — because/rule/excluding/warn available"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "Extra"
+       }
+      ],
+      "label": "L",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [],
+      "label": "R",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8161effef6cf",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence-source-empty.test.ts",
+     "test": "a correspondence over a side whose source loaded nothing (spike 0640) > both sides empty from an empty source: one finding, under the rule, unsuppressable"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [],
+      "label": "l",
+      "identify": {
+       "$notData": "function",
+       "source": "function () { [native code] }"
+      },
+      "sourceEmpty": true
+     },
+     "right": {
+      "elements": [],
+      "label": "r",
+      "identify": {
+       "$notData": "function",
+       "source": "function () { [native code] }"
+      },
+      "sourceEmpty": true
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(i) => i.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8807b0663351",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > flags a left element with no right counterpart"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "A"
+       },
+       {
+        "name": "Extra"
+       }
+      ],
+      "label": "diagram class",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "A"
+       }
+      ],
+      "label": "TS class",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8e89282d7cc3",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > CONTROL: without the directive, the finding is reported, and the rule examined something"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "a",
+        "file": "/tmp/eess-0632-kNzImP/virtual-26/a.md"
+       }
+      ],
+      "label": "document",
+      "identify": {
+       "$notData": "function",
+       "source": "(d) => ({\n\t\t\tname: d.name,\n\t\t\tfile: d.file,\n\t\t\tline: 2\n\t\t})"
+      }
+     },
+     "right": {
+      "elements": [],
+      "label": "document",
+      "identify": {
+       "$notData": "function",
+       "source": "(d) => ({\n\t\t\tname: d.name,\n\t\t\tfile: d.file,\n\t\t\tline: 2\n\t\t})"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "90f5f5cd2b43",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > the waiver in the registered text waives a kernel correspondence finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "a",
+        "file": "/tmp/eess-0632-kNzImP/virtual-27/a.md"
+       }
+      ],
+      "label": "document",
+      "identify": {
+       "$notData": "function",
+       "source": "(d) => ({\n\t\t\tname: d.name,\n\t\t\tfile: d.file,\n\t\t\tline: 2\n\t\t})"
+      }
+     },
+     "right": {
+      "elements": [],
+      "label": "document",
+      "identify": {
+       "$notData": "function",
+       "source": "(d) => ({\n\t\t\tname: d.name,\n\t\t\tfile: d.file,\n\t\t\tline: 2\n\t\t})"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9329682f9c46",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > suggest folds into the message and never becomes v.suggestion"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "GHOST"
+       }
+      ],
+      "label": "index row",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [],
+      "label": "file",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     },
+     "suggest": {
+      "left": {
+       "$notData": "function",
+       "source": "(info) => `drop the row for ${info.name}`"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "953483897ba1",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence-source-empty.test.ts",
+     "test": "a correspondence over a side whose source loaded nothing (spike 0640) > one side empty from an empty source, beside a side that examined: the empty source is still reported"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "a"
+       }
+      ],
+      "label": "l",
+      "identify": {
+       "$notData": "function",
+       "source": "function () { [native code] }"
+      }
+     },
+     "right": {
+      "elements": [],
+      "label": "r",
+      "identify": {
+       "$notData": "function",
+       "source": "function () { [native code] }"
+      },
+      "sourceEmpty": true
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(i) => i.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9598d70058e8",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > matchBy fallback works when there is no shared key"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "x",
+        "n": 1
+       }
+      ],
+      "label": "L",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "y",
+        "m": 1
+       }
+      ],
+      "label": "R",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "matchBy": {
+      "$notData": "function",
+      "source": "(l, r) => l.n === r.m"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9a5cf960420c",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > flags a right element with no left counterpart"
+    },
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > direction left-to-right ignores unmatched right elements"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "A"
+       }
+      ],
+      "label": "L",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "A"
+       },
+       {
+        "name": "B"
+       }
+      ],
+      "label": "R",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ae12930fbcd4",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > preserveRelations flags a relation missing on the counterpart"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "A",
+        "deps": [
+         "B"
+        ]
+       }
+      ],
+      "label": "L",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "A",
+        "imports": []
+       }
+      ],
+      "label": "R",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b519dcf4e5d7",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > carries because, suggestion, docs and ruleId onto EVERY violation from .violations()"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "A"
+       },
+       {
+        "name": "GHOST-1"
+       },
+       {
+        "name": "GHOST-2"
+       }
+      ],
+      "label": "index row",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "A"
+       }
+      ],
+      "label": "file",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ba82569d1fc4",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence-source-empty.test.ts",
+     "test": "a correspondence over a side whose source loaded nothing (spike 0640) > the LEFT side empty from an empty source, read one way, is reported under the rule"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [],
+      "label": "l",
+      "identify": {
+       "$notData": "function",
+       "source": "function () { [native code] }"
+      },
+      "sourceEmpty": true
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "a"
+       }
+      ],
+      "label": "r",
+      "identify": {
+       "$notData": "function",
+       "source": "function () { [native code] }"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(i) => i.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c132d228751a",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence-source-empty.test.ts",
+     "test": "a correspondence over a side whose source loaded nothing (spike 0640) > CONTROL: two loaded sides that select nothing pass, as an absence join over nothing does"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [],
+      "label": "l",
+      "identify": {
+       "$notData": "function",
+       "source": "function () { [native code] }"
+      }
+     },
+     "right": {
+      "elements": [],
+      "label": "r",
+      "identify": {
+       "$notData": "function",
+       "source": "function () { [native code] }"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(i) => i.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c31cc5024a53",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > accepts a { left, right } pair — each side keyed by its own type, no union code"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "cell": "core"
+       },
+       {
+        "cell": "md"
+       }
+      ],
+      "label": "row",
+      "identify": {
+       "$notData": "function",
+       "source": "(r) => ({ name: r.cell })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "pkgName": "core"
+       }
+      ],
+      "label": "pkg",
+      "identify": {
+       "$notData": "function",
+       "source": "(p) => ({ name: p.pkgName })"
+      }
+     },
+     "keyBy": {
+      "left": {
+       "$notData": "function",
+       "source": "(r) => r.cell"
+      },
+      "right": {
+       "$notData": "function",
+       "source": "(p) => p.pkgName"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c430b836ddf8",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > with no check chained, non-empty sides examined nothing — nothing was asserted over them"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "x"
+       }
+      ],
+      "label": "test title",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "x"
+       }
+      ],
+      "label": "test title",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c56614a062f8",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence-source-empty.test.ts",
+     "test": "a correspondence over a side whose source loaded nothing (spike 0640) > both sides flagged empty beside a non-zero examined: one emitter/source-empty, not two (plan 0652)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "a"
+       }
+      ],
+      "label": "l",
+      "identify": {
+       "$notData": "function",
+       "source": "function () { [native code] }"
+      },
+      "sourceEmpty": true
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "a"
+       }
+      ],
+      "label": "r",
+      "identify": {
+       "$notData": "function",
+       "source": "function () { [native code] }"
+      },
+      "sourceEmpty": true
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(i) => i.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d51db46ee28b",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > preserveRelations() counts each left element it compared"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "x"
+       },
+       {
+        "name": "a"
+       }
+      ],
+      "label": "citation",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "x"
+       }
+      ],
+      "label": "test title",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ee6149c4c386",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > carries the rationale into --format json, which returned null before"
+    },
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > stamps because without .rule() — .because() alone is enough"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "GHOST"
+       }
+      ],
+      "label": "index row",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [],
+      "label": "file",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f5766effb341",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > stamps one rule-level suggestion onto every branch, including opposite ones"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "ONLY-LEFT"
+       }
+      ],
+      "label": "index row",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "ONLY-RIGHT"
+       }
+      ],
+      "label": "file",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f8277d9d43d0",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > a one-way check counts only the side it reads (bug 0400) > preserveRelations() over two sides that share no key examined nothing, so expectNonEmpty() reds"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "a"
+       }
+      ],
+      "label": "citation",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "x"
+       }
+      ],
+      "label": "test title",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fb077dcf8f07",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/correspondence.test.ts",
+     "test": "correspondence() > beComplete passes when both sets match by key"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "A"
+       },
+       {
+        "name": "B"
+       }
+      ],
+      "label": "diagram class",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "right": {
+      "elements": [
+       {
+        "name": "A"
+       },
+       {
+        "name": "B"
+       }
+      ],
+      "label": "TS class",
+      "identify": {
+       "$notData": "function",
+       "source": "(x) => ({ name: x.name })"
+      }
+     },
+     "keyBy": {
+      "$notData": "function",
+      "source": "(e) => e.name"
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fda07af475d1",
+   "function": "correspondence",
+   "module": "correspondence",
+   "tests": [
+    {
+     "file": "packages/core/tests/source-text-registry.test.ts",
+     "test": "a kernel correspondence over registered text (ADR-024 clauses 1, 5) > a miss is an error even under .warn(): the rule throws"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "left": {
+      "elements": [
+       {
+        "name": "a",
+        "file": "/tmp/eess-0632-kNzImP/virtual-28/a.md"
+       }
+      ],
+      "label": "document",
+      "identify": {
+       "$notData": "function",
+       "source": "(d) => ({\n\t\t\tname: d.name,\n\t\t\tfile: d.file,\n\t\t\tline: 2\n\t\t})"
+      }
+     },
+     "right": {
+      "elements": [],
+      "label": "document",
+      "identify": {
+       "$notData": "function",
+       "source": "(d) => ({\n\t\t\tname: d.name,\n\t\t\tfile: d.file,\n\t\t\tline: 2\n\t\t})"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$notData": "instance of CorrespondenceBuilder"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "instance of CorrespondenceBuilder"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

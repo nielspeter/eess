@@ -1,0 +1,1545 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/one-owner-for-the-route-and-the-remedy.test.ts",
+ "projects": {
+  "19e530d37938a132": {
+   "tsconfigPath": "/tmp/eess-0363-ot3FLI/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0363-ot3FLI/repo/apps/api/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0363-ot3FLI/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0363-ot3FLI/repo/apps/legacy/dist/old.ts": "export const d = 1\n",
+    "/tmp/eess-0363-ot3FLI/repo/apps/legacy/notes.md": "# notes\n",
+    "/tmp/eess-0363-ot3FLI/repo/apps/legacy/src/old.ts": "export const o = 1\n",
+    "/tmp/eess-0363-ot3FLI/repo/apps/legacy/vendor/v.ts": "export const v = 1\n",
+    "/tmp/eess-0363-ot3FLI/repo/apps/legacy/vendor-notes.ts": "export const n = 1\n",
+    "/tmp/eess-0363-ot3FLI/repo/package.json": "{\"name\":\"repo\"}",
+    "/tmp/eess-0363-ot3FLI/repo/real-target/old.ts": "export const o = 1\n"
+   },
+   "links": {
+    "/tmp/eess-0363-ot3FLI/repo/apps/shared": "/tmp/eess-0363-ot3FLI/repo/real-target"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "397a66ea0bdf",
+   "tests": [
+    "bugs 0363 + 0364: one owner for the route and the remedy > a glob naming a FILE is not offered the tsconfig",
+    "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check give the SAME remedy on each route",
+    "bugs 0363 + 0364: one owner for the route and the remedy > the Fix line names resideInFile() once, not twice",
+    "bugs 0363 + 0364: one owner for the route and the remedy > the scope is claimed once, by the headline",
+    "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 5,
+   "id": "test/0363",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0363-ot3FLI/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/src/old**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0363"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19e530d37938a132",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0363",
+     "ruleId": "test/0363",
+     "severity": "error",
+     "element": "**/apps/legacy/src/old**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/src/old**\" can never match anything in this project, so the absence it asserts was never actually checked — this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Apply whichever of those two fixes you meant — this rule has not been enforcing anything. Do not delete it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Apply whichever of those two fixes you meant — this rule has not been enforcing anything. Do not delete it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bugs 0363 + 0364: one owner for the route and the remedy > a glob naming a FILE is not offered the tsconfig",
+      "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check give the SAME remedy on each route",
+      "bugs 0363 + 0364: one owner for the route and the remedy > the Fix line names resideInFile() once, not twice",
+      "bugs 0363 + 0364: one owner for the route and the remedy > the scope is claimed once, by the headline",
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none"
+     ],
+     "executions": 5,
+     "byTest": {
+      "bugs 0363 + 0364: one owner for the route and the remedy > a glob naming a FILE is not offered the tsconfig": 1,
+      "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check give the SAME remedy on each route": 1,
+      "bugs 0363 + 0364: one owner for the route and the remedy > the Fix line names resideInFile() once, not twice": 1,
+      "bugs 0363 + 0364: one owner for the route and the remedy > the scope is claimed once, by the headline": 1,
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d3a84bcffa22",
+   "tests": [
+    "bugs 0363 + 0364: one owner for the route and the remedy > CONTROL: a glob naming a FOLDER still is, because there the tsconfig is the lever",
+    "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check give the SAME remedy on each route",
+    "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "test/0363",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0363-ot3FLI/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0363"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19e530d37938a132",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0363",
+     "ruleId": "test/0363",
+     "severity": "error",
+     "element": "**/apps/legacy/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/**\" can never match anything in this project, so the absence it asserts was never actually checked — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bugs 0363 + 0364: one owner for the route and the remedy > CONTROL: a glob naming a FOLDER still is, because there the tsconfig is the lever",
+      "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check give the SAME remedy on each route",
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none"
+     ],
+     "executions": 3,
+     "byTest": {
+      "bugs 0363 + 0364: one owner for the route and the remedy > CONTROL: a glob naming a FOLDER still is, because there the tsconfig is the lever": 1,
+      "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check give the SAME remedy on each route": 1,
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3bd6caaff15c",
+   "tests": [
+    "bugs 0363 + 0364: one owner for the route and the remedy > a positive-assertion rule still learns resideInFile() from the cause"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0372-positive",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0363-ot3FLI/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/src/old**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFrom",
+      "args": [
+       "**/no-such-package/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0372-positive"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19e530d37938a132",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0372-positive",
+     "ruleId": "test/0372-positive",
+     "severity": "error",
+     "element": "**/apps/legacy/src/old**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/src/old**\" can never match anything in this project, so it has no subjects and cannot fail — this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "This rule's selector reside in folder matching \"**/apps/legacy/src/old**\" can never match anything in this project, so it has no subjects and cannot fail — this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Correct the glob, or remove the rule. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bugs 0363 + 0364: one owner for the route and the remedy > a positive-assertion rule still learns resideInFile() from the cause"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bugs 0363 + 0364: one owner for the route and the remedy > a positive-assertion rule still learns resideInFile() from the cause": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "35dedf686c69",
+   "tests": [
+    "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0363",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0363-ot3FLI/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/notes**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0363"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19e530d37938a132",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0363",
+     "ruleId": "test/0363",
+     "severity": "error",
+     "element": "**/apps/legacy/notes**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/notes**\" can never match anything in this project, so the absence it asserts was never actually checked — this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Apply whichever of those two fixes you meant — this rule has not been enforcing anything. Do not delete it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Apply whichever of those two fixes you meant — this rule has not been enforcing anything. Do not delete it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "29c47638f657",
+   "tests": [
+    "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0363",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0363-ot3FLI/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/nothing-here/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0363"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19e530d37938a132",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "be7a208647f7",
+   "tests": [
+    "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none",
+    "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check agree when one glob sits at two fault positions"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0363-folder-first",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0363-ot3FLI/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/notes**"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/apps/legacy/notes**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0363-folder-first"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19e530d37938a132",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0363-folder-first",
+     "ruleId": "test/0363-folder-first",
+     "severity": "error",
+     "element": "**/apps/legacy/notes**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/notes**\" can never match anything in this project, so the absence it asserts was never actually checked — this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Apply whichever of those two fixes you meant — this rule has not been enforcing anything. Do not delete it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Apply whichever of those two fixes you meant — this rule has not been enforcing anything. Do not delete it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "test/0363-folder-first",
+     "ruleId": "test/0363-folder-first",
+     "severity": "error",
+     "element": "**/apps/legacy/notes**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in file matching \"**/apps/legacy/notes**\" can never match anything in this project, so the absence it asserts was never actually checked — this path exists but contains no TypeScript. Correct the selector — this rule has not been enforcing anything. Do not delete it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this path exists but contains no TypeScript. Correct the selector — this rule has not been enforcing anything. Do not delete it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none",
+      "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check agree when one glob sits at two fault positions"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none": 1,
+      "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check agree when one glob sits at two fault positions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2c585443f0bc",
+   "tests": [
+    "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none",
+    "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check agree when one glob sits at two fault positions"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0363-file-first",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0363-ot3FLI/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/apps/legacy/notes**"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/notes**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0363-file-first"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19e530d37938a132",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0363-file-first",
+     "ruleId": "test/0363-file-first",
+     "severity": "error",
+     "element": "**/apps/legacy/notes**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in file matching \"**/apps/legacy/notes**\" can never match anything in this project, so the absence it asserts was never actually checked — this path exists but contains no TypeScript. Correct the selector — this rule has not been enforcing anything. Do not delete it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this path exists but contains no TypeScript. Correct the selector — this rule has not been enforcing anything. Do not delete it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "test/0363-file-first",
+     "ruleId": "test/0363-file-first",
+     "severity": "error",
+     "element": "**/apps/legacy/notes**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/notes**\" can never match anything in this project, so the absence it asserts was never actually checked — this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Apply whichever of those two fixes you meant — this rule has not been enforcing anything. Do not delete it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Apply whichever of those two fixes you meant — this rule has not been enforcing anything. Do not delete it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none",
+      "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check agree when one glob sits at two fault positions"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none": 1,
+      "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check agree when one glob sits at two fault positions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4242159f4ade",
+   "tests": [
+    "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none",
+    "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check agree when one glob sits at two fault positions"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0363-no-and",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0363-ot3FLI/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/notes**"
+      ]
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/apps/legacy/notes**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0363-no-and"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19e530d37938a132",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0363-no-and",
+     "ruleId": "test/0363-no-and",
+     "severity": "error",
+     "element": "**/apps/legacy/notes**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/notes**\" can never match anything in this project, so the absence it asserts was never actually checked — this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Apply whichever of those two fixes you meant — this rule has not been enforcing anything. Do not delete it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this matches a FILE but is used where a directory is read — use resideInFile() for a file, or append \"/**\" to name the files inside a directory. Apply whichever of those two fixes you meant — this rule has not been enforcing anything. Do not delete it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "test/0363-no-and",
+     "ruleId": "test/0363-no-and",
+     "severity": "error",
+     "element": "**/apps/legacy/notes**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in file matching \"**/apps/legacy/notes**\" can never match anything in this project, so the absence it asserts was never actually checked — this path exists but contains no TypeScript. Correct the selector — this rule has not been enforcing anything. Do not delete it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this path exists but contains no TypeScript. Correct the selector — this rule has not been enforcing anything. Do not delete it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none",
+      "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check agree when one glob sits at two fault positions"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bugs 0363 + 0364: one owner for the route and the remedy > a cardinality rule is never told to remove itself, on any route or none": 1,
+      "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check agree when one glob sits at two fault positions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "28f1bdffb21a",
+   "tests": [
+    "bugs 0363 + 0364: one owner for the route and the remedy > doctor carries the remedy on the SYNTACTIC route too, not only the disk ones"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0363-syntactic",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0363-ot3FLI/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "./src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0363-syntactic"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19e530d37938a132",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0363-syntactic",
+     "ruleId": "test/0363-syntactic",
+     "severity": "error",
+     "element": "./src/**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"./src/**\" can never match anything in any project, so the absence it asserts was never actually checked — a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\"). Correct the selector — this rule has not been enforcing anything. Do not delete it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "a \"./\" segment never occurs in an absolute file path — remove it and anchor instead (\"./src/x/**\" -> \"**/src/x/**\"). Correct the selector — this rule has not been enforcing anything. Do not delete it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bugs 0363 + 0364: one owner for the route and the remedy > doctor carries the remedy on the SYNTACTIC route too, not only the disk ones"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bugs 0363 + 0364: one owner for the route and the remedy > doctor carries the remedy on the SYNTACTIC route too, not only the disk ones": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c4a90e4e5564",
+   "tests": [
+    "bugs 0363 + 0364: one owner for the route and the remedy > a directory the walk could not witness is never called a file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0363",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0363-ot3FLI/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/legacy/vendor**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0363"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19e530d37938a132",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "test/0363",
+     "ruleId": "test/0363",
+     "severity": "error",
+     "element": "**/apps/legacy/vendor**",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This rule's selector reside in folder matching \"**/apps/legacy/vendor**\" can never match anything in this project, so the absence it asserts was never actually checked — this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "because": null,
+     "suggestion": "this path exists and contains TypeScript, but your tsconfig include/exclude keeps it out of the project. Widen the tsconfig include to cover this path, or correct the selector — do not delete this rule, it is what detected the gap.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "suggestion",
+      "bypassFilters",
+      "because",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bugs 0363 + 0364: one owner for the route and the remedy > a directory the walk could not witness is never called a file"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bugs 0363 + 0364: one owner for the route and the remedy > a directory the walk could not witness is never called a file": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "57be63ea3da8",
+   "tests": [
+    "bugs 0363 + 0364: one owner for the route and the remedy > a directory the walk could not witness is never called a file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0363",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0363-ot3FLI/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/apps/shared**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0363"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "19e530d37938a132",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bugs 0363 + 0364: one owner for the route and the remedy > a directory the walk could not witness is never called a file"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bugs 0363 + 0364: one owner for the route and the remedy > a directory the walk could not witness is never called a file": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check give the SAME remedy on each route": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "bugs 0363 + 0364: one owner for the route and the remedy > doctor and check agree when one glob sits at two fault positions": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ],
+  "bugs 0363 + 0364: one owner for the route and the remedy > doctor carries the remedy on the SYNTACTIC route too, not only the disk ones": [
+   "fn ts:core/diagnose.ts#diagnose"
+  ]
+ }
+}

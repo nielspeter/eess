@@ -1,0 +1,223 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "reportViolations",
+ "module": "report",
+ "cases": [
+  {
+   "key": "3df25b7e0468",
+   "function": "reportViolations",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "reportViolations() > emits rich text to stderr by default"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "r",
+       "element": "e0",
+       "file": "f0.ts",
+       "line": 1,
+       "message": "m0"
+      },
+      {
+       "rule": "r",
+       "element": "e1",
+       "file": "f1.ts",
+       "line": 2,
+       "message": "m1"
+      }
+     ],
+     "props": {
+      "examined": 10
+     }
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "e0",
+      "file": "f0.ts",
+      "line": 1,
+      "message": "m0"
+     },
+     {
+      "rule": "r",
+      "element": "e1",
+      "file": "f1.ts",
+      "line": 2,
+      "message": "m1"
+     }
+    ],
+    "props": {
+     "examined": 10
+    }
+   },
+   "stderr": "Architecture Violation [1 of 2]\n\n  Rule: r\n\n  m0\n  f0.ts:1 — e0\n\nArchitecture Violation [2 of 2]\n\n  Rule: r\n\n  m1\n  f1.ts:2 — e1\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 2]\n\n  Rule: r\n\n  m0\n  f0.ts:1 — e0\n\nArchitecture Violation [2 of 2]\n\n  Rule: r\n\n  m1\n  f1.ts:2 — e1\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9478c1a871e5",
+   "function": "reportViolations",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the finding leaves by every door (ADR-014 §5) > THROWS under a bare reportViolations, which hands nothing back to act on"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 0
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "emitter/pass-without-evidence",
+        "ruleId": "emitter/pass-without-evidence",
+        "element": "emitter/pass-without-evidence",
+        "file": "",
+        "line": 0,
+        "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+        "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "props": {
+       "examined": 0
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: emitter/pass-without-evidence\n\n  this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.\n  Fix: this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: emitter/pass-without-evidence\n\n  this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.\n  Fix: this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cea7831fb57a",
+   "function": "reportViolations",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "reportViolations() > emits JSON to stdout when format is json"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "r",
+       "element": "e0",
+       "file": "f0.ts",
+       "line": 1,
+       "message": "m0"
+      }
+     ],
+     "props": {
+      "examined": 10
+     }
+    },
+    {
+     "format": "json"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "e0",
+      "file": "f0.ts",
+      "line": 1,
+      "message": "m0"
+     }
+    ],
+    "props": {
+     "examined": 10
+    }
+   },
+   "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": 10\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"r\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"e0\",\n      \"file\": \"f0.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"m0\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+   "stdoutWrites": [
+    "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": 10\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"r\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"e0\",\n      \"file\": \"f0.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"m0\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fbada9de76db",
+   "function": "reportViolations",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a pass with no evidence at all > a bare array reaching reportViolations throws, carrying the no-receipt finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    []
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "emitter/no-receipt",
+        "ruleId": "emitter/no-receipt",
+        "element": "emitter/no-receipt",
+        "file": "",
+        "line": 0,
+        "message": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).",
+        "suggestion": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "props": {
+       "examined": 0
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: emitter/no-receipt\n\n  this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).\n  Fix: this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: emitter/no-receipt\n\n  this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).\n  Fix: this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

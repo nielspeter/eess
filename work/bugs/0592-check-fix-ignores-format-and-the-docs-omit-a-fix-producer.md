@@ -18,16 +18,16 @@ is where the producers are listed and where the format behaviour must be stated.
 ## Symptom
 
 1. **`--format` is dropped under `--fix`.** `runCheck` resolves the format and passes it on,
-   `runFix(args.ruleFiles, { format }, …)` (`packages/ts/src/cli/commands/check.ts:62`). `runFix`
-   (`packages/ts/src/cli/commands/check.ts:359`) never reads `options`. It writes its plain-text
-   dry run to stdout (`packages/ts/src/cli/commands/check.ts:462-469`) for every format. `--format
+   `runFix(args.ruleFiles, { format }, …)` (`packages/ts/src/cli/commands/check.ts` line 62 at 8595143). `runFix`
+   (`packages/ts/src/cli/commands/check.ts` line 359 at 8595143) never reads `options`. It writes its plain-text
+   dry run to stdout (`packages/ts/src/cli/commands/check.ts` lines 462-469 at 8595143) for every format. `--format
 json` and `--format github` give the same text as the terminal format, and exit 0.
    `docs/cli.md:82` documents `--format` for `check` with no exception for `--fix`.
 2. **The docs name two `--fix` producers; there are three.** `docs/cli.md:41`: "`--fix` applies the
    repairs eess can prove are unique — a broken markdown link whose target moved to exactly one
    file, or a shortened `path:line` pointer that resolves to one file." The mention fix
    ([plan 0550](../plans/completed/0550-a-plain-mention-is-fixed-to-the-one-record-it-names.md),
-   `mentions(…).should().beLinked({ fix })`, `packages/md/src/conditions/be-linked.ts:134`) is a
+   `mentions(…).should().beLinked({ fix })`, `packages/md/src/conditions/be-linked.ts` line 134 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/mentions_rule.rs`)) is a
    third. It is the one that proposes thousands of edits in a run, so a reader most needs to
    know it reaches `--fix`.
 
@@ -88,6 +88,10 @@ exit: 0
 
 ## Root cause
 
+At the native cutover the --fix branch is the host glue `packages/ts/src/cli/commands/check.ts`
+(about lines 49-51, `runFix(...)`), which drops `args.format`; the fix (refuse an explicit
+json/github format there) goes in that glue, and the docs half stays in docs/cli.md.
+
 1. `runFix` was written to render one text form ([plan 0066](../plans/completed/0066-eess-deterministic-autofix.md)).
    It takes `CheckOptions` for its signature but has no branch on `options.format`, and nothing
    refuses a format it cannot render.
@@ -105,7 +109,7 @@ Not designed. The direction:
    not decide it. Until it is ruled, the smallest honest fix refuses an explicit `--format json` or
    `--format github` with `--fix`: an error that says the dry run has a text form only, and a
    non-zero exit. `--format auto` must keep working: `detectFormat()`
-   (`packages/core/src/environment.ts:10`) resolves to `github` under GitHub Actions, so refusing
+   (`packages/core/src/environment.ts` line 10 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/session.rs`)) resolves to `github` under GitHub Actions, so refusing
    the resolved format would break every `check --fix` in CI. The refusal reads the format as
    written, not as resolved.
 2. `docs/cli.md:41` lists all three producers, the mention fix with a link to its section, and

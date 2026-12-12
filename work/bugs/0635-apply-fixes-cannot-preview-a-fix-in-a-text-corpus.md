@@ -10,12 +10,17 @@
 
 ## Symptom
 
-`applyFixes` reads each fixed file from disk (`packages/core/src/apply-fixes.ts:73`) before it
+`applyFixes` reads each fixed file from disk (`packages/core/src/apply-fixes.ts` line 73 at 8595143) before it
 applies the edits, and writes it back when `write` is set. A text corpus's files are not on disk, so
 a fix for one throws. A dry run (`write: false`) would be a real use there: it previews the fix a
 rule proposes over text, without a fixture on disk.
 
 ## Root cause
+
+At the native cutover applyFixes reads and writes files in eess-kernel-native
+(`crates/eess-kernel-native/src/apply_fixes.rs`, about line 113), which throws ENOENT on the text
+corpus's path; `packages/core/src/apply-fixes.ts` only calls it. The dry-run preview over registered
+text goes there.
 
 The fixer reads only the disk.
 [ADR-024](../../adr/024-a-claimed-files-waivers-are-read-from-its-registered-text.md) makes the

@@ -1,10 +1,11 @@
 import type { ArchViolation } from './violation.js'
+import { isRecord } from './type-guards.js'
 import {
-  noReceiptViolation,
-  passWithoutEvidenceViolation,
-  contradictoryEvidenceViolation,
-  sourceEmptyViolation,
-} from './emitter-findings.js'
+  called as nativeCalled,
+  kernelCall,
+  violationOf,
+  passed as nativePassed,
+} from './native-seam.js'
 
 /**
  * The receipt — [ADR-014](../../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md).
@@ -90,25 +91,34 @@ export function collectResult(
   violations: readonly ArchViolation[],
   evidence: Evidence,
 ): CollectResult {
-  // `Object.assign` returns the intersection type, so no assertion is needed —
-  // ADR-005. An earlier cut wrote `[...violations] as ArchViolation[] & {…}` and
-  // the repo's own `check:arch` reported it, in the module this plan adds.
-  return Object.assign([...violations], {
-    examined: evidence.examined,
-    ...(evidence.sourceEmpty === true ? { sourceEmpty: true as const } : {}),
-    ...(evidence.declaredEmpty === true ? { declaredEmpty: true as const } : {}),
-    ...(evidence.notRun === true ? { notRun: true as const } : {}),
-    ...(evidence.deadGlob === undefined ? {} : { deadGlob: evidence.deadGlob }),
-    ...(evidence.undecided === undefined || evidence.undecided === 0
-      ? {}
-      : { undecided: evidence.undecided }),
-  })
+  return nativeCalled(
+    'collectResult',
+    '@nielspeter/eess',
+    nativePassed([violations, evidence]),
+    () => {
+      // `Object.assign` returns the intersection type, so no assertion is needed —
+      // ADR-005. An earlier cut wrote `[...violations] as ArchViolation[] & {…}` and
+      // the repo's own `check:arch` reported it, in the module this plan adds.
+      return Object.assign([...violations], {
+        examined: evidence.examined,
+        ...(evidence.sourceEmpty === true ? { sourceEmpty: true as const } : {}),
+        ...(evidence.declaredEmpty === true ? { declaredEmpty: true as const } : {}),
+        ...(evidence.notRun === true ? { notRun: true as const } : {}),
+        ...(evidence.deadGlob === undefined ? {} : { deadGlob: evidence.deadGlob }),
+        ...(evidence.undecided === undefined || evidence.undecided === 0
+          ? {}
+          : { undecided: evidence.undecided }),
+      })
+    },
+  )
 }
 
 /** Does this value carry evidence at all, or is it a bare array? */
 export function hasEvidence(value: readonly ArchViolation[]): value is CollectResult {
-  // `in` narrows without an assertion — ADR-005.
-  return 'examined' in value && typeof value.examined === 'number'
+  return nativeCalled('hasEvidence', '@nielspeter/eess', nativePassed([value]), () => {
+    // `in` narrows without an assertion — ADR-005.
+    return 'examined' in value && typeof value.examined === 'number'
+  })
 }
 
 /**
@@ -130,111 +140,41 @@ export function hasEvidence(value: readonly ArchViolation[]): value is CollectRe
  *   the result carries no evidence either and the emitter says so.
  */
 export function mergeCollectResults(parts: readonly (readonly ArchViolation[])[]): CollectResult {
-  const violations = parts.flat()
-  if (!parts.every(hasEvidence)) {
-    // A member with no evidence at all. The merge REPORTS it rather than
-    // returning an evidence-free value for the emitter to notice later: the
-    // guarantee is this function's, and deferring it was also the last `as` in
-    // this file (an evidence-free value is not a `CollectResult`).
-    return collectResult([...violations, noReceiptViolation()], { examined: 0 })
-  }
+  return nativeCalled('mergeCollectResults', '@nielspeter/eess', nativePassed([parts]), () => {
+    // The native kernel's evidence gate (finding 5209): each part as the receipt it is (`null`
+    // evidence: a bare array), answered with the emitter's findings it appends and the evidence.
+    const gated = kernelCall('mergeCollectResults', [
+      parts.map((p) => ({ violations: p, evidence: hasEvidence(p) ? evidenceOf(p) : null })),
+    ])
+    return gatedReceipt(parts.flat(), gated)
+  })
+}
 
-  // **ADR-014 §7's headline guarantee, and it needs its own pass.** Summing
-  // alone lets a dead member hide: measured, a check examining 0 merged with one
-  // examining 900 produced `examined: 900` and no finding — nine checks in
-  // `check-corpus.mjs`, one of them with a `continue` planted at the top of its
-  // loop, and the total still reads healthy. That is the plan's own top success
-  // criterion, and the field failure proposal 009 records, reproduced inside the
-  // primitive built to prevent it.
-  //
-  // A member is dead when it examined nothing, said nothing, and declared
-  // nothing. One that carries its own finding has spoken; one that declared
-  // empty has been accounted for.
-  // A member that never RAN is not a dead check — it is an absent one, with no
-  // denominator to be suspicious about. Excluding it is what keeps ONE disabled
-  // rule from reddening a preset whose others examined plenty (measured:
-  // `adrEnforcement` with `adr/valid-tiers` off). The all-off case still
-  // reports: every member is then `notRun`, the sum is zero and nobody
-  // declared, which the emitter's own gate catches downstream.
-  // A member whose `notRun` contradicts its own evidence, checked HERE and not
-  // only at the gate: the merged receipt carries no `notRun`, so a contradictory
-  // member is invisible downstream — it would slip through the one door that
-  // could see it. `notRun` is also the flag that exempts a member from the dead
-  // filter below, so an unchecked one is a suppressor with no falsifier (the
-  // asymmetry with `declaredEmpty` an enforcement review found in plan 0235).
-  const contradictory = parts.find((p) => p.notRun === true && (p.examined > 0 || p.length > 0))
-  if (contradictory !== undefined) {
-    return collectResult(
-      [...violations, contradictoryEvidenceViolation(contradictory.examined, contradictory.length)],
-      { examined: parts.reduce((n, p) => n + p.examined, 0) },
-    )
+/** A receipt's evidence, as the kernel reads it. */
+function evidenceOf(r: CollectResult): Evidence {
+  return {
+    examined: r.examined,
+    ...(r.sourceEmpty === true ? { sourceEmpty: true } : {}),
+    ...(r.declaredEmpty === true ? { declaredEmpty: true } : {}),
+    ...(r.notRun === true ? { notRun: true } : {}),
+    ...(r.deadGlob === undefined ? {} : { deadGlob: r.deadGlob }),
+    ...(r.undecided === undefined ? {} : { undecided: r.undecided }),
   }
+}
 
-  // **An empty source is a member-level fault, checked HERE for the same reason
-  // the contradictory `notRun` above is** — ADR-014 §4: "an empty source
-  // outranks any declaration and names the source."
-  //
-  // The dead filter below EXEMPTS a `sourceEmpty` member, which is right for
-  // "did this member contribute nothing without saying why" — it said why. But
-  // §4 makes that answer a fault rather than an excuse, so the exemption alone
-  // left the merge disagreeing with the gate about the same receipt: measured,
-  // `finishPreset` reds a `{ examined: 0, sourceEmpty: true, declaredEmpty: true }`
-  // member while `mergeCollectResults([thatMember, aHealthyOne])` was GREEN,
-  // because the healthy sibling's `examined` carries the merged receipt past the
-  // gate's own check. That is the `notRun` asymmetry this ADR already fixed once,
-  // recreated for `sourceEmpty` by the change that fixed it at the gate.
-  const emptySource = parts.find((p) => p.sourceEmpty === true && p.examined === 0)
-  if (emptySource !== undefined) {
-    const summed = parts.reduce((n, p) => n + p.examined, 0)
-    return collectResult([...violations, sourceEmptyViolation()], {
-      examined: summed,
-      // **Only when it is true of the WHOLE.** Stamping it unconditionally
-      // minted a receipt saying "the source loaded nothing" beside a non-zero
-      // sum from healthy siblings — and the gate then contradicted it, blaming a
-      // flag nobody set. Four reviewers measured that on this branch's own
-      // headline scenario. The member-level fact is already carried by the
-      // finding above; the flag describes the merged whole, and of the whole it
-      // is only true when nothing was examined anywhere.
-      sourceEmpty: summed === 0 ? true : undefined,
-    })
-  }
-
-  const dead = parts.filter(
-    (p) =>
-      p.examined === 0 &&
-      p.length === 0 &&
-      p.notRun !== true &&
-      p.declaredEmpty !== true &&
-      p.sourceEmpty !== true,
-  )
-  if (dead.length > 0 && parts.length > 1) {
-    return collectResult([...violations, passWithoutEvidenceViolation()], {
-      examined: parts.reduce((n, p) => n + p.examined, 0),
-    })
-  }
-  const examined = parts.reduce((n, p) => n + p.examined, 0)
-  const anySourceEmpty = parts.some((p) => p.sourceEmpty === true)
-  return collectResult(violations, {
-    examined,
-    sourceEmpty: anySourceEmpty ? true : undefined,
-    // **Only when the WHOLE verdict examined nothing.** A member's declaration
-    // is about that member: `honestyAtClose` merges three rules and one of them
-    // legitimately declares itself empty while the other two examine plenty.
-    // Propagating that up marked the merged verdict declared-empty over a
-    // non-zero total, and the emitter's expiry then fired on it — correctly,
-    // which is how this was found. The member's own declaration is already
-    // satisfied by its own zero; the merge has nothing to add.
-    //
-    // `every`, not `some`: one declared part must never vouch for a
-    // hand-counted zero beside it. A `notRun` member is absent, not undeclared
-    // (bug 0400: the release gate with its one rule waived and nothing declared),
-    // but at least one member must have run: all-off declares nothing.
-    declaredEmpty:
-      !anySourceEmpty &&
-      examined === 0 &&
-      parts.some((p) => p.notRun !== true) &&
-      parts.every((p) => p.notRun === true || p.declaredEmpty === true)
-        ? true
-        : undefined,
+/** The receipt of `given` and what the kernel's gate appended, with the evidence it answered. */
+function gatedReceipt(given: readonly ArchViolation[], gated: unknown): CollectResult {
+  const answer = isRecord(gated) ? gated : {}
+  const appended = Array.isArray(answer['appended'])
+    ? answer['appended'].filter(isRecord).map((v) => violationOf(v))
+    : []
+  const e = isRecord(answer['evidence']) ? answer['evidence'] : {}
+  return collectResult([...given, ...appended], {
+    examined: typeof e['examined'] === 'number' ? e['examined'] : 0,
+    ...(e['sourceEmpty'] === true ? { sourceEmpty: true } : {}),
+    ...(e['declaredEmpty'] === true ? { declaredEmpty: true } : {}),
+    ...(e['notRun'] === true ? { notRun: true } : {}),
+    ...(typeof e['deadGlob'] === 'string' ? { deadGlob: e['deadGlob'] } : {}),
+    ...(typeof e['undecided'] === 'number' ? { undecided: e['undecided'] } : {}),
   })
 }

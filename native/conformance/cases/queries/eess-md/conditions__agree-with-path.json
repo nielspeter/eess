@@ -1,0 +1,321 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/conditions/agree-with-path.test.ts",
+ "corpora": {
+  "6212043491c41e08": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-zQ4SmC",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-zQ4SmC",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md"
+   ]
+  },
+  "673f95116ea09507": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-mNUw3R",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-mNUw3R",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md"
+   ]
+  },
+  "6efd08f3cccb9f5d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-WZOGRU",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-WZOGRU",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md"
+   ]
+  },
+  "7841093b234ce847": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-tPmrR8",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-tPmrR8",
+   "documents": [
+    {
+     "relPath": "n/0001-a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "n/0001-a.md": "# Note 0001: a\n"
+   },
+   "fileIndex": [
+    "n/0001-a.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "c22035114406",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/conditions/agree-with-path.test.ts",
+     "test": "agreeWithPath: the value group > a pattern without a `value` group is refused at the call, naming the option"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7841093b234ce847"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(\\d{4})-",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "DocsRuleBuilder",
+   "threw": "ArchConfigError: agreeWithPath: path /(\\d{4})-/ has no named group `value`; write the part to compare as (?<value>…)",
+   "corpora": [
+    "7841093b234ce847"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "38759720e9f3",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/conditions/agree-with-path.test.ts",
+     "test": "agreeWithPath: the value group > a pattern without a `value` group is refused at the call, naming the option"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6efd08f3cccb9f5d"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(\\d{4})-",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (?<value>\\d{4}):",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "DocsRuleBuilder",
+   "threw": "ArchConfigError: agreeWithPath: path /(\\d{4})-/ has no named group `value`; write the part to compare as (?<value>…)",
+   "corpora": [
+    "6efd08f3cccb9f5d"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "74afd6ed5b2a",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/conditions/agree-with-path.test.ts",
+     "test": "agreeWithPath: the value group > a pattern without a `value` group is refused at the call, naming the option"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "673f95116ea09507"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (\\d{4})",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "DocsRuleBuilder",
+   "threw": "ArchConfigError: agreeWithPath: title /^Note (\\d{4})/ has no named group `value`; write the part to compare as (?<value>…)",
+   "corpora": [
+    "673f95116ea09507"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "db7e124914ca",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/conditions/agree-with-path.test.ts",
+     "test": "agreeWithPath: the value group > a pattern without a `value` group is refused at the call, naming the option"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6212043491c41e08"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "agreeWithPath",
+      "args": [
+       {
+        "path": {
+         "regex": "(?:^|\\/)(?<value>\\d{4})-[^/]*\\.md$",
+         "flags": ""
+        },
+        "title": {
+         "regex": "^Note (\\d{4})",
+         "flags": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "DocsRuleBuilder",
+   "threw": "ArchConfigError: agreeWithPath: title /^Note (\\d{4})/ has no named group `value`; write the part to compare as (?<value>…)",
+   "corpora": [
+    "6212043491c41e08"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

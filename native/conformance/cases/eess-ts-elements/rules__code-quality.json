@@ -1,0 +1,638 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/code-quality.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "d9ab1b74f4f7",
+   "tests": [
+    "requireJsDocOnPublicMethods > flags public methods without JSDoc",
+    "requireJsDocOnPublicMethods > does not flag documented public methods",
+    "requireJsDocOnPublicMethods > does not flag private methods",
+    "requireJsDocOnPublicMethods > does not flag protected methods without JSDoc"
+   ],
+   "executions": 4,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "requireJsDocOnPublicMethods",
+      "from": "@nielspeter/eess-ts/rules/code-quality",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "start": 102,
+      "end": 1033,
+      "line": 5,
+      "name": "BadQualityService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "increment",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "line": 24,
+      "kind": "violation",
+      "message": "BadQualityService.increment is public but has no JSDoc",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    21 |   }\n    22 | \n    23 |   // Public method without JSDoc — violation\n  > 24 |   increment(): void {\n    25 |     this.counter += 42 // magic number\n    26 |   }\n    27 | ",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "4ed24eb49acd",
+   "tests": [
+    "requireJsDocOnPublicMethods > reports no violations for well-documented class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "requireJsDocOnPublicMethods",
+      "from": "@nielspeter/eess-ts/rules/code-quality",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "start": 1035,
+      "end": 1236,
+      "line": 43,
+      "name": "WellDocumentedService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "01a946fe4f57",
+   "tests": [
+    "noPublicFields > does NOT flag a public readonly INSTANCE field"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noPublicFields",
+      "from": "@nielspeter/eess-ts/rules/code-quality",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "start": 1870,
+      "end": 2023,
+      "line": 75,
+      "name": "ReadonlyInstanceField"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "7866ba934c9f",
+   "tests": [
+    "noPublicFields > does NOT flag an ECMAScript #private field, mutable or not"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noPublicFields",
+      "from": "@nielspeter/eess-ts/rules/code-quality",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "start": 1590,
+      "end": 1785,
+      "line": 64,
+      "name": "HardPrivateFields"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "c5e281a88dbd",
+   "tests": [
+    "noPublicFields > flags public mutable fields",
+    "noPublicFields > allows static readonly fields",
+    "noPublicFields > does not flag protected fields"
+   ],
+   "executions": 3,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noPublicFields",
+      "from": "@nielspeter/eess-ts/rules/code-quality",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "start": 102,
+      "end": 1033,
+      "line": 5,
+      "name": "BadQualityService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "counter",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "line": 7,
+      "kind": "violation",
+      "message": "BadQualityService.counter is a public field — use private + getter/setter",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     4 |  */\n     5 | export class BadQualityService {\n     6 |   // Public mutable field — should be private\n  >  7 |   public counter = 0\n     8 | \n     9 |   // Public field without explicit scope — also a violation\n    10 |   name: string",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "name",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "line": 10,
+      "kind": "violation",
+      "message": "BadQualityService.name is a public field — use private + getter/setter",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     7 |   public counter = 0\n     8 | \n     9 |   // Public field without explicit scope — also a violation\n  > 10 |   name: string\n    11 | \n    12 |   // Static readonly — should NOT be a violation\n    13 |   static readonly VERSION = '1.0'",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "65d11296d3e3",
+   "tests": [
+    "noPublicFields > reports no violations for clean class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noPublicFields",
+      "from": "@nielspeter/eess-ts/rules/code-quality",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "start": 1035,
+      "end": 1236,
+      "line": 43,
+      "name": "WellDocumentedService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "0b2ca03fb587",
+   "tests": [
+    "noMagicNumbers > flags magic numbers in method bodies",
+    "noMagicNumbers > allows default safe numbers (0, 1, -1, 2, 10, 100)",
+    "noMagicNumbers > reports a magic number in a constructor body"
+   ],
+   "executions": 3,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noMagicNumbers",
+      "from": "@nielspeter/eess-ts/rules/code-quality",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "start": 102,
+      "end": 1033,
+      "line": 5,
+      "name": "BadQualityService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "BadQualityService.increment",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "line": 25,
+      "kind": "violation",
+      "message": "BadQualityService.increment contains magic number 42 — extract to a named constant",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    22 | \n    23 |   // Public method without JSDoc — violation\n    24 |   increment(): void {\n  > 25 |     this.counter += 42 // magic number\n    26 |   }\n    27 | \n    28 |   // Protected method without JSDoc — should NOT be a JSDoc violation",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "BadQualityService.getCount",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "line": 35,
+      "kind": "violation",
+      "message": "BadQualityService.getCount contains magic number 1000 — extract to a named constant",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    32 | \n    33 |   /** Documented method — no JSDoc violation */\n    34 |   getCount(): number {\n  > 35 |     return this.counter * 1000 // magic number\n    36 |   }\n    37 | \n    38 |   private reset(): void {",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "BadQualityService.constructor",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "line": 20,
+      "kind": "violation",
+      "message": "BadQualityService.constructor contains magic number 99 — extract to a named constant",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    17 | \n    18 |   constructor(name: string) {\n    19 |     this.name = name\n  > 20 |     this.counter = 99 // magic number in constructor (read by noMagicNumbers since bug 0306)\n    21 |   }\n    22 | \n    23 |   // Public method without JSDoc — violation",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "3ee8f1aa7ef7",
+   "tests": [
+    "noMagicNumbers > supports custom allowed list"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noMagicNumbers",
+      "from": "@nielspeter/eess-ts/rules/code-quality",
+      "args": [
+       {
+        "allowed": [
+         0,
+         1,
+         -1,
+         42,
+         1000
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "start": 102,
+      "end": 1033,
+      "line": 5,
+      "name": "BadQualityService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "BadQualityService.constructor",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/quality-class.ts",
+      "line": 20,
+      "kind": "violation",
+      "message": "BadQualityService.constructor contains magic number 99 — extract to a named constant",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    17 | \n    18 |   constructor(name: string) {\n    19 |     this.name = name\n  > 20 |     this.counter = 99 // magic number in constructor (read by noMagicNumbers since bug 0306)\n    21 |   }\n    22 | \n    23 |   // Public method without JSDoc — violation",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "21c461b5e036",
+   "tests": [
+    "noMagicNumbers > reports no violations for clean class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "noMagicNumbers",
+      "from": "@nielspeter/eess-ts/rules/code-quality",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/rules/src/clean-class.ts",
+      "start": 218,
+      "end": 463,
+      "line": 7,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/builders__scoped-function-rule-builder.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "eab73e33e700",
+      "rulesFile": "// eess-ts rule case builders__scoped-function-rule-builder#eab73e33e700, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, within, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(\"get\")\n    .and()\n    .withStringArg(0, \"/api/users\"))\n    .functions()\n    .should()\n    .contain(call(\"handleError\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "e64f5345c22e",
+      "rulesFile": "// eess-ts rule case builders__scoped-function-rule-builder#e64f5345c22e, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, within, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"nonexistent\"))\n    .functions()\n    .should()\n    .contain(call(\"anything\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should contain call to 'anything'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"should contain call to 'anything'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a7516feb6156",
+      "rulesFile": "// eess-ts rule case builders__scoped-function-rule-builder#a7516feb6156, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, within, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(\"get\")\n    .and()\n    .withStringArg(0, \"/api/users\"))\n    .functions()\n    .should()\n    .notContain(call(\"db.query\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "73a066446f62",
+      "rulesFile": "// eess-ts rule case builders__scoped-function-rule-builder#73a066446f62, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, within, call } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\"))\n    .that()\n    .onObject(\"app\")\n    .and()\n    .withMethod(\"post\")\n    .and()\n    .resideInFile(\"**/express-routes.ts\"))\n    .functions()\n    .should()\n    .contain(call(\"normalizePagination\")),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should contain call to 'normalizePagination'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"<anonymous>\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts\",\n      \"line\": 26,\n      \"kind\": \"violation\",\n      \"message\": \"<anonymous> does not contain call to 'normalizePagination'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

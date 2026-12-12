@@ -1,0 +1,202 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "ArchRuleError.toString",
+ "module": "ArchRuleError",
+ "cases": [
+  {
+   "key": "23bc45e659fc",
+   "function": "ArchRuleError.toString",
+   "module": "ArchRuleError",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the finding leaves by every door (ADR-014 §5) > THROWS under a bare reportViolations, which hands nothing back to act on"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "ArchRuleError: Architecture violation (1 found)",
+   "receiver": {
+    "new": "ArchRuleError",
+    "input": [
+     {
+      "$array": [
+       {
+        "rule": "emitter/pass-without-evidence",
+        "ruleId": "emitter/pass-without-evidence",
+        "element": "emitter/pass-without-evidence",
+        "file": "",
+        "line": 0,
+        "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+        "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "props": {
+       "examined": 0
+      }
+     },
+     {
+      "$undefined": true
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2cc6fddd156a",
+   "function": "ArchRuleError.toString",
+   "module": "ArchRuleError",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the finding leaves by every door (ADR-014 §5) > THROWS under warn for a contradicted notRun too — every emitter finding escalates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "ArchRuleError: Architecture violation (1 found)",
+   "receiver": {
+    "new": "ArchRuleError",
+    "input": [
+     [
+      {
+       "rule": "emitter/contradictory-evidence",
+       "ruleId": "emitter/contradictory-evidence",
+       "element": "emitter/contradictory-evidence",
+       "file": "",
+       "line": 0,
+       "message": "this verdict is marked as never having run, but examined 5 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet.",
+       "suggestion": "this verdict is marked as never having run, but examined 5 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     {
+      "$undefined": true
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4e39e8126cf6",
+   "function": "ArchRuleError.toString",
+   "module": "ArchRuleError",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a rule over an undecided subject (ADR-021 clauses 3, 5, 7) > a .warn() rule with an undecided subject still fails"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "ArchRuleError: Architecture violation (1 found)",
+   "receiver": {
+    "new": "ArchRuleError",
+    "input": [
+     [
+      {
+       "rule": "that have status done should not exist",
+       "element": "unread.md:3",
+       "file": "unread.md",
+       "line": 3,
+       "message": "unread: status cannot be read",
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     {
+      "$undefined": true
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6beac62b6309",
+   "function": "ArchRuleError.toString",
+   "module": "ArchRuleError",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the finding leaves by every door (ADR-014 §5) > THROWS under warn — a printed unsuppressable finding above a zero exit is the lie"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "ArchRuleError: Architecture violation (1 found)",
+   "receiver": {
+    "new": "ArchRuleError",
+    "input": [
+     [
+      {
+       "rule": "emitter/pass-without-evidence",
+       "ruleId": "emitter/pass-without-evidence",
+       "element": "emitter/pass-without-evidence",
+       "file": "",
+       "line": 0,
+       "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+       "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     {
+      "$undefined": true
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "86fc1b791d4c",
+   "function": "ArchRuleError.toString",
+   "module": "ArchRuleError",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline written and read back knows its findings, by identity and by measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "ArchRuleError: Architecture violation (1 found) — 1 configuration finding(s) not baselined: each reports that a rule's instrument is broken, which no baseline can accept. The baseline was written for the rest",
+   "receiver": {
+    "new": "ArchRuleError",
+    "input": [
+     [
+      {
+       "rule": "classes should not call parseInt",
+       "element": "src/**",
+       "file": "",
+       "line": 0,
+       "message": "the selector matched nothing",
+       "bypassFilters": true
+      }
+     ],
+     "1 configuration finding(s) not baselined: each reports that a rule's instrument is broken, which no baseline can accept. The baseline was written for the rest"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

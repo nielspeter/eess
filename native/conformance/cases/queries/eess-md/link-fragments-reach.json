@@ -1,0 +1,75 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/link-fragments-reach.test.ts",
+ "corpora": {
+  "4300904296895674": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/2c8b15a93e4e1398",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "992041f7feae",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/link-fragments-reach.test.ts",
+     "test": "what the review of bug 0575 found > a hand-built link from a document the corpus did not load is not judged"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "#x",
+        "external": false,
+        "doc": {
+         "relPath": "other/b.md"
+        }
+       },
+       {
+        "corpus": "4300904296895674"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "self",
+    "fragment": {
+     "kind": "not-judged",
+     "fragment": "x",
+     "reason": "not-loaded"
+    }
+   },
+   "corpora": [
+    "4300904296895674"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

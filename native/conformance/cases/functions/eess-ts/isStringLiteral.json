@@ -1,0 +1,158 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "isStringLiteral",
+ "modules": [
+  "helpers/type-matchers"
+ ],
+ "cases": [
+  {
+   "key": "090e03384020",
+   "function": "isStringLiteral",
+   "module": "helpers/type-matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/type-matchers.test.ts",
+     "test": "TypeMatcher > isStringLiteral() > matches specific string literal value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "created_at"
+   ],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "$notData": "instance of Type"
+      }
+     ],
+     "output": true,
+     "inputNotData": [
+      "instance of Type"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "2da6ceb2da95",
+   "function": "isStringLiteral",
+   "module": "helpers/type-matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/type-matchers.test.ts",
+     "test": "TypeMatcher > isStringLiteral() > rejects wrong string literal value"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "wrong"
+   ],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "$notData": "instance of Type"
+      }
+     ],
+     "output": false,
+     "inputNotData": [
+      "instance of Type"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "82fb3226bf11",
+   "function": "isStringLiteral",
+   "module": "helpers/type-matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/type-matchers.test.ts",
+     "test": "TypeMatcher > isStringLiteral() > does not match bare string"
+    },
+    {
+     "file": "packages/ts/tests/helpers/type-matchers.test.ts",
+     "test": "TypeMatcher > isStringLiteral() > does not match union of string literals"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "$notData": "instance of Type"
+      }
+     ],
+     "output": false,
+     "inputNotData": [
+      "instance of Type"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "c450df96829b",
+   "function": "isStringLiteral",
+   "module": "helpers/type-matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/type-matchers.test.ts",
+     "test": "TypeMatcher > isStringLiteral() > matches single string literal type"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$fn": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   },
+   "returnedCalls": [
+    {
+     "member": "",
+     "input": [
+      {
+       "$notData": "instance of Type"
+      }
+     ],
+     "output": true,
+     "inputNotData": [
+      "instance of Type"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1848 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/links-html-evidence.test.ts",
+ "corpora": {
+  "b4a0a6c90a55a825": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n## A\n\nsee <a href=./a.md title=a/b>x</a>\n\n## B\n\n[ok](./a.md)\n",
+      "docs/a.md": "# A\n\n[p](./p.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7fd86f08167043fa",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "616b96f04bacf212": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n## A\n\nsee <a href=./a.md title=a/b>x</a>\n\n[ok](./a.md)\n\n## E\n\nnothing\n",
+      "docs/a.md": "# Target\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d65de2f709afd2f7",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3b6eaf26ff1fb9d1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n## A\n\nsee <a href=./a.md title=a/b>x</a> and <a href=./b.md data-x=c/d>y</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/b1d3457092961132",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3f928567aff7af18": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n## A\n\n### A1\n\nsee <a href=./a.md title=a/b>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/774958545e8984a3",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "c7f22fb394540d79": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\nsee <a href=./a.md title=a/b>x</a> and <a href=./b.md data-x=c/d>y</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/0df6362ccf66dc0c",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "0020cf3c90801779": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [b](./b.md) and [b again](./b.md).\n",
+      "docs/b.md": "# B\n\nsee <a href=./a.md title=a/b>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c78173601e5f63fa",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f0f1f20ef1d0921c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [b](./b.md).\n",
+      "docs/b.md": "# B\n\nsee <a href=./a.md title=a/b>x</a> and <a href=./b.md data-x=c/d>y</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/074ecea3a78a2505",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a79349686e25a920": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [b](./completed/b.md).\n",
+      "docs/completed/b.md": "# B\n\nsee <a href=./a.md title=a/b>x</a> and <a href=./b.md data-x=c/d>y</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/51e79702733aed68",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/completed/b.md",
+     "frozen": true
+    }
+   ]
+  },
+  "175c2c70776dfd04": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [b](./b.md).\n",
+      "docs/b.md": "# B\n\nsee <a href=./a.md title=a/b>x</a>\n",
+      "docs/c.md": "# C\n\n[a](./a.md)\n\nsee <a href=./a.md title=a/b>x</a>\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/606d193338d9a1a9",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    }
+   ]
+  },
+  "691e4b394a51c71d": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [b](./b.md).\n",
+      "docs/b.md": "# B\n\nsee <a href=./a.md title=a/b>x</a>\n\n[a](./a.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/6ba4df703254a9a4",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9003fd340a032e94": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nSee [b](./b.md).\n",
+      "docs/b.md": "# B\n\nnothing\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/36d04a08443c69bd",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "43b372b0e889023f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n**Links:**\n\n- see <a href=./a.md title=a/b>x</a>\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d2d1f1f13e29a2cc",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "0543f6687bed32f0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n**Links:**\n\nprose\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/cd21f052c754dc87",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "80df09626ecb",
+   "tests": [
+    "sections().haveLink() after .should(): an unread link is reported, not \"holds no link\" > a section whose only link is unread gets md/unread-link at the site, and no \"holds no link\""
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b4a0a6c90a55a825"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b4a0a6c90a55a825"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:5",
+     "file": "/__eess_text_corpus__/7fd86f08167043fa/docs/p.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so this rule cannot judge whether its section holds a link.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "c39e566c7866",
+   "tests": [
+    "sections().haveLink() after .should(): an unread link is reported, not \"holds no link\" > a section with a read link and an unread one passes; one with neither still holds no link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "616b96f04bacf212"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "616b96f04bacf212"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "787dff841174",
+   "tests": [
+    "sections().haveLink() after .should(): an unread link is reported, not \"holds no link\" > a section with a read link and an unread one passes; one with neither still holds no link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "616b96f04bacf212"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "E"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "616b96f04bacf212"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"E\" should hold a link",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:9",
+     "file": "/__eess_text_corpus__/d65de2f709afd2f7/docs/p.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "section \"E\" holds no link",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 | \n     7 | [ok](./a.md)\n     8 | \n  >  9 | ## E\n    10 | \n    11 | nothing\n    12 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "13b9d8f004db",
+   "tests": [
+    "sections().haveLink() after .should(): an unread link is reported, not \"holds no link\" > two sites on one line with different causes are two findings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3b6eaf26ff1fb9d1"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3b6eaf26ff1fb9d1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:5",
+     "file": "/__eess_text_corpus__/b1d3457092961132/docs/p.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so this rule cannot judge whether its section holds a link.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:5",
+     "file": "/__eess_text_corpus__/b1d3457092961132/docs/p.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `data-x`'s unquoted values hold a \"/\", so this rule cannot judge whether its section holds a link.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `data-x`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "f4c33d5f04ad",
+   "tests": [
+    "sections().haveLink() after .should(): an unread link is reported, not \"holds no link\" > reports a site once per rule, however many nested sections contain it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3f928567aff7af18"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3f928567aff7af18"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:7",
+     "file": "/__eess_text_corpus__/774958545e8984a3/docs/p.md",
+     "line": 7,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so this rule cannot judge whether its section holds a link.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "2e1ff35fe151",
+   "tests": [
+    "sections().haveLink() after .should(): an unread link is reported, not \"holds no link\" > every other holding ignores an unread link, in both positions"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b4a0a6c90a55a825"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveListItem",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b4a0a6c90a55a825"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are named \"A\" should hold a list item",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md:1",
+     "file": "/__eess_text_corpus__/7fd86f08167043fa/docs/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "section \"A\" holds no list item",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # A\n    2 | \n    3 | [p](./p.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are named \"A\" should hold a list item",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/7fd86f08167043fa/docs/p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "section \"A\" holds no list item",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # R\n    2 | \n  > 3 | ## A\n    4 | \n    5 | see <a href=./a.md title=a/b>x</a>\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "884a10fc639e",
+   "tests": [
+    "sections().haveLink() after .that(): a section whose only link is unread is undecided > is reported at the site, and neither selected nor dropped silently",
+    "sections().haveLink() after .that(): a section whose only link is unread is undecided > its message carries the site’s remedy, since the kernel’s finding has no suggestion of its own"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b4a0a6c90a55a825"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b4a0a6c90a55a825"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that hold a link should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md:1",
+     "file": "/__eess_text_corpus__/7fd86f08167043fa/docs/a.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "docs/a.md:1 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that hold a link should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:1",
+     "file": "/__eess_text_corpus__/7fd86f08167043fa/docs/p.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "docs/p.md:1 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that hold a link should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:7",
+     "file": "/__eess_text_corpus__/7fd86f08167043fa/docs/p.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "docs/p.md:7 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that hold a link should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:5",
+     "file": "/__eess_text_corpus__/7fd86f08167043fa/docs/p.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether its section holds a link cannot be judged. Quote `href`'s and `title`'s values: write each in double quotes.",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "f6eaf6867c5a",
+   "tests": [
+    "sections().haveLink() after .that(): a section whose only link is unread is undecided > a site in nested sections is one undecided finding, and two causes on one line are two"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3f928567aff7af18"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3f928567aff7af18"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that hold a link should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:7",
+     "file": "/__eess_text_corpus__/774958545e8984a3/docs/p.md",
+     "line": 7,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether its section holds a link cannot be judged. Quote `href`'s and `title`'s values: write each in double quotes.",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "d2f1e6c43619",
+   "tests": [
+    "sections().haveLink() after .that(): a section whose only link is unread is undecided > a site in nested sections is one undecided finding, and two causes on one line are two"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "SectionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c7f22fb394540d79"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c7f22fb394540d79"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that hold a link should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/0df6362ccf66dc0c/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether its section holds a link cannot be judged. Quote `href`'s and `title`'s values: write each in double quotes.",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that hold a link should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md:3",
+     "file": "/__eess_text_corpus__/0df6362ccf66dc0c/docs/p.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `data-x`'s unquoted values hold a \"/\", so whether its section holds a link cannot be judged. Quote `href`'s and `data-x`'s values: write each in double quotes.",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "09c34055b880",
+   "tests": [
+    "beLinkedBack(): a target whose only link back may be an unread one is undecided > reports the target’s unread link once, not \"does not link back\" twice"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0020cf3c90801779"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in docs/a.md"
+        },
+        "sources": {
+         "test": "(l) => l.doc.relPath === path"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0020cf3c90801779"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/b.md:3",
+     "file": "/__eess_text_corpus__/c78173601e5f63fa/docs/b.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether docs/b.md links back to the records that declare it cannot be judged.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "752f6134ed76",
+   "tests": [
+    "beLinkedBack(): a target whose only link back may be an unread one is undecided > is one finding when the subject side reaches the same site in the same rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0020cf3c90801779"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0020cf3c90801779"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/b.md:3",
+     "file": "/__eess_text_corpus__/c78173601e5f63fa/docs/b.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether docs/b.md links back to the records that declare it cannot be judged.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "b9aa9d6e1431",
+   "tests": [
+    "beLinkedBack(): a target whose only link back may be an unread one is undecided > two sites on one line of the target are two findings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f0f1f20ef1d0921c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in docs/a.md"
+        },
+        "sources": {
+         "test": "(l) => l.doc.relPath === path"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f0f1f20ef1d0921c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/b.md:3",
+     "file": "/__eess_text_corpus__/074ecea3a78a2505/docs/b.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether docs/b.md links back to the records that declare it cannot be judged.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/b.md:3",
+     "file": "/__eess_text_corpus__/074ecea3a78a2505/docs/b.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `data-x`'s unquoted values hold a \"/\", so whether docs/b.md links back to the records that declare it cannot be judged.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `data-x`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "e2aab536603e",
+   "tests": [
+    "beLinkedBack(): a target whose only link back may be an unread one is undecided > a frozen target keeps its own finding, whatever links it holds"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a79349686e25a920"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in docs/a.md"
+        },
+        "sources": {
+         "test": "(l) => l.doc.relPath === path"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a79349686e25a920"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in docs/a.md should be linked back by their targets",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → docs/completed/b.md",
+     "file": "/__eess_text_corpus__/51e79702733aed68/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "docs/completed/b.md is frozen and cannot answer",
+     "because": null,
+     "suggestion": "add .haveLiveTargets() to the rule, passing it the options you pass beLinkedBack(), or remove docs/completed/b.md from the declaration",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See [b](./completed/b.md).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "4f3c5c6439ee",
+   "tests": [
+    "beLinkedBack(): a target whose only link back may be an unread one is undecided > a rule predicate’s own cause survives when the condition already reported the site"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0020cf3c90801779"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "undecided",
+         "test"
+        ],
+        "data": {
+         "description": "custom"
+        },
+        "sources": {
+         "undecided": "(l) => l.doc.relPath === \"docs/b.md\" ? [cause] : []",
+         "test": "() => true"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0020cf3c90801779"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/b.md:3",
+     "file": "/__eess_text_corpus__/c78173601e5f63fa/docs/b.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether docs/b.md links back to the records that declare it cannot be judged.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that custom should be linked back by their targets",
+     "ruleId": null,
+     "severity": null,
+     "element": "custom",
+     "file": "x",
+     "line": 1,
+     "kind": "configuration",
+     "message": "custom cause on b",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "fb590559c8ac",
+   "tests": [
+    "beLinkedBack(): a target whose only link back may be an unread one is undecided > the subject side drops only the site the condition reported, not another document’s"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "175c2c70776dfd04"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "175c2c70776dfd04"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/b.md:3",
+     "file": "/__eess_text_corpus__/606d193338d9a1a9/docs/b.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether docs/b.md links back to the records that declare it cannot be judged.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should be linked back by their targets",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/c.md → docs/a.md",
+     "file": "/__eess_text_corpus__/606d193338d9a1a9/docs/c.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "docs/c.md declares docs/a.md, and docs/a.md does not link back",
+     "because": null,
+     "suggestion": "add a link to docs/c.md in docs/a.md, or remove docs/a.md from the declaration",
+     "docs": null,
+     "codeFrame": "    1 | # C\n    2 | \n  > 3 | [a](./a.md)\n    4 | \n    5 | see <a href=./a.md title=a/b>x</a>\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/c.md:5",
+     "file": "/__eess_text_corpus__/606d193338d9a1a9/docs/c.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "286b6ca173fc",
+   "tests": [
+    "beLinkedBack(): a target whose only link back may be an unread one is undecided > a target with a read link back passes, whatever else it holds"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "691e4b394a51c71d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in docs/a.md"
+        },
+        "sources": {
+         "test": "(l) => l.doc.relPath === path"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "691e4b394a51c71d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "faf3b511f7e4",
+   "tests": [
+    "beLinkedBack(): a target whose only link back may be an unread one is undecided > a target with neither still does not link back"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9003fd340a032e94"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "in docs/a.md"
+        },
+        "sources": {
+         "test": "(l) => l.doc.relPath === path"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9003fd340a032e94"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in docs/a.md should be linked back by their targets",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → docs/b.md",
+     "file": "/__eess_text_corpus__/36d04a08443c69bd/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "docs/a.md declares docs/b.md, and docs/b.md does not link back",
+     "because": null,
+     "suggestion": "add a link to docs/a.md in docs/b.md, or remove docs/b.md from the declaration",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See [b](./b.md).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "93c75ede285b",
+   "tests": [
+    "the declaration scan: a label whose list holds only an unread link is not empty > reports the unread link, and no \"stands alone with no list\" beside it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "43b372b0e889023f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Links"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "43b372b0e889023f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-link",
+     "ruleId": "md/unread-link",
+     "severity": null,
+     "element": "docs/p.md:5",
+     "file": "/__eess_text_corpus__/d2d1f1f13e29a2cc/docs/p.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so its target is not checked. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Quote `href`'s and `title`'s values: write each in double quotes.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "a08a7d279087",
+   "tests": [
+    "the declaration scan: a label whose list holds only an unread link is not empty > a label with nothing under it still stands alone"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0543f6687bed32f0"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Links"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0543f6687bed32f0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Links\" should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/p.md → label \"Links\" (empty)",
+     "file": "/__eess_text_corpus__/cd21f052c754dc87/docs/p.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the \"Links\" label stands alone with no list directly under it, so it declares nothing",
+     "because": null,
+     "suggestion": "put its list right after it, or its links on its line",
+     "docs": null,
+     "codeFrame": "    1 | # R\n    2 | \n  > 3 | **Links:**\n    4 | \n    5 | prose\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Links\" should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are declared under the label \"Links\" should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  }
+ ]
+}

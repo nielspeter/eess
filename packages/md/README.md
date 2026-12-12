@@ -10,17 +10,23 @@ A repo's markdown (docs, ADRs, plans) should stay honest: cross-links resolve, c
 npm install -D @nielspeter/eess-md
 ```
 
+Every rule is judged by eess's native library, which `@nielspeter/eess-binding` installs as an
+optional dependency of the kernel (never by hand) for Linux on x64 or arm64 with glibc and for macOS
+on arm64. Anywhere else (Windows, macOS on Intel, Alpine or another musl Linux) every rule fails
+with `no-binary-for-this-platform`
+([The native library](https://github.com/nielspeter/eess/blob/main/docs/getting-started.md#the-native-library)).
+
 ## Example
 
-Neutral, universal conventions — a `docs/**` corpus, English headers, and the default frozen set
-(`**/completed/**`, `**/archived/**`):
+Neutral, universal conventions — a `docs/**` corpus, English headers, and the usual frozen folders
+named (`**/completed/**`, `**/archived/**`; a corpus freezes no folder you do not name):
 
 ```typescript
 import { corpus, docs, links, pointers } from '@nielspeter/eess-md'
 
-// `frozen` omitted: the default freezes `completed/` and `archived/` folders
+// `frozen` names the folders that hold history; nothing is frozen unless named
 // (historical: links still checked, pointers not)
-const c = corpus({ roots: ['docs/**'] })
+const c = corpus({ roots: ['docs/**'], frozen: ['**/completed/**', '**/archived/**'] })
 
 // markdown-to-markdown links resolve
 links(c).that().areInternal().should().resolve().check()
@@ -124,8 +130,8 @@ correspondence({ left: packageRows, right: workspacePackages })
 
 A row carries `get(role)` (the located cell text), its real source `line`, and
 back references to its `doc` and `table`. Rows are drawn from **every** table
-that matches the section and columns — a correspondence source never silently
-ignores a second matching table. Cell text is flattened (bold/links become
+that matches the section and columns, one in a list item or a blockquote included — a
+correspondence source never silently ignores a second matching table. Cell text is flattened (bold/links become
 plain text); a link's URL is not recoverable from a row, so verify link targets
 with a `links()` rule alongside.
 
@@ -407,9 +413,8 @@ other way.)
 
 Every element that belongs to a document (a box, a link, a pointer, a row, a term, a code block)
 carries it, and `inDocuments(p)` lifts a document predicate onto them, through `satisfy()`. `areLive()`
-and `areFrozen()` read the `frozen` globs you pass `corpus()`, or, when you pass none, its default
-(`**/completed/**`, `**/archived/**`), so a page under `completed/` is not live
-unless you pass `frozen` yourself; `predicateHaveSection(name)` is the
+and `areFrozen()` read the `frozen` globs you pass `corpus()`; when you pass none, every page is
+live, a page under `completed/` too (bug 0497); `predicateHaveSection(name)` is the
 predicate form of `haveSection` (the bare name is the condition). A rule over boxes in the live pages that have a `Verification` section, and its
 guard:
 
@@ -612,14 +617,14 @@ load (outside its `roots`, or excluded by its `ignore`); and a `\` written as a 
 `docs()` and `terms()` declare the globs of their own `resideInFolder`/`resideInFile`. On
 `codeBlocks()` only the glob's text is judged. `links()`, `pointers()`, `rows()` and `taskItems()`
 have no location method: a predicate you pass to `satisfy()` is judged only when it declares its
-glob (`globs: globNode({ glob, kind: 'file-path' })`); one that does not is never reported. A glob is matched with
-picomatch, which reads `\` as an escape: `guides\**` that selects nothing while `guides/**`
+glob (`globs: globNode({ glob, kind: 'file-path' })`); one that does not is never reported. A glob is matched by
+picomatch's rules, which read `\` as an escape: `guides\**` that selects nothing while `guides/**`
 selects files is reported as a separator. To name a literal `*` or `?` in a file name, write `[*]`
 or `[?]`.
 
 `resideInFolder`, `resideInFile` and `haveNameMatching` are on this package's root for
-`satisfy()` and the combinators. eess-ts has the same names for its own elements, matched against
-absolute paths (`'**/guides/**'`); here a glob is relative to the corpus's `cwd` (`'guides/**'`).
+`satisfy()` and the combinators. eess-ts has the same names for its own elements, read from the
+tsconfig's folder or repository root (`'**/guides/**'`); here relative to the `cwd` (`'guides/**'`).
 
 ## No two pages share a value: `beUniqueBy()`
 
@@ -709,7 +714,7 @@ Everything project-specific is configuration, not a fork — column headers matc
 by pattern (non-English works), and frozen folders are globs. Each glob you pass must mark a
 loaded document, or be named in `expectEmptyFrozen` while its folder is empty. Removing it instead
 is not safe: a record filed there later is read as live, and a rule over the frozen documents never
-sees it. Writing the default list out makes it yours, and it is judged; the omitted default is not.
+sees it. A corpus that names none freezes nothing.
 
 ```typescript
 const c = corpus({
@@ -717,7 +722,7 @@ const c = corpus({
   // this tree's closed records sit in completed/ and delivered/; wont-do/ holds none yet
   frozen: ['**/completed/**', '**/delivered/**', '**/wont-do/**'],
   expectEmptyFrozen: ['**/wont-do/**'], // expires once a record is filed there
-  ignore: ['node_modules/**', '.git/**', '.nuxt/**'],
+  ignore: ['work/drafts/**'], // not loaded; still in fileIndex, so a link into it resolves
 })
 
 adrEnforcement(c, {

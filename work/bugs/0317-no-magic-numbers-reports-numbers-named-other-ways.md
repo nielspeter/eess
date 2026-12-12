@@ -28,6 +28,10 @@
 
 ## Root cause
 
+At the native cutover the naming test and finding are eess-ts-native's
+(`crates/eess-ts-native/src/eval/judge.rs` about line 1839), copied from stock; `isNamedValue` no
+longer exists in `packages/ts/src/rules/code-quality.ts`.
+
 `isNamedValue` (`packages/ts/src/rules/code-quality.ts`) names a number by one of the class's own
 properties or its members' own parameters, read through a sign and the wrappers that leave a value
 unchanged (0306). A key in an object literal, an array element, a parameter of a function a property

@@ -1,4 +1,4 @@
-/**
+import { called as nativeCalled, passed as nativePassed } from './native-seam.js' /**
  * The declaration side of plan 0069: what a glob is, and how a set of globs
  * combines, so that "this rule can never match anything" is answerable without
  * running the rule.
@@ -43,63 +43,6 @@ export type GlobKind = 'file-path' | 'parent-dir' | 'import-target' | 'specifier
  *                 (proposal 006) and never a fault
  */
 export type GlobPosition = 'selector' | 'discovery' | 'condition' | 'exclusion'
-
-/**
- * Is a dead glob at this position a **fault**?
- *
- * One owner for a decision that was written twice, inversely, and disagreed —
- * [ts-archunit plan 0080](https://github.com/nielspeter/ts-archunit/blob/main/plans/completed/0080-admit-discovery-globs-to-the-dead-glob-gate.md).
- *
- * | site | said | i.e. |
- * | --- | --- | --- |
- * | `diagnose.ts` | skip `exclusion` and `condition` | selector **and discovery** are faults |
- * | `terminal-builder.ts` | skip anything but `selector` | only selector is |
- *
- * So `doctor` reported a dead `discovery` glob and the check that gates the build
- * did not — the divergence bug 0040's silence half is made of. Two hand-maintained
- * inverse lists that must agree is the shape ADR-009 rule 5 keeps charging this
- * project for; a shared predicate is the whole fix.
- *
- * **`selector` and `discovery` are faults.** Both name what a rule will judge, so
- * a dead one means the rule judges nothing.
- *
- * **`condition` and `exclusion` are not.** A condition glob is an assertion
- * *about* the subjects — `onlyImportFrom('**\/domain/**')` matching nothing is a
- * satisfied rule, not a broken one (bug 0014) — and an exclusion glob matching
- * nothing is an unused exemption, which `.excluding()` reports on its own terms.
- *
- * ## A `switch`, not an `||`, and that is the point
- *
- * It shipped as `position === 'selector' || position === 'discovery'` — an
- * allow-list with no exhaustiveness check. Review measured the consequence: a
- * **fifth** `GlobPosition` added to the union above compiles clean and leaves the
- * whole suite green, silently a non-fault in all three consumers. A dead glob
- * written at it would be invisible in `doctor` *and* in the build — which is the
- * original divergence's failure direction, one level up, in the predicate that
- * exists to remove it.
- *
- * The predicate's own test enumerates the four known values, which is a
- * restatement of the implementation and structurally cannot cover a fifth. The
- * `never` assignment below can, and it fails at compile time rather than at
- * review time.
- */
-export function isFaultPosition(position: GlobPosition): boolean {
-  switch (position) {
-    case 'selector':
-    case 'discovery':
-      return true
-    case 'condition':
-    case 'exclusion':
-      return false
-    default: {
-      // A new position must say which it is. Deciding by default is how the two
-      // inverse lists came to disagree in the first place.
-      const exhaustive: never = position
-      return exhaustive
-    }
-  }
-}
-
 /**
  * Which set of paths the glob is written against.
  *
@@ -247,12 +190,16 @@ export function globAnyOf(
   kind: GlobKind,
   base?: GlobBase,
 ): DeclaredGlobs {
-  return { op: 'any', children: globs.map((glob) => ({ glob, kind, base })) }
+  return nativeCalled('globAnyOf', '@nielspeter/eess', nativePassed([globs, kind, base]), () => {
+    return { op: 'any', children: globs.map((glob) => ({ glob, kind, base })) }
+  })
 }
 
 /** A single declaration as a one-element `any` tree. */
 export function globNode<L extends object>(leaf: L): GlobTree<L> {
-  return { op: 'any', children: [leaf] }
+  return nativeCalled('globNode', '@nielspeter/eess', nativePassed([leaf]), () => {
+    return { op: 'any', children: [leaf] }
+  })
 }
 
 /**

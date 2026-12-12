@@ -1,0 +1,1464 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/resolve-link.test.ts",
+ "corpora": {
+  "2949e83d33cee3cc": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "ignore": [
+       "docs/ignored/**",
+       "outside/ign.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/resolve-link"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/resolve-link",
+   "documents": [
+    {
+     "relPath": "docs/a b.md",
+     "frozen": false,
+     "sha1": "60bdd9d785bc2451fd78716e04db351a690a9ae3"
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false,
+     "sha1": "3836e5b058c066b077b27e8263d47dd605b233b3"
+    },
+    {
+     "relPath": "docs/docs/b.md",
+     "frozen": false,
+     "sha1": "8e136af60859ead67f06f701d960fbc0387bb049"
+    },
+    {
+     "relPath": "docs/sub/a.md",
+     "frozen": false,
+     "sha1": "d61faf84a502f21338751a7a4ba438007a5471d0"
+    },
+    {
+     "relPath": "docs/sub/both.md",
+     "frozen": false,
+     "sha1": "5230635be9baf1c42f65093c8b21ec48a040c8fc"
+    },
+    {
+     "relPath": "docs/sub/guide.md",
+     "frozen": false,
+     "sha1": "6f53690cf70f9d208f192f9cdcb6994064ea6ce8"
+    },
+    {
+     "relPath": "docs/sub/manual/index.md",
+     "frozen": false,
+     "sha1": "2c0edd392bb1c9ef19f936acff5125e3ee801520"
+    },
+    {
+     "relPath": "docs/sub/source.md",
+     "frozen": false,
+     "sha1": "4e67e8318b651ce1b41a85fcc01e3df664d7ecf8"
+    }
+   ],
+   "fileIndexSize": 18
+  },
+  "9fc1d1acc0064898": {
+   "kind": "files",
+   "handBuilt": true,
+   "root": "<EESS>/packages/md/tests/fixtures/resolve-link",
+   "documents": [
+    {
+     "relPath": "docs/a b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/docs/b.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/sub/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/sub/both.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/sub/guide.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/sub/manual/index.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/sub/source.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a b.md": "# A space\n",
+    "docs/b.md": "# B\n",
+    "docs/docs/b.md": "# B under the content root\n",
+    "docs/sub/a.md": "# A\n",
+    "docs/sub/both.md": "# Both\n",
+    "docs/sub/guide.md": "# Guide\n",
+    "docs/sub/manual/index.md": "# Manual\n",
+    "docs/sub/source.md": "# Source\n\nLinks resolved by `resolve-link.test.ts`, one per case:\n\n- [a](./a.md), [a bare](a.md), [a anchored](a.md#x), [b](../b.md), [space](../a%20b.md)\n- [site-absolute](/docs/b.md)\n- [self anchor](#x), [self path](./source.md)\n- [guide](./guide), [folder](./folder/), [both](./both)\n- [outside](../../outside/out.md), [picture](./pic.png), [ignored](../ignored/i.md)\n- [nope](./nope), [bad encoding](./bad%E0.md)\n",
+    "docs/ignored/i.md": "# Ignored\n",
+    "docs/sub/both/x.txt": "inside the same-named directory\n",
+    "docs/sub/folder/note.txt": "not markdown\n",
+    "docs/sub/pic.png": "png stand-in\n",
+    "outside/ign.md": "# Outside and ignored\n",
+    "outside/out.md": "# Outside\n",
+    "shared/x.txt": "repo-root shared\n",
+    "site/home.md": "# Site home\n\nSite-absolute links resolved with rootDir: site.\n\n- [sub](/sub/)\n- [shared](/shared/)\n",
+    "site/shared/x.txt": "content-root shared\n",
+    "site/sub/x.txt": "content-root directory\n"
+   },
+   "fileIndex": [
+    "docs/a b.md",
+    "docs/b.md",
+    "docs/docs/b.md",
+    "docs/ignored/i.md",
+    "docs/sub/a.md",
+    "docs/sub/both.md",
+    "docs/sub/both/x.txt",
+    "docs/sub/folder/note.txt",
+    "docs/sub/guide.md",
+    "docs/sub/manual/index.md",
+    "docs/sub/pic.png",
+    "docs/sub/source.md",
+    "outside/ign.md",
+    "outside/out.md",
+    "shared/x.txt",
+    "site/home.md",
+    "site/shared/x.txt",
+    "site/sub/x.txt"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "b8e7e183434c",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > ./a.md is the document docs/sub/a.md"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "./a.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "document",
+    "path": "docs/sub/a.md",
+    "doc": {
+     "$document": "docs/sub/a.md",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/sub/a.md",
+     "frozen": false
+    }
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "ae0c62f463cd",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > a.md is the document docs/sub/a.md"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "a.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "document",
+    "path": "docs/sub/a.md",
+    "doc": {
+     "$document": "docs/sub/a.md",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/sub/a.md",
+     "frozen": false
+    }
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "6467889f6be2",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > a.md#x is the document docs/sub/a.md"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "a.md#x",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "document",
+    "path": "docs/sub/a.md",
+    "doc": {
+     "$document": "docs/sub/a.md",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/sub/a.md",
+     "frozen": false
+    },
+    "fragment": {
+     "kind": "absent",
+     "fragment": "x",
+     "rule": "GitHub",
+     "nearest": [
+      "a"
+     ]
+    }
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "37ee03f436cb",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > ../b.md is the document docs/b.md"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "../b.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "document",
+    "path": "docs/b.md",
+    "doc": {
+     "$document": "docs/b.md",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/b.md",
+     "frozen": false
+    }
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "1a9cabaf84cd",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > ../a%20b.md is the document docs/a b.md"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "../a%20b.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "document",
+    "path": "docs/a b.md",
+    "doc": {
+     "$document": "docs/a b.md",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/a b.md",
+     "frozen": false
+    }
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "4d899c5c7324",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > /docs/b.md is the document docs/b.md"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "/docs/b.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "document",
+    "path": "docs/b.md",
+    "doc": {
+     "$document": "docs/b.md",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/b.md",
+     "frozen": false
+    }
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "b681fb7af3c8",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > a site-absolute link with rootDir resolves through the content root"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "/b.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       {
+        "rootDir": "docs"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "document",
+    "path": "docs/b.md",
+    "doc": {
+     "$document": "docs/b.md",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/b.md",
+     "frozen": false
+    }
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "10f634649126",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > with rootDir, an existing repo-root file wins over the content root"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "/docs/b.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       {
+        "rootDir": "docs"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "document",
+    "path": "docs/b.md",
+    "doc": {
+     "$document": "docs/b.md",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/b.md",
+     "frozen": false
+    }
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "8a1955f133db",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > #x from the source itself is self"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "#x",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "self",
+    "fragment": {
+     "kind": "absent",
+     "fragment": "x",
+     "rule": "GitHub",
+     "nearest": []
+    }
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "97748da89e97",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > ./source.md from the source itself is self"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "./source.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "self"
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "f7b8538bd83d",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > source.md#x from the source itself is self"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "source.md#x",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "self",
+    "fragment": {
+     "kind": "absent",
+     "fragment": "x",
+     "rule": "GitHub",
+     "nearest": []
+    }
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "be2c97b3e4bc",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > ../sub/source.md from the source itself is self"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "../sub/source.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "self"
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "3b3c2954c680",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > an extensionless link resolves with tryExtensions, and is missing without it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "./guide",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       {
+        "tryExtensions": [
+         ".md"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "document",
+    "path": "docs/sub/guide.md",
+    "doc": {
+     "$document": "docs/sub/guide.md",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/sub/guide.md",
+     "frozen": false
+    }
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "d44412b43d5e",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > an extensionless link resolves with tryExtensions, and is missing without it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "./guide",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "missing",
+    "tried": [
+     "docs/sub/guide"
+    ]
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "0a88634bfc9b",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > a directory link resolves through tryIndex"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "./manual/",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       {
+        "tryIndex": "index.md"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "document",
+    "path": "docs/sub/manual/index.md",
+    "doc": {
+     "$document": "docs/sub/manual/index.md",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/sub/manual/index.md",
+     "frozen": false
+    }
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "ca26d394f7a4",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > a directory with no file candidate is a directory, whatever resolveDirectories says"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "./folder/",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "directory",
+    "path": "docs/sub/folder"
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "1f748f7cb7b2",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > a directory with no file candidate is a directory, whatever resolveDirectories says"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "./folder",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       {
+        "resolveDirectories": true
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "directory",
+    "path": "docs/sub/folder"
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "dc6dfd69b399",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > a file and a same-named directory: the file wins"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "./both",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       {
+        "tryExtensions": [
+         ".md"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "document",
+    "path": "docs/sub/both.md",
+    "doc": {
+     "$document": "docs/sub/both.md",
+     "file": "<EESS>/packages/md/tests/fixtures/resolve-link/docs/sub/both.md",
+     "frozen": false
+    }
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "3c90df72dedb",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > a file outside the roots is not-in-corpus, outside-roots"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "../../outside/out.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "not-in-corpus",
+    "path": "outside/out.md",
+    "reasons": [
+     "outside-roots"
+    ]
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "d68049e1abb1",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > a non-Markdown file inside the roots is not-in-corpus, not-markdown"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "./pic.png",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "not-in-corpus",
+    "path": "docs/sub/pic.png",
+    "reasons": [
+     "not-markdown"
+    ]
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "c8c6147a99f3",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > an ignored file is not-in-corpus, ignored"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "../ignored/i.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "not-in-corpus",
+    "path": "docs/ignored/i.md",
+    "reasons": [
+     "ignored"
+    ]
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "47c754efe40a",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > an ignored file outside the roots lists both reasons"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "../../outside/ign.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "not-in-corpus",
+    "path": "outside/ign.md",
+    "reasons": [
+     "ignored",
+     "outside-roots"
+    ]
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "c1c8960d3f3d",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > a missing file lists every candidate it tried, in order"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "./nope",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       {
+        "tryExtensions": [
+         ".md",
+         ".mdx"
+        ],
+        "tryIndex": "index.md"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "missing",
+    "tried": [
+     "docs/sub/nope",
+     "docs/sub/nope.md",
+     "docs/sub/nope.mdx",
+     "docs/sub/nope/index.md"
+    ]
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "fa8142c1e89f",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > a missing site-absolute link with rootDir lists both roots"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "/nothere.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       {
+        "rootDir": "docs"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "missing",
+    "tried": [
+     "nothere.md",
+     "docs/nothere.md"
+    ]
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "682e8212fbba",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > a built-in ignored folder > an existing file in node_modules is missing, since that folder is never walked"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "../../node_modules/pkg/readme.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "missing",
+    "tried": [
+     "node_modules/pkg/readme.md"
+    ]
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "34ab7f40ddf4",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > a hand-built Corpus without registered matchers reports outside-roots"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "../ignored/i.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "9fc1d1acc0064898"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "not-in-corpus",
+    "path": "docs/ignored/i.md",
+    "reasons": [
+     "outside-roots"
+    ]
+   },
+   "corpora": [
+    "9fc1d1acc0064898"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "cf5976764d7b",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > an empty link is self"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "self"
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "4f1f8a564b8b",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > malformed percent-encoding is missing, not a thrown error"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "./bad%E0.md",
+        "external": false,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       },
+       null
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "missing",
+    "tried": [
+     "./bad%E0.md"
+    ]
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "1c2aaf6fed83",
+   "function": "resolveLink",
+   "tests": [
+    {
+     "file": "packages/md/tests/resolve-link.test.ts",
+     "test": "resolveLink() — the spelling table (plan 0404) > an external link is external"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "resolveLink",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "url": "https://example.com/a.md",
+        "external": true,
+        "doc": {
+         "relPath": "docs/sub/source.md"
+        }
+       },
+       {
+        "corpus": "2949e83d33cee3cc"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "kind": "external"
+   },
+   "corpora": [
+    "2949e83d33cee3cc"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

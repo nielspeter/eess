@@ -1,0 +1,1817 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/class-rules-read-the-code-a-class-runs.test.ts",
+ "projects": {
+  "32a7fc6fc3416b64": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/worker.ts"
+    ]
+   },
+   "files": {
+    "/src/worker.ts": "export class Worker {\n  handler = () => { try { work() } catch (e) {} }\n  static { try { work() } catch (e) {} }\n  method() { try { work() } catch (e) {} }\n  retry(onFail = () => { try { work() } catch {} }) { return onFail }\n  @Hook(() => { try { work() } catch (e) {} }) hooked = 1\n  logs() { try { work() } catch (e) { log(e) } }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "c04438811c26fc39": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/tuning.ts"
+    ]
+   },
+   "files": {
+    "/src/tuning.ts": "@Retry(4040) export class Tuning {\n  arrow = () => 4242\n  static { void 4343 }\n  constructor(x = 4444 * 2) {}\n  method() { return 4545 }\n  [4646]() { return 1 }\n  allowed() { return 100 }\n  static readonly TIMEOUT_MS = 5000\n  private readonly offset = -6000\n  retries = 4848\n  scaled = 4747 * 10\n  retry(attempts = 4949) { return attempts }\n  flags = ~9696\n  bonus = +7171\n  get limit() { return 4141 }\n  asConst = 4250 as const\n  parens = (4251)\n  satisfied = 4252 satisfies number\n  asserted = <number>4253\n  bang = 4254!\n  signedAsConst = -4255 as const\n  separated() { return 4_256 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "2a138fdb52c75aa2": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/separated.ts"
+    ]
+   },
+   "files": {
+    "/src/separated.ts": "export class Separated {\n  a() { return 5_000 }\n  b() { return 6_000 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f7d4e533cc4c2c52": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/nested.ts"
+    ]
+   },
+   "files": {
+    "/src/nested.ts": "export class Nested {\n  m() { const f = (x = 5000) => x; return f(0) }\n  n() { return class { t = 6000 } }\n  o() { function g(y = -7000) { return y } return g() }\n  own = 8000\n  p(z = 9000) { return z }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f88e3f7b1f3d0cf7": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/handlers.ts"
+    ]
+   },
+   "files": {
+    "/src/handlers.ts": "export class Handlers {\n  onEvent = (a: number, b: number, c: number) => {\n    if (a) { return 1 }\n    if (b) { return 2 }\n    if (c) { return 3 }\n    return 4\n  }\n  onLegacy = function (a: number) { if (a) { return 1 } if (!a) { return 2 } return 3 }\n  onWrapped = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }) as Handler\n  onSatisfies = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }) satisfies Handler\n  onAsserted = <Handler>((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 })\n  onNonNull = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 })!\n  plain = 5\n  small() { return 1 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "483636ab22e3b188": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/order.ts"
+    ]
+   },
+   "files": {
+    "/src/order.ts": "export class Order {\n  onFirst =\n    (a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }\n  later(a: number) { if (a) { return 1 } if (!a) { return 2 } return 3 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "38ff1421f774194a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/data.ts"
+    ]
+   },
+   "files": {
+    "/src/data.ts": "export class Data {\n  values = [\n    1,\n    2,\n    3,\n  ]\n  static {\n    void 1\n    void 2\n  }\n  small() { return 1 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "e2fa0e9efd94",
+   "tests": [
+    "bug 0306: class rules with their own walk read the code a class runs > noSilentCatch reports a silent catch wherever the class runs it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0306-silent-catch",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0306-silent-catch"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "32a7fc6fc3416b64",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "test/0306-silent-catch",
+     "severity": "error",
+     "element": "Worker.method",
+     "file": "/src/worker.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "catch block binds 'e' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Worker {\n    2 |   handler = () => { try { work() } catch (e) {} }\n    3 |   static { try { work() } catch (e) {} }\n  > 4 |   method() { try { work() } catch (e) {} }\n    5 |   retry(onFail = () => { try { work() } catch {} }) { return onFail }\n    6 |   @Hook(() => { try { work() } catch (e) {} }) hooked = 1\n    7 |   logs() { try { work() } catch (e) { log(e) } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "test/0306-silent-catch",
+     "severity": "error",
+     "element": "Worker.retry",
+     "file": "/src/worker.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 |   handler = () => { try { work() } catch (e) {} }\n    3 |   static { try { work() } catch (e) {} }\n    4 |   method() { try { work() } catch (e) {} }\n  > 5 |   retry(onFail = () => { try { work() } catch {} }) { return onFail }\n    6 |   @Hook(() => { try { work() } catch (e) {} }) hooked = 1\n    7 |   logs() { try { work() } catch (e) { log(e) } }\n    8 | }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "test/0306-silent-catch",
+     "severity": "error",
+     "element": "Worker.handler",
+     "file": "/src/worker.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "catch block binds 'e' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Worker {\n  > 2 |   handler = () => { try { work() } catch (e) {} }\n    3 |   static { try { work() } catch (e) {} }\n    4 |   method() { try { work() } catch (e) {} }\n    5 |   retry(onFail = () => { try { work() } catch {} }) { return onFail }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "test/0306-silent-catch",
+     "severity": "error",
+     "element": "Worker",
+     "file": "/src/worker.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "catch block binds 'e' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Worker {\n    2 |   handler = () => { try { work() } catch (e) {} }\n  > 3 |   static { try { work() } catch (e) {} }\n    4 |   method() { try { work() } catch (e) {} }\n    5 |   retry(onFail = () => { try { work() } catch {} }) { return onFail }\n    6 |   @Hook(() => { try { work() } catch (e) {} }) hooked = 1",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "test/0306-silent-catch",
+     "severity": "error",
+     "element": "Worker.hooked",
+     "file": "/src/worker.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "catch block binds 'e' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 |   static { try { work() } catch (e) {} }\n    4 |   method() { try { work() } catch (e) {} }\n    5 |   retry(onFail = () => { try { work() } catch {} }) { return onFail }\n  > 6 |   @Hook(() => { try { work() } catch (e) {} }) hooked = 1\n    7 |   logs() { try { work() } catch (e) { log(e) } }\n    8 | }\n    9 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0306: class rules with their own walk read the code a class runs > noSilentCatch reports a silent catch wherever the class runs it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0306: class rules with their own walk read the code a class runs > noSilentCatch reports a silent catch wherever the class runs it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "385f9d6800ad",
+   "tests": [
+    "bug 0306: class rules with their own walk read the code a class runs > noMagicNumbers reports a magic number anywhere in member code, named by its member"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0306-magic-numbers",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noMagicNumbers",
+          "from": "@nielspeter/eess-ts/rules/code-quality",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0306-magic-numbers"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c04438811c26fc39",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0306-magic-numbers",
+     "severity": "error",
+     "element": "Tuning.method",
+     "file": "/src/tuning.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Tuning.method contains magic number 4545 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 |   arrow = () => 4242\n    3 |   static { void 4343 }\n    4 |   constructor(x = 4444 * 2) {}\n  > 5 |   method() { return 4545 }\n    6 |   [4646]() { return 1 }\n    7 |   allowed() { return 100 }\n    8 |   static readonly TIMEOUT_MS = 5000",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0306-magic-numbers",
+     "severity": "error",
+     "element": "Tuning.separated",
+     "file": "/src/tuning.ts",
+     "line": 22,
+     "kind": "violation",
+     "message": "Tuning.separated contains magic number 4256 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    19 |   asserted = <number>4253\n    20 |   bang = 4254!\n    21 |   signedAsConst = -4255 as const\n  > 22 |   separated() { return 4_256 }\n    23 | }\n    24 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0306-magic-numbers",
+     "severity": "error",
+     "element": "Tuning.limit",
+     "file": "/src/tuning.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "Tuning.limit contains magic number 4141 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    12 |   retry(attempts = 4949) { return attempts }\n    13 |   flags = ~9696\n    14 |   bonus = +7171\n  > 15 |   get limit() { return 4141 }\n    16 |   asConst = 4250 as const\n    17 |   parens = (4251)\n    18 |   satisfied = 4252 satisfies number",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0306-magic-numbers",
+     "severity": "error",
+     "element": "Tuning.constructor",
+     "file": "/src/tuning.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Tuning.constructor contains magic number 4444 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | @Retry(4040) export class Tuning {\n    2 |   arrow = () => 4242\n    3 |   static { void 4343 }\n  > 4 |   constructor(x = 4444 * 2) {}\n    5 |   method() { return 4545 }\n    6 |   [4646]() { return 1 }\n    7 |   allowed() { return 100 }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0306-magic-numbers",
+     "severity": "error",
+     "element": "Tuning.arrow",
+     "file": "/src/tuning.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Tuning.arrow contains magic number 4242 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | @Retry(4040) export class Tuning {\n  > 2 |   arrow = () => 4242\n    3 |   static { void 4343 }\n    4 |   constructor(x = 4444 * 2) {}\n    5 |   method() { return 4545 }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0306-magic-numbers",
+     "severity": "error",
+     "element": "Tuning.scaled",
+     "file": "/src/tuning.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "Tuning.scaled contains magic number 4747 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     8 |   static readonly TIMEOUT_MS = 5000\n     9 |   private readonly offset = -6000\n    10 |   retries = 4848\n  > 11 |   scaled = 4747 * 10\n    12 |   retry(attempts = 4949) { return attempts }\n    13 |   flags = ~9696\n    14 |   bonus = +7171",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0306-magic-numbers",
+     "severity": "error",
+     "element": "Tuning.flags",
+     "file": "/src/tuning.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "Tuning.flags contains magic number 9696 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    10 |   retries = 4848\n    11 |   scaled = 4747 * 10\n    12 |   retry(attempts = 4949) { return attempts }\n  > 13 |   flags = ~9696\n    14 |   bonus = +7171\n    15 |   get limit() { return 4141 }\n    16 |   asConst = 4250 as const",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0306-magic-numbers",
+     "severity": "error",
+     "element": "Tuning",
+     "file": "/src/tuning.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Tuning.static contains magic number 4343 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | @Retry(4040) export class Tuning {\n    2 |   arrow = () => 4242\n  > 3 |   static { void 4343 }\n    4 |   constructor(x = 4444 * 2) {}\n    5 |   method() { return 4545 }\n    6 |   [4646]() { return 1 }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0306: class rules with their own walk read the code a class runs > noMagicNumbers reports a magic number anywhere in member code, named by its member"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0306: class rules with their own walk read the code a class runs > noMagicNumbers reports a magic number anywhere in member code, named by its member": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0f87f9392ed9",
+   "tests": [
+    "bug 0306: class rules with their own walk read the code a class runs > noMagicNumbers reads a number by its value, so a numeric separator matches the allowed list"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0306-separators",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noMagicNumbers",
+          "from": "@nielspeter/eess-ts/rules/code-quality",
+          "args": [
+           {
+            "allowed": [
+             5000
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0306-separators"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2a138fdb52c75aa2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0306-separators",
+     "severity": "error",
+     "element": "Separated.b",
+     "file": "/src/separated.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Separated.b contains magic number 6000 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Separated {\n    2 |   a() { return 5_000 }\n  > 3 |   b() { return 6_000 }\n    4 | }\n    5 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0306: class rules with their own walk read the code a class runs > noMagicNumbers reads a number by its value, so a numeric separator matches the allowed list"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0306: class rules with their own walk read the code a class runs > noMagicNumbers reads a number by its value, so a numeric separator matches the allowed list": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c739fb98ce4e",
+   "tests": [
+    "bug 0306: class rules with their own walk read the code a class runs > noMagicNumbers exempts the class's own named values, not those of a function or class nested in a member"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0306-nested-named-values",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noMagicNumbers",
+          "from": "@nielspeter/eess-ts/rules/code-quality",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0306-nested-named-values"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f7d4e533cc4c2c52",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0306-nested-named-values",
+     "severity": "error",
+     "element": "Nested.m.f",
+     "file": "/src/nested.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Nested.m contains magic number 5000 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Nested {\n  > 2 |   m() { const f = (x = 5000) => x; return f(0) }\n    3 |   n() { return class { t = 6000 } }\n    4 |   o() { function g(y = -7000) { return y } return g() }\n    5 |   own = 8000",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0306-nested-named-values",
+     "severity": "error",
+     "element": "Nested.n.t",
+     "file": "/src/nested.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Nested.n contains magic number 6000 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Nested {\n    2 |   m() { const f = (x = 5000) => x; return f(0) }\n  > 3 |   n() { return class { t = 6000 } }\n    4 |   o() { function g(y = -7000) { return y } return g() }\n    5 |   own = 8000\n    6 |   p(z = 9000) { return z }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0306-nested-named-values",
+     "severity": "error",
+     "element": "g",
+     "file": "/src/nested.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Nested.o contains magic number 7000 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Nested {\n    2 |   m() { const f = (x = 5000) => x; return f(0) }\n    3 |   n() { return class { t = 6000 } }\n  > 4 |   o() { function g(y = -7000) { return y } return g() }\n    5 |   own = 8000\n    6 |   p(z = 9000) { return z }\n    7 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0306: class rules with their own walk read the code a class runs > noMagicNumbers exempts the class's own named values, not those of a function or class nested in a member"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0306: class rules with their own walk read the code a class runs > noMagicNumbers exempts the class's own named values, not those of a function or class nested in a member": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fd9345bfa9d7",
+   "tests": [
+    "bug 0306: class rules with their own walk read the code a class runs > the class metrics rules measure a function-valued property as a member"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0306-cc",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           2
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0306-cc"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f88e3f7b1f3d0cf7",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method with cyclomatic complexity > 2",
+     "ruleId": "test/0306-cc",
+     "severity": "error",
+     "element": "Handlers.onEvent",
+     "file": "/src/handlers.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Handlers.onEvent has cyclomatic complexity 4 (max: 2) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Handlers {\n  > 2 |   onEvent = (a: number, b: number, c: number) => {\n    3 |     if (a) { return 1 }\n    4 |     if (b) { return 2 }\n    5 |     if (c) { return 3 }",
+     "measured": 4,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 2",
+     "ruleId": "test/0306-cc",
+     "severity": "error",
+     "element": "Handlers.onLegacy",
+     "file": "/src/handlers.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "Handlers.onLegacy has cyclomatic complexity 3 (max: 2) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 |     if (c) { return 3 }\n     6 |     return 4\n     7 |   }\n  >  8 |   onLegacy = function (a: number) { if (a) { return 1 } if (!a) { return 2 } return 3 }\n     9 |   onWrapped = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }) as Handler\n    10 |   onSatisfies = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }) satisfies Handler\n    11 |   onAsserted = <Handler>((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 })",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 2",
+     "ruleId": "test/0306-cc",
+     "severity": "error",
+     "element": "Handlers.onWrapped",
+     "file": "/src/handlers.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "Handlers.onWrapped has cyclomatic complexity 3 (max: 2) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 |     return 4\n     7 |   }\n     8 |   onLegacy = function (a: number) { if (a) { return 1 } if (!a) { return 2 } return 3 }\n  >  9 |   onWrapped = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }) as Handler\n    10 |   onSatisfies = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }) satisfies Handler\n    11 |   onAsserted = <Handler>((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 })\n    12 |   onNonNull = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 })!",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 2",
+     "ruleId": "test/0306-cc",
+     "severity": "error",
+     "element": "Handlers.onSatisfies",
+     "file": "/src/handlers.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "Handlers.onSatisfies has cyclomatic complexity 3 (max: 2) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     7 |   }\n     8 |   onLegacy = function (a: number) { if (a) { return 1 } if (!a) { return 2 } return 3 }\n     9 |   onWrapped = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }) as Handler\n  > 10 |   onSatisfies = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }) satisfies Handler\n    11 |   onAsserted = <Handler>((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 })\n    12 |   onNonNull = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 })!\n    13 |   plain = 5",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 2",
+     "ruleId": "test/0306-cc",
+     "severity": "error",
+     "element": "Handlers.onAsserted",
+     "file": "/src/handlers.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "Handlers.onAsserted has cyclomatic complexity 3 (max: 2) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     8 |   onLegacy = function (a: number) { if (a) { return 1 } if (!a) { return 2 } return 3 }\n     9 |   onWrapped = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }) as Handler\n    10 |   onSatisfies = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }) satisfies Handler\n  > 11 |   onAsserted = <Handler>((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 })\n    12 |   onNonNull = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 })!\n    13 |   plain = 5\n    14 |   small() { return 1 }",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 2",
+     "ruleId": "test/0306-cc",
+     "severity": "error",
+     "element": "Handlers.onNonNull",
+     "file": "/src/handlers.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "Handlers.onNonNull has cyclomatic complexity 3 (max: 2) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     9 |   onWrapped = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }) as Handler\n    10 |   onSatisfies = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }) satisfies Handler\n    11 |   onAsserted = <Handler>((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 })\n  > 12 |   onNonNull = ((a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 })!\n    13 |   plain = 5\n    14 |   small() { return 1 }\n    15 | }",
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/handlers.ts::Handlers.onEvent::complexity",
+    "/src/handlers.ts::Handlers.onLegacy::complexity",
+    "/src/handlers.ts::Handlers.onWrapped::complexity",
+    "/src/handlers.ts::Handlers.onSatisfies::complexity",
+    "/src/handlers.ts::Handlers.onAsserted::complexity",
+    "/src/handlers.ts::Handlers.onNonNull::complexity"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0306: class rules with their own walk read the code a class runs > the class metrics rules measure a function-valued property as a member"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0306: class rules with their own walk read the code a class runs > the class metrics rules measure a function-valued property as a member": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f8c6a1a76a64",
+   "tests": [
+    "bug 0306: class rules with their own walk read the code a class runs > the class metrics rules measure a function-valued property as a member"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0306-params",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxParameters",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           2
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0306-params"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f88e3f7b1f3d0cf7",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method with more than 2 parameters",
+     "ruleId": "test/0306-params",
+     "severity": "error",
+     "element": "Handlers.onEvent",
+     "file": "/src/handlers.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Handlers.onEvent has 3 parameters (max: 2) — use an options object",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Handlers {\n  > 2 |   onEvent = (a: number, b: number, c: number) => {\n    3 |     if (a) { return 1 }\n    4 |     if (b) { return 2 }\n    5 |     if (c) { return 3 }",
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/handlers.ts::Handlers.onEvent::parameters"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0306: class rules with their own walk read the code a class runs > the class metrics rules measure a function-valued property as a member"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0306: class rules with their own walk read the code a class runs > the class metrics rules measure a function-valued property as a member": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "17d04c9f090a",
+   "tests": [
+    "bug 0306: class rules with their own walk read the code a class runs > the class metrics rules measure a function-valued property as a member"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0306-lines",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethodLines",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           3
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0306-lines"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f88e3f7b1f3d0cf7",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method longer than 3 code lines",
+     "ruleId": "test/0306-lines",
+     "severity": "error",
+     "element": "Handlers.onEvent",
+     "file": "/src/handlers.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Handlers.onEvent has 6 code lines (max: 3)",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Handlers {\n  > 2 |   onEvent = (a: number, b: number, c: number) => {\n    3 |     if (a) { return 1 }\n    4 |     if (b) { return 2 }\n    5 |     if (c) { return 3 }",
+     "measured": 6,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/handlers.ts::Handlers.onEvent::lines"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0306: class rules with their own walk read the code a class runs > the class metrics rules measure a function-valued property as a member"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0306: class rules with their own walk read the code a class runs > the class metrics rules measure a function-valued property as a member": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b6d606d3b57e",
+   "tests": [
+    "bug 0306: class rules with their own walk read the code a class runs > the metrics rules list declared members before function-valued properties, and anchor a property finding at the property"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0306-order",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxCyclomaticComplexity",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           2
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0306-order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "483636ab22e3b188",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no method with cyclomatic complexity > 2",
+     "ruleId": "test/0306-order",
+     "severity": "error",
+     "element": "Order.later",
+     "file": "/src/order.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Order.later has cyclomatic complexity 3 (max: 2) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Order {\n    2 |   onFirst =\n    3 |     (a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }\n  > 4 |   later(a: number) { if (a) { return 1 } if (!a) { return 2 } return 3 }\n    5 | }\n    6 | ",
+     "measured": 3,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no method with cyclomatic complexity > 2",
+     "ruleId": "test/0306-order",
+     "severity": "error",
+     "element": "Order.onFirst",
+     "file": "/src/order.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Order.onFirst has cyclomatic complexity 3 (max: 2) — split into smaller methods",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Order {\n  > 2 |   onFirst =\n    3 |     (a: number) => { if (a) { return 1 } if (!a) { return 2 } return 3 }\n    4 |   later(a: number) { if (a) { return 1 } if (!a) { return 2 } return 3 }\n    5 | }",
+     "measured": 3,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/order.ts::Order.later::complexity",
+    "/src/order.ts::Order.onFirst::complexity"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "measured",
+      "measuredUnit",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0306: class rules with their own walk read the code a class runs > the metrics rules list declared members before function-valued properties, and anchor a property finding at the property"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0306: class rules with their own walk read the code a class runs > the metrics rules list declared members before function-valued properties, and anchor a property finding at the property": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "43201cd8d195",
+   "tests": [
+    "bug 0306: class rules with their own walk read the code a class runs > CONTROL — a property that is not a function, and a static block, are not members a metric measures"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0306-control",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "maxMethodLines",
+          "from": "@nielspeter/eess-ts/rules/metrics",
+          "args": [
+           1
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0306-control"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "38ff1421f774194a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0306: class rules with their own walk read the code a class runs > CONTROL — a property that is not a function, and a static block, are not members a metric measures"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0306: class rules with their own walk read the code a class runs > CONTROL — a property that is not a function, and a static block, are not members a metric measures": 1
+     }
+    }
+   ]
+  }
+ ]
+}

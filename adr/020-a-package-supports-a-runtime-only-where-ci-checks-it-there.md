@@ -12,6 +12,7 @@
   corpus gate reads only `**Extends:**`.
   [ADR-004](./004-esm-only-package.md) stands: every package runs on Node 24 or later.
 - **Context:** [spike 0438](../work/spikes/0438-what-the-family-does-under-bun.md).
+- **Extended by:** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) (a package claims a platform for its native library only where CI checks it there; clause 11).
 
 ## The question
 

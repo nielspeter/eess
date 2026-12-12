@@ -32,12 +32,17 @@ gone from the report.
 
 ## Root cause
 
-`keyFor` (`packages/core/src/dedupe-config-findings.ts:126`) keys a configuration finding on
+At the native cutover the config-finding collapse is in eess-kernel-native
+(`crates/eess-kernel-native/src/dedupe.rs`, about lines 7-20, keyed on file, id and element);
+`dedupe-config-findings.ts` (160->80 lines) only calls it, and `builders/field-findings.ts` was
+removed. The fix (a key that names the cause) goes there.
+
+`keyFor` (`packages/core/src/dedupe-config-findings.ts` line 126 at 8595143) keys a configuration finding on
 `(file, id, element)`, assuming the element names the cause. For `md/unread-link` the element is the
-site's location, `<relPath>:<line>` (`packages/md/src/model/unread-link.ts:72`), so two causes on one
+site's location, `<relPath>:<line>` (`packages/md/src/model/unread-link.ts` line 72 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/link_rule.rs`)), so two causes on one
 line share a key. Read from the source and not measured, other eess-md producers key the same way:
-`packages/md/src/predicates/section.ts:85`, `packages/md/src/builders/field-findings.ts:45` and
-`packages/md/src/builders/vocabulary.ts:194`. [Bug 0420](./0420-a-failed-code-block-parse-is-misdescribed-by-the-kernel.md)'s
+`packages/md/src/predicates/section.ts` line 85 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/judge.rs`), `packages/md/src/builders/field-findings.ts` line 45 at 8595143 and
+`packages/md/src/builders/vocabulary.ts` line 194 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/terms_rule.rs`). [Bug 0420](./0420-a-failed-code-block-parse-is-misdescribed-by-the-kernel.md)'s
 second symptom is the same merge for two code-block parse failures, keyed on the parser's
 `name@version`.
 

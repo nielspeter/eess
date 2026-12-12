@@ -1,0 +1,3552 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/security-rules-read-a-global-through-its-binding.test.ts",
+ "projects": {
+  "5e63ac311a9f839d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/aliases.ts"
+    ]
+   },
+   "files": {
+    "/src/aliases.ts": "export function evalCall() { return eval('1') }\nexport function evalAliased() { const ev = eval; return ev('1') }\nexport function evalTwoHops() { const ev = eval; const ev2 = ev; return ev2('1') }\nexport function evalLet() { let ev = eval; return ev('1') }\nexport function functionNew() { return new Function('return 1')() }\nexport function functionAliased() { const F = Function; return F('return 1')() }\nexport function consoleLog() { console.log(1) }\nexport function consoleDestructured() { const { log } = console; log(1) }\nexport function consoleRenamed() { const { log: write } = console; write(1) }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "4b6dbe58b78d4850": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/env.ts",
+     "./src/globals.d.ts"
+    ]
+   },
+   "files": {
+    "/src/env.ts": "export function viaDot() { return process.env.A }\nexport function viaDestructure() { const { env } = process; return env.B }\nimport { env as nodeEnv } from 'node:process'\nexport function viaNodeProcess() { return nodeEnv.C }\n",
+    "/src/globals.d.ts": "declare var process: { env: Record<string, string | undefined> }\ndeclare module 'node:process' {\n  export const env: Record<string, string | undefined>\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "c13316aa1584d644": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/env-shadows.ts"
+    ]
+   },
+   "files": {
+    "/src/env-shadows.ts": "export function shadowProcess(process: { env: object }) { return process.env }\nexport function shadowGlobal(global: { process: { env: object } }) { return global.process.env }\nexport function shadowWindow(window: { process: { env: object } }) { return window.process.env }\nexport function shadowSelf(host: { process: { env: object } }) { const self = host; return self.process.env }\ndeclare const process: { env: Record<string, string> }\nexport function readsTheRealOne() { return process.env.A }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "10813d319db283b6": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shadows.ts"
+    ]
+   },
+   "files": {
+    "/src/shadows.ts": "export function shadowedFunctionCall() { function Function(a: number) { return a } return Function(1) }\nexport function shadowedFunctionNew() { class Function { constructor(public a: number) {} } return new Function(1) }\nexport function shadowedConsole() { const console = { log: (n: number) => n }; console.log(1) }\nexport function unrelated() { return 1 }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "feb522bb1768f193": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/ambient.ts"
+    ]
+   },
+   "files": {
+    "/src/ambient.ts": "declare const process: { env: Record<string, string> }\ndeclare function eval(source: string): unknown\nexport function reads() { return process.env.A }\nexport function calls() { return eval('1') }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "1b43d53b5108ca6f": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/imports.ts"
+    ]
+   },
+   "files": {
+    "/src/imports.ts": "import process from 'node:process'\nexport function f() { return process.env.A }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "08041652626058b3": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/imports.ts"
+    ]
+   },
+   "files": {
+    "/src/imports.ts": "import * as process from 'node:process'\nexport function f() { return process.env.A }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "93f980c60e52c49a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/imports.ts"
+    ]
+   },
+   "files": {
+    "/src/imports.ts": "import proc from 'node:process'\nexport function f() { return proc.env.A }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "61f171adab74dc15": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/imports.ts"
+    ]
+   },
+   "files": {
+    "/src/imports.ts": "import * as proc from 'node:process'\nexport function f() { return proc.env.A }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "3f4f6c507e2c62ba": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/imports.ts"
+    ]
+   },
+   "files": {
+    "/src/imports.ts": "import { env } from 'node:process'\nexport function f() { return env.A }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "42c644e96782d714": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/imports.ts"
+    ]
+   },
+   "files": {
+    "/src/imports.ts": "import process from './shim'\nexport function f() { return process.env.A }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "1366e24b48391c68": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/held.ts"
+    ]
+   },
+   "files": {
+    "/src/held.ts": "export function throughAVariable() { const c = console; c.log(1) }\nexport function throughAnObject() { const o = { console }; o.console.log(1) }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "278989bc71302c79": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/ambient-global.ts"
+    ]
+   },
+   "files": {
+    "/src/ambient-global.ts": "declare global { function eval(source: string): unknown }\nexport function usesEval() { return eval('1') }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "4452e1c0dc0b1aa8": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/opaque.ts"
+    ]
+   },
+   "files": {
+    "/src/opaque.ts": "declare function require(m: string): any\nconst process = require('node:process')\nexport function f() { return process.env.A }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "85a9be892267498f": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/opaque.ts"
+    ]
+   },
+   "files": {
+    "/src/opaque.ts": "import process = require('node:process')\nexport function f() { return process.env.A }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "e114987144e5295e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/opaque.ts"
+    ]
+   },
+   "files": {
+    "/src/opaque.ts": "import console from 'node:console'\nexport function f() { console.log(1) }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "613cb3d8bb674faf": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/opaque.ts"
+    ]
+   },
+   "files": {
+    "/src/opaque.ts": "let process: { env: Record<string, string> }\nexport function f() { return process.env.A }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "cf30910c1d79f777": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/opaque.ts"
+    ]
+   },
+   "files": {
+    "/src/opaque.ts": "export function f() { const console = { log: (n: number) => n }; console.log(1) }"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "35cebbc3a5051b44": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/nolib.ts"
+    ]
+   },
+   "files": {
+    "/src/nolib.ts": "export function f() { return eval('1') }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "bb36a05d4f74bd98": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/once.ts"
+    ]
+   },
+   "files": {
+    "/src/once.ts": "export function f() { console.log(1) }\nexport function g() { const { log } = console; log(2) }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "7c74f64e7ce6",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports a global reached through a local alias or a destructuring"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-eval"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5e63ac311a9f839d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0305-eval",
+     "severity": "error",
+     "element": "evalCall",
+     "file": "/src/aliases.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "evalCall contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0305-eval",
+     "severity": "error",
+     "element": "evalAliased",
+     "file": "/src/aliases.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "evalAliased contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0305-eval",
+     "severity": "error",
+     "element": "evalTwoHops",
+     "file": "/src/aliases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "evalTwoHops contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0305-eval",
+     "severity": "error",
+     "element": "evalLet",
+     "file": "/src/aliases.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "evalLet contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 9,
+   "identities": [
+    "function-body::/src/aliases.ts::evalCall::call to 'eval'#1",
+    "function-body::/src/aliases.ts::evalAliased::call to 'eval'#1",
+    "function-body::/src/aliases.ts::evalTwoHops::call to 'eval'#1",
+    "function-body::/src/aliases.ts::evalLet::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports a global reached through a local alias or a destructuring"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports a global reached through a local alias or a destructuring": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d48df7a9d501",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports a global reached through a local alias or a destructuring"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5e63ac311a9f839d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0305-function",
+     "severity": "error",
+     "element": "functionNew",
+     "file": "/src/aliases.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "functionNew contains Function constructor at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain Function constructor",
+     "ruleId": "test/0305-function",
+     "severity": "error",
+     "element": "functionAliased",
+     "file": "/src/aliases.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "functionAliased contains Function constructor at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 9,
+   "identities": [
+    "function-body::/src/aliases.ts::functionNew::Function constructor#1",
+    "function-body::/src/aliases.ts::functionAliased::Function constructor#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports a global reached through a local alias or a destructuring"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports a global reached through a local alias or a destructuring": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0fe4b698e1b0",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports a global reached through a local alias or a destructuring"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-console",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsole",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-console"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5e63ac311a9f839d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0305-console",
+     "severity": "error",
+     "element": "consoleLog",
+     "file": "/src/aliases.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "consoleLog contains access matching /^console\\./ at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0305-console",
+     "severity": "error",
+     "element": "consoleDestructured",
+     "file": "/src/aliases.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "consoleDestructured contains access matching /^console\\./ at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0305-console",
+     "severity": "error",
+     "element": "consoleRenamed",
+     "file": "/src/aliases.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "consoleRenamed contains access matching /^console\\./ at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 9,
+   "identities": [
+    "function-body::/src/aliases.ts::consoleLog::access matching /^console\\./#1",
+    "function-body::/src/aliases.ts::consoleDestructured::access matching /^console\\./#1",
+    "function-body::/src/aliases.ts::consoleRenamed::access matching /^console\\./#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports a global reached through a local alias or a destructuring"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports a global reached through a local alias or a destructuring": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e89f2f3355a5",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports an environment read through destructuring or the node:process import"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-process-env",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/env.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-process-env"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4b6dbe58b78d4850",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0305-process-env",
+     "severity": "error",
+     "element": "viaDot",
+     "file": "/src/env.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "viaDot contains access to 'process.env' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0305-process-env",
+     "severity": "error",
+     "element": "viaDestructure",
+     "file": "/src/env.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "viaDestructure contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/env.ts\" should not contain access to 'process.env'",
+     "ruleId": "test/0305-process-env",
+     "severity": "error",
+     "element": "viaNodeProcess",
+     "file": "/src/env.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "viaNodeProcess contains access to 'process.env' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "function-body::/src/env.ts::viaDot::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaDestructure::access to 'process.env'#1",
+    "function-body::/src/env.ts::viaNodeProcess::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports an environment read through destructuring or the node:process import"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports an environment read through destructuring or the node:process import": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f6c5c1f393c9",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports nothing for a local named process, global, window or self"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-env-shadow",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-env-shadow"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c13316aa1584d644",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0305-env-shadow",
+     "severity": "error",
+     "element": "readsTheRealOne",
+     "file": "/src/env-shadows.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "readsTheRealOne contains access to 'process.env' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "function-body::/src/env-shadows.ts::readsTheRealOne::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports nothing for a local named process, global, window or self"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports nothing for a local named process, global, window or self": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cd71eae7f26d",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports nothing for a local declaration that shadows Function or console"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-shadow-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoFunctionConstructor",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-shadow-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "10813d319db283b6",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports nothing for a local declaration that shadows Function or console"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports nothing for a local declaration that shadows Function or console": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f8cbd1e34a6c",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports nothing for a local declaration that shadows Function or console"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-shadow-console",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsole",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-shadow-console"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "10813d319db283b6",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports nothing for a local declaration that shadows Function or console"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports nothing for a local declaration that shadows Function or console": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "01878a01b000",
+   "tests": [
+    "bug 0305: a global is read through its binding > reads an ambient declaration as the global, however it is declared"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-ambient-env",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-ambient-env"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "feb522bb1768f193",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0305-ambient-env",
+     "severity": "error",
+     "element": "reads",
+     "file": "/src/ambient.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "reads contains access to 'process.env' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "function-body::/src/ambient.ts::reads::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reads an ambient declaration as the global, however it is declared"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reads an ambient declaration as the global, however it is declared": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f96333b742c2",
+   "tests": [
+    "bug 0305: a global is read through its binding > reads an ambient declaration as the global, however it is declared"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-ambient-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-ambient-eval"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "feb522bb1768f193",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0305-ambient-eval",
+     "severity": "error",
+     "element": "calls",
+     "file": "/src/ambient.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "calls contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "function-body::/src/ambient.ts::calls::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reads an ambient declaration as the global, however it is declared"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reads an ambient declaration as the global, however it is declared": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5314070adaf3",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports the environment however the process module is imported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-imports",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-imports"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1b43d53b5108ca6f",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0305-imports",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/imports.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "f contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/imports.ts::f::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports the environment however the process module is imported"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports the environment however the process module is imported": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3361c63aecff",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports the environment however the process module is imported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-imports",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-imports"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "08041652626058b3",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0305-imports",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/imports.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "f contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/imports.ts::f::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports the environment however the process module is imported"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports the environment however the process module is imported": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3c88a8f54ace",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports the environment however the process module is imported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-imports",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-imports"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "93f980c60e52c49a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0305-imports",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/imports.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "f contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/imports.ts::f::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports the environment however the process module is imported"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports the environment however the process module is imported": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1953f6d2bcf1",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports the environment however the process module is imported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-imports",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-imports"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "61f171adab74dc15",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0305-imports",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/imports.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "f contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/imports.ts::f::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports the environment however the process module is imported"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports the environment however the process module is imported": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0e4e54ab9706",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports the environment however the process module is imported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-imports",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-imports"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3f4f6c507e2c62ba",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0305-imports",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/imports.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "f contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/imports.ts::f::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports the environment however the process module is imported"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports the environment however the process module is imported": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2b6b422cceab",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports the environment however the process module is imported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-imports",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-imports"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "42c644e96782d714",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0305-imports",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/imports.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "f contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/imports.ts::f::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports the environment however the process module is imported"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports the environment however the process module is imported": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "efa62560e937",
+   "tests": [
+    "bug 0305: a global is read through its binding > reads a global through a variable that holds it, and not through an object that wraps it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-held",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsole",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-held"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1366e24b48391c68",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0305-held",
+     "severity": "error",
+     "element": "throughAVariable",
+     "file": "/src/held.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "throughAVariable contains access matching /^console\\./ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/held.ts::throughAVariable::access matching /^console\\./#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reads a global through a variable that holds it, and not through an object that wraps it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reads a global through a variable that holds it, and not through an object that wraps it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c4b37ba2478e",
+   "tests": [
+    "bug 0305: a global is read through its binding > reads a global declared inside a declare global block as the global"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-ambient-ancestor",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-ambient-ancestor"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "278989bc71302c79",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0305-ambient-ancestor",
+     "severity": "error",
+     "element": "usesEval",
+     "file": "/src/ambient-global.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "usesEval contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/ambient-global.ts::usesEval::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reads a global declared inside a declare global block as the global"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reads a global declared inside a declare global block as the global": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "eb2f90d89ed6",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-opaque",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-opaque"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4452e1c0dc0b1aa8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0305-opaque",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/opaque.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "f contains access to 'process.env' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/opaque.ts::f::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a511fb2317da",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-opaque",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-opaque"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "85a9be892267498f",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0305-opaque",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/opaque.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "f contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/opaque.ts::f::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "27b0869d286c",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-opaque",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsole",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-opaque"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e114987144e5295e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0305-opaque",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/opaque.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "f contains access matching /^console\\./ at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/opaque.ts::f::access matching /^console\\./#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7bf8d758aa1d",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-opaque",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-opaque"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "613cb3d8bb674faf",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0305-opaque",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/opaque.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "f contains access to 'process.env' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/opaque.ts::f::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3ccaa4484197",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-opaque",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsole",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-opaque"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "cf30910c1d79f777",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports a global reached through a binding it cannot follow": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3d161f59a278",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports a global in a project with no lib files at all"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-nolib",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-nolib"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "35cebbc3a5051b44",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0305-nolib",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/nolib.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "f contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/nolib.ts::f::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports a global in a project with no lib files at all"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports a global in a project with no lib files at all": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5f8c9ad9012f",
+   "tests": [
+    "bug 0305: a global is read through its binding > reports a global once, not once per name it is read under"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0305-once",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoConsole",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0305-once"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bb36a05d4f74bd98",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0305-once",
+     "severity": "error",
+     "element": "f",
+     "file": "/src/once.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "f contains access matching /^console\\./ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access matching /^console\\./",
+     "ruleId": "test/0305-once",
+     "severity": "error",
+     "element": "g",
+     "file": "/src/once.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "g contains access matching /^console\\./ at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/once.ts::f::access matching /^console\\./#1",
+    "function-body::/src/once.ts::g::access matching /^console\\./#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0305: a global is read through its binding > reports a global once, not once per name it is read under"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0305: a global is read through its binding > reports a global once, not once per name it is read under": 1
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "resetEdgeCoverage",
+ "module": "edge-coverage",
+ "cases": [
+  {
+   "key": "d900f9bae1d6",
+   "function": "resetEdgeCoverage",
+   "module": "edge-coverage",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/edge-coverage.test.ts",
+     "test": "the vacuous pass is reported > excludes a zero-subject record if one is ever made"
+    },
+    {
+     "file": "packages/ts/tests/core/edge-coverage.test.ts",
+     "test": "two runs of one rule description > keeps the vacuous run rather than letting the exercised one erase it"
+    },
+    {
+     "file": "packages/ts/tests/core/edge-coverage.test.ts",
+     "test": "two runs of one rule description > still reports nothing when both runs tested edges"
+    },
+    {
+     "file": "packages/ts/tests/core/edge-coverage.test.ts",
+     "test": "the notice a reader actually sees > is an empty array when every allowlist was exercised, not an absent key"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

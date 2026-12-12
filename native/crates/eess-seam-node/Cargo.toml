@@ -1,0 +1,34 @@
+[package]
+name = "eess-seam-node"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "eess's native engines for Node: the seam of eess-seam, as an N-API library."
+
+# A library Node loads. It has no tests of its own (a test program could not link the `napi_*`
+# symbols Node supplies): the seam's are in eess-seam, and the hosts' proofs run it from Node.
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[features]
+# The system allocator: mimalloc as a library's allocator crashed Node when a second worker thread
+# loaded the library (finding 4276), so no host library carries it (finding 4155, reversed).
+default = ["eess-seam/default"]
+planted-panic = ["eess-seam/planted-panic"]
+# The non-vacuity rows' library (finding 4850), never published.
+nonvacuity-mutants = ["eess-seam/nonvacuity-mutants"]
+
+[dependencies]
+eess-seam = { path = "../eess-seam", default-features = false }
+napi = { version = "3.16.3", default-features = false, features = ["napi5"] }
+napi-derive = "3.7.2"
+
+[build-dependencies]
+napi-build = "2.7.0"
+
+[lints]
+workspace = true

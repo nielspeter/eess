@@ -1,0 +1,181 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "crossvalidate",
+ "testFile": "packages/crossvalidate/tests/preset-warn-configuration-finding.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "cfd4803dde3b",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/preset-warn-configuration-finding.test.ts",
+     "test": "a preset's report: 'warn' fails on a configuration finding (bug 0577) > CONTROL: under return, the configuration finding is handed back"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0001-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "dir": "docs/none/**",
+        "expectNonEmpty": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "crossval/adr-citations-resolve",
+      "ruleId": "crossval/adr-citations-resolve",
+      "element": "crossval/adr-citations-resolve",
+      "file": "",
+      "line": 0,
+      "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+      "because": "an ADR that cites a test must cite one that exists",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "ef971358cd76",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/preset-warn-configuration-finding.test.ts",
+     "test": "a preset's report: 'warn' fails on a configuration finding (bug 0577) > under warn, it is printed and thrown, so the run fails"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "adrCitationsResolve",
+   "plan": {
+    "chain": [
+     {
+      "name": "adrCitationsResolve",
+      "from": "crossvalidate:md-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/adr/0001-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/citations"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/citations/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "dir": "docs/none/**",
+        "expectNonEmpty": true,
+        "report": "warn"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found) — an ADR that cites a test must cite one that exists",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "crossval/adr-citations-resolve",
+       "ruleId": "crossval/adr-citations-resolve",
+       "element": "crossval/adr-citations-resolve",
+       "file": "",
+       "line": 0,
+       "message": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+       "suggestion": "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().",
+       "because": "an ADR that cites a test must cite one that exists",
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/adr-citations-resolve\n\n  this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().\n  Why: an ADR that cites a test must cite one that exists\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/adr-citations-resolve\n\n  this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().\n  Why: an ADR that cites a test must cite one that exists\n"
+   ]
+  }
+ ]
+}

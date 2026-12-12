@@ -1,0 +1,158 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/select.test.ts",
+ "corpora": {
+  "e61bebe06b21f9de": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/good.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/good.md",
+     "frozen": false,
+     "sha1": "703f40276751695299fba53395d930bf4889ebdc"
+    }
+   ],
+   "fileIndexSize": 23
+  }
+ },
+ "cases": [
+  {
+   "key": "82be2780200e",
+   "tests": [
+    "md builders → .select() → correspondence() > a docs() selection binds to a code side via correspondence()"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "CorrespondenceBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "correspondence",
+      "from": "@nielspeter/eess",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "keyBy"
+        ],
+        "data": {
+         "left": {
+          "chain": [
+           {
+            "name": "docs",
+            "from": "@nielspeter/eess-md",
+            "args": [
+             {
+              "corpus": "e61bebe06b21f9de"
+             }
+            ]
+           },
+           {
+            "name": "select",
+            "args": [
+             {
+              "opaque": "object with functions",
+              "members": [
+               "identify"
+              ],
+              "data": {
+               "label": "doc"
+              },
+              "sources": {
+               "identify": "(d) => ({\n\t\t\t\tname: d.relPath,\n\t\t\t\tfile: d.file\n\t\t\t})"
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "right": {
+          "opaque": "object with functions",
+          "members": [
+           "identify"
+          ],
+          "data": {
+           "elements": [
+            {
+             "name": "docs/good.md"
+            },
+            {
+             "name": "docs/ghost.md"
+            }
+           ],
+           "label": "index entry"
+          },
+          "sources": {
+           "identify": "(e) => ({ name: e.name })"
+          }
+         }
+        },
+        "sources": {
+         "keyBy": "(e) => \"name\" in e ? e.name : e.relPath"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beComplete",
+      "args": [
+       {
+        "direction": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e61bebe06b21f9de"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "correspondence",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/ghost.md",
+     "file": "<selection>",
+     "line": 0,
+     "kind": "violation",
+     "message": "index entry \"docs/ghost.md\" has no matching doc",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3,
+   "checkThrew": "ArchRuleError"
+  }
+ ]
+}

@@ -105,7 +105,7 @@ mayBeEmpty ``, suppressible, so the declaration is removed when the first record
      a stale one cannot outlive the folder it was written for. A misspelt `mayBeEmpty` name stays
      a residual: it is dead, so it never expires, and review reads it.
    - **Frozen documents are selected explicitly,** by the done-folder globs, not through
-     `corpus()`'s default frozen folders, so [bug 0497](../bugs/0497-corpus-freezes-two-folder-names-by-default.md)'s break does not move this rule's fixtures.
+     `corpus()`'s default frozen folders, so [bug 0497](../bugs/fixed/0497-corpus-freezes-two-folder-names-by-default.md)'s break does not move this rule's fixtures.
 3. **`ledger/unknown-state` stays,** over every record the preset reads, not only the bound folders:
    it is what reports a misspelt state in a live folder ([plan 0495](./completed/0495-a-value-agrees-with-its-folder.md), decision D8). Block 5's F3 covers
    only bound folders.
@@ -122,7 +122,7 @@ mayBeEmpty ``, suppressible, so the declaration is removed when the first record
 Block 5 judges what `headerStateViolation` did not:
 
 - **F4:** a record in a done folder with no `State` is a finding. Today it is "not an item"
-  (`packages/md/src/rules/ledger.ts:473`, `return null`).
+  (`packages/md/src/rules/ledger.ts` line 473 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/ledger.rs`), `return null`).
 - **F5/F6/F7:** an unreadable value and a record under two groups' folders are findings. F7: on
   the defaults, only when none of the five default folders matches anything; for a caller's
   `doneFolders`, each name that matches nothing and is not `mayBeEmpty`. An adopter listing a done
@@ -202,7 +202,7 @@ each, and the dependants named ([bug 0185](../bugs/fixed/0185-a-kernel-break-rea
 - The box and `deferred: none` halves, the `model/task-items.ts` and `model/prose.ts` edges, and
   [proposal 017](../proposals/017-md-blocks-to-check-a-documents-shape.md) decision 3's closing proof: [plan 0504](./0504-honestyatclose-boxes-and-deferrals-from-public-blocks.md).
 - `honestyAtClose` leaving eess-md: the maintainer's decision ([ADR-022](../../adr/022-eess-mds-root-fixes-no-documents-shape.md) clause 3).
-- `corpus()`'s default frozen folders: [bug 0497](../bugs/0497-corpus-freezes-two-folder-names-by-default.md).
+- `corpus()`'s default frozen folders: [bug 0497](../bugs/fixed/0497-corpus-freezes-two-folder-names-by-default.md).
 
 ## Review — 2026-10-19
 

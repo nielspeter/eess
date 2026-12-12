@@ -10,12 +10,18 @@
 
 ## Symptom
 
+At the native cutover agreeWithPath is judged in eess-md-native
+(`crates/eess-md-native/src/agree_rule.rs` about line 892 and `src/rules.rs` about line 891), and
+the not-read front-matter note is built in `src/model.rs` about line 406;
+`conditions/agree-with-path.ts` and `model/sections.ts` only call it. The fix (append the note to
+the message) goes at those two sites.
+
 When a line-1 `---` block is read as Markdown, not as front matter, a YAML comment `# …` in it is a
 depth-1 heading, and so the document's title. `haveTitle()`'s findings name why the block was read
 as Markdown ([bug 0410](./fixed/0410-front-matter-read-as-markdown-says-nothing.md)). `agreeWithPath`
 ([plan 0556](../plans/completed/0556-a-value-agrees-with-the-documents-own-path.md)) reads the same
 title, but two of its findings, a title with no value (`noTitleValue`,
-`packages/md/src/conditions/agree-with-path.ts:104`) and a path and title that differ (`differ`,
+`packages/md/src/conditions/agree-with-path.ts` line 104 at 8595143) and a path and title that differ (`differ`,
 `:112`), say nothing about it, and tell the author to rename the file or edit a title that is a
 YAML comment.
 
@@ -34,7 +40,7 @@ definition. Its finding with no title goes through `titleFault` and does name wh
 
 ## Fix
 
-Append the same note `titleFault` gives (`notReadNote`, `packages/md/src/model/sections.ts:251`)
+Append the same note `titleFault` gives (`notReadNote`, `packages/md/src/model/sections.ts` line 251 at 8595143)
 to `noTitleValue` and `differ` when the title starts inside the block, so every finding that names
 the title says why it is the title.
 

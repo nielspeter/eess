@@ -1,0 +1,3731 @@
+{
+ "schema": "eess-ts-outside-declared/1",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "cases": [
+  {
+   "case": "bare",
+   "declared": {
+    "predicates": [],
+    "conditions": [],
+    "misplaced": [],
+    "reachedShould": false,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "",
+     "imperative": "Follow the architecture rule."
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": false
+   },
+   "assertionAdvice": {
+    "value": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   },
+   "examinedUnits": {
+    "value": 3
+   },
+   "subjects": {
+    "value": [
+     "alpha",
+     "beta",
+     "apex"
+    ]
+   },
+   "select": {
+    "value": {
+     "keys": [
+      "label",
+      "elements",
+      "sourceEmpty"
+     ],
+     "label": "mine",
+     "elements": [
+      "alpha",
+      "beta",
+      "apex"
+     ]
+    }
+   }
+  },
+  {
+   "case": "predicates-only",
+   "declared": {
+    "predicates": [
+     {
+      "description": "name matches /^a/"
+     }
+    ],
+    "conditions": [],
+    "misplaced": [],
+    "reachedShould": false,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that name matches /^a/",
+     "imperative": "that name matches /^a/"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": false
+   },
+   "assertionAdvice": {
+    "value": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   },
+   "examinedUnits": {
+    "value": 2
+   },
+   "subjects": {
+    "value": [
+     "alpha",
+     "apex"
+    ]
+   },
+   "select": {
+    "value": {
+     "keys": [
+      "label",
+      "elements",
+      "sourceEmpty"
+     ],
+     "label": "mine",
+     "elements": [
+      "alpha",
+      "apex"
+     ]
+    }
+   }
+  },
+  {
+   "case": "should-without-condition",
+   "declared": {
+    "predicates": [
+     {
+      "description": "name matches /^a/"
+     }
+    ],
+    "conditions": [],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that name matches /^a/",
+     "imperative": "that name matches /^a/"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": false
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "one-negative-condition",
+   "declared": {
+    "predicates": [
+     {
+      "description": "name matches /^a/"
+     },
+     {
+      "description": "is exported"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "not import lodash",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that name matches /^a/ and is exported should not import lodash",
+     "imperative": "Do NOT import lodash (in code that name matches /^a/ and is exported)"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "one-positive-condition-no-predicate",
+   "declared": {
+    "predicates": [],
+    "conditions": [
+     {
+      "description": "be exported",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "should be exported",
+     "imperative": "MUST be exported"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "no-prefix",
+   "declared": {
+    "predicates": [
+     {
+      "description": "name matches /^a/"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "no default export",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that name matches /^a/ should no default export",
+     "imperative": "Do NOT default export (in code that name matches /^a/)"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "not-in-capitals-then-a-tab",
+   "declared": {
+    "predicates": [],
+    "conditions": [
+     {
+      "description": "NOT\tcall eval",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "should NOT\tcall eval",
+     "imperative": "Do NOT call eval"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "nothing-is-not-a-negation",
+   "declared": {
+    "predicates": [],
+    "conditions": [
+     {
+      "description": "nothing here",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "should nothing here",
+     "imperative": "MUST nothing here"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "not-alone",
+   "declared": {
+    "predicates": [],
+    "conditions": [
+     {
+      "description": "not",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "should not",
+     "imperative": "Do NOT not"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "not-then-a-hyphen",
+   "declared": {
+    "predicates": [],
+    "conditions": [
+     {
+      "description": "Not-null",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "should Not-null",
+     "imperative": "Do NOT Not-null"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "two-conditions",
+   "declared": {
+    "predicates": [
+     {
+      "description": "name matches /^a/"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "not import lodash",
+      "cardinality": false
+     },
+     {
+      "description": "always fails",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that name matches /^a/ should not import lodash and always fails",
+     "imperative": "that name matches /^a/ should not import lodash and always fails"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "misplaced-one-with-condition",
+   "declared": {
+    "predicates": [
+     {
+      "description": "name matches /^a/"
+     },
+     {
+      "description": "named z"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "always fails",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [
+     "named z"
+    ],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that name matches /^a/ and named z should always fails",
+     "imperative": "MUST always fails (in code that name matches /^a/ and named z)"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": false
+   },
+   "assertionAdvice": {
+    "value": "this rule's \"named z\" is a predicate, which filters subjects rather than asserting anything about them, and it comes after .should() — so it narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move it before .should(), where the filtering is explicit."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "misplaced-one-without-condition",
+   "declared": {
+    "predicates": [
+     {
+      "description": "name matches /^a/"
+     }
+    ],
+    "conditions": [],
+    "misplaced": [
+     "name matches /^a/"
+    ],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that name matches /^a/",
+     "imperative": "that name matches /^a/"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": false
+   },
+   "assertionAdvice": {
+    "value": "this rule asserts nothing: \"name matches /^a/\" is a predicate, which filters subjects rather than asserting anything about them. Move it before .should(), then add a condition."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "misplaced-two-without-condition",
+   "declared": {
+    "predicates": [
+     {
+      "description": "name matches /^a/"
+     },
+     {
+      "description": "named z"
+     }
+    ],
+    "conditions": [],
+    "misplaced": [
+     "name matches /^a/",
+     "named z"
+    ],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that name matches /^a/ and named z",
+     "imperative": "that name matches /^a/ and named z"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": false
+   },
+   "assertionAdvice": {
+    "value": "this rule asserts nothing: \"name matches /^a/\", \"named z\" are predicates, which filter subjects rather than asserting anything about them. Move them before .should(), then add a condition."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "misplaced-two-with-conditions",
+   "declared": {
+    "predicates": [
+     {
+      "description": "name matches /^a/"
+     },
+     {
+      "description": "named z"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "always fails",
+      "cardinality": false
+     },
+     {
+      "description": "always passes",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [
+     "name matches /^a/",
+     "named z"
+    ],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that name matches /^a/ and named z should always fails and always passes",
+     "imperative": "that name matches /^a/ and named z should always fails and always passes"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": false
+   },
+   "assertionAdvice": {
+    "value": "this rule's \"name matches /^a/\", \"named z\" are predicates, which filter subjects rather than asserting anything about them, and they come after .should() — so them narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move them before .should(), where the filtering is explicit."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "metadata-and-reason",
+   "declared": {
+    "predicates": [
+     {
+      "description": "name matches /^a/"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "not call eval",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "metadata": {
+     "id": "mine/x",
+     "imperative": "Never eval.",
+     "suggestion": "Use JSON.parse.",
+     "docs": "https://example.com/x"
+    },
+    "reason": "eval is unsafe",
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that name matches /^a/ should not call eval",
+     "id": "mine/x",
+     "because": "eval is unsafe",
+     "suggestion": "Use JSON.parse.",
+     "docs": "https://example.com/x",
+     "imperative": "Never eval."
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "metadata-because-resolved-by-should",
+   "declared": {
+    "predicates": [
+     {
+      "description": "name matches /^a/"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "always fails",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "metadata": {
+     "id": "mine/y",
+     "because": "from the metadata"
+    },
+    "reason": "from the metadata",
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that name matches /^a/ should always fails",
+     "id": "mine/y",
+     "because": "from the metadata",
+     "imperative": "MUST always fails (in code that name matches /^a/)"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "reason-then-should",
+   "declared": {
+    "predicates": [],
+    "conditions": [
+     {
+      "description": "always fails",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "reason": "a reason first",
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "should always fails",
+     "because": "a reason first",
+     "imperative": "MUST always fails"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "cardinality-every-condition",
+   "declared": {
+    "predicates": [
+     {
+      "description": "named z"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "not exist",
+      "cardinality": true
+     },
+     {
+      "description": "not exist",
+      "cardinality": true
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that named z should not exist and not exist",
+     "imperative": "that named z should not exist and not exist"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": true
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "cardinality-one-of-two",
+   "declared": {
+    "predicates": [],
+    "conditions": [
+     {
+      "description": "not exist",
+      "cardinality": true
+     },
+     {
+      "description": "always fails",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "should not exist and always fails",
+     "imperative": "should not exist and always fails"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "expect-empty",
+   "declared": {
+    "predicates": [
+     {
+      "description": "named z"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "always fails",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": true
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that named z should always fails",
+     "imperative": "MUST always fails (in code that named z)"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": true
+   }
+  },
+  {
+   "case": "globs-of-a-predicate-and-a-condition",
+   "declared": {
+    "predicates": [
+     {
+      "description": "resides in src/**"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "not import from vendor/**",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that resides in src/** should not import from vendor/**",
+     "imperative": "Do NOT import from vendor/** (in code that resides in src/**)"
+    }
+   },
+   "globs": {
+    "value": [
+     {
+      "keys": [
+       "op",
+       "children"
+      ],
+      "op": "all",
+      "children": [
+       {
+        "keys": [
+         "glob",
+         "kind",
+         "position",
+         "origin"
+        ],
+        "glob": "src/**",
+        "kind": "file-path",
+        "position": "selector",
+        "origin": "src: \"src/**\""
+       },
+       {
+        "keys": [
+         "glob",
+         "kind",
+         "position",
+         "origin"
+        ],
+        "glob": "lib/**",
+        "kind": "file-path",
+        "position": "selector",
+        "origin": "src: \"src/**\""
+       }
+      ]
+     },
+     {
+      "keys": [
+       "op",
+       "children"
+      ],
+      "op": "any",
+      "children": [
+       {
+        "keys": [
+         "glob",
+         "kind",
+         "position",
+         "origin"
+        ],
+        "glob": "vendor/**",
+        "kind": "import-target",
+        "position": "condition",
+        "origin": "not import from vendor/**"
+       }
+      ]
+     }
+    ]
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "condition-without-description",
+   "declared": {
+    "predicates": [
+     {
+      "description": "name matches /^a/"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "",
+      "type": "undefined",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "threw": {
+     "name": "TypeError",
+     "message": "Cannot read properties of undefined (reading 'replace')"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "condition-described-as-null",
+   "declared": {
+    "predicates": [],
+    "conditions": [
+     {
+      "description": "",
+      "type": "null",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "threw": {
+     "name": "TypeError",
+     "message": "Cannot read properties of null (reading 'replace')"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "condition-described-by-a-number",
+   "declared": {
+    "predicates": [],
+    "conditions": [
+     {
+      "description": "42",
+      "type": "number",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "threw": {
+     "name": "TypeError",
+     "message": "cond.replace is not a function"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "predicate-without-description-after-should",
+   "declared": {
+    "predicates": [
+     {
+      "description": "",
+      "type": "undefined"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "always fails",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [
+     "undefined"
+    ],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "should always fails",
+     "imperative": "MUST always fails"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": false
+   },
+   "assertionAdvice": {
+    "value": "this rule's \"undefined\" is a predicate, which filters subjects rather than asserting anything about them, and it comes after .should() — so it narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move it before .should(), where the filtering is explicit."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "predicate-without-description-only",
+   "declared": {
+    "predicates": [
+     {
+      "description": "",
+      "type": "undefined"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "not call eval",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "should not call eval",
+     "imperative": "Do NOT call eval"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "terminal-bare",
+   "declared": {
+    "predicates": [],
+    "conditions": [],
+    "misplaced": [],
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "unnamed"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "terminal-id-and-reason",
+   "declared": {
+    "predicates": [],
+    "conditions": [],
+    "misplaced": [],
+    "metadata": {
+     "id": "mine/terminal",
+     "suggestion": "s",
+     "docs": "d"
+    },
+    "reason": "r",
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "mine/terminal",
+     "id": "mine/terminal",
+     "because": "r",
+     "suggestion": "s",
+     "docs": "d",
+     "imperative": "r"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "terminal-reason-only",
+   "declared": {
+    "predicates": [],
+    "conditions": [],
+    "misplaced": [],
+    "reason": "only a reason",
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "unnamed",
+     "because": "only a reason",
+     "imperative": "only a reason"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "terminal-imperative",
+   "declared": {
+    "predicates": [],
+    "conditions": [],
+    "misplaced": [],
+    "metadata": {
+     "imperative": "Do it."
+    },
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "unnamed",
+     "imperative": "Do it."
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "terminal-expect-empty",
+   "declared": {
+    "predicates": [],
+    "conditions": [],
+    "misplaced": [],
+    "expectEmpty": true
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "unnamed"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": true
+   }
+  },
+  {
+   "case": "super-describeRule",
+   "declared": {
+    "predicates": [
+     {
+      "description": "name matches /^a/"
+     }
+    ],
+    "conditions": [
+     {
+      "description": "not call eval",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "mine: that name matches /^a/ should not call eval",
+     "imperative": "Do NOT call eval (in code that name matches /^a/)"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "super-describeRule-empty-selection",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "because",
+       "bypassFilters",
+       "severity"
+      ],
+      "rule": "that named z should always fails",
+      "element": "that named z should always fails",
+      "file": "",
+      "line": 0,
+      "message": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+      "suggestion": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+      "bypassFilters": true,
+      "severity": "error"
+     }
+    ],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "super-assertionAdvice-no-condition",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "docs",
+       "bypassFilters",
+       "severity"
+      ],
+      "rule": "that name matches /^a/",
+      "element": "that name matches /^a/",
+      "file": "",
+      "line": 0,
+      "message": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. (mine) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "suggestion": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. (mine) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+      "bypassFilters": true,
+      "severity": "error"
+     }
+    ],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "super-assertionAdvice-misplaced",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "docs",
+       "bypassFilters",
+       "severity"
+      ],
+      "rule": "that named z should always fails",
+      "element": "that named z should always fails",
+      "file": "",
+      "line": 0,
+      "message": "this rule's \"named z\" is a predicate, which filters subjects rather than asserting anything about them, and it comes after .should() — so it narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move it before .should(), where the filtering is explicit. (mine) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "suggestion": "this rule's \"named z\" is a predicate, which filters subjects rather than asserting anything about them, and it comes after .should() — so it narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move it before .should(), where the filtering is explicit. (mine) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+      "bypassFilters": true,
+      "severity": "error"
+     }
+    ],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "super-assertsSomething-inverted",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "docs",
+       "bypassFilters",
+       "severity"
+      ],
+      "rule": "that name matches /^a/ should always fails",
+      "element": "that name matches /^a/ should always fails",
+      "file": "",
+      "line": 0,
+      "message": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "suggestion": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+      "bypassFilters": true,
+      "severity": "error"
+     }
+    ],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "super-assertsSomething-inverted-no-condition",
+   "value": {
+    "violations": [],
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "super-assertsCardinality-empty-selection",
+   "value": {
+    "violations": [],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true
+   }
+  },
+  {
+   "case": "super-declaresEmpty-expect-empty",
+   "value": {
+    "violations": [],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true
+   }
+  },
+  {
+   "case": "super-globs",
+   "value": [
+    {
+     "keys": [
+      "op",
+      "children"
+     ],
+     "op": "all",
+     "children": [
+      {
+       "keys": [
+        "glob",
+        "kind",
+        "position",
+        "origin"
+       ],
+       "glob": "src/**",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "src: \"src/**\""
+      },
+      {
+       "keys": [
+        "glob",
+        "kind",
+        "position",
+        "origin"
+       ],
+       "glob": "lib/**",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "src: \"src/**\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "terminal-super-facts",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "docs",
+       "bypassFilters",
+       "because",
+       "severity"
+      ],
+      "rule": "mine/terminal-own",
+      "ruleId": "mine/terminal-own",
+      "element": "mine/terminal-own",
+      "file": "",
+      "line": 0,
+      "message": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule. (terminal) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "suggestion": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule. (terminal) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": "https://github.com/nielspeter/eess/blob/main/docs/violation-reporting.md#a-rule-must-assert-something",
+      "bypassFilters": true,
+      "severity": "error"
+     }
+    ],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "super-collectViolations",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "that name matches /^a/ should always fails",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "that name matches /^a/ should always fails",
+      "element": "apex",
+      "file": "src/apex.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     }
+    ],
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "super-collectViolations-filtered",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "ruleId",
+       "because",
+       "suggestion",
+       "docs",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails",
+      "ruleId": "mine/filtered",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "ruleId",
+       "because",
+       "suggestion",
+       "docs",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "beta",
+      "file": "src/beta.ts",
+      "line": 1,
+      "message": "always fails",
+      "ruleId": "mine/filtered",
+      "severity": "error"
+     }
+    ],
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "super-collectViolations-two-conditions",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails and second",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails and second",
+      "element": "beta",
+      "file": "src/beta.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails and second",
+      "element": "apex",
+      "file": "src/apex.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails and second",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "second",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails and second",
+      "element": "beta",
+      "file": "src/beta.ts",
+      "line": 1,
+      "message": "second",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails and second",
+      "element": "apex",
+      "file": "src/apex.ts",
+      "line": 1,
+      "message": "second",
+      "severity": "error"
+     }
+    ],
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "super-collectViolations-empty-selection",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "because",
+       "bypassFilters",
+       "docs",
+       "severity"
+      ],
+      "rule": "that named z should always fails",
+      "ruleId": "mine/empty",
+      "element": "mine/empty",
+      "file": "",
+      "line": 0,
+      "message": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+      "suggestion": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+      "because": "the reason",
+      "bypassFilters": true,
+      "severity": "error"
+     }
+    ],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "super-collectViolations-empty-selection-unnamed",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "because",
+       "bypassFilters",
+       "severity"
+      ],
+      "rule": "that named z should always fails",
+      "element": "that named z should always fails",
+      "file": "",
+      "line": 0,
+      "message": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+      "suggestion": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+      "bypassFilters": true,
+      "severity": "error"
+     }
+    ],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "super-collectViolations-empty-project",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "because",
+       "bypassFilters",
+       "severity"
+      ],
+      "rule": "that named z should always fails",
+      "element": "that named z should always fails",
+      "file": "",
+      "line": 0,
+      "message": "The project loaded 0 source files (/stub/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "suggestion": "The project loaded 0 source files (/stub/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true,
+      "severity": "error"
+     }
+    ],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "super-collectViolations-expect-empty",
+   "value": {
+    "violations": [],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true
+   }
+  },
+  {
+   "case": "super-collectViolations-cardinality",
+   "value": {
+    "violations": [],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true
+   }
+  },
+  {
+   "case": "super-collectViolations-undecided",
+   "threw": {
+    "name": "ArchConfigError",
+    "message": "an eess-ts rule cannot answer: a predicate cannot judge a subject, and an eess-ts rule hands back no findings to report it. beta: cannot judge beta. Fix the cause, or use a predicate that can judge every subject: eess-ts rules refuse an undecided subject rather than report it (ADR-021)."
+   }
+  },
+  {
+   "case": "super-collectViolations-predicate-throws",
+   "threw": {
+    "name": "RangeError",
+    "message": "the predicate threw"
+   }
+  },
+  {
+   "case": "super-collectViolations-condition-throws",
+   "threw": {
+    "name": "TypeError",
+    "message": "the condition threw"
+   }
+  },
+  {
+   "case": "collectViolations-asked-directly",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message"
+      ],
+      "rule": "that name matches /^a/ should always fails",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message"
+      ],
+      "rule": "that name matches /^a/ should always fails",
+      "element": "apex",
+      "file": "src/apex.ts",
+      "line": 1,
+      "message": "always fails"
+     }
+    ],
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "super-buildConditionContext",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "ruleId",
+       "because",
+       "suggestion",
+       "docs",
+       "severity"
+      ],
+      "rule": "that name matches /^a/ should sees its context",
+      "element": "ctx",
+      "file": "",
+      "line": 0,
+      "message": "[[\"rule\",\"that name matches /^a/ should sees its context\"],[\"because\",\"why\"],[\"ruleId\",\"mine/ctx\"],[\"suggestion\",\"fix it\"],[\"docs\",\"d\"],[\"extra\",\"mine\"]]",
+      "ruleId": "mine/ctx",
+      "because": "why",
+      "suggestion": "fix it",
+      "docs": "d",
+      "severity": "error"
+     }
+    ],
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "buildConditionContext-unnamed",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should sees its context",
+      "element": "ctx",
+      "file": "",
+      "line": 0,
+      "message": "[[\"rule\",\"should sees its context\"],[\"because\",null],[\"ruleId\",null],[\"suggestion\",null],[\"docs\",null]]",
+      "severity": "error"
+     }
+    ],
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   }
+  },
+  {
+   "case": "filterElements-from-a-method",
+   "value": [
+    "alpha",
+    "apex"
+   ]
+  },
+  {
+   "case": "filterElements-undecided",
+   "threw": {
+    "name": "ArchConfigError",
+    "message": "an eess-ts rule cannot answer: a predicate cannot judge a subject, and an eess-ts rule hands back no findings to report it. beta: cannot judge beta. Fix the cause, or use a predicate that can judge every subject: eess-ts rules refuse an undecided subject rather than report it (ADR-021)."
+   }
+  },
+  {
+   "case": "subclass-of-an-eess-ts-builder",
+   "declared": {
+    "predicates": [
+     {
+      "description": "reside in folder matching \"**/src/**\""
+     }
+    ],
+    "conditions": [
+     {
+      "description": "not import from \"**/vendor/**\"",
+      "cardinality": false
+     }
+    ],
+    "misplaced": [],
+    "reachedShould": true,
+    "expectEmpty": false
+   },
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "that reside in folder matching \"**/src/**\" should not import from \"**/vendor/**\"",
+     "imperative": "Do NOT import from \"**/vendor/**\" (in code that reside in folder matching \"**/src/**\")"
+    }
+   },
+   "globs": {
+    "value": [
+     {
+      "keys": [
+       "op",
+       "children"
+      ],
+      "op": "any",
+      "children": [
+       {
+        "keys": [
+         "glob",
+         "kind",
+         "base",
+         "position",
+         "origin"
+        ],
+        "glob": "**/src/**",
+        "kind": "parent-dir",
+        "base": "absolute",
+        "position": "selector",
+        "origin": "reside in folder matching \"**/src/**\""
+       }
+      ]
+     },
+     {
+      "keys": [
+       "op",
+       "children"
+      ],
+      "op": "any",
+      "children": [
+       {
+        "keys": [
+         "glob",
+         "kind",
+         "base",
+         "position",
+         "origin"
+        ],
+        "glob": "**/vendor/**",
+        "kind": "import-target",
+        "position": "condition",
+        "origin": "not import from \"**/vendor/**\""
+       }
+      ]
+     }
+    ]
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": false
+   }
+  },
+  {
+   "case": "filterElements-override",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "beta",
+      "file": "src/beta.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     }
+    ],
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 2,
+    "filterElements": 2,
+    "examinedUnits": 0,
+    "test": 0
+   }
+  },
+  {
+   "case": "filterElements-override-with-a-predicate",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "that name matches /^a/ should always fails",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     }
+    ],
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 2,
+    "filterElements": 2,
+    "examinedUnits": 0,
+    "test": 6
+   }
+  },
+  {
+   "case": "filterElements-override-two-conditions",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails and second",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails and second",
+      "element": "beta",
+      "file": "src/beta.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails and second",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "second",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails and second",
+      "element": "beta",
+      "file": "src/beta.ts",
+      "line": 1,
+      "message": "second",
+      "severity": "error"
+     }
+    ],
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 2,
+    "filterElements": 2,
+    "examinedUnits": 0,
+    "test": 0
+   }
+  },
+  {
+   "case": "filterElements-override-empties-the-selection",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "because",
+       "bypassFilters",
+       "docs",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "ruleId": "mine/none",
+      "element": "mine/none",
+      "file": "",
+      "line": 0,
+      "message": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+      "suggestion": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+      "bypassFilters": true,
+      "severity": "error"
+     }
+    ],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 0,
+    "filterElements": 2,
+    "examinedUnits": 0,
+    "test": 0
+   }
+  },
+  {
+   "case": "filterElements-override-empty-expect-empty",
+   "value": {
+    "violations": [],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true
+   },
+   "calls": {
+    "getElements": 0,
+    "filterElements": 2,
+    "examinedUnits": 0,
+    "test": 0
+   }
+  },
+  {
+   "case": "filterElements-override-empty-cardinality",
+   "value": {
+    "violations": [],
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true
+   },
+   "calls": {
+    "getElements": 0,
+    "filterElements": 2,
+    "examinedUnits": 0,
+    "test": 0
+   }
+  },
+  {
+   "case": "filterElements-override-adds-an-element",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "beta",
+      "file": "src/beta.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "apex",
+      "file": "src/apex.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "extra",
+      "file": "src/extra.ts",
+      "line": 9,
+      "message": "always fails",
+      "severity": "error"
+     }
+    ],
+    "examined": 4,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 2,
+    "filterElements": 2,
+    "examinedUnits": 0,
+    "test": 0
+   }
+  },
+  {
+   "case": "filterElements-override-answers-another-list",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "beta",
+      "file": "src/beta.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "apex",
+      "file": "src/apex.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     }
+    ],
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 2,
+    "filterElements": 2,
+    "examinedUnits": 0,
+    "test": 0
+   }
+  },
+  {
+   "case": "filterElements-override-each-condition-the-same-list",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should keeps its list and is handed the same list",
+      "element": "list",
+      "file": "",
+      "line": 0,
+      "message": "true true 4",
+      "severity": "error"
+     }
+    ],
+    "examined": 4,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 2,
+    "filterElements": 2,
+    "examinedUnits": 0,
+    "test": 0
+   }
+  },
+  {
+   "case": "filterElements-override-context",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "ruleId",
+       "because",
+       "suggestion",
+       "docs",
+       "severity"
+      ],
+      "rule": "should sees its context",
+      "element": "ctx",
+      "file": "",
+      "line": 0,
+      "message": "[[\"rule\",\"should sees its context\"],[\"because\",null],[\"ruleId\",\"mine/ctx\"],[\"suggestion\",null],[\"docs\",null]]",
+      "ruleId": "mine/ctx",
+      "severity": "error"
+     }
+    ],
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 2,
+    "filterElements": 2,
+    "examinedUnits": 0,
+    "test": 0
+   }
+  },
+  {
+   "case": "filterElements-override-super-collectViolations",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "beta",
+      "file": "src/beta.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     }
+    ],
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 2,
+    "filterElements": 2,
+    "examinedUnits": 0,
+    "test": 0
+   }
+  },
+  {
+   "case": "filterElements-override-subjects",
+   "value": [
+    "alpha"
+   ],
+   "calls": {
+    "getElements": 1,
+    "filterElements": 1,
+    "examinedUnits": 0,
+    "test": 3
+   }
+  },
+  {
+   "case": "filterElements-override-examinedUnits",
+   "value": 2,
+   "calls": {
+    "getElements": 1,
+    "filterElements": 1,
+    "examinedUnits": 0,
+    "test": 0
+   }
+  },
+  {
+   "case": "filterElements-override-select",
+   "value": {
+    "keys": [
+     "label",
+     "elements",
+     "sourceEmpty"
+    ],
+    "label": "mine",
+    "elements": [
+     "alpha",
+     "beta",
+     "apex"
+    ]
+   },
+   "calls": {
+    "getElements": 1,
+    "filterElements": 0,
+    "examinedUnits": 0,
+    "test": 0
+   }
+  },
+  {
+   "case": "filterElements-override-from-a-method",
+   "value": [
+    "alpha",
+    "beta"
+   ],
+   "calls": {
+    "getElements": 1,
+    "filterElements": 1,
+    "examinedUnits": 0,
+    "test": 0
+   }
+  },
+  {
+   "case": "examinedUnits-override",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "beta",
+      "file": "src/beta.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "apex",
+      "file": "src/apex.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     }
+    ],
+    "examined": 7,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 1,
+    "filterElements": 0,
+    "examinedUnits": 1,
+    "test": 0
+   }
+  },
+  {
+   "case": "examinedUnits-override-empty-selection",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "ruleId",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "because",
+       "bypassFilters",
+       "severity"
+      ],
+      "rule": "that named z should always fails",
+      "element": "that named z should always fails",
+      "file": "",
+      "line": 0,
+      "message": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+      "suggestion": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.",
+      "bypassFilters": true,
+      "severity": "error"
+     }
+    ],
+    "examined": 7,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 1,
+    "filterElements": 0,
+    "examinedUnits": 1,
+    "test": 0
+   }
+  },
+  {
+   "case": "examinedUnits-override-super",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "that name matches /^a/ should always fails",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "that name matches /^a/ should always fails",
+      "element": "apex",
+      "file": "src/apex.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     }
+    ],
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 2,
+    "filterElements": 0,
+    "examinedUnits": 1,
+    "test": 6
+   }
+  },
+  {
+   "case": "examinedUnits-override-and-filterElements-override",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "should always fails",
+      "element": "beta",
+      "file": "src/beta.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     }
+    ],
+    "examined": 20,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 2,
+    "filterElements": 2,
+    "examinedUnits": 1,
+    "test": 0
+   }
+  },
+  {
+   "case": "examinedUnits-override-asked-directly",
+   "value": 4,
+   "calls": {
+    "getElements": 1,
+    "filterElements": 0,
+    "examinedUnits": 1,
+    "test": 0
+   }
+  },
+  {
+   "case": "filterElements-and-examinedUnits-overrides-diagnosed",
+   "value": [
+    {
+     "keys": [
+      "kind",
+      "rule",
+      "advice"
+     ],
+     "kind": "zero-subjects",
+     "rule": "mine/none",
+     "advice": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match."
+    }
+   ],
+   "calls": {
+    "getElements": 1,
+    "filterElements": 2,
+    "examinedUnits": 1,
+    "test": 0
+   }
+  },
+  {
+   "case": "neither-overridden-counts",
+   "value": {
+    "violations": [
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "that name matches /^a/ should always fails",
+      "element": "alpha",
+      "file": "src/alpha.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     },
+     {
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "severity"
+      ],
+      "rule": "that name matches /^a/ should always fails",
+      "element": "apex",
+      "file": "src/apex.ts",
+      "line": 1,
+      "message": "always fails",
+      "severity": "error"
+     }
+    ],
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null
+   },
+   "calls": {
+    "getElements": 2,
+    "filterElements": 0,
+    "examinedUnits": 0,
+    "test": 6
+   }
+  },
+  {
+   "case": "token-globs-importFrom",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "any",
+    "children": [
+     {
+      "keys": [
+       "glob",
+       "kind",
+       "base"
+      ],
+      "glob": "**/a/**",
+      "kind": "import-target"
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-predicateNotImportFrom",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "any",
+    "children": [
+     {
+      "keys": [
+       "glob",
+       "kind",
+       "base"
+      ],
+      "glob": "**/a/**",
+      "kind": "import-target"
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-conditionNotImportFrom",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "any",
+    "children": [
+     {
+      "keys": [
+       "glob",
+       "kind",
+       "base"
+      ],
+      "glob": "**/vendor/**",
+      "kind": "import-target"
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-onlyImportFrom",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "any",
+    "children": [
+     {
+      "keys": [
+       "glob",
+       "kind",
+       "base"
+      ],
+      "glob": "**/a/**",
+      "kind": "import-target"
+     },
+     {
+      "keys": [
+       "glob",
+       "kind",
+       "base"
+      ],
+      "glob": "**/b/**",
+      "kind": "import-target"
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-onlyImportFrom-with-options",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "any",
+    "children": [
+     {
+      "keys": [
+       "glob",
+       "kind",
+       "base"
+      ],
+      "glob": "**/a/**",
+      "kind": "import-target"
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-dependOn",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "any",
+    "children": [
+     {
+      "keys": [
+       "glob",
+       "kind",
+       "base"
+      ],
+      "glob": "**/a/**",
+      "kind": "import-target"
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-onlyHaveTypeImportsFrom",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "any",
+    "children": [
+     {
+      "keys": [
+       "glob",
+       "kind",
+       "base"
+      ],
+      "glob": "**/a/**",
+      "kind": "import-target"
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-onlyBeImportedVia",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "any",
+    "children": [
+     {
+      "keys": [
+       "glob",
+       "kind",
+       "base"
+      ],
+      "glob": "src/x/**",
+      "kind": "file-path"
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-resideInFolder",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "any",
+    "children": [
+     {
+      "keys": [
+       "glob",
+       "kind",
+       "base"
+      ],
+      "glob": "**/src/**",
+      "kind": "parent-dir",
+      "base": "absolute"
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-resideInFile",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "any",
+    "children": [
+     {
+      "keys": [
+       "glob",
+       "kind",
+       "base"
+      ],
+      "glob": "src/x.ts",
+      "kind": "file-path",
+      "base": "normalized"
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-conditionResideInFolder",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "any",
+    "children": [
+     {
+      "keys": [
+       "glob",
+       "kind",
+       "base"
+      ],
+      "glob": "**/a/**",
+      "kind": "parent-dir",
+      "base": "absolute"
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-withStringArg",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "any",
+    "children": [
+     {
+      "keys": [
+       "glob",
+       "kind"
+      ],
+      "glob": "/api/**",
+      "kind": "literal"
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-not-importFrom",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "all",
+    "children": [
+     {
+      "keys": [
+       "glob",
+       "kind",
+       "base",
+       "polarity"
+      ],
+      "glob": "**/a/**",
+      "kind": "import-target",
+      "polarity": "negative"
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-and-importFrom-resideInFolder",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "all",
+    "children": [
+     {
+      "keys": [
+       "op",
+       "children"
+      ],
+      "op": "any",
+      "children": [
+       {
+        "keys": [
+         "glob",
+         "kind",
+         "base"
+        ],
+        "glob": "**/a/**",
+        "kind": "import-target"
+       }
+      ]
+     },
+     {
+      "keys": [
+       "op",
+       "children"
+      ],
+      "op": "any",
+      "children": [
+       {
+        "keys": [
+         "glob",
+         "kind",
+         "base"
+        ],
+        "glob": "**/src/**",
+        "kind": "parent-dir",
+        "base": "absolute"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case": "token-globs-or-importFrom-resideInFile",
+   "value": {
+    "keys": [
+     "op",
+     "children"
+    ],
+    "op": "any",
+    "children": [
+     {
+      "keys": [
+       "op",
+       "children"
+      ],
+      "op": "any",
+      "children": [
+       {
+        "keys": [
+         "glob",
+         "kind",
+         "base"
+        ],
+        "glob": "**/a/**",
+        "kind": "import-target"
+       }
+      ]
+     },
+     {
+      "keys": [
+       "op",
+       "children"
+      ],
+      "op": "any",
+      "children": [
+       {
+        "keys": [
+         "glob",
+         "kind",
+         "base"
+        ],
+        "glob": "**/x.ts",
+        "kind": "file-path",
+        "base": "absolute"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case": "diagnose",
+   "value": [
+    {
+     "keys": [
+      "kind",
+      "rule",
+      "advice"
+     ],
+     "kind": "no-condition",
+     "rule": "that name matches /^a/",
+     "advice": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+    },
+    {
+     "keys": [
+      "kind",
+      "rule",
+      "advice"
+     ],
+     "kind": "zero-subjects",
+     "rule": "mine/zero",
+     "advice": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match."
+    },
+    {
+     "keys": [
+      "kind",
+      "rule",
+      "advice"
+     ],
+     "kind": "no-condition",
+     "rule": "that named z should always fails",
+     "advice": "this rule's \"named z\" is a predicate, which filters subjects rather than asserting anything about them, and it comes after .should() — so it narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move it before .should(), where the filtering is explicit."
+    },
+    {
+     "keys": [
+      "kind",
+      "rule",
+      "advice"
+     ],
+     "kind": "zero-subjects",
+     "rule": "mine: that named z should always fails",
+     "advice": "This rule examined 0 subjects (the project loaded 2 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match."
+    }
+   ]
+  },
+  {
+   "case": "terminal-base-on-a-plain-object",
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "unnamed"
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": {
+     "undefined": true
+    }
+   }
+  },
+  {
+   "case": "terminal-base-on-an-object-with-fields",
+   "describeRule": {
+    "value": {
+     "keys": [
+      "rule",
+      "id",
+      "because",
+      "suggestion",
+      "docs",
+      "imperative"
+     ],
+     "rule": "plain/x",
+     "id": "plain/x",
+     "because": "r",
+     "imperative": "Do."
+    }
+   },
+   "globs": {
+    "value": []
+   },
+   "assertsSomething": {
+    "value": true
+   },
+   "assertionAdvice": {
+    "value": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule."
+   },
+   "assertsCardinality": {
+    "value": false
+   },
+   "declaresEmpty": {
+    "value": true
+   }
+  }
+ ]
+}

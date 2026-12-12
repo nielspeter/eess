@@ -1,0 +1,548 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "isDeadGlobTree",
+ "modules": [
+  "core/glob-evaluator"
+ ],
+ "cases": [
+  {
+   "key": "05693aac4ae5",
+   "function": "isDeadGlobTree",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadGlobTree — the three soundness rules > an opaque leaf is never dead and is never dropped — an all-tree with only an opaque leaf is alive"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "op": "all",
+     "children": [
+      {
+       "opaque": true
+      }
+     ]
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "23aca8ed441d",
+   "function": "isDeadGlobTree",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator-soundness.test.ts",
+     "test": "glob tree evaluator — exhaustive soundness > an empty node is never dead"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "op": "any",
+     "children": []
+    },
+    {
+     "filePaths": [
+      "/repo/src/live.ts"
+     ],
+     "parentDirs": [
+      "/repo/src"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/live.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src"
+     ],
+     "repoRelativeFilePaths": [
+      "packages/thing/src/live.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "packages/thing/src"
+     ]
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2caecf0f8d15",
+   "function": "isDeadGlobTree",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadGlobTree — the three soundness rules > recurses through nested trees"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "op": "all",
+     "children": [
+      {
+       "op": "any",
+       "children": [
+        {
+         "glob": "**/ghost/**",
+         "kind": "file-path",
+         "position": "selector",
+         "origin": "test"
+        },
+        {
+         "glob": "**/ghost/**",
+         "kind": "file-path",
+         "position": "selector",
+         "origin": "test"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2e30f707083e",
+   "function": "isDeadGlobTree",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator-soundness.test.ts",
+     "test": "glob tree evaluator — exhaustive soundness > an empty node is never dead"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "op": "all",
+     "children": []
+    },
+    {
+     "filePaths": [
+      "/repo/src/live.ts"
+     ],
+     "parentDirs": [
+      "/repo/src"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/live.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src"
+     ],
+     "repoRelativeFilePaths": [
+      "packages/thing/src/live.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "packages/thing/src"
+     ]
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "570a22c97ead",
+   "function": "isDeadGlobTree",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadGlobTree — the three soundness rules > an any-tree of only dead children is dead even alongside an opaque sibling — opaque never rescues"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/ghost/**",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "test"
+      },
+      {
+       "opaque": true
+      }
+     ]
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "732760c1c60c",
+   "function": "isDeadGlobTree",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadGlobTree — the three soundness rules > any: dead only if EVERY child is dead"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/ghost/**",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "test"
+      },
+      {
+       "glob": "**/ghost/**",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "test"
+      }
+     ]
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "955e13ea0312",
+   "function": "isDeadGlobTree",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadGlobTree — the three soundness rules > any: dead only if EVERY child is dead"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/user.ts",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "test"
+      },
+      {
+       "glob": "**/ghost/**",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "test"
+      }
+     ]
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d1d07047cfd6",
+   "function": "isDeadGlobTree",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadGlobTree — the three soundness rules > all: alive if every child is alive"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "op": "all",
+     "children": [
+      {
+       "glob": "**/user.ts",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "test"
+      },
+      {
+       "glob": "**/user.ts",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "test"
+      }
+     ]
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fdd4e0c94c00",
+   "function": "isDeadGlobTree",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadGlobTree — the three soundness rules > all: dead if ANY child is dead"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "op": "all",
+     "children": [
+      {
+       "glob": "**/user.ts",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "test"
+      },
+      {
+       "glob": "**/ghost/**",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "test"
+      }
+     ]
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fe62409d69e5",
+   "function": "isDeadGlobTree",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "isDeadGlobTree — the three soundness rules > a negative dead-looking site never makes an all-tree dead"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "op": "all",
+     "children": [
+      {
+       "glob": "**/user.ts",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "test"
+      },
+      {
+       "glob": "**/ghost/**",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "test",
+       "polarity": "negative"
+      }
+     ]
+    },
+    {
+     "filePaths": [
+      "/root/src/domain/user.ts"
+     ],
+     "parentDirs": [
+      "/root/src/domain"
+     ],
+     "tsconfigRelativeFilePaths": [
+      "src/domain/user.ts"
+     ],
+     "tsconfigRelativeParentDirs": [
+      "src/domain"
+     ],
+     "repoRelativeFilePaths": [
+      "apps/api/src/domain/user.ts"
+     ],
+     "repoRelativeParentDirs": [
+      "apps/api/src/domain"
+     ]
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,130 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "resetDiffDisclosureForTests",
+ "module": "diff-disclosure",
+ "cases": [
+  {
+   "key": "4a82388ef6f1",
+   "function": "resetDiffDisclosureForTests",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "checkAll discloses too, because it also filters once > names the count for the whole array"
+    },
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "the per-rule terminals state the configuration once > speaks on the first suppression and never again"
+    },
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "the per-rule terminals state the configuration once > says nothing at all until something is actually suppressed"
+    },
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "the per-rule terminals state the configuration once > does not claim a total it cannot know"
+    },
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "suppressionNotice > is undefined when nothing was suppressed, so a caller cannot print a blank line"
+    },
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "suppressionNotice > drops the file count rather than guessing when the filter does not expose one"
+    },
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "suppressionNotice > drops the branch clause rather than naming a branch it was not given"
+    },
+    {
+     "file": "packages/ts/tests/cli/diff-disclosure.test.ts",
+     "test": "suppressionNotice > says the findings are still real, not that they passed"
+    }
+   ],
+   "calls": 8,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$undefined": true
+   },
+   "self": "bound",
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8a30ec3822e7",
+   "function": "resetDiffDisclosureForTests",
+   "module": "diff-disclosure",
+   "tests": [
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > returns undefined when nothing was suppressed"
+    },
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > names the count, singular vs plural"
+    },
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > names the changed-file scope when given"
+    },
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > drops the file-count clause when changedFiles is a negative sentinel"
+    },
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > names the base branch when given"
+    },
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "suppressionNotice > is not gated by process-level state — repeatable across calls"
+    },
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "activeNotice > returns undefined when nothing was suppressed"
+    },
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "activeNotice > fires once per process, then goes quiet even if more is suppressed"
+    },
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "activeNotice > resets for tests"
+    },
+    {
+     "file": "packages/core/tests/diff-disclosure.test.ts",
+     "test": "activeNotice > names the scope and base branch when given"
+    },
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > executeCheck writes an activeNotice to stderr when the diff filter suppressed a finding"
+    },
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > executeWarn writes an activeNotice to stderr when the diff filter suppressed a finding"
+    },
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > does not write a notice when the diff filter suppressed nothing"
+    },
+    {
+     "file": "packages/core/tests/execute-rule.test.ts",
+     "test": "executeCheck/executeWarn — diff-aware disclosure (plan 0147 Phase 4) > fires only once per process across two separate rules"
+    }
+   ],
+   "calls": 15,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

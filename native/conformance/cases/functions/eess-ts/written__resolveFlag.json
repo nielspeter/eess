@@ -1,0 +1,259 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "resolveFlag",
+ "modules": [
+  "tsconfig/strict-family"
+ ],
+ "source": "record/ts-functions-written.mjs",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "cases": [
+  {
+   "key": "written-429a592eb81d",
+   "function": "resolveFlag",
+   "module": "tsconfig/strict-family",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "neither-set"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {},
+    "noImplicitAny"
+   ],
+   "output": false,
+   "env": {}
+  },
+  {
+   "key": "written-67b18f3ab9c8",
+   "function": "resolveFlag",
+   "module": "tsconfig/strict-family",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "strict-only"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "strict": true
+    },
+    "noImplicitAny"
+   ],
+   "output": true,
+   "env": {}
+  },
+  {
+   "key": "written-7a9bcd84b5e0",
+   "function": "resolveFlag",
+   "module": "tsconfig/strict-family",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "strict-false"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "strict": false
+    },
+    "strictNullChecks"
+   ],
+   "output": false,
+   "env": {}
+  },
+  {
+   "key": "written-3ea8ccba9907",
+   "function": "resolveFlag",
+   "module": "tsconfig/strict-family",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "flag-false-over-strict"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "strict": true,
+     "noImplicitAny": false
+    },
+    "noImplicitAny"
+   ],
+   "output": false,
+   "env": {}
+  },
+  {
+   "key": "written-db9055e497da",
+   "function": "resolveFlag",
+   "module": "tsconfig/strict-family",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "flag-true-without-strict"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "noImplicitAny": true
+    },
+    "noImplicitAny"
+   ],
+   "output": true,
+   "env": {}
+  },
+  {
+   "key": "written-af2e18a09598",
+   "function": "resolveFlag",
+   "module": "tsconfig/strict-family",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "flag-null-over-strict"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "strict": true,
+     "strictNullChecks": null
+    },
+    "strictNullChecks"
+   ],
+   "output": false,
+   "env": {}
+  },
+  {
+   "key": "written-fb739bf70546",
+   "function": "resolveFlag",
+   "module": "tsconfig/strict-family",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "flag-zero-over-strict"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "strict": true,
+     "alwaysStrict": 0
+    },
+    "alwaysStrict"
+   ],
+   "output": false,
+   "env": {}
+  },
+  {
+   "key": "written-5e6560ea9935",
+   "function": "resolveFlag",
+   "module": "tsconfig/strict-family",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "flag-text-without-strict"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "useUnknownInCatchVariables": "yes"
+    },
+    "useUnknownInCatchVariables"
+   ],
+   "output": true,
+   "env": {}
+  },
+  {
+   "key": "written-9e2934addc2e",
+   "function": "resolveFlag",
+   "module": "tsconfig/strict-family",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "strict-a-number"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "strict": 1
+    },
+    "strictBuiltinIteratorReturn"
+   ],
+   "output": true,
+   "env": {}
+  },
+  {
+   "key": "written-bc5ff168735f",
+   "function": "resolveFlag",
+   "module": "tsconfig/strict-family",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "strict-an-empty-text"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "strict": ""
+    },
+    "noImplicitThis"
+   ],
+   "output": false,
+   "env": {}
+  },
+  {
+   "key": "written-d6eb73f828de",
+   "function": "resolveFlag",
+   "module": "tsconfig/strict-family",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "proto/conformance/record/ts-functions-written.mjs",
+     "test": "another-flag-set"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "strict": true,
+     "noImplicitAny": false
+    },
+    "strictFunctionTypes"
+   ],
+   "output": true,
+   "env": {}
+  }
+ ]
+}

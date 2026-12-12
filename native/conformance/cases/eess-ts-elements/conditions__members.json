@@ -1,0 +1,1494 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/members.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "b6ae05812580",
+   "tests": [
+    "havePropertyNamed > passes when all named properties exist"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyNamed",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "version",
+       "name"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 223,
+      "end": 308,
+      "line": 15,
+      "name": "ConfigComplete"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "f7ebfbc2ffcd",
+   "tests": [
+    "havePropertyNamed > reports violation for each missing property"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyNamed",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "version",
+       "name"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 310,
+      "end": 383,
+      "line": 21,
+      "name": "ConfigMissingVersion"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "ConfigMissingVersion",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 21,
+      "kind": "violation",
+      "message": "ConfigMissingVersion is missing required property \"version\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    18 |   debug: boolean\n    19 | }\n    20 | \n  > 21 | export interface ConfigMissingVersion {\n    22 |   name: string\n    23 |   debug: boolean\n    24 | }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "0d96ef20055c",
+   "tests": [
+    "havePropertyNamed > works with single name"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyNamed",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "skip"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 137,
+      "end": 221,
+      "line": 9,
+      "name": "PaginationGood"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "bd8c5e68bb1e",
+   "tests": [
+    "havePropertyNamed > works with type aliases"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyNamed",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "host",
+       "port"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "TypeAliasDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1250,
+      "end": 1322,
+      "line": 84,
+      "name": "ReadonlyConfig"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "6b9d8a67c726",
+   "tests": [
+    "notHavePropertyNamed > passes when none of the forbidden names exist"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHavePropertyNamed",
+      "from": "internal:conditions/members.ts",
+      "args": [
+       "offset",
+       "pageSize"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 137,
+      "end": 221,
+      "line": 9,
+      "name": "PaginationGood"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "60f3be0bb9ed",
+   "tests": [
+    "notHavePropertyNamed > reports violation per forbidden property found"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHavePropertyNamed",
+      "from": "internal:conditions/members.ts",
+      "args": [
+       "offset",
+       "pageSize"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 47,
+      "end": 135,
+      "line": 3,
+      "name": "PaginationBad"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "PaginationBad",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "PaginationBad has forbidden property \"offset\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | // --- Name checking fixtures (plan 0030) ---\n    2 | \n  > 3 | export interface PaginationBad {\n    4 |   offset: number\n    5 |   pageSize: number\n    6 |   filter?: string",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "PaginationBad",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 3,
+      "kind": "violation",
+      "message": "PaginationBad has forbidden property \"pageSize\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    1 | // --- Name checking fixtures (plan 0030) ---\n    2 | \n  > 3 | export interface PaginationBad {\n    4 |   offset: number\n    5 |   pageSize: number\n    6 |   filter?: string",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "54c2354dd002",
+   "tests": [
+    "notHavePropertyNamed > works on classes"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHavePropertyNamed",
+      "from": "internal:conditions/members.ts",
+      "args": [
+       "offset"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1583,
+      "end": 1665,
+      "line": 106,
+      "name": "ClassWithForbiddenProp"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "ClassWithForbiddenProp",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 106,
+      "kind": "violation",
+      "message": "ClassWithForbiddenProp has forbidden property \"offset\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    103 |   name: string = ''\n    104 | }\n    105 | \n  > 106 | export class ClassWithForbiddenProp {\n    107 |   offset: number = 0\n    108 |   filter: string = ''\n    109 | }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "4206071a9657",
+   "tests": [
+    "havePropertyMatching > passes when at least one property matches"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyMatching",
+      "from": "internal:conditions/members.ts",
+      "args": [
+       {
+        "regex": "^id$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 435,
+      "end": 494,
+      "line": 28,
+      "name": "HasIdField"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "499a04e491dc",
+   "tests": [
+    "havePropertyMatching > reports violation when no property matches"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyMatching",
+      "from": "internal:conditions/members.ts",
+      "args": [
+       {
+        "regex": "^id$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 496,
+      "end": 562,
+      "line": 33,
+      "name": "MissingIdField"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "MissingIdField",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 33,
+      "kind": "violation",
+      "message": "MissingIdField has no property matching /^id$/",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    30 |   name: string\n    31 | }\n    32 | \n  > 33 | export interface MissingIdField {\n    34 |   name: string\n    35 |   email: string\n    36 | }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "a6ab3fed27e6",
+   "tests": [
+    "havePropertyMatching > is safe with /g flag regex (no statefulness across elements)"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "havePropertyMatching",
+      "from": "internal:conditions/members.ts",
+      "args": [
+       {
+        "regex": "^id$",
+        "flags": "g"
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 435,
+      "end": 494,
+      "line": 28,
+      "name": "HasIdField"
+     },
+     "project": 0
+    },
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 435,
+      "end": 494,
+      "line": 28,
+      "name": "HasIdField"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "1e0a05080233",
+   "tests": [
+    "notHavePropertyMatching > passes when no property matches"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHavePropertyMatching",
+      "from": "internal:conditions/members.ts",
+      "args": [
+       {
+        "regex": "^(data|info|stuff)$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 137,
+      "end": 221,
+      "line": 9,
+      "name": "PaginationGood"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "a526eece5e11",
+   "tests": [
+    "notHavePropertyMatching > reports violation per matching property"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notHavePropertyMatching",
+      "from": "internal:conditions/members.ts",
+      "args": [
+       {
+        "regex": "^(data|info|stuff)$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 564,
+      "end": 650,
+      "line": 38,
+      "name": "BadPropertyNames"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "BadPropertyNames",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 38,
+      "kind": "violation",
+      "message": "BadPropertyNames has property \"data\" matching /^(data|info|stuff)$/",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    35 |   email: string\n    36 | }\n    37 | \n  > 38 | export interface BadPropertyNames {\n    39 |   data: unknown\n    40 |   info: string\n    41 |   stuff: number[]",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "BadPropertyNames",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 38,
+      "kind": "violation",
+      "message": "BadPropertyNames has property \"info\" matching /^(data|info|stuff)$/",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    35 |   email: string\n    36 | }\n    37 | \n  > 38 | export interface BadPropertyNames {\n    39 |   data: unknown\n    40 |   info: string\n    41 |   stuff: number[]",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "BadPropertyNames",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 38,
+      "kind": "violation",
+      "message": "BadPropertyNames has property \"stuff\" matching /^(data|info|stuff)$/",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    35 |   email: string\n    36 | }\n    37 | \n  > 38 | export interface BadPropertyNames {\n    39 |   data: unknown\n    40 |   info: string\n    41 |   stuff: number[]",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "d6edfa6ceaa7",
+   "tests": [
+    "haveOnlyReadonlyProperties > passes for fully readonly interface"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveOnlyReadonlyProperties",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 694,
+      "end": 774,
+      "line": 46,
+      "name": "FullyReadonly"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "6e820a54e415",
+   "tests": [
+    "haveOnlyReadonlyProperties > reports violation for mutable properties"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveOnlyReadonlyProperties",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 776,
+      "end": 862,
+      "line": 51,
+      "name": "PartiallyReadonly"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "PartiallyReadonly",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 51,
+      "kind": "violation",
+      "message": "PartiallyReadonly has mutable property \"name\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    48 |   readonly name: string\n    49 | }\n    50 | \n  > 51 | export interface PartiallyReadonly {\n    52 |   readonly id: string\n    53 |   name: string // mutable\n    54 | }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "5d916ae87ab4",
+   "tests": [
+    "haveOnlyReadonlyProperties > reports all mutable properties"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveOnlyReadonlyProperties",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 864,
+      "end": 923,
+      "line": 56,
+      "name": "AllMutable"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "AllMutable",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 56,
+      "kind": "violation",
+      "message": "AllMutable has mutable property \"id\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    53 |   name: string // mutable\n    54 | }\n    55 | \n  > 56 | export interface AllMutable {\n    57 |   id: string\n    58 |   name: string\n    59 | }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "AllMutable",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 56,
+      "kind": "violation",
+      "message": "AllMutable has mutable property \"name\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    53 |   name: string // mutable\n    54 | }\n    55 | \n  > 56 | export interface AllMutable {\n    57 |   id: string\n    58 |   name: string\n    59 | }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "02e9a8eeda96",
+   "tests": [
+    "haveOnlyReadonlyProperties > passes for Readonly<> type alias"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveOnlyReadonlyProperties",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "TypeAliasDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1250,
+      "end": 1322,
+      "line": 84,
+      "name": "ReadonlyConfig"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "69b9635a4cd8",
+   "tests": [
+    "haveOnlyReadonlyProperties > reports violation for mutable type alias"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveOnlyReadonlyProperties",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "TypeAliasDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1324,
+      "end": 1385,
+      "line": 89,
+      "name": "MutableConfig"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "MutableConfig",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 89,
+      "kind": "violation",
+      "message": "MutableConfig has mutable property \"host\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    86 |   port: number\n    87 | }>\n    88 | \n  > 89 | export type MutableConfig = {\n    90 |   host: string\n    91 |   port: number\n    92 | }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "MutableConfig",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 89,
+      "kind": "violation",
+      "message": "MutableConfig has mutable property \"port\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    86 |   port: number\n    87 | }>\n    88 | \n  > 89 | export type MutableConfig = {\n    90 |   host: string\n    91 |   port: number\n    92 | }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "8ea9f1af83d6",
+   "tests": [
+    "haveOnlyReadonlyProperties > works on readonly class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveOnlyReadonlyProperties",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1426,
+      "end": 1512,
+      "line": 96,
+      "name": "ReadonlyClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "ed435228a8c7",
+   "tests": [
+    "haveOnlyReadonlyProperties > reports violation for mutable class"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveOnlyReadonlyProperties",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1514,
+      "end": 1581,
+      "line": 101,
+      "name": "MutableClass"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "MutableClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 101,
+      "kind": "violation",
+      "message": "MutableClass has mutable property \"id\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     98 |   readonly name: string = ''\n     99 | }\n    100 | \n  > 101 | export class MutableClass {\n    102 |   id: string = ''\n    103 |   name: string = ''\n    104 | }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "MutableClass",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 101,
+      "kind": "violation",
+      "message": "MutableClass has mutable property \"name\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "     98 |   readonly name: string = ''\n     99 | }\n    100 | \n  > 101 | export class MutableClass {\n    102 |   id: string = ''\n    103 |   name: string = ''\n    104 | }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "4d9ef892e9b4",
+   "tests": [
+    "maxProperties > passes when count is within limit"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxProperties",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       5
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 973,
+      "end": 1032,
+      "line": 63,
+      "name": "SmallInterface"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "30573365a9e9",
+   "tests": [
+    "maxProperties > reports violation when count exceeds limit",
+    "maxProperties > violation message includes actual count and limit"
+   ],
+   "executions": 2,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "maxProperties",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       5
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1034,
+      "end": 1204,
+      "line": 68,
+      "name": "LargeInterface"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule for member property conditions"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule for member property conditions",
+      "ruleId": null,
+      "element": "LargeInterface",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 68,
+      "kind": "violation",
+      "message": "LargeInterface has 11 properties, max allowed is 5",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    65 |   b: number\n    66 | }\n    67 | \n  > 68 | export interface LargeInterface {\n    69 |   a: string\n    70 |   b: number\n    71 |   c: boolean",
+      "measured": 11,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,3019 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "core",
+ "testFile": "packages/core/tests/unique-by.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "ac93e207cef5",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > a group of three gives three findings, each naming the other two"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       {
+        "undefined": true
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 4,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 2,
+      "message": "a has the same key as 2 others: b.md:3, c.md:4"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 3,
+      "message": "b has the same key as 2 others: a.md:2, c.md:4"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 4,
+      "message": "c has the same key as 2 others: a.md:2, b.md:3"
+     }
+    ],
+    "props": {
+     "examined": 4
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 2,
+      "message": "a has the same key as 2 others: b.md:3, c.md:4"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 3,
+      "message": "b has the same key as 2 others: a.md:2, c.md:4"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 4,
+      "message": "c has the same key as 2 others: a.md:2, b.md:3"
+     }
+    ],
+    "props": {
+     "examined": 4
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "7cc59ac8aaab",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > two distinct groups are reported separately"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       {
+        "undefined": true
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 4,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 1,
+      "message": "a has the same key as 1 other: c.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 1,
+      "message": "c has the same key as 1 other: a.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 1 other: d.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "d",
+      "file": "d.md",
+      "line": 1,
+      "message": "d has the same key as 1 other: b.md:1"
+     }
+    ],
+    "props": {
+     "examined": 4
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 1,
+      "message": "a has the same key as 1 other: c.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 1,
+      "message": "c has the same key as 1 other: a.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 1 other: d.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "d",
+      "file": "d.md",
+      "line": 1,
+      "message": "d has the same key as 1 other: b.md:1"
+     }
+    ],
+    "props": {
+     "examined": 4
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "20ac5906afbb",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > all-distinct keys are green, every value examined"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 3
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 3
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "6293e47a953c",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > compares keys exactly: 066 and 0066 are distinct"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > compares keys exactly: A and a are distinct"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > compares keys exactly: 7 and 7-space are distinct"
+    }
+   ],
+   "executions": 3,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       {
+        "undefined": true
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "a4cf0c58df54",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > one element is green, with examined 1"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "84a9803b25ed",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > zero elements is the kernel zero-examined finding, not a pass"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "named",
+      "args": [
+       {
+        "regex": "^zzz",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": []
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that named /^zzz/ should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named /^zzz/ should be unique by key",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "that named /^zzz/ should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "that named /^zzz/ should be unique by key",
+      "file": "",
+      "line": 0,
+      "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+      "because": {
+       "$undefined": true
+      },
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "89afa9e95141",
+   "tests": [],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => {\n\t\t\tthrow new Error(\"no key here\");\n\t\t}"
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": null,
+   "filtered": null,
+   "threw": {
+    "$error": "Error",
+    "message": "no key here"
+   },
+   "stdout": "",
+   "stderr": "",
+   "notNaming": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > a key that throws propagates rather than passing"
+    }
+   ]
+  },
+  {
+   "key": "45c6df7a27cc",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > why is appended when given and absent when not"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       "a citation is ambiguous"
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 1,
+      "message": "a has the same key as 1 other: b.md:1; a citation is ambiguous"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 1 other: a.md:1; a citation is ambiguous"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 1,
+      "message": "a has the same key as 1 other: b.md:1; a citation is ambiguous"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 1 other: a.md:1; a citation is ambiguous"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "79997e218558",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > why is appended when given and absent when not"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       {
+        "undefined": true
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 1,
+      "message": "a has the same key as 1 other: b.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 1 other: a.md:1"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 1,
+      "message": "a has the same key as 1 other: b.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 1 other: a.md:1"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "7d3731211036",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > a group of twelve lists ten other locations and 1 more in each of its twelve findings"
+    },
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > above ten others, the ten named are the first by location, not the first loaded (bug 0526)"
+    }
+   ],
+   "executions": 2,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       {
+        "undefined": true
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 12,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m0",
+      "file": "m0.md",
+      "line": 1,
+      "message": "m0 has the same key as 11 others: m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m1",
+      "file": "m1.md",
+      "line": 1,
+      "message": "m1 has the same key as 11 others: m0.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m2",
+      "file": "m2.md",
+      "line": 1,
+      "message": "m2 has the same key as 11 others: m0.md:1, m1.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m3",
+      "file": "m3.md",
+      "line": 1,
+      "message": "m3 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m4",
+      "file": "m4.md",
+      "line": 1,
+      "message": "m4 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m5",
+      "file": "m5.md",
+      "line": 1,
+      "message": "m5 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m6",
+      "file": "m6.md",
+      "line": 1,
+      "message": "m6 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m7",
+      "file": "m7.md",
+      "line": 1,
+      "message": "m7 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m8",
+      "file": "m8.md",
+      "line": 1,
+      "message": "m8 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m9",
+      "file": "m9.md",
+      "line": 1,
+      "message": "m9 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m10",
+      "file": "m10.md",
+      "line": 1,
+      "message": "m10 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m11",
+      "file": "m11.md",
+      "line": 1,
+      "message": "m11 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1 and 1 more"
+     }
+    ],
+    "props": {
+     "examined": 12
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m0",
+      "file": "m0.md",
+      "line": 1,
+      "message": "m0 has the same key as 11 others: m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m1",
+      "file": "m1.md",
+      "line": 1,
+      "message": "m1 has the same key as 11 others: m0.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m2",
+      "file": "m2.md",
+      "line": 1,
+      "message": "m2 has the same key as 11 others: m0.md:1, m1.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m3",
+      "file": "m3.md",
+      "line": 1,
+      "message": "m3 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m4",
+      "file": "m4.md",
+      "line": 1,
+      "message": "m4 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m5",
+      "file": "m5.md",
+      "line": 1,
+      "message": "m5 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m6",
+      "file": "m6.md",
+      "line": 1,
+      "message": "m6 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m7",
+      "file": "m7.md",
+      "line": 1,
+      "message": "m7 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m8",
+      "file": "m8.md",
+      "line": 1,
+      "message": "m8 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m9",
+      "file": "m9.md",
+      "line": 1,
+      "message": "m9 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m10",
+      "file": "m10.md",
+      "line": 1,
+      "message": "m10 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m11",
+      "file": "m11.md",
+      "line": 1,
+      "message": "m11 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1 and 1 more"
+     }
+    ],
+    "props": {
+     "examined": 12
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "908c9644a585",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > the others are listed by location, whatever order the elements load in (bug 0526)"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       {
+        "undefined": true
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 7,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "cf69b18f32d4",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > the others are listed by location, whatever order the elements load in (bug 0526)"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       {
+        "undefined": true
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 7,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "d6cb59735b84",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > the others are listed by location, whatever order the elements load in (bug 0526)"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       {
+        "undefined": true
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 7,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "6a520a69f880",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > the others are listed by location, whatever order the elements load in (bug 0526)"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       {
+        "undefined": true
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 7,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "82b8c7d9bbb2",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > the others are listed by location, whatever order the elements load in (bug 0526)"
+    }
+   ],
+   "executions": 2,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       {
+        "undefined": true
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 7,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "732e7f041042",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > the others are listed by location, whatever order the elements load in (bug 0526)"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       {
+        "undefined": true
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 7,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "754c0dde7956",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > the others are listed by location, whatever order the elements load in (bug 0526)"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       {
+        "undefined": true
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 7,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a2",
+      "file": "a2.md",
+      "line": 1,
+      "message": "a2 has the same key as 5 others: a10.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a10",
+      "file": "a10.md",
+      "line": 1,
+      "message": "a10 has the same key as 5 others: a2.md:1, a.md:9, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 9,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:10, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "b",
+      "file": "b.md",
+      "line": 1,
+      "message": "b has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "a",
+      "file": "a.md",
+      "line": 10,
+      "message": "a has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, b.md:1, c.md:2"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "c",
+      "file": "c.md",
+      "line": 2,
+      "message": "c has the same key as 5 others: a2.md:1, a10.md:1, a.md:9, a.md:10, b.md:1"
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "59d1d211901e",
+   "tests": [
+    {
+     "file": "packages/core/tests/unique-by.test.ts",
+     "test": "uniqueByCondition (plan 0459) > above ten others, the ten named are the first by location, not the first loaded (bug 0526)"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "violations",
+   "terminal": "violations",
+   "builder": "WidgetRules",
+   "plan": {
+    "chain": [
+     {
+      "name": "new WidgetRules",
+      "handWritten": {
+       "class": "WidgetRules",
+       "extends": "RuleBuilder"
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beUniqueBy",
+      "args": [
+       {
+        "undefined": true
+       },
+       {
+        "undefined": true
+       }
+      ]
+     },
+     {
+      "name": "violations",
+      "args": []
+     }
+    ]
+   },
+   "handWritten": [
+    {
+     "class": "WidgetRules",
+     "extends": "RuleBuilder"
+    }
+   ],
+   "trees": [],
+   "cwd": "<EESS>/packages/core",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 12,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m11",
+      "file": "m11.md",
+      "line": 1,
+      "message": "m11 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m10",
+      "file": "m10.md",
+      "line": 1,
+      "message": "m10 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m9",
+      "file": "m9.md",
+      "line": 1,
+      "message": "m9 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m8",
+      "file": "m8.md",
+      "line": 1,
+      "message": "m8 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m7",
+      "file": "m7.md",
+      "line": 1,
+      "message": "m7 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m6",
+      "file": "m6.md",
+      "line": 1,
+      "message": "m6 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m5",
+      "file": "m5.md",
+      "line": 1,
+      "message": "m5 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m4",
+      "file": "m4.md",
+      "line": 1,
+      "message": "m4 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m3",
+      "file": "m3.md",
+      "line": 1,
+      "message": "m3 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m2",
+      "file": "m2.md",
+      "line": 1,
+      "message": "m2 has the same key as 11 others: m0.md:1, m1.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m1",
+      "file": "m1.md",
+      "line": 1,
+      "message": "m1 has the same key as 11 others: m0.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m0",
+      "file": "m0.md",
+      "line": 1,
+      "message": "m0 has the same key as 11 others: m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     }
+    ],
+    "props": {
+     "examined": 12
+    }
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m11",
+      "file": "m11.md",
+      "line": 1,
+      "message": "m11 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m10",
+      "file": "m10.md",
+      "line": 1,
+      "message": "m10 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m9",
+      "file": "m9.md",
+      "line": 1,
+      "message": "m9 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m8",
+      "file": "m8.md",
+      "line": 1,
+      "message": "m8 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m7",
+      "file": "m7.md",
+      "line": 1,
+      "message": "m7 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m6",
+      "file": "m6.md",
+      "line": 1,
+      "message": "m6 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m5",
+      "file": "m5.md",
+      "line": 1,
+      "message": "m5 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m4.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m4",
+      "file": "m4.md",
+      "line": 1,
+      "message": "m4 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m3.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m3",
+      "file": "m3.md",
+      "line": 1,
+      "message": "m3 has the same key as 11 others: m0.md:1, m1.md:1, m2.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m2",
+      "file": "m2.md",
+      "line": 1,
+      "message": "m2 has the same key as 11 others: m0.md:1, m1.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m1",
+      "file": "m1.md",
+      "line": 1,
+      "message": "m1 has the same key as 11 others: m0.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     },
+     {
+      "rule": "should be unique by key",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "m0",
+      "file": "m0.md",
+      "line": 1,
+      "message": "m0 has the same key as 11 others: m1.md:1, m2.md:1, m3.md:1, m4.md:1, m5.md:1, m6.md:1, m7.md:1, m8.md:1, m9.md:1, m10.md:1 and 1 more"
+     }
+    ],
+    "props": {
+     "examined": 12
+    }
+   },
+   "stdout": "",
+   "stderr": ""
+  }
+ ]
+}

@@ -1,7 +1,10 @@
 import type { CollectResult } from '@nielspeter/eess'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
 import type { SourceFile } from 'ts-morph'
 import type { ImportOptions } from '../core/import-options.js'
-import { matchesPath, pathGlobMatcher } from '../core/project-relative.js'
+import { fileArg } from '../core/project-relative.js'
+import { nativeTsCall } from '../native-call.js'
+import { list, rec, str } from '../native-read.js'
 import type { ArchProject } from '../core/project.js'
 import type { RuleBuilderLike } from '@nielspeter/eess'
 import { slices } from '../builders/slice-rule-builder.js'
@@ -169,237 +172,223 @@ export function strictBoundaries(
   p: ArchProject,
   options: StrictBoundariesOptions,
 ): RuleBuilderLike[] | CollectResult {
-  const config = options
-  const constructed: string[] = []
-  validateOverrides(config.overrides, [...RULE_IDS])
-  const overrideProblems = overrideFindings(config.overrides, RULE_IDS)
+  return nativeCalled(
+    'strictBoundaries',
+    '@nielspeter/eess-ts/presets',
+    nativePassed([p, options]),
+    () => {
+      const config = options
+      const constructed: string[] = []
+      validateOverrides(config.overrides, [...RULE_IDS])
+      const overrideProblems = overrideFindings(config.overrides, RULE_IDS)
 
-  const sharedGlobs = options.shared ?? []
-  const builders: RuleBuilderLike[] = []
+      const sharedGlobs = options.shared ?? []
+      const builders: RuleBuilderLike[] = []
 
-  // Discover boundary folders from the glob pattern
-  const boundaryGlob = options.folders
-  const matcher = pathGlobMatcher(boundaryGlob)
-  const boundaryFolders: string[] = []
-  for (const sf of p.getSourceFiles()) {
-    const dir = sf.getFilePath().replace(/\/[^/]+$/, '')
-    // Through the shared matcher — bug 0339. The comment on the `shared` guard
-    // below argued for a guard over normalization, and its reason was symmetry:
-    // "`folders` is not normalized either". That reason survives, because BOTH
-    // read the root-relative view now. What did not survive is the other half of
-    // it — that the remedy "states the absolute-path contract and tells the
-    // caller how to spell it". From a project path holding a dot-segment there
-    // was no spelling that worked: picomatch's default `dot: false` stops `**`
-    // crossing it, so the documented `'**\/src/*'` discovered 0 boundaries and
-    // the guard told the adopter their correct glob was wrong.
-    if (matchesPath(matcher, sf, dir, p.tsConfigPath) && !boundaryFolders.includes(dir)) {
-      boundaryFolders.push(dir)
-    }
-  }
+      // Discover boundary folders from the glob pattern, and which `shared` globs match a file: the
+      // engine's reading of the project's file paths (finding 5320), each matched as `matchesPath`
+      // matches it — by the path's names from its roots (bug 0339, `docs/core-concepts.md`).
+      const boundaryGlob = options.folders
+      const discovered = boundaryDiscovery(p, boundaryGlob, sharedGlobs)
+      const boundaryFolders: string[] = discovered.folders
 
-  // Build a slice definition from discovered boundaries
-  const sliceDef: Record<string, string> = {}
-  for (const dir of boundaryFolders) {
-    const name = dir.split('/').pop() ?? dir
-    sliceDef[name] = `${dir}/**`
-  }
+      // The slice definition: each discovered boundary by its last segment.
+      const sliceDef: Record<string, string> = discovered.slices
 
-  // --- Discovery guard: a boundaries preset that finds no boundaries is
-  //     misconfigured. (The parenthetical here used to read "globs match
-  //     absolute paths — a project-relative glob matches nothing"; bug 0339
-  //     made that false, and the remedy below no longer says it.) Fail loudly
-  //     instead of generating zero rules
-  //     (the exact false green of ADR-008 / plan 0067), rather than the old
-  //     silent skip. ---
-  builders.push(
-    ...assertDiscovered(boundaryFolders, {
-      id: 'preset/boundaries/discovery',
-      glob: boundaryGlob,
-      // The remedy states what is TRUE after bug 0339, and no longer offers a
-      // prefix that would be a no-op. Discovery reads the absolute path AND the
-      // path named from the project root, so "prefix it with `**/`" is not a
-      // fix — for an already-anchored dead glob it produced
-      // `'**/**/no-such-dir/**'`, which reproduces the identical finding and
-      // loops an agent (ADR-009 rule 2: a remedy must remediate). What is left
-      // after the fix is a glob dead in BOTH views, so the honest answer is the
-      // causes, not a spelling.
-      remedy:
-        `Boundary discovery tried '${boundaryGlob}' against both the absolute file path and the ` +
-        `path named from the project root, and it matched no folder. Common causes: a path segment ` +
-        `does not match what is on disk, the folder holds no source files your tsconfig includes, or ` +
-        `a '.'/'..' segment in the glob (neither occurs in either form — remove it).`,
-    }),
+      // --- Discovery guard: a boundaries preset that finds no boundaries is
+      //     misconfigured. (The parenthetical here used to read "globs match
+      //     absolute paths — a project-relative glob matches nothing"; bug 0339
+      //     made that false, and the remedy below no longer says it.) Fail loudly
+      //     instead of generating zero rules
+      //     (the exact false green of ADR-008 / plan 0067), rather than the old
+      //     silent skip. ---
+      builders.push(
+        // Its remedy is the engine's (finding 6013): it states what is TRUE after bug 0339 and offers
+        // no prefix that would be a no-op (ADR-009 rule 2: a remedy must remediate).
+        ...assertDiscovered(boundaryFolders, 'preset/boundaries/discovery'),
+      )
+
+      // --- Discovery guard for `shared`, mirroring the one above for `folders` ---
+      //
+      // `shared` globs go RAW into `no-cross-boundary`'s allow list and are matched
+      // by picomatch against absolute resolved file paths. A glob that matches no
+      // file creates no allowance — and produced no finding at all, so the user
+      // learned about it only through false reds on the exact code the preset's own
+      // docs tell them to write. Measured on `boundaries-folder-level`:
+      //
+      //   shared: ['**/src/shared/**']    shared import passes, 0 config findings
+      //   shared: ['src/shared/**']       shared import FLAGGED, 0 config findings
+      //   shared: ['**/no-such-dir/**']   shared import FLAGGED, 0 config findings
+      //   folders: 'src/features/*'       0 rules,              1 config finding
+      //
+      // The last row is the contract `shared` was missing: `folders` fails loudly on
+      // a spelling that matches nothing, and the two options sat on one preset
+      // holding the caller to two different contracts (bug 0023). Note that the
+      // middle two rows are indistinguishable from outside — same violation count,
+      // no explanation — which is what the guard fixes.
+      //
+      // A GUARD **and** normalization, since bug 0339 — this paragraph used to argue
+      // for the guard alone, on the ground that "`folders` is not normalized either;
+      // its remedy states the absolute-path contract and tells the caller how to
+      // spell it". The symmetry half survives, because both options normalize now.
+      // The other half did not: from a project path holding a dot-segment there was
+      // no spelling that worked, so the remedy could not state one — and
+      // `docs/presets.md` documents the project-relative spelling for both options,
+      // which discovered nothing. The guard keeps its job for a glob dead in both
+      // views.
+      //
+      // Matched against FILE paths, not `atPath`'s file-or-folder: the allow list is
+      // what this guard is about, and `onlyImportFrom` matches resolved file paths.
+      // `shared: ['**/src/shared']` — a folder glob with no `/**` — selects files for
+      // `shared-isolation` via `atPath` yet creates no allowance, so it is a genuine
+      // fault here and the guard must fire for it.
+      for (const [i, sharedGlob] of sharedGlobs.entries()) {
+        // The root-relative view too, as `folders` above and as `onlyImportFrom`
+        // already did through `candidatesFor` — bug 0339.
+        const matchedFiles = discovered.shared[i] === true ? [sharedGlob] : []
+        builders.push(
+          // Its remedy is the engine's (finding 6013), the `'/**'` advice included: a folder glob with
+          // no trailing `/**` selects files for `atPath` and creates no allowance.
+          ...assertDiscovered(matchedFiles, 'preset/boundaries/shared-discovery'),
+        )
+      }
+
+      // --- No cycles between boundaries ---
+      if (Object.keys(sliceDef).length > 0) {
+        builders.push(
+          ...collectRule(
+            slices(p).assignedFrom(sliceDef).should().beFreeOfCycles(options.importOptions),
+            {
+              id: 'preset/boundaries/no-cycles',
+              because:
+                'boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.',
+              suggestion:
+                'Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.',
+              imperative: 'Do NOT create an import cycle between boundaries',
+            },
+            'error',
+            config,
+            constructed,
+          ),
+        )
+      }
+
+      // --- No cross-boundary imports ---
+      // Each boundary folder: modules in it can only import from itself + shared
+      for (const dir of boundaryFolders) {
+        const boundaryPattern = `${dir}/**`
+        const allowedGlobs = [boundaryPattern, ...sharedGlobs]
+
+        builders.push(
+          ...collectRule(
+            modules(p)
+              .that()
+              .resideInFolder(boundaryPattern)
+              .should()
+              // Forwarded, like `beFreeOfCycles`. Measured before the fix, a
+              // type-only cross-boundary edge failed this rule identically with and
+              // without `{ ignoreTypeImports: true }` — the option documented as
+              // reaching the isolation rules reached only the cycle rule.
+              .onlyImportFromWithOptions(allowedGlobs, options.importOptions ?? {}),
+            {
+              id: 'preset/boundaries/no-cross-boundary',
+              // This rule is folder-level: the allow list is this boundary plus the
+              // shared globs, so ANY import from another boundary violates it,
+              // whichever file it names. The metadata used to describe
+              // entry-point-mediated access — a looser policy the rule does not
+              // implement — and its `Fix:` line said "import from the other
+              // boundary's entry point instead". Applied exactly, that reproduces
+              // the identical violation: measured, `reporting -> billing/index.ts`
+              // and `reporting -> billing/internal.ts` fail identically
+              // ([ts-archunit bug 0017](https://github.com/nielspeter/ts-archunit/blob/main/bugs/fixed/0017-boundaries-no-cross-boundary-message-overclaims-entry-point-enforcement.md)).
+              // An agent obeying it loops, and its only exits are unsanctioned.
+              because:
+                'boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names',
+              // COMPUTED, because no fixed string is right in both configurations.
+              // `shared` defaults to `[]`, which is legal, and there the "move it
+              // into the shared module" clause names somewhere that does not exist:
+              // measured, a boundary importing `src/shared/**` with `shared`
+              // unconfigured is itself a violation of this rule.
+              suggestion:
+                sharedGlobs.length > 0
+                  ? `Move the code both boundaries need into a shared folder (${sharedGlobs.join(', ')}), or remove the dependency on the other boundary.`
+                  : 'No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.',
+              imperative: 'Do NOT import a file outside this boundary or its shared modules',
+            },
+            'error',
+            config,
+            constructed,
+          ),
+        )
+      }
+
+      // --- Shared isolation: shared folders don't import from boundaries ---
+      // One at a time: a rule per boundary folder found on disk, which no call's arguments bound (bug 0667).
+      for (const b of applySharedIsolation(p, sharedGlobs, boundaryFolders, config, constructed))
+        builders.push(b)
+
+      // --- Test isolation ---
+      if (options.isolateTests) {
+        for (const b of applyTestIsolation(p, boundaryFolders, config, constructed))
+          builders.push(b)
+      }
+
+      // --- No copy-paste across boundaries ---
+      if (options.noCopyPaste) {
+        builders.push(
+          ...collectRule(
+            smells.duplicateBodies(p),
+            {
+              id: 'preset/boundaries/no-duplicate-bodies',
+              because:
+                'the same body in two boundaries drifts independently, so a fix applied in one silently leaves the other wrong',
+              suggestion:
+                'Extract the shared logic into the shared module and call it from both. If the similarity is coincidental, raise withMinSimilarity() or exclude the pair.',
+              imperative: 'Do NOT copy a function body across boundaries — extract it into shared',
+            },
+            'warn',
+            config,
+            constructed,
+          ),
+        )
+      }
+
+      // Unknown override keys FIRST: they say the configuration is wrong, which
+      // the reader needs before any finding produced under it (bug 0038).
+      // Constructed, not merely known: a rule whose option was never enabled, or that
+      // was overridden `off`, is not built — so a declaration naming it is dead.
+      return deliver(
+        [
+          ...overrideProblems,
+          ...declaredEmptyFindings(config.expectEmpty, constructed),
+          ...builders,
+        ],
+        options,
+      )
+    },
   )
+}
 
-  // --- Discovery guard for `shared`, mirroring the one above for `folders` ---
-  //
-  // `shared` globs go RAW into `no-cross-boundary`'s allow list and are matched
-  // by picomatch against absolute resolved file paths. A glob that matches no
-  // file creates no allowance — and produced no finding at all, so the user
-  // learned about it only through false reds on the exact code the preset's own
-  // docs tell them to write. Measured on `boundaries-folder-level`:
-  //
-  //   shared: ['**/src/shared/**']    shared import passes, 0 config findings
-  //   shared: ['src/shared/**']       shared import FLAGGED, 0 config findings
-  //   shared: ['**/no-such-dir/**']   shared import FLAGGED, 0 config findings
-  //   folders: 'src/features/*'       0 rules,              1 config finding
-  //
-  // The last row is the contract `shared` was missing: `folders` fails loudly on
-  // a spelling that matches nothing, and the two options sat on one preset
-  // holding the caller to two different contracts (bug 0023). Note that the
-  // middle two rows are indistinguishable from outside — same violation count,
-  // no explanation — which is what the guard fixes.
-  //
-  // A GUARD **and** normalization, since bug 0339 — this paragraph used to argue
-  // for the guard alone, on the ground that "`folders` is not normalized either;
-  // its remedy states the absolute-path contract and tells the caller how to
-  // spell it". The symmetry half survives, because both options normalize now.
-  // The other half did not: from a project path holding a dot-segment there was
-  // no spelling that worked, so the remedy could not state one — and
-  // `docs/presets.md` documents the project-relative spelling for both options,
-  // which discovered nothing. The guard keeps its job for a glob dead in both
-  // views.
-  //
-  // Matched against FILE paths, not `atPath`'s file-or-folder: the allow list is
-  // what this guard is about, and `onlyImportFrom` matches resolved file paths.
-  // `shared: ['**/src/shared']` — a folder glob with no `/**` — selects files for
-  // `shared-isolation` via `atPath` yet creates no allowance, so it is a genuine
-  // fault here and the guard must fire for it.
-  for (const sharedGlob of sharedGlobs) {
-    const matchesFile = pathGlobMatcher(sharedGlob)
-    // The root-relative view too, as `folders` above and as `onlyImportFrom`
-    // already did through `candidatesFor` — bug 0339.
-    const matchedFiles = p
-      .getSourceFiles()
-      .filter((sf) => matchesPath(matchesFile, sf, sf.getFilePath(), p.tsConfigPath))
-    builders.push(
-      ...assertDiscovered(matchedFiles, {
-        id: 'preset/boundaries/shared-discovery',
-        glob: sharedGlob,
-        // Two corrections after bug 0339, both because the sentence outlived its
-        // mechanism. It said the glob "is matched against absolute file paths"
-        // (no longer true — both views are tried) and that it "creates no
-        // allowance" (never reliable: the allow list reaches `onlyImportFrom` →
-        // `candidatesFor`, which appends the root-relative resolved path
-        // UNCONDITIONALLY, so for the residual population — `'*/shared/**'`,
-        // `'./src/shared/**'` — an allowance does exist while this guard fires).
-        // ADR-009 rule 2 takes the fact the guard can support over the cause it
-        // cannot. The `'/**'` advice stays, because a folder glob with no
-        // trailing `/**` really does select files for `atPath` and create no
-        // allowance — that is this guard's own neighbouring test.
-        remedy:
-          `A shared glob is tried against the absolute file path and the path named from the project ` +
-          `root, and '${sharedGlob}' matched no file in this project. A shared entry must match FILES ` +
-          `to create an allowance, so a folder glob needs a trailing '/**' ` +
-          `(e.g. '${sharedGlob.replace(/\/\*\*$/, '')}/**'); otherwise a path segment does not match ` +
-          `what is on disk, or the folder holds no source files your tsconfig includes.`,
-      }),
-    )
-  }
-
-  // --- No cycles between boundaries ---
-  if (Object.keys(sliceDef).length > 0) {
-    builders.push(
-      ...collectRule(
-        slices(p).assignedFrom(sliceDef).should().beFreeOfCycles(options.importOptions),
-        {
-          id: 'preset/boundaries/no-cycles',
-          because:
-            'boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.',
-          suggestion:
-            'Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.',
-          imperative: 'Do NOT create an import cycle between boundaries',
-        },
-        'error',
-        config,
-        constructed,
-      ),
-    )
-  }
-
-  // --- No cross-boundary imports ---
-  // Each boundary folder: modules in it can only import from itself + shared
-  for (const dir of boundaryFolders) {
-    const boundaryPattern = `${dir}/**`
-    const allowedGlobs = [boundaryPattern, ...sharedGlobs]
-
-    builders.push(
-      ...collectRule(
-        modules(p)
-          .that()
-          .resideInFolder(boundaryPattern)
-          .should()
-          // Forwarded, like `beFreeOfCycles`. Measured before the fix, a
-          // type-only cross-boundary edge failed this rule identically with and
-          // without `{ ignoreTypeImports: true }` — the option documented as
-          // reaching the isolation rules reached only the cycle rule.
-          .onlyImportFromWithOptions(allowedGlobs, options.importOptions ?? {}),
-        {
-          id: 'preset/boundaries/no-cross-boundary',
-          // This rule is folder-level: the allow list is this boundary plus the
-          // shared globs, so ANY import from another boundary violates it,
-          // whichever file it names. The metadata used to describe
-          // entry-point-mediated access — a looser policy the rule does not
-          // implement — and its `Fix:` line said "import from the other
-          // boundary's entry point instead". Applied exactly, that reproduces
-          // the identical violation: measured, `reporting -> billing/index.ts`
-          // and `reporting -> billing/internal.ts` fail identically
-          // ([ts-archunit bug 0017](https://github.com/nielspeter/ts-archunit/blob/main/bugs/fixed/0017-boundaries-no-cross-boundary-message-overclaims-entry-point-enforcement.md)).
-          // An agent obeying it loops, and its only exits are unsanctioned.
-          because:
-            'boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names',
-          // COMPUTED, because no fixed string is right in both configurations.
-          // `shared` defaults to `[]`, which is legal, and there the "move it
-          // into the shared module" clause names somewhere that does not exist:
-          // measured, a boundary importing `src/shared/**` with `shared`
-          // unconfigured is itself a violation of this rule.
-          suggestion:
-            sharedGlobs.length > 0
-              ? `Move the code both boundaries need into a shared folder (${sharedGlobs.join(', ')}), or remove the dependency on the other boundary.`
-              : 'No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.',
-          imperative: 'Do NOT import a file outside this boundary or its shared modules',
-        },
-        'error',
-        config,
-        constructed,
-      ),
-    )
-  }
-
-  // --- Shared isolation: shared folders don't import from boundaries ---
-  builders.push(...applySharedIsolation(p, sharedGlobs, boundaryFolders, config, constructed))
-
-  // --- Test isolation ---
-  if (options.isolateTests) {
-    builders.push(...applyTestIsolation(p, boundaryFolders, config, constructed))
-  }
-
-  // --- No copy-paste across boundaries ---
-  if (options.noCopyPaste) {
-    builders.push(
-      ...collectRule(
-        smells.duplicateBodies(p),
-        {
-          id: 'preset/boundaries/no-duplicate-bodies',
-          because:
-            'the same body in two boundaries drifts independently, so a fix applied in one silently leaves the other wrong',
-          suggestion:
-            'Extract the shared logic into the shared module and call it from both. If the similarity is coincidental, raise withMinSimilarity() or exclude the pair.',
-          imperative: 'Do NOT copy a function body across boundaries — extract it into shared',
-        },
-        'warn',
-        config,
-        constructed,
-      ),
-    )
-  }
-
-  // Unknown override keys FIRST: they say the configuration is wrong, which
-  // the reader needs before any finding produced under it (bug 0038).
-  // Constructed, not merely known: a rule whose option was never enabled, or that
-  // was overridden `off`, is not built — so a declaration naming it is dead.
-  return deliver(
-    [...overrideProblems, ...declaredEmptyFindings(config.expectEmpty, constructed), ...builders],
-    options,
+/**
+ * The boundary folders `folders` discovers in the project (each folder holding a file whose folder
+ * the glob matches, in the files' order, once), the slice definition naming each by its last
+ * segment, and for each `shared` glob whether it matches a file: the engine's reading of the
+ * project's file paths, sent once (finding 5320).
+ */
+function boundaryDiscovery(
+  p: ArchProject,
+  folders: string,
+  shared: readonly string[],
+): { folders: string[]; slices: Record<string, string>; shared: boolean[] } {
+  const files = p.getSourceFiles().map((sf) => ({ file: fileArg(sf), path: sf.getFilePath() }))
+  const found = rec(
+    nativeTsCall('strictBoundariesDiscovery', [files, folders, shared, p.tsConfigPath]),
   )
+  const slices: Record<string, string> = {}
+  for (const [name, glob] of Object.entries(rec(found['slices']))) slices[name] = String(glob)
+  return {
+    folders: list(found['folders']).map((f) => str(f) ?? ''),
+    slices,
+    shared: list(found['shared']).map((b) => b === true),
+  }
 }

@@ -1,0 +1,698 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/builders/unjudged-box-mark.test.ts",
+ "corpora": {
+  "00dce5c5c903a71f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-LGdDso",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-LGdDso",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n- [ ] b\n- [x] c\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "03c61231a78deb5b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-8BTKAe",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-8BTKAe",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "06b7b3b92384cad2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-5ffu1z",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-5ffu1z",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "2322161ca620801c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-3hbfbm",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-3hbfbm",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "66eb911478f5a464": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-hejbTI",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-hejbTI",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "9234fe53e48d01ab": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-3qiVLr",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-3qiVLr",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "9df9efd01c309d96": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-tkFQY6",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-tkFQY6",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "b6ea1acc8615b75a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-YfQUob",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-YfQUob",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  },
+  "bf1f0845b58b7696": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-2pnFt4",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-2pnFt4",
+   "documents": [
+    {
+     "relPath": "docs/page.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/page.md": "# Page\n\n- [?] a\n"
+   },
+   "fileIndex": [
+    "docs/page.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "57f6c04dc2c1",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/unjudged-box-mark.test.ts",
+     "test": "a mark declared unjudged (bug 0525) > areOpen() and areChecked() do not select an unjudged box"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "00dce5c5c903a71f"
+       },
+       {
+        "marks": {
+         "?": "unjudged"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "box"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: String(t.line) })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "b",
+      "checked": false,
+      "line": 4,
+      "doc": {
+       "$document": "docs/page.md",
+       "file": "/tmp/eess-md-tree-LGdDso/docs/page.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "box",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "00dce5c5c903a71f"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "c7c111d54f28",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/unjudged-box-mark.test.ts",
+     "test": "a mark declared unjudged (bug 0525) > areOpen() and areChecked() do not select an unjudged box"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "00dce5c5c903a71f"
+       },
+       {
+        "marks": {
+         "?": "unjudged"
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areChecked",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "box"
+     },
+     "sources": {
+      "identify": "(t) => ({ name: String(t.line) })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": "x",
+      "state": "done",
+      "text": "c",
+      "checked": true,
+      "line": 5,
+      "doc": {
+       "$document": "docs/page.md",
+       "file": "/tmp/eess-md-tree-LGdDso/docs/page.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "box",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "00dce5c5c903a71f"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "dd982b3975f3",
+   "function": "taskItems",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/unjudged-box-mark.test.ts",
+     "test": "unjudged is declared, never a default (bug 0525, ADR-009) > a declaration with an undefined state is refused, naming the three states"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9234fe53e48d01ab"
+       },
+       {
+        "marks": {
+         "?": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: box mark '?' is declared undefined; declare it 'open', 'done' or 'unjudged'.",
+   "corpora": [
+    "9234fe53e48d01ab"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "2187b45d2fc5",
+   "function": "honestyAtClose",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/unjudged-box-mark.test.ts",
+     "test": "unjudged is declared, never a default (bug 0525, ADR-009) > a declaration with an undefined state is refused, naming the three states"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "b6ea1acc8615b75a"
+       },
+       {
+        "marks": {
+         "?": null
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: box mark '?' is declared undefined; declare it 'open', 'done' or 'unjudged'.",
+   "corpora": [
+    "b6ea1acc8615b75a"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "5381c443ba24",
+   "function": "taskItems",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/unjudged-box-mark.test.ts",
+     "test": "unjudged is declared, never a default (bug 0525, ADR-009) > a declaration with a state in another letter case is refused, naming the three states"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "2322161ca620801c"
+       },
+       {
+        "marks": {
+         "?": "Unjudged"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: box mark '?' is declared \"Unjudged\"; declare it 'open', 'done' or 'unjudged'.",
+   "corpora": [
+    "2322161ca620801c"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "857b8ff89fc8",
+   "function": "honestyAtClose",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/unjudged-box-mark.test.ts",
+     "test": "unjudged is declared, never a default (bug 0525, ADR-009) > a declaration with a state in another letter case is refused, naming the three states"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "06b7b3b92384cad2"
+       },
+       {
+        "marks": {
+         "?": "Unjudged"
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: box mark '?' is declared \"Unjudged\"; declare it 'open', 'done' or 'unjudged'.",
+   "corpora": [
+    "06b7b3b92384cad2"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "33b27f69ba09",
+   "function": "taskItems",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/unjudged-box-mark.test.ts",
+     "test": "unjudged is declared, never a default (bug 0525, ADR-009) > a declaration with a boolean is refused, naming the three states"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "03c61231a78deb5b"
+       },
+       {
+        "marks": {
+         "?": false
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: box mark '?' is declared false; declare it 'open', 'done' or 'unjudged'.",
+   "corpora": [
+    "03c61231a78deb5b"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "7c0710b2792f",
+   "function": "honestyAtClose",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/unjudged-box-mark.test.ts",
+     "test": "unjudged is declared, never a default (bug 0525, ADR-009) > a declaration with a boolean is refused, naming the three states"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "66eb911478f5a464"
+       },
+       {
+        "marks": {
+         "?": false
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: box mark '?' is declared false; declare it 'open', 'done' or 'unjudged'.",
+   "corpora": [
+    "66eb911478f5a464"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "de284176717c",
+   "function": "taskItems",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/unjudged-box-mark.test.ts",
+     "test": "unjudged is declared, never a default (bug 0525, ADR-009) > a declaration with null is refused, naming the three states"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "bf1f0845b58b7696"
+       },
+       {
+        "marks": {
+         "?": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: box mark '?' is declared null; declare it 'open', 'done' or 'unjudged'.",
+   "corpora": [
+    "bf1f0845b58b7696"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "1da730ba4591",
+   "function": "honestyAtClose",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/unjudged-box-mark.test.ts",
+     "test": "unjudged is declared, never a default (bug 0525, ADR-009) > a declaration with null is refused, naming the three states"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "9df9efd01c309d96"
+       },
+       {
+        "marks": {
+         "?": null
+        },
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: box mark '?' is declared null; declare it 'open', 'done' or 'unjudged'.",
+   "corpora": [
+    "9df9efd01c309d96"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

@@ -16,7 +16,7 @@
 
 `diagramKind('%% c\rflowchart TD\r  A --> B')` is `''`. Mermaid 11.17.2 parses the same text as a
 flowchart (measured through [plan 0413](../plans/completed/0413-eess-mermaid-ships-mermaids-own-parser.md)'s worker): its preprocessing rewrites `/\r\n?/g` to `\n`
-first. The walk splits on `/\r?\n/` (`packages/mermaid/src/parser/diagram-kind.ts:53`), so the
+first. The walk splits on `/\r?\n/` (`packages/mermaid/src/parser/diagram-kind.ts` line 53 at 8595143), so the
 whole text is one line, starting `%%`, and is skipped as a comment.
 
 eess-md keeps the lone `\r` in a block's value (measured: a Markdown file with that block gives
@@ -33,6 +33,10 @@ A kind after a lone `\r` with nothing before it is still read
 Only a comment, a directive or frontmatter ahead of the kind loses it.
 
 ## Root cause
+
+At the native cutover the walk is eess-mermaid-native's `declared_line`
+(`crates/eess-mermaid-native/src/kind.rs`, about lines 23-35), which ends a line at `\n` only, as
+stock 8595143's diagram-kind.ts (line 53) did; the fix (split on `\r\n?|\n`) goes there.
 
 The walk and Mermaid's preprocessing disagree about what ends a line.
 

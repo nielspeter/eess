@@ -79,8 +79,8 @@ is also where it measurably checks nothing on corpora that chose differently (ga
 
 > **Correction (second review, 2026-10-16): not the one place.** `adrEnforcement` fixes this
 > repository's Enforcement-table convention, the ledger also fixes board file names
-> (`packages/md/src/rules/ledger.ts:97`), and `corpus()` fixes its frozen folders
-> (`packages/md/src/corpus.ts:53`). See the second Review, decisions 1 and 2.
+> (`packages/md/src/rules/ledger.ts:81`), and `corpus()` fixes its frozen folders
+> (`packages/md/src/corpus.ts:47`). See the second Review, decisions 1 and 2.
 
 The test of the building blocks is completeness: a caller can state the shape of any kind of
 document with them, in their own words, without a hand-written condition. Adopter 3's roughly 9,500
@@ -111,7 +111,7 @@ this repository's sabotage harness (31 probes).
 **The gaps they measured, each re-checked here:**
 
 1. **No per-document field reader.** `terms()` and `vocabulary()`
-   (`packages/md/src/builders/vocabulary.ts:87`) read a label across the whole corpus and test set
+   (`packages/md/src/builders/vocabulary.ts` line 87 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/terms_rule.rs`)) read a label across the whole corpus and test set
    membership only; there is no pattern condition and no live/frozen scope. Adopter 1 called it a
    scoping trap and wrote a regex per field; adopter 3 tried `terms()` first and measured 240
    findings on its bugs alone, 205 of them in frozen folders, before writing its own. Their value
@@ -119,7 +119,7 @@ this repository's sabotage harness (31 probes).
    value opening with a delimiter and a parenthesised one; adopter 3 needed three normalisers,
    because one rule (the first word) turns `P1` into `P` and reads `6` as empty.
 2. **The field forms are wider than eess-md's label grammar.** eess-md has one grammar,
-   `packages/md/src/model/label.ts:45` (`**Label:**`, `**Label**:`, `__Label__:`, `Label:`).
+   `packages/md/src/model/label.ts` line 45 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/fields.rs`) (`**Label:**`, `**Label**:`, `__Label__:`, `Label:`).
    Adopter 3's dominant form is a heading used as a field, `## Status: open`: by its measurement,
    1,066 of its 1,249 bug records write `## Status:`, and the grammar reads 162 of them. One record
    mixes forms (`## Status:` beside `**Found:**`). It also needs aliases (`Status` or `State`) and
@@ -127,12 +127,12 @@ this repository's sabotage harness (31 probes).
    carry their first Status line past line 20, so a reader limited to the header's first lines
    misses them.
 3. **`haveSection` has no depth and cannot test the title.** `haveSection(name)`
-   (`packages/md/src/conditions/structure.ts:7`) matches a heading at any level, though `MdSection`
+   (`packages/md/src/conditions/structure.ts` line 7 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/docs_rule.rs`)) matches a heading at any level, though `MdSection`
    carries `depth` (`packages/md/src/model/document.ts:10`). All three adopters test the H1 by hand.
    Adopter 1's first draft also wrote its section patterns with `##` in them, which `MdSection.name`
    never contains; run as drafted it would have reported every record.
 4. **The ledger is all or nothing.** `honestyAtClose` reads `State:` only
-   (`packages/md/src/rules/ledger.ts:151`); its options (`ledger.ts:48`) offer no other label, no way
+   (`packages/md/src/rules/ledger.ts` line 151 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/ledger.rs`)); its options (`ledger.ts:32`) offer no other label, no way
    to run its state, box and placement halves apart, and no live-only scope. Adopters 1 and 3 use
    `Status:` in most folders, so the state half never ran on them, and both rebuilt the two-way
    state↔folder check `honestyAtClose` already has. Adopter 3 also has a folder that is neither live
@@ -140,7 +140,7 @@ this repository's sabotage harness (31 probes).
    marker flagged 10 correctly closed records, so it judges only the unambiguous contradiction.
 5. **A type's facts live in several lists that disagree.** Adopter 3 keeps four lists of closed
    folders (between two and five folders each) and two of exempt index files; adopter 1 kept two.
-   In eess, `honestyAtClose`'s default done folders (`ledger.ts:96`) and `corpus()`'s default frozen
+   In eess, `honestyAtClose`'s default done folders (`ledger.ts:80`) and `corpus()`'s default frozen
    globs are two lists nothing keeps in agreement.
 6. **No public way to build a document from text.** `buildDocument()` is not exported, so adopter 1
    builds `MdDocument` literals by hand, which works only while the code under test never reads
@@ -193,16 +193,16 @@ this repository's sabotage harness (31 probes).
 - **Sections exist with depth**, and `haveSection` already takes a `RegExp`, so a synonym group is
   a regex alternation today. Adopter 3 uses `haveSection` as shipped.
 - **Selecting documents by folder or name exists**: `docs().that().resideInFolder()`,
-  `resideInFile()`, `haveNameMatching()` (`packages/md/src/builders/docs.ts:30`). A type's selector is these, declared once. _(Written for the dropped type declaration; a caller's selections are these.)_
+  `resideInFile()`, `haveNameMatching()` (`packages/md/src/builders/docs.ts:11`). A type's selector is these, declared once. _(Written for the dropped type declaration; a caller's selections are these.)_
 - **Declared relations exist, by link only**: `links().areLabelled(label)` selects the links a
   labelled block declares ([plan 0405](../plans/completed/0405-md-select-the-links-a-block-declares.md)), `areInSection()` the links under a heading, and
   `beLinkedBack()` checks the target answers ([plan 0406](../plans/completed/0406-md-a-declared-link-is-answered.md),
-  `packages/md/src/builders/links.ts:127`). `check:corpus` uses them for `**Extends:**` between
+  `packages/md/src/builders/links.ts` line 127 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/link_rule.rs`)). `check:corpus` uses them for `**Extends:**` between
   ADRs. A reference written as text (a record named by its number, with no link) is not a link and is read by nothing.
   Wikilinks are [proposal 015](./015-md-wikilinks-are-read-or-reported.md)'s subject and are not read either.
 - **Placement exists**, in both directions, for `State:` only, inside `honestyAtClose`.
-- **Value normalisation exists twice**, in the ledger (`WRAP`, `packages/md/src/rules/ledger.ts:154`)
-  and in `terms()` (`packages/md/src/builders/vocabulary.ts:97`). Neither is the other, and neither
+- **Value normalisation exists twice**, in the ledger (`WRAP`, `packages/md/src/rules/ledger.ts` line 154 at 8595143)
+  and in `terms()` (`packages/md/src/builders/vocabulary.ts` line 97 at 8595143). Neither is the other, and neither
   is per field.
 - **Views exist as tables, and binding a table to its sources exists**: `rows()` reads a table's
   rows as elements, and the kernel's `correspondence()` joins two sides. `spec.rules.ts` binds the
@@ -300,7 +300,7 @@ named. The kernel's `correspondence()` reports a key matching twice when two sid
 single-sided uniqueness check over one selection is not stated anywhere.
 
 > **Correction (second review, 2026-10-16): false.** eess-gherkin ships one,
-> `haveUniqueTitles` (`packages/gherkin/src/builder.ts:21`), which reports a duplicate with the line
+> `haveUniqueTitles` (`packages/gherkin/src/builder.ts` line 21 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-gherkin-native/src/builder.rs`)), which reports a duplicate with the line
 > of the first. See the second Review: the block becomes a kernel condition with gherkin's built
 > on it.
 
@@ -321,19 +321,19 @@ What exists, and where a fixed position limits it:
   column (this repository's `spec.rules.ts` binds two tables to the workspace and to `adr/`).
   Generic already.
 - **Markdown to code, tests and diagrams** (`@nielspeter/eess-crossvalidate`): `adrCitationsResolve`
-  (`packages/crossvalidate/src/md-ts.ts:159`) resolves test titles cited in an ADR's Enforcement
-  table only; `scenarioCitationsResolve` (`packages/crossvalidate/src/md-gherkin.ts:104`) resolves
-  scenario citations; `embeddedDiagramsMatchCode` (`packages/crossvalidate/src/md-mermaid.ts:72`)
+  (`packages/crossvalidate/src/md-ts.ts` line 159 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-crossvalidate-native/src/md_ts.rs`)) resolves test titles cited in an ADR's Enforcement
+  table only; `scenarioCitationsResolve` (`packages/crossvalidate/src/md-gherkin.ts:50`) resolves
+  scenario citations; `embeddedDiagramsMatchCode` (`packages/crossvalidate/src/md-mermaid.ts:56`)
   binds diagrams embedded in Markdown to code; `tableErAgree`
-  (`packages/crossvalidate/src/md-mermaid-er.ts:91`) binds a table to an ER diagram. Each joins at a
+  (`packages/crossvalidate/src/md-mermaid-er.ts:46`) binds a table to an ER diagram. Each joins at a
   position the preset fixes; a caller whose runbook cites a test, or whose wiki page names a module,
   has no join.
 
   > **Correction (second review, 2026-10-16): overstated.** `adrCitationsResolve` already takes
-  > `dir`, `section` and `mechanismColumn` (`packages/crossvalidate/src/md-ts.ts:21`), so it resolves
+  > `dir`, `section` and `mechanismColumn` (`packages/crossvalidate/src/md-ts.ts:16`), so it resolves
   > titles cited in any table column under any heading in any folder; `scenarioCitationsResolve`
   > scans the whole corpus by default and takes a caller's `extract`
-  > (`packages/crossvalidate/src/md-gherkin.ts:21`). What is
+  > (`packages/crossvalidate/src/md-gherkin.ts:11`). What is
   > missing is a citation outside a table (a labelled line, a list), the test and scenario sides as
   > exported selections, and a name without "ADR" in it.
 
@@ -474,7 +474,7 @@ whole.
 - **Ask D over free prose cannot be made honest.** This repository's identifiers collide with those
   of the project its engine was ported from, using the same words, so a per-type pattern plus a
   foreign namespace cannot tell them apart: [ADR-012](../../adr/012-the-kernel-borrows-a-lexer-it-cannot-own.md) wrote ts-archunit's bug 0039 bare, the ported project's;
-  [bug 0229](../bugs/0229-a-call-site-whose-arguments-carry-logic-reads-as-copy-paste.md) wrote ts-archunit's plan 0103 bare, a number that is a bug's here; the 14 "ts-archunit ADR-NNN" sites resolve to
+  [bug 0229](../bugs/fixed/0229-a-call-site-whose-arguments-carry-logic-reads-as-copy-paste.md) wrote ts-archunit's plan 0103 bare, a number that is a bug's here; the 14 "ts-archunit ADR-NNN" sites resolve to
   the wrong ADR. A per-line "not a reference" marker is an escape an agent can stamp to go green
   ([ADR-009](../../adr/009-agent-first-failure-surfaces.md) rule 3), and a warning is the release nobody reads ([ADR-009](../../adr/009-agent-first-failure-surfaces.md) rule 1). This proposal's own
   text would fail it.
@@ -497,7 +497,7 @@ whole.
   green. A declaration must be a new optional input; both existing options and defaults stay.
 - **The evidence is all work records.** Every adopter, and this repository, is a corpus of plans and
   bugs. The generic claim is asserted by fixtures, not shown. Frontmatter, the main field form on
-  documentation sites and wikis, is parsed (`packages/md/src/model/prose.ts:26`) but not exposed on
+  documentation sites and wikis, is parsed (`packages/md/src/model/prose.ts` line 26 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/prose.rs`)) but not exposed on
   `MdDocument`.
 - **Ask E's workflow-content half has no consumer** and is a different mechanism (a state graph, whose
   notation is a state diagram, which is [proposal 006](./006-mermaid-beyond-classdiagram.md)'s ground).
@@ -700,13 +700,13 @@ any preset built on these blocks takes one `{ report }` option and merges throug
 1. **The principle is scoped by [ADR-006](../../adr/006-framework-rules-architecture.md)'s tiers.** The root of `@nielspeter/eess-md` fixes no
    document shape. The existing presets under `rules/*` (`honestyAtClose`, `adrEnforcement`) stay,
    so no adopter breaks, and owe a rebuild from public root blocks only: today
-   `packages/md/src/rules/ledger.ts:12` imports `collectTaskItems`, `labelPattern` and `proseText`
+   `packages/md/src/rules/ledger.ts` line 12 at 8595143 imports `collectTaskItems`, `labelPattern` and `proseText`
    from `model/` and writes its own conditions, which is what adopters do by hand. New plan, bug or
    wiki shapes ship as examples, never as eess-md exports. Whether the two presets later leave
    eess-md is the maintainer's decision (a break). The principle is binding, so it is written as an
    ADR extending [ADR-006](../../adr/006-framework-rules-architecture.md), with an arch rule that `rules/*` imports only the md root, before block 5
    relates to `honestyAtClose` and before any default changes.
-2. **`corpus()`'s `DEFAULT_FROZEN`** (`packages/md/src/corpus.ts:53`, `completed/` and `archived/`)
+2. **`corpus()`'s `DEFAULT_FROZEN`** (`packages/md/src/corpus.ts:47`, `completed/` and `archived/`)
    is a document-shape default on the root primitive, and changes what `pointers()` examines (
    [bug 0253](../bugs/0253-frozen-drift-is-not-reported-only-unexamined.md)). It is recorded as its own record; removing it reds corpora that relied on it, so it ships
    as a flagged break with a migration line.
@@ -723,7 +723,7 @@ any preset built on these blocks takes one `{ report }` option and merges throug
      `correspondence()` (whose `leftAmbiguous` is "names two documents"). A second labelled-value
      reader is what 001's ruling forbids.
    - **9** is documentation: every builder already inherits `.select()`
-     (`packages/core/src/rule-builder.ts:195`).
+     (`packages/core/src/rule-builder.ts:192`).
    - **10** exports the test and scenario sides as selections, adds a citation on a labelled line,
      and gives the general form a name without "ADR"; `adrCitationsResolve` becomes a caller of it.
      No third vocabulary for positions.
@@ -805,9 +805,9 @@ the frozen-default break ([bug 0185](../bugs/fixed/0185-a-kernel-break-reaches-a
 ### Records owed, outside this proposal
 
 - The `State:`-only silent pass, reproduced.
-- `corpus()`'s frozen default (decision 2). Filed 2026-10-19 as [bug 0497](../bugs/0497-corpus-freezes-two-folder-names-by-default.md).
+- `corpus()`'s frozen default (decision 2). Filed 2026-10-19 as [bug 0497](../bugs/fixed/0497-corpus-freezes-two-folder-names-by-default.md).
 - `matchName` keeps a caller's `g` or `y` flag between documents, in two copies:
-  `packages/md/src/model/query.ts:4` and `packages/crossvalidate/src/md-ts.ts:41`. To be reproduced.
+  `packages/md/src/model/query.ts` line 4 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/queries.rs`) and `packages/crossvalidate/src/md-ts.ts` line 41 at 8595143. To be reproduced.
   (Reproduced and recorded 2026-10-19 as
   [bug 0506](../bugs/fixed/0506-a-section-matcher-with-a-g-flag-skips-every-other-document.md); [plan 0496](../plans/completed/0496-sections-as-elements.md)
   strips the flags in md's copy.)
@@ -879,7 +879,7 @@ time; no block serves it, and it keeps its own reader.
 
 **Reported defects:** `honestyAtClose` reads only `State:` ([bug 0444](../bugs/fixed/0444-honesty-at-close-reads-state-only-and-says-nothing.md)); non-GFM box marks are invisible
 ([bug 0445](../bugs/fixed/0445-a-checkbox-state-other-than-space-or-x-is-invisible.md)); a link to an untracked file resolves ([bug 0446](../bugs/0446-a-link-to-an-untracked-file-resolves.md)); `adrEnforcement` reads `it.skip` as a
-path ([bug 0447](../bugs/0447-adr-enforcement-reads-a-dotted-name-as-a-file.md)); `adrEnforcement` validates no Status value ([bug 0128](../bugs/0128-enforcement-status-is-the-cell-nothing-derives.md)). A `gated` row with an empty Mechanism cell, or one citing nothing, gets no finding: reproduced here on main's build, and inside [bug 0128](../bugs/0128-enforcement-status-is-the-cell-nothing-derives.md)'s scope, since the claim `gated` is the Status value it never reads.
+path ([bug 0447](../bugs/fixed/0447-adr-enforcement-reads-a-dotted-name-as-a-file.md)); `adrEnforcement` validates no Status value ([bug 0128](../bugs/0128-enforcement-status-is-the-cell-nothing-derives.md)). A `gated` row with an empty Mechanism cell, or one citing nothing, gets no finding: reproduced here on main's build, and inside [bug 0128](../bugs/0128-enforcement-status-is-the-cell-nothing-derives.md)'s scope, since the claim `gated` is the Status value it never reads.
 Not reproduced: `taskItems()` missing nested boxes (adopter 3 itself reports this no longer true).
 Not recorded: an empty Enforcement table passing, which adopter 3 inferred and did not measure.
 
@@ -1191,7 +1191,7 @@ already binding.
   which is not among `honestyAtClose`'s default done folders (`completed`, `fixed`, `wont-do`,
   `delivered`, `archived`), so they pass it in `doneFolders` themselves. Bearing on it, not weighed
   here: adding it to the defaults would run against the direction of [ADR-022](../../adr/022-eess-mds-root-fixes-no-documents-shape.md) and
-  [bug 0497](../bugs/0497-corpus-freezes-two-folder-names-by-default.md), which remove folder-name
+  [bug 0497](../bugs/fixed/0497-corpus-freezes-two-folder-names-by-default.md), which remove folder-name
   defaults from the root and leave the folders to the caller; the preset's own defaults are what
   [ADR-006](../../adr/006-framework-rules-architecture.md) lets a preset carry, and [ADR-022](../../adr/022-eess-mds-root-fixes-no-documents-shape.md) clause 3 rebuilds the presets on the root's blocks.
 - **(c) The upgrade worked.** Adopter 1 confirms the versions, the peer floors and the migration

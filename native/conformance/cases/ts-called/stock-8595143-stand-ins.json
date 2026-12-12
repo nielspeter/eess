@@ -1,0 +1,44 @@
+{
+ "schema": "eess-ts-called/1",
+ "eess": "8595143",
+ "cases": [
+  {
+   "function": "Baseline.filterNew",
+   "note": "a unit beyond the BMP, unchanged",
+   "args": [
+    {
+     "known": [
+      "a2970ae721caa496"
+     ],
+     "root": "<SCRATCH>/repo",
+     "hashVersion": 5,
+     "sourcePath": "<SCRATCH>/repo/stand-in-unit.json",
+     "subjects": [],
+     "accepted": [
+      {
+       "hash": "a2970ae721caa496",
+       "value": 10,
+       "unit": "u 􍠀"
+      }
+     ]
+    },
+    [
+     {
+      "rule": "max size",
+      "element": "f4",
+      "file": "<SCRATCH>/repo/src/a.ts",
+      "line": 3,
+      "message": "f4 breaks max size",
+      "measured": 9,
+      "measuredUnit": "u 􍠀"
+     }
+    ]
+   ],
+   "output": {
+    "meta": [],
+    "kept": []
+   },
+   "stderr": ""
+  }
+ ]
+}

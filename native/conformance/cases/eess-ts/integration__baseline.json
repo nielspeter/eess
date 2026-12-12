@@ -1,0 +1,443 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/baseline.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "364a2770ad59",
+   "tests": [
+    "Integration: baseline mode > end-to-end: generate baseline then check with it suppresses known violations"
+   ],
+   "terminals": [
+    "violations",
+    "check"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "use this.normalizeCount() instead"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ProductService contains call to 'parseInt' at line 7",
+     "because": "use this.normalizeCount() instead",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService contains call to 'parseInt' at line 19",
+     "because": "use this.normalizeCount() instead",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService contains call to 'parseInt' at line 29",
+     "because": "use this.normalizeCount() instead",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.getTotal::call to 'parseInt'#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withNesting::call to 'parseInt'#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withMultiple::call to 'parseInt'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Integration: baseline mode > end-to-end: generate baseline then check with it suppresses known violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Integration: baseline mode > end-to-end: generate baseline then check with it suppresses known violations": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "baseline": {
+        "chain": [
+         {
+          "name": "withBaseline",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/ts-archunit-integration-ekUC7P/baseline.json"
+          ]
+         }
+        ]
+       }
+      }
+     ],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Integration: baseline mode > end-to-end: generate baseline then check with it suppresses known violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Integration: baseline mode > end-to-end: generate baseline then check with it suppresses known violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "022b2c47eea1",
+   "tests": [
+    "Integration: baseline mode > baseline file is valid JSON and human-readable"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ProductService contains call to 'parseInt' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService contains call to 'parseInt' at line 19",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseService\" should not contain call to 'parseInt'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "EdgeCaseService contains call to 'parseInt' at line 29",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class EdgeCaseService extends BaseService {\n    4 |   // Optional chaining — does getText() return 'this?.normalizeCount' or 'this.normalizeCount'?\n    5 |   withOptionalChain() {\n    6 |     const result = { count: '5' }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.getTotal::call to 'parseInt'#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withNesting::call to 'parseInt'#1",
+    "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withMultiple::call to 'parseInt'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "Integration: baseline mode > baseline file is valid JSON and human-readable"
+     ],
+     "executions": 1,
+     "byTest": {
+      "Integration: baseline mode > baseline file is valid JSON and human-readable": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "Integration: baseline mode > end-to-end: generate baseline then check with it suppresses known violations": [
+   "fn ts:helpers/baseline-generator.ts#collectViolations",
+   "fn ts:helpers/baseline.ts#generateBaseline",
+   "fn ts:helpers/baseline.ts#withBaseline"
+  ],
+  "Integration: baseline mode > baseline file is valid JSON and human-readable": [
+   "fn ts:helpers/baseline-generator.ts#collectViolations",
+   "fn ts:helpers/baseline.ts#generateBaseline"
+  ]
+ }
+}

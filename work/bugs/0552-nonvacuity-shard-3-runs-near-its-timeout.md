@@ -84,7 +84,7 @@ about 11.7 minutes each, and 1.6x variance puts that near 19. Candidates to meas
   of each shard on #268). The examples row is one row: no assignment can put less than its 213 s on
   the shard that gets it.
 - **Assign by cost.** Each shard's report already carries per-fixture `durations`
-  (`scripts/check-nonvacuity.mjs:6769-6805` as of 2026-11-27), kept one day (`retention-days: 1`); the logs carry
+  (`scripts/check-nonvacuity.mjs:6792-6828` as of 2026-11-27), kept one day (`retention-days: 1`); the logs carry
   per-row times for 90 days. It keeps [plan 0509](../plans/completed/0509-shard-check-nonvacuity-in-ci.md)'s first property (the merge checks the partition from
   what each shard reports it ran, so a wrong assignment is red, never green) and weakens its second
   ("nothing is kept by hand"): a cost table is a second list, a fixture with no recorded cost needs a

@@ -1,0 +1,88 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "tokenizeHtml",
+ "modules": [
+  "model/html-attributes"
+ ],
+ "cases": [
+  {
+   "key": "0fd7e006cc57",
+   "function": "tokenizeHtml",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "inside an html node the owner reads tags as the HTML tokenizer does (D1) > the tokenizer keeps one attribute per name, the first"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<a href=\"./first.md\" HREF=\"./second.md\">",
+    1,
+    false
+   ],
+   "output": {
+    "starts": [
+     {
+      "name": "a",
+      "attributes": [
+       {
+        "name": "href",
+        "value": "./first.md",
+        "quote": "\"",
+        "line": 1
+       }
+      ],
+      "line": 1,
+      "start": 0,
+      "end": 40
+     }
+    ],
+    "ends": [],
+    "unfinished": [],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e455f130d554",
+   "function": "tokenizeHtml",
+   "module": "model/html-attributes",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/html-attributes.test.ts",
+     "test": "a tag the node ends inside is split-tag or unterminated (R3) > tokenizes a value with no source as unterminated"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    "<a href=\"x",
+    1,
+    false
+   ],
+   "output": {
+    "starts": [],
+    "ends": [],
+    "unfinished": [
+     {
+      "name": "a",
+      "line": 1,
+      "start": 0,
+      "cause": "unterminated"
+     }
+    ],
+    "silenced": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

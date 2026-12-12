@@ -1,6 +1,7 @@
+import { recordedPredicate } from '../core/recorded.js'
+import { nativePassed } from '@nielspeter/eess/internal'
 import type { ClassDeclaration } from 'ts-morph'
 import type { Predicate } from '@nielspeter/eess'
-import { decoratorNames, extendsByName, implementsByName } from '../helpers/heritage.js'
 
 /**
  * Matches classes that extend the named class, directly or through intermediate classes (bug
@@ -8,11 +9,8 @@ import { decoratorNames, extendsByName, implementsByName } from '../helpers/heri
  * member or a mixin call. `class Foo extends Bar` and `class Baz extends Foo` both match
  * `extend('Bar')`.
  */
-export function extend(className: string): Predicate<ClassDeclaration> {
-  return {
-    description: `extend "${className}"`,
-    test: (cls) => extendsByName(cls, className),
-  }
+export function extend(_className: string): Predicate<ClassDeclaration> {
+  return recordedPredicate('extend', '@nielspeter/eess-ts', nativePassed([_className]))
 }
 
 /**
@@ -20,11 +18,8 @@ export function extend(className: string): Predicate<ClassDeclaration> {
  * class's, or through an interface that extends it (bug 0295, ADR-017) — at each level as
  * written, or through an aliased import.
  */
-export function implement(interfaceName: string): Predicate<ClassDeclaration> {
-  return {
-    description: `implement "${interfaceName}"`,
-    test: (cls) => implementsByName(cls, interfaceName),
-  }
+export function implement(_interfaceName: string): Predicate<ClassDeclaration> {
+  return recordedPredicate('implement', '@nielspeter/eess-ts', nativePassed([_interfaceName]))
 }
 
 /**
@@ -33,64 +28,42 @@ export function implement(interfaceName: string): Predicate<ClassDeclaration> {
  *
  * @example haveDecorator('Controller') matches `@Controller class Foo {}`
  */
-export function haveDecorator(name: string): Predicate<ClassDeclaration> {
-  return {
-    description: `have decorator @${name}`,
-    test: (cls) => cls.getDecorators().some((d) => decoratorNames(d).includes(name)),
-  }
+export function haveDecorator(_name: string): Predicate<ClassDeclaration> {
+  return recordedPredicate('haveDecorator', '@nielspeter/eess-ts', nativePassed([_name]))
 }
 
 /**
  * Matches classes that have a decorator whose name — as written, or the name an aliased
  * import stands for — matches the regex.
  */
-export function haveDecoratorMatching(regex: RegExp): Predicate<ClassDeclaration> {
-  return {
-    description: `have decorator matching ${String(regex)}`,
-    test: (cls) => cls.getDecorators().some((d) => decoratorNames(d).some((n) => regex.test(n))),
-  }
+export function haveDecoratorMatching(_regex: RegExp): Predicate<ClassDeclaration> {
+  return recordedPredicate('haveDecoratorMatching', '@nielspeter/eess-ts', nativePassed([_regex]))
 }
 
 /**
  * Matches abstract classes.
  */
 export function areAbstract(): Predicate<ClassDeclaration> {
-  return {
-    description: 'are abstract',
-    test: (cls) => cls.isAbstract(),
-  }
+  return recordedPredicate('areAbstract', '@nielspeter/eess-ts', [])
 }
 
 /**
  * Matches classes that have a method with the given name.
  */
-export function haveMethodNamed(name: string): Predicate<ClassDeclaration> {
-  return {
-    description: `have method named "${name}"`,
-    test: (cls) => cls.getMethod(name) !== undefined,
-  }
+export function haveMethodNamed(_name: string): Predicate<ClassDeclaration> {
+  return recordedPredicate('classHaveMethodNamed', '@nielspeter/eess-ts', nativePassed([_name]))
 }
 
 /**
  * Matches classes that have a method whose name matches the regex.
  */
-export function haveMethodMatching(regex: RegExp): Predicate<ClassDeclaration> {
-  return {
-    description: `have method matching ${String(regex)}`,
-    test: (cls) =>
-      cls.getMethods().some((m) => {
-        const name = m.getName()
-        return regex.test(name)
-      }),
-  }
+export function haveMethodMatching(_regex: RegExp): Predicate<ClassDeclaration> {
+  return recordedPredicate('haveMethodMatching', '@nielspeter/eess-ts', nativePassed([_regex]))
 }
 
 /**
  * Matches classes that have a property with the given name.
  */
-export function havePropertyNamed(name: string): Predicate<ClassDeclaration> {
-  return {
-    description: `have property named "${name}"`,
-    test: (cls) => cls.getProperty(name) !== undefined,
-  }
+export function havePropertyNamed(_name: string): Predicate<ClassDeclaration> {
+  return recordedPredicate('havePropertyNamed', '@nielspeter/eess-ts', nativePassed([_name]))
 }

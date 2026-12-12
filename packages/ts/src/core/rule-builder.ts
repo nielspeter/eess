@@ -1,24 +1,13 @@
-import { selectMatching, recordPredicate, matchingElements } from '@nielspeter/eess/internal'
-import { loadedNothing } from './empty-project-advice.js'
-import { TS_RULE, TS_SELECT } from './undecided-door.js'
-import { conditionContextFrom } from '@nielspeter/eess/internal'
+import { nativeSteps, recordPredicate } from '@nielspeter/eess/internal'
+import { notPlanned } from './native-hooks.js'
 import type { GlobNode } from '@nielspeter/eess'
-import {
-  assertionAdviceOf,
-  buildRuleDescription,
-  describeRuleOf,
-  globsOf,
-} from './rule-declaration.js'
-import type { DeclaredRule } from './rule-declaration.js'
 import type { ArchProject } from './project.js'
 import type { CollectResult } from './terminal-builder.js'
 import type { Predicate } from '@nielspeter/eess'
 import type { Condition, ConditionContext } from '@nielspeter/eess'
-import type { ArchViolation } from '@nielspeter/eess'
 import type { RuleDescription } from '@nielspeter/eess'
 import type { Selection, ElementInfo } from '@nielspeter/eess'
 import { TerminalBuilder } from './terminal-builder.js'
-import { assertsCardinality, collectResult } from '@nielspeter/eess'
 
 /**
  * Abstract base class for the predicate/condition rule builders.
@@ -144,28 +133,8 @@ export abstract class RuleBuilder<T> extends TerminalBuilder {
    * @param opts.identify - map an element to its message metadata (name/file/line)
    */
   select(opts: { label: string; identify: (element: T) => ElementInfo }): Selection<T> {
-    // The kernel's — this was byte-identical, and the hierarchies differ, so a
-    // free function is the only way the two builders can share it.
-    // Spike 0640: a project that loaded no source file is an empty source, carried with the side.
-    return selectMatching(
-      this.getElements(),
-      this._predicates,
-      opts,
-      TS_SELECT,
-      loadedNothing(this.project),
-    )
-  }
-
-  /** This rule as declared — the input every description and advice reads. */
-  private asDeclared(): DeclaredRule {
-    return {
-      predicates: this._predicates,
-      conditions: this._conditions,
-      misplaced: this._misplaced,
-      reachedShould: this._reachedShould,
-      metadata: this._metadata,
-      reason: this._reason,
-    }
+    void opts // deliberate: the engine's (`native-glue.ts`), which replaces this method
+    return notPlanned('RuleBuilder.select()')
   }
 
   /**
@@ -173,7 +142,7 @@ export abstract class RuleBuilder<T> extends TerminalBuilder {
    * Used by the `explain` CLI subcommand.
    */
   describeRule(): RuleDescription {
-    return describeRuleOf(this.asDeclared())
+    return notPlanned('RuleBuilder.describeRule()')
   }
 
   /**
@@ -193,7 +162,7 @@ export abstract class RuleBuilder<T> extends TerminalBuilder {
    * raw-node seam for callers that derive keys from subjects.
    */
   subjects(): readonly T[] {
-    return this.filterElements()
+    return notPlanned('RuleBuilder.subjects()')
   }
 
   /**
@@ -205,7 +174,7 @@ export abstract class RuleBuilder<T> extends TerminalBuilder {
    * is why it is not on `DeclaredGlob` for an author to get wrong.
    */
   override globs(): readonly GlobNode[] {
-    return globsOf(this.asDeclared())
+    return notPlanned('RuleBuilder.globs()')
   }
 
   /**
@@ -228,8 +197,7 @@ export abstract class RuleBuilder<T> extends TerminalBuilder {
    * with no conditions is the assertion-less case that its own gate reports.
    */
   override assertsCardinality(): boolean {
-    if (this._conditions.length === 0) return false
-    return this._conditions.every((condition) => assertsCardinality(condition))
+    return notPlanned('RuleBuilder.assertsCardinality()')
   }
 
   /**
@@ -265,7 +233,7 @@ export abstract class RuleBuilder<T> extends TerminalBuilder {
    * one method call and nothing about it is a judgement call.
    */
   override assertsSomething(): boolean {
-    return this._conditions.length > 0 && this._misplaced.length === 0
+    return notPlanned('RuleBuilder.assertsSomething()')
   }
 
   /**
@@ -275,20 +243,18 @@ export abstract class RuleBuilder<T> extends TerminalBuilder {
    * verifiable falsehood by any phase-derived message.
    */
   override assertionAdvice(): string {
-    return assertionAdviceOf(this.asDeclared())
+    return notPlanned('RuleBuilder.assertionAdvice()')
   }
 
   /**
-   * The root's collection hook. `evaluate()` is this builder's pipeline —
-   * filter by predicates, run conditions, add the empty-selector finding —
-   * and the root's terminal methods do the rest.
+   * The root's collection hook: this builder's pipeline — filter by
+   * predicates, run conditions, add the empty-selector finding — and the
+   * root's terminal methods do the rest. The engine's (`outside.rs`), which
+   * calls the class's own methods back; the glue replaces this method
+   * (`nativeTsOutsideRoute`, finding 5956's step 8).
    */
   protected collectViolations(): CollectResult {
-    // Plan 0098. The unit is the POST-predicate set — what the conditions
-    // actually receive — not `getElements()`. `filterElements()` is memoized per
-    // builder (`element-cache.ts`), so asking here and again inside `evaluate()`
-    // walks once.
-    return collectResult(this.evaluate(), { examined: this.examinedUnits() })
+    return notPlanned('RuleBuilder.collectViolations()')
   }
 
   /**
@@ -302,7 +268,7 @@ export abstract class RuleBuilder<T> extends TerminalBuilder {
    * reports cannot drift apart.
    */
   examinedUnits(): number {
-    return this.filterElements().length
+    return notPlanned('RuleBuilder.examinedUnits()')
   }
 
   // --- Protected: for subclasses ---
@@ -400,111 +366,13 @@ export abstract class RuleBuilder<T> extends TerminalBuilder {
     return fork
   }
 
-  // --- Private: execution engine ---
-
   /**
    * Materialize the subject set: all elements narrowed by the predicate chain
-   * (the post-`.that()` set), before any condition runs. Shared by the
-   * `RuleBuilder` execution pipeline (`evaluate`) and the public `subjects()`
-   * accessor so those two cannot diverge (F1). Note: a few builders keep their
-   * own separate materialization for other paths (e.g. `CallRuleBuilder`'s
-   * `within()` matcher) — those are not routed through here.
+   * (the post-`.that()` set), before any condition runs: what `subjects()`
+   * returns, the engine's (`nativeTsOutsideRoute` replaces this method).
    */
   protected filterElements(): T[] {
-    // AND semantics — every predicate must match.
-    return matchingElements(this.getElements(), this._predicates, TS_RULE)
-  }
-
-  /**
-   * Build the config-level meta-finding for an empty selector under
-   * `.expectNonEmpty()`. A typed literal (no `createViolation` — there is no
-   * Node), ADR-005-clean, flagged `bypassFilters` so diff/baseline keep it.
-   */
-
-  private emptySelectionViolation(): ArchViolation {
-    const description = buildRuleDescription(this.asDeclared()) || 'selector'
-    // The TEXT comes from the shared producer; the ATTRIBUTION stays here.
-    //
-    // Plan 0099 keeps this family's block because it is the better-attributed
-    // implementation — it names the chain and carries the author's `because`.
-    // What it must not keep is its own wording: two texts for one state is the
-    // plan-0070 drift shape, and its copy carried the three defects 0098's
-    // user-perspective review found.
-    //
-    // Fields are assigned LITERALLY rather than spread, and that is not style.
-    // The config-finding census scans for a `bypassFilters: true`
-    // PropertyAssignment and for a literal `suggestion`; a spread made this
-    // producer invisible to it, which silently dropped its census row — through
-    // the exact route the census docstring claims is impossible ("no spreads that
-    // introduce the flag"). Review measured that regression.
-    //
-    // `element` keeps the rule id: unlike the expiry finding, N rules that cannot
-    // enforce ARE one edit, so `dedupeConfigFindings` collapsing them is correct.
-    const shared = this.zeroSubjectsViolation(this.project)
-    return {
-      rule: description,
-      ruleId: this._metadata?.id,
-      element: this._metadata?.id ?? description,
-      file: '',
-      line: 0,
-      message: shared.message,
-      suggestion: shared.suggestion,
-      // The author's rationale, which the shared producer has no access to. Not
-      // their `suggestion`/`docs` (bug 0021): this finding says the selector
-      // matched nothing, and the author's remedy is for a violation of the rule.
-      because: this._reason,
-      bypassFilters: true,
-    }
-  }
-
-  /**
-   * Execute the full pipeline: filter elements with predicates,
-   * evaluate conditions, return violations.
-   */
-  private evaluate(): ArchViolation[] {
-    // Step 1+2: Get elements and narrow by predicates (see filterElements).
-    const filtered = this.filterElements()
-
-    // Step 3: the selection is empty — a FAULT by default since plan 0074.
-    //
-    // The inversion R3b exists for. A condition reports a violation when SOME
-    // subject fails; over an empty set that is vacuously false, so every rule
-    // passed and the suite counted it as coverage. `.expectNonEmpty()` was the
-    // opt-in, and terminal-builder.ts records why that was not enough: it is
-    // "the opt-in this whole plan exists because nobody uses".
-    //
-    // Read the exemptions in this order — most specific first.
-    if (filtered.length === 0) {
-      // The author said so, in the rule, where a reader sees it. Not a
-      // silencer: the non-empty branch below fails the day it matches.
-      if (this._expectEmpty) return []
-      // Every condition is satisfied BY emptiness — `.should().notExist()`, the
-      // pre-emptive guard. `.every()`, because `andShould()` ANDs.
-      if (this.assertsCardinality()) return []
-      return [this.emptySelectionViolation()]
-    }
-
-    // NO expiry branch here. Plan 0099 moved it to the root
-    // (`TerminalBuilder.collectWithAssertionGuard`), because this family's copy
-    // and the root's would both fire and double-report one fault.
-    //
-    // The property it enforced is unchanged and is now enforced for EVERY family
-    // rather than this one: a false declaration fails, and — the part plan 0089's
-    // review measured — it does not swallow the violations underneath it. The
-    // root appends them, so a fanned-out preset id whose one non-empty instance
-    // used to replace a genuine `imports "lodash" which matches forbidden` with a
-    // config error now reports both.
-
-    // Step 4: Build context for conditions
-    const context = this.buildConditionContext()
-
-    // Step 5: Evaluate all conditions (AND — all must pass)
-    const violations: ArchViolation[] = []
-    for (const condition of this._conditions) {
-      violations.push(...condition.evaluate(filtered, context))
-    }
-
-    return violations
+    return notPlanned('RuleBuilder.filterElements()')
   }
 
   /**
@@ -512,13 +380,11 @@ export abstract class RuleBuilder<T> extends TerminalBuilder {
    *
    * Subclasses with builder-specific context fields (e.g. `CallRuleBuilder`'s
    * `_identifyByArgument`) override this to extend the base context.
-   * Call `super.buildConditionContext()` and spread the result.
+   * Call `super.buildConditionContext()` and spread the result. The rule's
+   * sentence is the engine's (`nativeTsOutsideRoute` replaces this method).
    */
   protected buildConditionContext(): ConditionContext {
-    return conditionContextFrom({
-      metadata: this._metadata,
-      reason: this._reason,
-      rule: buildRuleDescription(this.asDeclared()),
-    })
+    return notPlanned('RuleBuilder.buildConditionContext()')
   }
 }
+nativeSteps(RuleBuilder)

@@ -1,0 +1,4564 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/code-block-parse.test.ts",
+ "corpora": {
+  "cc00afad58fe7e75": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "valid/**"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/code-block-parse"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+   "documents": [
+    {
+     "relPath": "valid/a.md",
+     "frozen": false,
+     "sha1": "fc262a9090e66a975057bd6f9d4018f265a0798e"
+    },
+    {
+     "relPath": "valid/b.md",
+     "frozen": false,
+     "sha1": "173878a6b8e5d9f174c0bcf7ea39723949a2dd80"
+    }
+   ],
+   "fileIndexSize": 6
+  },
+  "08f0e35115499914": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "broken/**"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/code-block-parse"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+   "documents": [
+    {
+     "relPath": "broken/c.md",
+     "frozen": false,
+     "sha1": "698bfcc1d3e852709524357ac465305deb621416"
+    }
+   ],
+   "fileIndexSize": 6
+  },
+  "590663c2b3893f8d": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "nothing-here/**"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/code-block-parse"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+   "documents": [],
+   "fileIndexSize": 6
+  },
+  "699ec198e2afd0d7": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "other-lang/**"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/code-block-parse"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+   "documents": [
+    {
+     "relPath": "other-lang/n.md",
+     "frozen": false,
+     "sha1": "abdd0e8429cd6d3d97edb21c3fd4d0095f8a8853"
+    }
+   ],
+   "fileIndexSize": 6
+  },
+  "834b3b73266692bd": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "capitalised/**"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/code-block-parse"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+   "documents": [
+    {
+     "relPath": "capitalised/two.md",
+     "frozen": false,
+     "sha1": "dd1fac8f5b778911057c0e56f092eb3368283b49"
+    }
+   ],
+   "fileIndexSize": 6
+  },
+  "688cc831e2abdfb3": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "nested-invalid/**"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/code-block-parse"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/code-block-parse",
+   "documents": [
+    {
+     "relPath": "nested-invalid/d.md",
+     "frozen": false,
+     "sha1": "1533a55cf8d1896abac3af897c9c8e3cce82586f"
+    }
+   ],
+   "fileIndexSize": 6
+  }
+ },
+ "cases": [
+  {
+   "key": "74ad00549c12",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > passes a corpus whose every block is valid, examining each block of the language"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map(judge)"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "527ac0604cbd",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > reports an invalid verdict at the block line plus the verdict line",
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > reports an unrecognised verdict with the parser remedy and never as a syntax error"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "08f0e35115499914"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map(judge)"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "08f0e35115499914"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": "test/parse",
+     "severity": null,
+     "element": "broken/c.md:3",
+     "file": "<EESS>/packages/md/tests/fixtures/code-block-parse/broken/c.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "this `mermaid` block does not parse with stub 1.0.0: unexpected token",
+     "because": null,
+     "suggestion": "fix it",
+     "docs": null,
+     "codeFrame": "    3 | ```mermaid\n    4 | graph TD\n    5 |   A --> B\n  > 6 |   BROKEN here\n    7 | ```\n    8 | \n    9 | - nested",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": "test/parse",
+     "severity": null,
+     "element": "broken/c.md:11",
+     "file": "<EESS>/packages/md/tests/fixtures/code-block-parse/broken/c.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "stub 1.0.0 does not recognise this `mermaid` block: no such kind",
+     "because": null,
+     "suggestion": "name a diagram kind",
+     "docs": null,
+     "codeFrame": "     8 | \n     9 | - nested\n    10 | \n  > 11 |   ```mermaid\n    12 |   UNKNOWN kind\n    13 |   ```\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "9331941cfe4a",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > reports an invalid verdict with no inner line at the block line, saying the line is unknown"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "08f0e35115499914"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => {\n\t\t\tconst v = judge(t);\n\t\t\treturn v.outcome === \"invalid\" && !t.startsWith(\"%%\") ? {\n\t\t\t\t...v,\n\t\t\t\tline: null\n\t\t\t} : v;\n\t\t})"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "08f0e35115499914"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": "test/parse",
+     "severity": null,
+     "element": "broken/c.md:3",
+     "file": "<EESS>/packages/md/tests/fixtures/code-block-parse/broken/c.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "this `mermaid` block does not parse with stub 1.0.0: unexpected token (the line inside the block is unknown)",
+     "because": null,
+     "suggestion": "fix it",
+     "docs": null,
+     "codeFrame": "    1 | # C\n    2 | \n  > 3 | ```mermaid\n    4 | graph TD\n    5 |   A --> B\n    6 |   BROKEN here",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": "test/parse",
+     "severity": null,
+     "element": "broken/c.md:11",
+     "file": "<EESS>/packages/md/tests/fixtures/code-block-parse/broken/c.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "stub 1.0.0 does not recognise this `mermaid` block: no such kind",
+     "because": null,
+     "suggestion": "name a diagram kind",
+     "docs": null,
+     "codeFrame": "     8 | \n     9 | - nested\n    10 | \n  > 11 |   ```mermaid\n    12 |   UNKNOWN kind\n    13 |   ```\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "baef85de0503",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > reports an invalid verdict whose line is outside the block at the block line, naming the value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "08f0e35115499914"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => {\n\t\t\t\tconst v = judge(t);\n\t\t\t\treturn v.outcome === \"invalid\" && !t.startsWith(\"%%\") ? {\n\t\t\t\t\t...v,\n\t\t\t\t\tline: bad\n\t\t\t\t} : v;\n\t\t\t})"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "08f0e35115499914"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": "test/parse",
+     "severity": null,
+     "element": "broken/c.md:3",
+     "file": "<EESS>/packages/md/tests/fixtures/code-block-parse/broken/c.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "this `mermaid` block does not parse with stub 1.0.0: unexpected token (the parser gave line 0 for a 3-line block)",
+     "because": null,
+     "suggestion": "fix it",
+     "docs": null,
+     "codeFrame": "    1 | # C\n    2 | \n  > 3 | ```mermaid\n    4 | graph TD\n    5 |   A --> B\n    6 |   BROKEN here",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": "test/parse",
+     "severity": null,
+     "element": "broken/c.md:11",
+     "file": "<EESS>/packages/md/tests/fixtures/code-block-parse/broken/c.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "stub 1.0.0 does not recognise this `mermaid` block: no such kind",
+     "because": null,
+     "suggestion": "name a diagram kind",
+     "docs": null,
+     "codeFrame": "     8 | \n     9 | - nested\n    10 | \n  > 11 |   ```mermaid\n    12 |   UNKNOWN kind\n    13 |   ```\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "33bb4a18c872",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > reports an invalid verdict whose line is outside the block at the block line, naming the value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "08f0e35115499914"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => {\n\t\t\t\tconst v = judge(t);\n\t\t\t\treturn v.outcome === \"invalid\" && !t.startsWith(\"%%\") ? {\n\t\t\t\t\t...v,\n\t\t\t\t\tline: bad\n\t\t\t\t} : v;\n\t\t\t})"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "08f0e35115499914"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": "test/parse",
+     "severity": null,
+     "element": "broken/c.md:3",
+     "file": "<EESS>/packages/md/tests/fixtures/code-block-parse/broken/c.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "this `mermaid` block does not parse with stub 1.0.0: unexpected token (the parser gave line 99 for a 3-line block)",
+     "because": null,
+     "suggestion": "fix it",
+     "docs": null,
+     "codeFrame": "    1 | # C\n    2 | \n  > 3 | ```mermaid\n    4 | graph TD\n    5 |   A --> B\n    6 |   BROKEN here",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": "test/parse",
+     "severity": null,
+     "element": "broken/c.md:11",
+     "file": "<EESS>/packages/md/tests/fixtures/code-block-parse/broken/c.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "stub 1.0.0 does not recognise this `mermaid` block: no such kind",
+     "because": null,
+     "suggestion": "name a diagram kind",
+     "docs": null,
+     "codeFrame": "     8 | \n     9 | - nested\n    10 | \n  > 11 |   ```mermaid\n    12 |   UNKNOWN kind\n    13 |   ```\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "6d6c78db1571",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the instrument: one finding per rule, with the pinned shape > reports a canary answered valid as the instrument, once, never as a pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map(() => ({ outcome: \"valid\" }))"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: canary 1 was answered wrongly: expected \"invalid\", got \"valid\"; a parser that accepts a block it must reject cannot be trusted to reject a broken one. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Check that the parser is the real one, at a version whose errors its canaries were written for, and that it is not catching its own errors.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "59826832771a",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the instrument: one finding per rule, with the pinned shape > reports a parser that throws a bare error as the instrument, once, never as a pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "() => {\n\t\t\t\t\tthrow new Error(\"DOMPurify.addHook is not a function\");\n\t\t\t\t}"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser threw: DOMPurify.addHook is not a function. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Fix the parser's environment or the parser itself: this failure is not a verdict about any block, and no block was judged.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "a5499d608378",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the instrument: one finding per rule, with the pinned shape > reports a parser that returns too few verdicts as the instrument, once, never as a pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.slice(1).map(judge)"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser returned the wrong number of verdicts: 4 texts, 3 verdicts. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "A parser returns exactly one verdict per text, in order.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "36cddb7c85aa",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the instrument: one finding per rule, with the pinned shape > reports a verdict of undefined as the instrument, once, never as a pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t, i) => i === 3 ? undefined : judge(t))"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser's answer for text 4 is not a verdict. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Return { outcome: 'valid' }, { outcome: 'invalid', message, line, remedy } or { outcome: 'unrecognised', message, remedy } for every text, with a non-empty message and remedy.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "8a4fe24ced9e",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the instrument: one finding per rule, with the pinned shape > reports a verdict { outcome: 'ok' } as the instrument, once, never as a pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t, i) => i === 2 ? { outcome: \"ok\" } : judge(t))"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser's answer for text 3 is not a verdict (outcome \"ok\"). No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Return { outcome: 'valid' }, { outcome: 'invalid', message, line, remedy } or { outcome: 'unrecognised', message, remedy } for every text, with a non-empty message and remedy.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "14d4834aafcd",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the instrument: one finding per rule, with the pinned shape > reports an invalid verdict with an empty remedy as the instrument, once, never as a pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => {\n\t\t\t\t\tconst v = judge(t);\n\t\t\t\t\treturn v.outcome === \"invalid\" ? {\n\t\t\t\t\t\t...v,\n\t\t\t\t\t\tremedy: \"\"\n\t\t\t\t\t} : v;\n\t\t\t\t})"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser's answer for text 1 has an empty remedy. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Return { outcome: 'valid' }, { outcome: 'invalid', message, line, remedy } or { outcome: 'unrecognised', message, remedy } for every text, with a non-empty message and remedy.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "b4500864d459",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the instrument: one finding per rule, with the pinned shape > collapses two rules over one failed fact object to one finding after dedupeConfigFindings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "a",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "() => {\n\t\t\t\tthrow new Error(\"boom\");\n\t\t\t}"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "a"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser threw: boom. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Fix the parser's environment or the parser itself: this failure is not a verdict about any block, and no block was judged.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "ab3f86c9c8fd",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the instrument: one finding per rule, with the pinned shape > collapses two rules over one failed fact object to one finding after dedupeConfigFindings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "b",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "() => {\n\t\t\t\tthrow new Error(\"boom\");\n\t\t\t}"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser threw: boom. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Fix the parser's environment or the parser itself: this failure is not a verdict about any block, and no block was judged.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "b043bf4234af",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the instrument: one finding per rule, with the pinned shape > uses a structured failure remedy as the fix and maps its block index to a file and line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "() => {\n\t\t\t\tthrow Object.assign(new Error(\"worker exited\"), {\n\t\t\t\t\tremedy: \"install the peer: npm i -D mermaid\",\n\t\t\t\t\tblockIndex: 3\n\t\t\t\t});\n\t\t\t}"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser threw at the block at valid/a.md:10: worker exited. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "install the peer: npm i -D mermaid",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "be330f7820f7",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the budget > aborts the signal of a parser that never resolves, and reports the budget it ran out of"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(_texts, { signal }) => new Promise(() => {\n\t\t\t\tsignal.addEventListener(\"abort\", () => {\n\t\t\t\t\taborted = true;\n\t\t\t\t});\n\t\t\t})"
+             }
+            },
+            "budget": {
+             "startUpMs": 40,
+             "perBlockMs": 0
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parse ran past its budget of 40 ms (40 ms start-up + 0 ms × 4 texts, from the caller's budget). No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Find the block that hangs the parser, or raise the budget with `budget: { startUpMs, perBlockMs }` if the parser is merely slow.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "769a02e109c6",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the budget > names the block a parser reports when it stops on the abort"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(_texts, { signal }) => new Promise((_resolve, reject) => {\n\t\t\t\tsignal.addEventListener(\"abort\", () => {\n\t\t\t\t\treject(Object.assign(new Error(\"stopped\"), {\n\t\t\t\t\t\tremedy: \"split the block\",\n\t\t\t\t\t\tblockIndex: 2\n\t\t\t\t\t}));\n\t\t\t\t});\n\t\t\t})"
+             }
+            },
+            "budget": {
+             "startUpMs": 40,
+             "perBlockMs": 0
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parse ran past its budget of 40 ms (40 ms start-up + 0 ms × 4 texts, from the caller's budget) at the block at valid/a.md:3. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "split the block",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "a0c09722da11",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the budget > reports a synchronous parser that overruns, after it returns",
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > names the caller's budget in an overrun"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => {\n\t\t\t\tconst until = Date.now() + 30;\n\t\t\t\twhile (Date.now() < until) {};\n\t\t\t\treturn texts.map(judge);\n\t\t\t}"
+             }
+            },
+            "budget": {
+             "startUpMs": 5,
+             "perBlockMs": 0
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parse took 30 ms, past its budget of 5 ms (5 ms start-up + 0 ms × 4 texts, from the caller's budget). No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Find the block that slows the parser, or raise the budget with `budget: { startUpMs, perBlockMs }` if the parser is merely slow.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "6b31cfc0b816",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > empty, in order > reports no Markdown loaded even with expectEmpty declared"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "590663c2b3893f8d"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map(judge)"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "590663c2b3893f8d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": "test/parse",
+     "severity": null,
+     "element": "test/parse",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true,
+   "declaredEmpty": true
+  },
+  {
+   "key": "4c796fdde8a0",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > empty, in order > reports files with no block of the language without expectEmpty, and passes with it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "699ec198e2afd0d7"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map(judge)"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "699ec198e2afd0d7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": "test/parse",
+     "severity": null,
+     "element": "test/parse",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "cf822de28d46",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > empty, in order > reports files with no block of the language without expectEmpty, and passes with it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "699ec198e2afd0d7"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map(judge)"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "699ec198e2afd0d7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "cd111ce62f1a",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > the language tag > reads a block tagged Mermaid or MERMAID as mermaid"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "834b3b73266692bd"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map(judge)"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "834b3b73266692bd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "5ed664d8725f",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > narrows with a predicate and never widens past the parsed set"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "08f0e35115499914"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map(judge)"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "08f0e35115499914"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": null,
+     "severity": null,
+     "element": "broken/c.md:3",
+     "file": "<EESS>/packages/md/tests/fixtures/code-block-parse/broken/c.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "this `mermaid` block does not parse with stub 1.0.0: unexpected token",
+     "because": null,
+     "suggestion": "fix it",
+     "docs": null,
+     "codeFrame": "    3 | ```mermaid\n    4 | graph TD\n    5 |   A --> B\n  > 6 |   BROKEN here\n    7 | ```\n    8 | \n    9 | - nested",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": null,
+     "severity": null,
+     "element": "broken/c.md:11",
+     "file": "<EESS>/packages/md/tests/fixtures/code-block-parse/broken/c.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "stub 1.0.0 does not recognise this `mermaid` block: no such kind",
+     "because": null,
+     "suggestion": "name a diagram kind",
+     "docs": null,
+     "codeFrame": "     8 | \n     9 | - nested\n    10 | \n  > 11 |   ```mermaid\n    12 |   UNKNOWN kind\n    13 |   ```\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "3fbdf73454e2",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > narrows with a predicate and never widens past the parsed set"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "08f0e35115499914"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map(judge)"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/nowhere.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "08f0e35115499914"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "5c414bb63226",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > reports an invalid verdict in a block nested in a list at its own Markdown line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "688cc831e2abdfb3"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map(judge)"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "688cc831e2abdfb3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": "test/parse",
+     "severity": null,
+     "element": "nested-invalid/d.md:5",
+     "file": "<EESS>/packages/md/tests/fixtures/code-block-parse/nested-invalid/d.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "this `mermaid` block does not parse with stub 1.0.0: unexpected token",
+     "because": null,
+     "suggestion": "fix it",
+     "docs": null,
+     "codeFrame": "     5 |   ```mermaid\n     6 |   graph TD\n     7 |     A --> B\n  >  8 |     BROKEN here\n     9 |   ```\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "9424fa004b63",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > checks every canary against its own expected outcome, not only the first"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => {\n\t\t\t\t// The second canary must be unrecognised; this parser calls it invalid.\n\t\t\t\tif (t.startsWith(\"%%canary-unrecognised\")) {\n\t\t\t\t\treturn {\n\t\t\t\t\t\toutcome: \"invalid\",\n\t\t\t\t\t\tmessage: \"x\",\n\t\t\t\t\t\tline: 1,\n\t\t\t\t\t\tremedy: \"y\"\n\t\t\t\t\t};\n\t\t\t\t};\n\t\t\t\treturn judge(t);\n\t\t\t})"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: canary 2 was answered wrongly: expected \"unrecognised\", got \"invalid\"; a parser that accepts a block it must reject cannot be trusted to reject a broken one. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Check that the parser is the real one, at a version whose errors its canaries were written for, and that it is not catching its own errors.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "ecf3102122f8",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > reads each verdict once, so a verdict that changes on a second read still counts"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "08f0e35115499914"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => {\n\t\t\t\tif (!t.includes(\"BROKEN\")) return judge(t);\n\t\t\t\tlet reads = 0;\n\t\t\t\treturn {\n\t\t\t\t\tget outcome() {\n\t\t\t\t\t\treads += 1;\n\t\t\t\t\t\treturn reads === 1 ? \"invalid\" : \"valid\";\n\t\t\t\t\t},\n\t\t\t\t\tmessage: \"unexpected token\",\n\t\t\t\t\tline: 3,\n\t\t\t\t\tremedy: \"fix it\"\n\t\t\t\t};\n\t\t\t})"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "08f0e35115499914"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": "test/parse",
+     "severity": null,
+     "element": "broken/c.md:3",
+     "file": "<EESS>/packages/md/tests/fixtures/code-block-parse/broken/c.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "this `mermaid` block does not parse with stub 1.0.0: unexpected token",
+     "because": null,
+     "suggestion": "fix it",
+     "docs": null,
+     "codeFrame": "    3 | ```mermaid\n    4 | graph TD\n    5 |   A --> B\n  > 6 |   BROKEN here\n    7 | ```\n    8 | \n    9 | - nested",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should parse with stub 1.0.0",
+     "ruleId": "test/parse",
+     "severity": null,
+     "element": "broken/c.md:11",
+     "file": "<EESS>/packages/md/tests/fixtures/code-block-parse/broken/c.md",
+     "line": 11,
+     "kind": "violation",
+     "message": "stub 1.0.0 does not recognise this `mermaid` block: no such kind",
+     "because": null,
+     "suggestion": "name a diagram kind",
+     "docs": null,
+     "codeFrame": "     8 | \n     9 | - nested\n    10 | \n  > 11 |   ```mermaid\n    12 |   UNKNOWN kind\n    13 |   ```\n    14 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "cdf00f75aae3",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > freezes the result, so a failed parse cannot be edited into a pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "() => {\n\t\t\t\tthrow new Error(\"boom\");\n\t\t\t}"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser threw: boom. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Fix the parser's environment or the parser itself: this failure is not a verdict about any block, and no block was judged.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "88bd3220806a",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > passes an async parser that resolves valid verdicts"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "async (texts) => Promise.resolve(texts.map(judge))"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "8639572fa602",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > awaits a thenable that is not a native Promise"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => {\n\t\t\t\t// Not a native Promise: a plain object with a `then`, as a worker library might return.\n\t\t\t\tconst inner = Promise.resolve(texts.map(judge));\n\t\t\t\tconst thenable = { then: (onFulfilled, onRejected) => inner.then(onFulfilled, onRejected) };\n\t\t\t\treturn thenable;\n\t\t\t}"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "466d4b9ed4f7",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > waits out the grace for a parser that reports its block shortly after the abort"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(_texts, { signal }) => new Promise((_resolve, reject) => {\n\t\t\t\tsignal.addEventListener(\"abort\", () => {\n\t\t\t\t\t// A worker reports asynchronously, after the abort has been delivered.\n\t\t\t\t\tsetTimeout(() => {\n\t\t\t\t\t\treject(Object.assign(new Error(\"stopped\"), {\n\t\t\t\t\t\t\tremedy: \"split the block\",\n\t\t\t\t\t\t\tblockIndex: 3\n\t\t\t\t\t\t}));\n\t\t\t\t\t}, 15);\n\t\t\t\t});\n\t\t\t})"
+             }
+            },
+            "budget": {
+             "startUpMs": 40,
+             "perBlockMs": 0
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parse ran past its budget of 40 ms (40 ms start-up + 0 ms × 4 texts, from the caller's budget) at the block at valid/a.md:10. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "split the block",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "3cd620be9ccc",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > reports an invalid verdict with an empty message as the instrument"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => {\n\t\t\t\tconst v = judge(t);\n\t\t\t\treturn v.outcome === \"invalid\" ? {\n\t\t\t\t\t...v,\n\t\t\t\t\tmessage: \"\"\n\t\t\t\t} : v;\n\t\t\t})"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser's answer for text 1 has an empty message. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Return { outcome: 'valid' }, { outcome: 'invalid', message, line, remedy } or { outcome: 'unrecognised', message, remedy } for every text, with a non-empty message and remedy.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "bbb81b3c18ec",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > refuses an Array subclass whose copies report a length and yield no canary"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "08f0e35115499914"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": {
+               "0": {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               "length": 1
+              }
+             },
+             "sources": {
+              "parse": "(texts) => texts.map(() => ({ outcome: \"valid\" }))"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "08f0e35115499914"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: canary 1 was answered wrongly: expected \"invalid\", got \"valid\"; a parser that accepts a block it must reject cannot be trusted to reject a broken one. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Check that the parser is the real one, at a version whose errors its canaries were written for, and that it is not catching its own errors.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "040b6e90d9d3",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > reports a verdict whose getter throws as the instrument, naming the text"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t, i) => {\n\t\t\t\tif (i !== 3) return judge(t);\n\t\t\t\treturn { get outcome() {\n\t\t\t\t\tthrow new Error(\"getter exploded\");\n\t\t\t\t} };\n\t\t\t})"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser's answer for text 4 could not be read (getter exploded). No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Return { outcome: 'valid' }, { outcome: 'invalid', message, line, remedy } or { outcome: 'unrecognised', message, remedy } for every text, with a non-empty message and remedy.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "f81a14ee34ae",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > reports a line that is not a whole number as the instrument"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "08f0e35115499914"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => {\n\t\t\t\tconst v = judge(t);\n\t\t\t\treturn v.outcome === \"invalid\" && !t.startsWith(\"%%\") ? {\n\t\t\t\t\t...v,\n\t\t\t\t\tline: 2.5\n\t\t\t\t} : v;\n\t\t\t})"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "08f0e35115499914"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser's answer for text 3 has a line that is neither a whole number nor null. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Return { outcome: 'valid' }, { outcome: 'invalid', message, line, remedy } or { outcome: 'unrecognised', message, remedy } for every text, with a non-empty message and remedy.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "49a02f8e003f",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > reports a message of only spaces as empty"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => {\n\t\t\t\tconst v = judge(t);\n\t\t\t\treturn v.outcome === \"invalid\" ? {\n\t\t\t\t\t...v,\n\t\t\t\t\tmessage: \"   \"\n\t\t\t\t} : v;\n\t\t\t})"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser's answer for text 1 has an empty message. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Return { outcome: 'valid' }, { outcome: 'invalid', message, line, remedy } or { outcome: 'unrecognised', message, remedy } for every text, with a non-empty message and remedy.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "88b67ca1d975",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > names the canary a structured failure points at"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "() => {\n\t\t\t\tthrow Object.assign(new Error(\"worker exited\"), {\n\t\t\t\t\tremedy: \"reinstall\",\n\t\t\t\t\tblockIndex: 1\n\t\t\t\t});\n\t\t\t}"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parser threw while parsing canary 2: worker exited. No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "reinstall",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "1446938dc5ca",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > reports a rejection that arrives after the grace window without naming a block"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(_texts, { signal }) => new Promise((_resolve, reject) => {\n\t\t\t\tsignal.addEventListener(\"abort\", () => {\n\t\t\t\t\tsetTimeout(() => {\n\t\t\t\t\t\treject(Object.assign(new Error(\"late\"), {\n\t\t\t\t\t\t\tremedy: \"too late\",\n\t\t\t\t\t\t\tblockIndex: 3\n\t\t\t\t\t\t}));\n\t\t\t\t\t}, 200);\n\t\t\t\t});\n\t\t\t})"
+             }
+            },
+            "budget": {
+             "startUpMs": 20,
+             "perBlockMs": 0
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parse ran past its budget of 20 ms (20 ms start-up + 0 ms × 4 texts, from the caller's budget). No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Find the block that hangs the parser, or raise the budget with `budget: { startUpMs, perBlockMs }` if the parser is merely slow.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "afd4fd9ec9ad",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > names the defaults when the caller set no part of the budget"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => {\n\t\t\t__vite_ssr_import_0__.vi.advanceTimersByTime(ms);\n\t\t\treturn texts.map(judge);\n\t\t}"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parse took 20000 ms, past its budget of 11000 ms (10000 ms start-up + 250 ms × 4 texts, from the defaults). No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Find the block that slows the parser, or raise the budget with `budget: { startUpMs, perBlockMs }` if the parser is merely slow.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "85c5b00c97a6",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > names the defaults when the caller set no part of the budget"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => {\n\t\t\t__vite_ssr_import_0__.vi.advanceTimersByTime(ms);\n\t\t\treturn texts.map(judge);\n\t\t}"
+             }
+            },
+            "budget": {}
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parse took 20000 ms, past its budget of 11000 ms (10000 ms start-up + 250 ms × 4 texts, from the defaults). No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Find the block that slows the parser, or raise the budget with `budget: { startUpMs, perBlockMs }` if the parser is merely slow.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "0b2a2a143c00",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > names the caller's budget when the caller set only one part of it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => {\n\t\t\t__vite_ssr_import_0__.vi.advanceTimersByTime(ms);\n\t\t\treturn texts.map(judge);\n\t\t}"
+             }
+            },
+            "budget": {
+             "perBlockMs": 1
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parse took 20000 ms, past its budget of 10004 ms (10000 ms start-up + 1 ms × 4 texts, from the caller's budget). No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Find the block that slows the parser, or raise the budget with `budget: { startUpMs, perBlockMs }` if the parser is merely slow.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "e8cd7126ed00",
+   "tests": [
+    "parseCodeBlocks + codeBlocks().should().parse() (plan 0412) > after review > says a budget past the longest timer was capped"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/parse",
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "cc00afad58fe7e75"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary-invalid",
+                "expect": "invalid"
+               },
+               {
+                "text": "%%canary-unrecognised",
+                "expect": "unrecognised"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => {\n\t\t\t__vite_ssr_import_0__.vi.advanceTimersByTime(ms);\n\t\t\treturn texts.map(judge);\n\t\t}"
+             }
+            },
+            "budget": {
+             "startUpMs": 2147483647,
+             "perBlockMs": 1
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/parse"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cc00afad58fe7e75"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "eess-md: code-block parser",
+     "ruleId": "eess-md: code-block parser",
+     "severity": null,
+     "element": "stub@1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "the mermaid blocks were not checked: the parse took 2147484648 ms, past its budget of 2147483647 ms (2147483647 ms start-up + 1 ms × 4 texts, from the caller's budget, capped from 2147483651 ms at the longest a timer holds). No block of the language has a verdict, so this rule cannot pass.",
+     "because": null,
+     "suggestion": "Find the block that slows the parser, or raise the budget with `budget: { startUpMs, perBlockMs }` if the parser is merely slow.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  }
+ ]
+}

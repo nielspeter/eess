@@ -1,0 +1,8 @@
+{
+ "about": "Cases eess-md-native judges and answers differently from the recorded answer. The runner (proto/eess-native/crates/eess-md-native/tests/query_cases.rs) fails on a differing case that is not listed here. The recorded cases are never edited.",
+ "implementation": "eess-md-native",
+ "cases": {
+  "builders__unjudged-box-mark#dd982b3975f3": "recording: the test declared a mark `undefined` (`taskItems(corpus, { marks: { \"?\": undefined } })`), and the query recorder writes `undefined` as `null`, so this case's plan is the same data as de284176717c's (`null`), which eess-md answers differently; the native layer reads the recorded `null` (finding 0601)",
+  "builders__unjudged-box-mark#2187b45d2fc5": "recording: the test declared a mark `undefined` (`honestyAtClose(corpus, { marks: { \"?\": undefined } })`), and the query recorder writes `undefined` as `null`, so this case's plan is the same data as 1da730ba4591's (`null`), which eess-md answers differently; the native layer reads the recorded `null` (finding 0601)"
+ }
+}

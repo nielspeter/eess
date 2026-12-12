@@ -1,0 +1,68 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "cases": {
+  "agentGuardrails.delivered#639909fa5ef4": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): agentGuardrails' no-stubs finding on a function is anchored at the stub comment's line, the line its message names, where stock 8595143 anchors it at the function's line. Every other field the same",
+   "answer": {
+    "delivered": {
+     "returned": {
+      "violations": [
+       {
+        "rule": "preset expectEmpty 'preset/agent/no-inline-logic/parseInt'",
+        "ruleId": "preset/expect-empty/preset/agent/no-inline-logic/parseInt",
+        "element": "preset/agent/no-inline-logic/parseInt",
+        "file": "",
+        "line": 0,
+        "message": "expectEmpty names 'preset/agent/no-inline-logic/parseInt', which this preset did not construct, so the declaration applies to nothing.",
+        "because": "a declaration that binds to no rule is not a weaker assertion, it is no assertion — and it reads in the config as though the empty state has been accounted for",
+        "suggestion": "Correct the id, or remove it. This preset constructed: preset/agent/no-stubs. Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       },
+       {
+        "rule": "that reside in file matching \"**/mistakes.ts\" should not contain comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/",
+        "ruleId": "preset/agent/no-stubs",
+        "element": "todo",
+        "file": "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts",
+        "line": 10,
+        "message": "todo contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 10",
+        "identity": "function-body::<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts::todo::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1",
+        "because": "stub comments (TODO/FIXME/\"not implemented\") ship unfinished work",
+        "suggestion": "implement the body or remove the stub before committing",
+        "severity": "error"
+       }
+      ],
+      "examined": 6
+     }
+    },
+    "stderr": ""
+   }
+  },
+  "agentGuardrails.delivered#e693097e7e92": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): agentGuardrails' no-stubs finding on a function is anchored at the stub comment's line, the line its message names, where stock 8595143 anchors it at the function's line. Every other field the same",
+   "answer": {
+    "delivered": {
+     "returned": {
+      "violations": [
+       {
+        "rule": "that reside in file matching \"**/src/**\" should not contain comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/",
+        "ruleId": "preset/agent/no-stubs",
+        "element": "c",
+        "file": "/tmp/eess-0337-Evo3gq/p-pDfjAo/src/a.ts",
+        "line": 2,
+        "message": "c contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 2",
+        "identity": "function-body::/tmp/eess-0337-Evo3gq/p-pDfjAo/src/a.ts::c::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1",
+        "because": "stub comments (TODO/FIXME/\"not implemented\") ship unfinished work",
+        "suggestion": "implement the body or remove the stub before committing",
+        "severity": "error"
+       }
+      ],
+      "examined": 1
+     }
+    },
+    "stderr": ""
+   }
+  }
+ }
+}

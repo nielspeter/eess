@@ -1,0 +1,173 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "descendantsOfKind",
+ "modules": [
+  "core/descendant-cache"
+ ],
+ "cases": [
+  {
+   "key": "7596cd1dccc6",
+   "function": "descendantsOfKind",
+   "module": "core/descendant-cache",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "an edit to the file invalidates it > sees a call added to the walked body"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "an edit to the file invalidates it > sees a call added to a DIFFERENT body in the same file"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a forgotten descendant does not become a crash > still invalidates after a reset, because the listener reads the live map"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of FunctionDeclaration"
+    },
+    214
+   ],
+   "output": [
+    {
+     "$notData": "instance of CallExpression"
+    },
+    {
+     "$notData": "instance of CallExpression"
+    }
+   ],
+   "inputNotData": [
+    "instance of FunctionDeclaration"
+   ],
+   "outputNotData": [
+    "instance of CallExpression"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dcc05505510b",
+   "function": "descendantsOfKind",
+   "module": "core/descendant-cache",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a body is walked once per kind > does not conflate two kinds"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of FunctionDeclaration"
+    },
+    80
+   ],
+   "output": [
+    {
+     "$notData": "instance of Identifier"
+    },
+    {
+     "$notData": "instance of Identifier"
+    },
+    {
+     "$notData": "instance of Identifier"
+    }
+   ],
+   "inputNotData": [
+    "instance of FunctionDeclaration"
+   ],
+   "outputNotData": [
+    "instance of Identifier"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "de29c169640f",
+   "function": "descendantsOfKind",
+   "module": "core/descendant-cache",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a body is walked once per kind > serves the second matcher from the cache"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a body is walked once per kind > does not conflate two kinds"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a body is walked once per kind > does not conflate two nodes"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a body is walked once per kind > returns the same descendants it would have walked"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "an edit to the file invalidates it > sees a call added to the walked body"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "an edit to the file invalidates it > sees a call added to a DIFFERENT body in the same file"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "an edit to the file invalidates it > invalidates only the edited file"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "an edit to the file invalidates it > registers one listener per file, not one per miss"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > does not serve a broad query from the by-kind map, or the reverse"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a forgotten descendant does not become a crash > is cleared by resetProjectCache(), which is the documented escape hatch"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a forgotten descendant does not become a crash > still invalidates after a reset, because the listener reads the live map"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a forgotten descendant does not become a crash > hands back the cached array itself, not a copy"
+    }
+   ],
+   "calls": 26,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$notData": "instance of FunctionDeclaration"
+    },
+    214
+   ],
+   "output": [
+    {
+     "$notData": "instance of CallExpression"
+    }
+   ],
+   "inputNotData": [
+    "instance of FunctionDeclaration"
+   ],
+   "outputNotData": [
+    "instance of CallExpression"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

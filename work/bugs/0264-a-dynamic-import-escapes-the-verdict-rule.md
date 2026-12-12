@@ -30,6 +30,11 @@ escape is covered, but only when the import is static.
 
 ## Root cause
 
+At the native cutover both legs are built in eess-ts-native (`crates/eess-ts-native/src/presets.rs`
+`no_verdict_outside_rules`, about line 418): the type-import leg and the lexical call leg, as stock;
+`packages/ts/src/conditions/dependency.ts` and `helpers/matchers.ts` are calls into the engine and
+no longer hold `TYPE_IMPORT_KINDS` or the matcher.
+
 Both legs are blind on the **same line**, so neither covers the other:
 
 - **The import leg.** `onlyHaveTypeImportsFrom` is built on `TYPE_IMPORT_KINDS`

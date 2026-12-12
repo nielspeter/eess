@@ -54,6 +54,10 @@ the finding rather than the exception.
 
 ## Fix
 
+Part 1 is done before 8595143: `packages/crossvalidate/README.md` has a section for all seven
+`exports` subpaths, `./files`, `./md-mermaid` and `./md-mermaid-er` included. What remains is part
+2, the exports-to-README gate, which exists nowhere (no rule in the \*.rules.ts files, no script).
+
 Two parts.
 
 1. **Document the three missing subpaths** in
@@ -64,7 +68,7 @@ Two parts.
    directions, with per-side `suggest`. Every dialect gets it for free, not just
    crossvalidate.
 
-Adjacent and distinct, from [0092](./0092-integrity-gate-misses-three-packages.md)
+Adjacent and distinct, from [0092](./fixed/0092-integrity-gate-misses-three-packages.md)
 and noted in 0106: assert that every `exports` subpath resolves to a file the
 `files` field will actually publish. That is the _file-existence_ claim; this is
 the _documented_ claim. Both are worth having; only the second would have caught

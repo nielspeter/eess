@@ -1,0 +1,117 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/evidence-at-every-seam.test.ts",
+ "projects": {
+  "bbfe49f6d713404b": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export function a() {\n  log.info('x')\n  const q = 1\n  const w = 2\n  return q + w\n}\n",
+    "/src/b.ts": "export function b() {\n  log.info('x')\n  const q = 1\n  const w = 2\n  return q + w\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "2c2e5fe7a39b",
+   "tests": [
+    "the sharing and the memo are observable, not just intended (plan 0096) > both readers ask the project for its files exactly ONCE"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "log.info"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bbfe49f6d713404b",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the sharing and the memo are observable, not just intended (plan 0096) > both readers ask the project for its files exactly ONCE"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the sharing and the memo are observable, not just intended (plan 0096) > both readers ask the project for its files exactly ONCE": 1
+     }
+    }
+   ]
+  }
+ ]
+}

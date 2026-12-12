@@ -1,0 +1,1221 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "{diskSet}.classify",
+ "projects": {
+  "35b8b6aa215ab8f3": {
+   "tsconfigPath": "/tmp/archunit-disk-NoOTql/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": []
+   },
+   "files": {},
+   "extra": {
+    "/tmp/archunit-disk-NoOTql/.git": "",
+    "/tmp/archunit-disk-NoOTql/assets/logo.svg": "<svg/>",
+    "/tmp/archunit-disk-NoOTql/docs/nested/config.ts": "export const x = 1\n"
+   },
+   "memory": true,
+   "handBuilt": true
+  },
+  "9f70fa1a299b91c6": {
+   "tsconfigPath": "/tmp/archunit-dts-vPEKpP/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": []
+   },
+   "files": {},
+   "extra": {
+    "/tmp/archunit-dts-vPEKpP/.git": "",
+    "/tmp/archunit-dts-vPEKpP/types/global.d.ts": "declare const x: number\n"
+   },
+   "memory": true,
+   "handBuilt": true
+  },
+  "2b7a46b95b993971": {
+   "tsconfigPath": "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./src/a.ts",
+     "./src/domain/b.ts",
+     "./src/domain/c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0339-eeAZ59/monorepo/.gitignore": "node_modules\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/package.json": "{\"name\":\"monorepo\",\"private\":true,\"workspaces\":[\"packages/*\"]}",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0339-eeAZ59/plain/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/plain/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/plain/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  },
+  "dfbf09ec42363817": {
+   "tsconfigPath": "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./src/a.ts",
+     "./src/domain/b.ts",
+     "./src/domain/c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0339-eeAZ59/plain/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/plain/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/plain/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0339-eeAZ59/monorepo/.gitignore": "node_modules\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/package.json": "{\"name\":\"monorepo\",\"private\":true,\"workspaces\":[\"packages/*\"]}",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  },
+  "effb84c9ae7b05fa": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "f5325bda839a5279": {
+   "tsconfigPath": "/tmp/archunit-straddle-1Gy1lb/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": []
+   },
+   "files": {},
+   "extra": {
+    "/tmp/archunit-straddle-1Gy1lb/.git": "",
+    "/tmp/archunit-straddle-1Gy1lb/pkg/a/index.ts": "export const x = 1\n",
+    "/tmp/archunit-straddle-1Gy1lb/pkg/b/notes.md": "# notes"
+   },
+   "memory": true,
+   "handBuilt": true
+  },
+  "7a9c4963d7fa46d1": {
+   "tsconfigPath": "/tmp/eess-0355-JiIMCv/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0355-JiIMCv/repo/apps/api/src/a.ts": "export const a = 1\n"
+   },
+   "extra": {
+    "/tmp/eess-0355-JiIMCv/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0355-JiIMCv/repo/apps/legacy/src/old.ts": "export const old = 1\n",
+    "/tmp/eess-0355-JiIMCv/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  },
+  "d9e74f37adf04792": {
+   "tsconfigPath": "/tmp/eess-0339-eeAZ59/monorepo/packages/app/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true
+    },
+    "files": [
+     "./src/a.ts",
+     "./src/domain/b.ts",
+     "./src/domain/c.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/packages/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0339-eeAZ59/monorepo/.gitignore": "node_modules\n",
+    "/tmp/eess-0339-eeAZ59/monorepo/package.json": "{\"name\":\"monorepo\",\"private\":true,\"workspaces\":[\"packages/*\"]}",
+    "/tmp/eess-0339-eeAZ59/plain/app/src/a.ts": "export function alpha(): number {\n  return 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/plain/app/src/domain/b.ts": "import { alpha } from '../a.js'\nexport function beta(): number {\n  return alpha()\n}\n",
+    "/tmp/eess-0339-eeAZ59/plain/app/src/domain/c.ts": "import { alpha } from '../a.js'\nexport function gamma(): number {\n  return alpha() + 1\n}\n",
+    "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}"
+   },
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+   "memory": false,
+   "handBuilt": true
+  },
+  "8eb90b6915385bfc": {
+   "tsconfigPath": "/tmp/archunit-nonts-z6sYB4/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": []
+   },
+   "files": {},
+   "extra": {
+    "/tmp/archunit-nonts-z6sYB4/.git": "",
+    "/tmp/archunit-nonts-z6sYB4/notes/readme.md": "# hi"
+   },
+   "memory": true,
+   "handBuilt": true
+  },
+  "e241232936d4a7f9": {
+   "tsconfigPath": "/repo/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": []
+   },
+   "files": {},
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "b25eaa3bc0b3e3b3": {
+   "tsconfigPath": "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/api/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/api/src/thing.ts": "import { JwtService } from '../../identity/src/services/jwt.service.js'\nexport function use(): JwtService {\n  return new JwtService()\n}\n",
+    "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/identity/src/services/jwt.service.ts": "export class JwtService {\n  sign(): string {\n    return \"\"\n  }\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0348-9ibWTa/.worktrees/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}",
+    "/tmp/eess-0348-9ibWTa/plain/repo/apps/api/src/thing.ts": "import { JwtService } from '../../identity/src/services/jwt.service.js'\nexport function use(): JwtService {\n  return new JwtService()\n}\n",
+    "/tmp/eess-0348-9ibWTa/plain/repo/apps/api/tsconfig.json": "{\"compilerOptions\":{\"strict\":true},\"include\":[\"src\"]}",
+    "/tmp/eess-0348-9ibWTa/plain/repo/apps/identity/src/services/jwt.service.ts": "export class JwtService {\n  sign(): string {\n    return \"\"\n  }\n}\n",
+    "/tmp/eess-0348-9ibWTa/plain/repo/package.json": "{\"name\":\"repo\",\"private\":true,\"workspaces\":[\"apps/*\"]}"
+   },
+   "memory": false
+  }
+ },
+ "cases": [
+  {
+   "key": "07a4c6f68eb8",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/disk-set.test.ts",
+     "test": "diskSet > classifies a glob matching only non-TypeScript content as no-typescript"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/tests/fixtures/cross-layer/tsconfig.json"
+   ],
+   "output": "no-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ]
+  },
+  {
+   "key": "091c92a4fb16",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "the disk set > classifies containment TRANSITIVELY, not by immediate parent"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-disk-NoOTql/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/docs"
+   ],
+   "output": "holds-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "35b8b6aa215ab8f3",
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "0af3afbbe783",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "the disk set > counts .d.ts as TypeScript"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-dts-vPEKpP/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/types"
+   ],
+   "output": "holds-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9f70fa1a299b91c6",
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "2dc4b682726c",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "bug 0339: a project under a dot-directory > tells the truth about what is on disk"
+    }
+   ],
+   "calls": 2,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/src/**"
+   ],
+   "output": "holds-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "33b65c5abf5e",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "bug 0339: a project under a dot-directory > tells the truth about what is on disk"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/src/**"
+   ],
+   "output": "holds-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "3553f47fe34e",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/one-owner-for-the-route-and-the-remedy.test.ts",
+     "test": "bugs 0363 + 0364: one owner for the route and the remedy > a set with no evidence refuses the kind question too"
+    },
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "the disk set > is not consulted on a project whose tsconfig path is not absolute"
+    }
+   ],
+   "calls": 2,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/anything/**"
+   ],
+   "output": "not-determined",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "effb84c9ae7b05fa",
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "3958d6cdc977",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "the disk set > classifies containment TRANSITIVELY, not by immediate parent"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-disk-NoOTql/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/not-a-real-directory"
+   ],
+   "output": "absent",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "35b8b6aa215ab8f3",
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "3f21177884f8",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "the disk set > classifies per GLOB, so a glob straddling both categories reports the tsconfig cause"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-straddle-1Gy1lb/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/pkg/*"
+   ],
+   "output": "holds-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f5325bda839a5279",
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "540f7ff9fcbb",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-cardinality-rule-sees-a-dead-selector.test.ts",
+     "test": "bug 0355: a cardinality rule sees a dead selector > the two cases are indistinguishable by the glob and separable only on disk"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-JiIMCv/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/apps/deleted-long-ago/**"
+   ],
+   "output": "absent",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7a9c4963d7fa46d1",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "57ef70b4f0da",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "bug 0339: a project under a dot-directory > tells the truth about what is on disk"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/plain/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/no-such-dir/**"
+   ],
+   "output": "absent",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "dfbf09ec42363817",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "605929dbf030",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/disk-set.test.ts",
+     "test": "diskSet > classifies a glob matching nothing on disk as absent"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/tests/fixtures/cross-layer/definitely-does-not-exist/**"
+   ],
+   "output": "absent",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ]
+  },
+  {
+   "key": "70c98d8a552b",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "bug 0339: a project under a dot-directory > tells the truth about what is on disk when the roots differ"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/monorepo/packages/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "src/**"
+   ],
+   "output": "holds-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d9e74f37adf04792",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "88d3dc49be0d",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "the disk set > does not call an existing non-TypeScript file absent"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-nonts-z6sYB4/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/notes/nothing-here.md"
+   ],
+   "output": "absent",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8eb90b6915385bfc",
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "89bbac7d9167",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "the disk set > is not consulted on an absolute path that does not exist"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/repo/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/anything/**"
+   ],
+   "output": "not-determined",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e241232936d4a7f9",
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "89c6f3536a81",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "the disk set > classifies containment TRANSITIVELY, not by immediate parent"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-disk-NoOTql/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/assets"
+   ],
+   "output": "no-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "35b8b6aa215ab8f3",
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "9a2d7ae5cc06",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "bug 0339: a project under a dot-directory > tells the truth about what is on disk when the roots differ"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/monorepo/packages/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/no-such-dir/**"
+   ],
+   "output": "absent",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d9e74f37adf04792",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "9e74b2d64076",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-cardinality-rule-sees-a-dead-selector.test.ts",
+     "test": "bug 0355: a cardinality rule sees a dead selector > the two cases are indistinguishable by the glob and separable only on disk"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0355-JiIMCv/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/apps/legacy/**"
+   ],
+   "output": "holds-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7a9c4963d7fa46d1",
+     "sourceFiles": 1
+    }
+   ]
+  },
+  {
+   "key": "a32dc8058ed1",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-diagnosis.test.ts",
+     "test": "the disk set > does not call an existing non-TypeScript file absent"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/archunit-nonts-z6sYB4/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/notes/readme.md"
+   ],
+   "output": "no-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8eb90b6915385bfc",
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "abf14434a2da",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-glob-above-the-tsconfig-root.test.ts",
+     "test": "bug 0348: a glob naming segments above the tsconfig root > does not disagree with the filesystem fact the diagnosis states"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0348-9ibWTa/.worktrees/repo/apps/api/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/apps/api/src/**"
+   ],
+   "output": "holds-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b25eaa3bc0b3e3b3",
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "f35357440c11",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "bug 0339: a project under a dot-directory > tells the truth about what is on disk"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/.tooldir/worktrees/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/no-such-dir/**"
+   ],
+   "output": "absent",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2b7a46b95b993971",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "f5e1be652049",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/globs-under-a-dot-directory.test.ts",
+     "test": "bug 0339: a project under a dot-directory > tells the truth about what is on disk when the roots differ"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0339-eeAZ59/monorepo/packages/app/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "packages/app/src/**"
+   ],
+   "output": "holds-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d9e74f37adf04792",
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "f9dd5273e692",
+   "function": "{diskSet}.classify",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/disk-set.test.ts",
+     "test": "diskSet > classifies a glob matching TypeScript files as holds-typescript"
+    }
+   ],
+   "calls": 1,
+   "builder": "Object",
+   "plan": {
+    "chain": [
+     {
+      "name": "diskSet",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    "**/tests/fixtures/cross-layer/src/routes/**"
+   ],
+   "output": "holds-typescript",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/cross-layer/tsconfig.json"
+     ],
+     "sourceFiles": 6
+    }
+   ]
+  }
+ ]
+}

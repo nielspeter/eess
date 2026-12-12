@@ -12,7 +12,7 @@
 ## Symptom
 
 The docstring says a member with no evidence "poisons the merge … so the result carries no evidence
-either and the emitter says so" (`packages/core/src/collect-result.ts:128-130`). Measured,
+either and the emitter says so" (`packages/core/src/collect-result.ts:124-126`). Measured,
 `mergeCollectResults([collectResult([], { examined: 5 }), []])`:
 
 - returns a receipt: `hasEvidence` is `true` and `examined` is `0`;
@@ -23,7 +23,13 @@ The adopter read `hasEvidence: true` as the merge accepting the bare member.
 
 ## Root cause
 
-The code comment at `packages/core/src/collect-result.ts:135-139` says what the code does: the merge
+At the native cutover the stale docstring is at `packages/core/src/collect-result.ts` about line 138
+('A member with no evidence poisons the merge'); the merge itself runs in eess-kernel-native
+(`crates/eess-kernel-native/src/collect_result.rs` `merge_collect_results`, about line 85, which
+reports the bare member as emitter/no-receipt). The test comment is now at
+emitter-refuses-without-evidence.test.ts line 295.
+
+The code comment at `packages/core/src/collect-result.ts` lines 135-139 at 8595143 says what the code does: the merge
 reports the bare member itself rather than returning an evidence-free value for the emitter to catch.
 The docstring above the function contradicts it, and has since the file was created: `git log -S`
 puts both texts in the same commit, 4fa5e846 (PR #108).

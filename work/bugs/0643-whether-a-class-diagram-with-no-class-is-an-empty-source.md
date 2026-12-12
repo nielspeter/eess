@@ -14,6 +14,11 @@
 
 ## Symptom
 
+At the native cutover a class diagram's selection is answered in eess-mermaid-native
+(`crates/eess-mermaid-native/src/plan.rs`, about lines 162-165, `selection_answer(..., false)`:
+sourceEmpty is never set); `packages/mermaid/src/bridge/from-diagram.ts` was removed. The decision,
+then the fix, goes there; docs/crossvalidate.md is unchanged.
+
 [Spike 0640](../spikes/0640-an-input-side-loaded-nothing.md)'s mechanism needs each dialect to say when its source loaded nothing. eess-mermaid's
 class builder cannot yet: a diagram with no class is not shown to be an empty source, since a
 diagram may hold other declarations (notes, styles). The deprecated `fromDiagram` bridge

@@ -1,0 +1,1286 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/dependency-identity-collision.test.ts",
+ "projects": {
+  "09d7da4cf331e309": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/features/alpha/index.ts",
+     "./src/features/beta/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export const x = 1\n",
+    "/src/features/alpha/index.ts": "export { x } from '../../legacy/index.js'\n",
+    "/src/features/beta/index.ts": "export { x } from '../../legacy/index.js'\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "ac714b2a64106240": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/features/alpha/index.ts",
+     "./src/features/beta/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export const x = 1\n",
+    "/src/features/alpha/index.ts": "export const a = 1\n",
+    "/src/features/beta/index.ts": "export const b = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "3255e1731da0e1ed": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/features/alpha/index.ts",
+     "./src/features/beta/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export const x = 1\n",
+    "/src/features/alpha/index.ts": "import { x as renamed } from '../../legacy/index.js'\nexport const u = renamed\n",
+    "/src/features/beta/index.ts": "import { x as renamed } from '../../legacy/index.js'\nexport const u = renamed\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "d5f079782e5036d7": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext"
+    },
+    "files": [
+     "./src/legacy/index.ts",
+     "./src/features/alpha/index.ts",
+     "./src/features/beta/index.ts"
+    ]
+   },
+   "files": {
+    "/src/legacy/index.ts": "export const x = 1\nexport const y = 2\n",
+    "/src/features/alpha/index.ts": "import { x as one, y as two } from '../../legacy/index.js'\nexport const u = one + two\n",
+    "/src/features/beta/index.ts": "export const b = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "e19ec5ed7cbd",
+   "tests": [
+    "the identity-setting path (bug 0063) > notImportFrom: two same-basename files crossing the SAME edge are distinct"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-legacy",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/features/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-legacy",
+        "because": "legacy is being retired"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "09d7da4cf331e309",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": "test/no-legacy",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/alpha/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts re-exports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": "legacy is being retired",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": "test/no-legacy",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/beta/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts re-exports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": "legacy is being retired",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/src/features/alpha/index.ts::reexport::/src/legacy/index.ts::x",
+    "/src/features/beta/index.ts::reexport::/src/legacy/index.ts::x"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the identity-setting path (bug 0063) > notImportFrom: two same-basename files crossing the SAME edge are distinct"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the identity-setting path (bug 0063) > notImportFrom: two same-basename files crossing the SAME edge are distinct": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9778f8292bc1",
+   "tests": [
+    "the identity-setting path (bug 0063) > the identity names the file, and does not name a line",
+    "MIGRATION, measured (bug 0063) > the identity-setting path’s hashes move, and only because of the source path"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/no-legacy",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/features/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImportFromCondition",
+      "args": [
+       "**/src/legacy/**"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-legacy",
+        "because": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "09d7da4cf331e309",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": "test/no-legacy",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/alpha/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts re-exports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": "x",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should not import from \"**/src/legacy/**\"",
+     "ruleId": "test/no-legacy",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/beta/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts re-exports \"/src/legacy/index.ts\" which matches forbidden [**/src/legacy/**]",
+     "because": "x",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/src/features/alpha/index.ts::reexport::/src/legacy/index.ts::x",
+    "/src/features/beta/index.ts::reexport::/src/legacy/index.ts::x"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the identity-setting path (bug 0063) > the identity names the file, and does not name a line",
+      "MIGRATION, measured (bug 0063) > the identity-setting path’s hashes move, and only because of the source path"
+     ],
+     "executions": 2,
+     "byTest": {
+      "the identity-setting path (bug 0063) > the identity names the file, and does not name a line": 1,
+      "MIGRATION, measured (bug 0063) > the identity-setting path’s hashes move, and only because of the source path": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ca2032dbc78d",
+   "tests": [
+    "the path with NO identity — bug 0063’s worse half > dependOn: two same-basename files failing the same requirement are distinct"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/must-log",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/features/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "dependOn",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/src/legacy/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/must-log",
+        "because": "every feature must use the logger"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ac714b2a64106240",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should depend on \"**/src/legacy/**\"",
+     "ruleId": "test/must-log",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/alpha/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts does not import from any path matching [**/src/legacy/**]",
+     "because": "every feature must use the logger",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should depend on \"**/src/legacy/**\"",
+     "ruleId": "test/must-log",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/beta/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts does not import from any path matching [**/src/legacy/**]",
+     "because": "every feature must use the logger",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/src/features/alpha/index.ts::depends-on::**/src/legacy/**",
+    "/src/features/beta/index.ts::depends-on::**/src/legacy/**"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the path with NO identity — bug 0063’s worse half > dependOn: two same-basename files failing the same requirement are distinct"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the path with NO identity — bug 0063’s worse half > dependOn: two same-basename files failing the same requirement are distinct": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cb1f1dcf2c1e",
+   "tests": [
+    "the path with NO identity — bug 0063’s worse half > dependOn: the same file failing two different glob sets is two findings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/must",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/features/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "dependOn",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/src/legacy/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/must",
+        "because": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ac714b2a64106240",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should depend on \"**/src/legacy/**\"",
+     "ruleId": "test/must",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/alpha/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts does not import from any path matching [**/src/legacy/**]",
+     "because": "x",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should depend on \"**/src/legacy/**\"",
+     "ruleId": "test/must",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/beta/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts does not import from any path matching [**/src/legacy/**]",
+     "because": "x",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/src/features/alpha/index.ts::depends-on::**/src/legacy/**",
+    "/src/features/beta/index.ts::depends-on::**/src/legacy/**"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the path with NO identity — bug 0063’s worse half > dependOn: the same file failing two different glob sets is two findings"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the path with NO identity — bug 0063’s worse half > dependOn: the same file failing two different glob sets is two findings": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0c99893bbd4e",
+   "tests": [
+    "the path with NO identity — bug 0063’s worse half > dependOn: the same file failing two different glob sets is two findings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/must",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/features/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "dependOn",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "**/src/nowhere/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/must",
+        "because": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ac714b2a64106240",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should depend on \"**/src/nowhere/**\"",
+     "ruleId": "test/must",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/alpha/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts does not import from any path matching [**/src/nowhere/**]",
+     "because": "x",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should depend on \"**/src/nowhere/**\"",
+     "ruleId": "test/must",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/beta/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts does not import from any path matching [**/src/nowhere/**]",
+     "because": "x",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/src/features/alpha/index.ts::depends-on::**/src/nowhere/**",
+    "/src/features/beta/index.ts::depends-on::**/src/nowhere/**"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the path with NO identity — bug 0063’s worse half > dependOn: the same file failing two different glob sets is two findings"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the path with NO identity — bug 0063’s worse half > dependOn: the same file failing two different glob sets is two findings": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b5c533b3d5e1",
+   "tests": [
+    "the THIRD mechanism, which a control row was written to rule out > notHaveAliasedImports: two same-basename files aliasing the same import are distinct"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-alias",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/features/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notHaveAliasedImports",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-alias",
+        "because": "aliases hide the dependency"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "3255e1731da0e1ed",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should not have aliased imports",
+     "ruleId": "test/no-alias",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/alpha/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts aliases \"x\" as \"renamed\"",
+     "because": "aliases hide the dependency",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should not have aliased imports",
+     "ruleId": "test/no-alias",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/beta/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts aliases \"x\" as \"renamed\"",
+     "because": "aliases hide the dependency",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/src/features/alpha/index.ts::aliased::x::renamed",
+    "/src/features/beta/index.ts::aliased::x::renamed"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the THIRD mechanism, which a control row was written to rule out > notHaveAliasedImports: two same-basename files aliasing the same import are distinct"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the THIRD mechanism, which a control row was written to rule out > notHaveAliasedImports: two same-basename files aliasing the same import are distinct": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "689d8b9a5861",
+   "tests": [
+    "the THIRD mechanism, which a control row was written to rule out > two DIFFERENT aliases in one file are still two findings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/no-alias",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/features/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notHaveAliasedImports",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-alias",
+        "because": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d5f079782e5036d7",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should not have aliased imports",
+     "ruleId": "test/no-alias",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/alpha/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts aliases \"x\" as \"one\"",
+     "because": "x",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"**/src/features/**\" should not have aliased imports",
+     "ruleId": "test/no-alias",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/alpha/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts aliases \"y\" as \"two\"",
+     "because": "x",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "/src/features/alpha/index.ts::aliased::x::one",
+    "/src/features/alpha/index.ts::aliased::y::two"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the THIRD mechanism, which a control row was written to rule out > two DIFFERENT aliases in one file are still two findings"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the THIRD mechanism, which a control row was written to rule out > two DIFFERENT aliases in one file are still two findings": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "the identity-setting path (bug 0063) > notImportFrom: two same-basename files crossing the SAME edge are distinct": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "MIGRATION, measured (bug 0063) > the identity-setting path’s hashes move, and only because of the source path": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "the path with NO identity — bug 0063’s worse half > dependOn: two same-basename files failing the same requirement are distinct": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "the path with NO identity — bug 0063’s worse half > dependOn: the same file failing two different glob sets is two findings": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "the THIRD mechanism, which a control row was written to rule out > notHaveAliasedImports: two same-basename files aliasing the same import are distinct": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ],
+  "the THIRD mechanism, which a control row was written to rule out > two DIFFERENT aliases in one file are still two findings": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ]
+ }
+}

@@ -16,19 +16,19 @@
 Note 2026-11-06: [plan 0624](../plans/completed/0624-md-one-documents-field-value-public.md) added
 `fieldOutcome` (`packages/md/src/model/field-verdict.ts`), the one three-way mapping of a field's
 verdict that `predicateHaveField` and the public `resolveFieldValue` read through. `agreeWithFolder`'s
-`judgeDocument` (`packages/md/src/conditions/agree-with-folder.ts:356`) still has its own copy. This
+`judgeDocument` (`packages/md/src/conditions/agree-with-folder.ts` line 356 at 8595143) still has its own copy. This
 bug's fix touches the same function, so it also moves `judgeDocument` onto `fieldOutcome`, which
 [plan 0624](../plans/completed/0624-md-one-documents-field-value-public.md) deferred here.
 
 ## Symptom
 
-`checkRegion` (`packages/md/src/model/fields.ts:63`) refuses a region that is neither `'header'`
+`checkRegion` (`packages/md/src/model/fields.ts` line 63 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/fields.rs`)) refuses a region that is neither `'header'`
 nor `{ section, depth? }`, and a depth outside 1 to 6. `haveField` calls it
-(`packages/md/src/builders/have-field.ts:45`), and so does `fields()`
-(`packages/md/src/builders/vocabulary.ts:277`). `agreeWithFolder`
+(`packages/md/src/builders/have-field.ts` line 45 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/field_reading.rs`)), and so does `fields()`
+(`packages/md/src/builders/vocabulary.ts` line 277 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/terms_rule.rs`)). `agreeWithFolder`
 ([plan 0495](../plans/completed/0495-a-value-agrees-with-its-folder.md)) reads the same
-`FieldOptions` (`packages/md/src/conditions/agree-with-folder.ts:32`), but its own refusals
-(`refuse`, `packages/md/src/conditions/agree-with-folder.ts:73`) never call `checkRegion`.
+`FieldOptions` (`packages/md/src/conditions/agree-with-folder.ts:20`), but its own refusals
+(`refuse`, `packages/md/src/conditions/agree-with-folder.ts` line 73 at 8595143) never call `checkRegion`.
 
 So a misspelt region is not refused. The rule builds, and when it runs it throws
 `TypeError: Cannot read properties of undefined (reading 'global')`. The message names no option,
@@ -72,11 +72,17 @@ all.
 
 ## Root cause
 
+At the native cutover agreeWithFolder is judged in eess-md-native
+(`crates/eess-md-native/src/judge.rs`, about lines 1187 and 1281), which declines the three shapes
+by name instead of throwing a TypeError or judging depth 7; `model/name-match.ts` was removed and
+`conditions/agree-with-folder.ts` only calls the engine. The fix (check the field region, then
+judge) goes there.
+
 `refuse` checks `direction`, `groups`, their values and their folders, and nothing in `field`. A
 region with no `section` reaches `sectionsMatching`, which hands the missing name to `matchName`
-(`packages/md/src/model/sections.ts:81`). `matchName` treats anything that is not a string as a
-`RegExp` (`packages/md/src/model/name-match.ts:22`), and `stateless` reads `.global` on
-`undefined` (`packages/md/src/model/name-match.ts:12`).
+(`packages/md/src/model/sections.ts` line 81 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/model.rs`)). `matchName` treats anything that is not a string as a
+`RegExp` (`packages/md/src/model/name-match.ts` line 22 at 8595143), and `stateless` reads `.global` on
+`undefined` (`packages/md/src/model/name-match.ts` line 12 at 8595143).
 
 There is no single check for `FieldOptions`. Each reader calls `checkRegion` itself, and the third
 reader was written without the call.
@@ -92,7 +98,7 @@ field option cannot miss one of them. Whether this fix is that function, or is b
 proposal's plan, is the plan's call to make.
 
 Move `judgeDocument`'s own three-way mapping of the field's verdict
-(`packages/md/src/conditions/agree-with-folder.ts:356`) onto `fieldOutcome`, deferred here by
+(`packages/md/src/conditions/agree-with-folder.ts` line 356 at 8595143) onto `fieldOutcome`, deferred here by
 [plan 0624](../plans/completed/0624-md-one-documents-field-value-public.md): the same function, so
 one change. `haveField`'s golden table and the agreement-with-folder suite hold it unchanged.
 

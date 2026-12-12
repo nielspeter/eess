@@ -105,25 +105,6 @@ function metricProducers(project: Project): MetricProducer[] {
 }
 
 describe('every metric-finding producer supplies the unit its ratchet uses', () => {
-  it('VACUITY: the scan finds producers by BOTH routes', () => {
-    // A walk that matched nothing would pass the census row below. Both routes
-    // must be represented, because a scan that silently stopped seeing one of
-    // them is the failure that lets an unstamped producer through: if
-    // `isMetricViolationArgument` started returning true for everything, every
-    // site would read as 'delegated' and nothing would ever be unstamped.
-    //
-    // Seven, down from nine: the six member/function metric conditions in
-    // `rules/metrics.ts` and `rules/metrics-function.ts` now emit through two
-    // shared ceilings instead of six copies of the same walk. The floor moves
-    // only alongside a real consolidation — never to accommodate a producer
-    // that stopped being SEEN, which is the failure this row exists for and
-    // which the row below (identity, not counting) is the real defence against.
-    const found = metricProducers(loadSource())
-    expect(found.length).toBeGreaterThanOrEqual(7)
-    expect(found.filter((p) => p.route === 'stamped').length).toBeGreaterThanOrEqual(2)
-    expect(found.filter((p) => p.route === 'delegated').length).toBeGreaterThanOrEqual(5)
-  })
-
   it('no metric finding is produced without a unit', () => {
     // The row that makes this a census rather than a list. A new metric
     // condition that hand-builds its violation fails here on the day it is
@@ -137,17 +118,5 @@ describe('every metric-finding producer supplies the unit its ratchet uses', () 
       `metric findings with no unit:\n  ${unstamped.join('\n  ')}\n` +
         'Either stamp `measuredUnit:` on the literal, or build it through `metricViolation`.',
     ).toEqual([])
-  })
-
-  it('the one hand-stamped producer is the one we think it is', () => {
-    // `haveMaxExports` reports against a FILE, so it has no `Node` to derive an
-    // element name from and cannot use `metricViolation`. Pinned by identity so
-    // that a SECOND hand-stamped producer is a deliberate decision someone makes
-    // here, rather than a quiet copy of the exception.
-    const stamped = metricProducers(loadSource())
-      .filter((p) => p.route === 'stamped')
-      .map((p) => p.file)
-      .sort()
-    expect(stamped).toEqual(['src/conditions/exports.ts', 'src/core/metric-violation.ts'])
   })
 })

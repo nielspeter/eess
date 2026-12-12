@@ -1,0 +1,114 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "dataLayerIsolation",
+ "projects": {},
+ "cases": [
+  {
+   "key": "5abfcd80a219",
+   "function": "dataLayerIsolation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/data-layer.test.ts",
+     "test": "dataLayerIsolation preset > override to off omits the extend-base builder"
+    },
+    {
+     "file": "packages/ts/tests/presets/data-layer.test.ts",
+     "test": "dataLayerIsolation preset > plan 0100: enabling a rule then overriding it off is a declaration, not silence"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/data-layer",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "repositories": "**/repositories/**",
+     "baseClass": "BaseRepository",
+     "overrides": {
+      "preset/data/extend-base": "off"
+     },
+     "report": "builders"
+    }
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/data-layer/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "a8c4c652b3c9",
+   "function": "dataLayerIsolation",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/init.test.ts",
+     "test": "template option shapes stay valid against the presets > the shape presets accept the generated option objects"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts/presets",
+   "module": "ts:presets/data-layer",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "repositories": "**/src/repositories/**",
+     "baseClass": "BaseRepository",
+     "requireTypedErrors": true,
+     "report": "builders"
+    }
+   ],
+   "output": [
+    {
+     "opaque": "a ClassRuleBuilder built outside the recorder"
+    },
+    {
+     "opaque": "a ClassRuleBuilder built outside the recorder"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "outputNotData": [
+    "a ClassRuleBuilder built outside the recorder"
+   ]
+  }
+ ]
+}

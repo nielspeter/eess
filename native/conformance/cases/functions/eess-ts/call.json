@@ -1,0 +1,169 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "call",
+ "modules": [
+  "helpers/matchers"
+ ],
+ "cases": [
+  {
+   "key": "2a47e1cb631c",
+   "function": "call",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > call() > has meaningful description for regex"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$regex": "^parse",
+     "flags": ""
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "call matching /^parse/",
+     "syntaxKinds": [
+      214
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3bf2e52e61b7",
+   "function": "call",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > call() > has syntaxKinds for CallExpression"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "foo"
+   ],
+   "output": {
+    "$members": {
+     "description": "call to 'foo'",
+     "syntaxKinds": [
+      214
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9d38d8fdee7f",
+   "function": "call",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/body-analysis-function.test.ts",
+     "test": "functionNotContain() > has correct description"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "eval"
+   ],
+   "output": {
+    "$members": {
+     "description": "call to 'eval'",
+     "syntaxKinds": [
+      214
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ae23cc57812c",
+   "function": "call",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > finds parseInt in ProductService (bad service)"
+    },
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > does NOT find parseInt in OrderService (good service)"
+    },
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > finds nested parseInt in EdgeCaseService.withNesting"
+    },
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > finds multiple violations in EdgeCaseService"
+    },
+    {
+     "file": "packages/ts/tests/helpers/body-traversal.test.ts",
+     "test": "Body traversal > searchClassBody() > returns matching nodes with correct line numbers"
+    },
+    {
+     "file": "packages/ts/tests/conditions/body-analysis.test.ts",
+     "test": "Body analysis conditions (class) > classContain() > has correct description"
+    },
+    {
+     "file": "packages/ts/tests/conditions/body-analysis-function.test.ts",
+     "test": "functionContain() > has correct description"
+    },
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > call() > has meaningful description for string"
+    },
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > expression() ancestor deduplication (plan 0037) > does not affect targeted matchers (call uses syntaxKinds path)"
+    }
+   ],
+   "calls": 9,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "parseInt"
+   ],
+   "output": {
+    "$members": {
+     "description": "call to 'parseInt'",
+     "syntaxKinds": [
+      214
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

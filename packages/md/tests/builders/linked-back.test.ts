@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect } from 'vitest'
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -24,6 +24,8 @@ function violations(cwd: string, o: Run = {}) {
     roots: o.roots ?? ['**/*.md'],
     cwd,
     ...(o.ignore ? { ignore: o.ignore } : {}),
+    // A fixture's history sits in `archived/`; no folder is frozen unless named (bug 0497).
+    ...(existsSync(join(cwd, 'archived')) ? { frozen: ['archived/**'] } : {}),
   })
   const declared = links(c).that().areLabelled('Related to')
   const selected =

@@ -1,0 +1,585 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/rule-builder.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "dc6fe48188b6",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-builder.test.ts",
+     "test": "RuleBuilder > buildImperative (agent explain) > renders a negative condition as \"Do NOT …\""
+    }
+   ],
+   "calls": 1,
+   "builder": "TestRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "TestRuleBuilder"
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "description": "not contain call to eval",
+        "evaluate": {
+         "opaque": "function",
+         "source": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "should not contain call to eval",
+    "id": {
+     "$undefined": true
+    },
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT contain call to eval"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "notData": [
+    "function"
+   ],
+   "unrecorded": [
+    "TestRuleBuilder"
+   ]
+  },
+  {
+   "key": "1e1588ee95c2",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-builder.test.ts",
+     "test": "RuleBuilder > buildImperative (agent explain) > renders a positive condition as \"MUST …\""
+    }
+   ],
+   "calls": 1,
+   "builder": "TestRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "TestRuleBuilder"
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "description": "have name matching /X/",
+        "evaluate": {
+         "opaque": "function",
+         "source": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "should have name matching /X/",
+    "id": {
+     "$undefined": true
+    },
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "MUST have name matching /X/"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "notData": [
+    "function"
+   ],
+   "unrecorded": [
+    "TestRuleBuilder"
+   ]
+  },
+  {
+   "key": "6f84ab4f9caf",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-builder.test.ts",
+     "test": "RuleBuilder > buildImperative (agent explain) > uses .rule({ imperative }) verbatim when set"
+    }
+   ],
+   "calls": 1,
+   "builder": "TestRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "TestRuleBuilder"
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "description": "always passes",
+        "evaluate": {
+         "opaque": "function",
+         "source": "() => []"
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "imperative": "Do NOT foo"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "should always passes",
+    "id": {
+     "$undefined": true
+    },
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT foo"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "notData": [
+    "function"
+   ],
+   "unrecorded": [
+    "TestRuleBuilder"
+   ]
+  },
+  {
+   "key": "2a428992fb81",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-builder.test.ts",
+     "test": "RuleBuilder > buildImperative (agent explain) > appends the predicate scope suffix"
+    }
+   ],
+   "calls": 1,
+   "builder": "TestRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "TestRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "description": "name matches /Service$/",
+        "test": {
+         "opaque": "function",
+         "source": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "description": "not import from repositories",
+        "evaluate": {
+         "opaque": "function",
+         "source": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "that name matches /Service$/ should not import from repositories",
+    "id": {
+     "$undefined": true
+    },
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT import from repositories (in code that name matches /Service$/)"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "notData": [
+    "function"
+   ],
+   "unrecorded": [
+    "TestRuleBuilder"
+   ]
+  },
+  {
+   "key": "f72ce723fbe0",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-builder.test.ts",
+     "test": "RuleBuilder > buildImperative (agent explain) > falls back to the plain description for multi-condition rules (no mis-negation)"
+    }
+   ],
+   "calls": 1,
+   "builder": "TestRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "TestRuleBuilder"
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "description": "not contain X",
+        "evaluate": {
+         "opaque": "function",
+         "source": "() => []"
+        }
+       }
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "description": "not contain Y",
+        "evaluate": {
+         "opaque": "function",
+         "source": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "should not contain X and not contain Y",
+    "id": {
+     "$undefined": true
+    },
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "should not contain X and not contain Y"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "notData": [
+    "function"
+   ],
+   "unrecorded": [
+    "TestRuleBuilder"
+   ]
+  },
+  {
+   "key": "4312351e5352",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-builder.test.ts",
+     "test": "RuleBuilder > .subjects() (F1 — filtered-subject materialization) > returns the elements narrowed by the predicate chain, by identity"
+    }
+   ],
+   "calls": 1,
+   "builder": "TestRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "TestRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "description": "name matches /Service$/",
+        "test": {
+         "opaque": "function",
+         "source": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "name": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "exported": true
+    },
+    {
+     "name": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "exported": true
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "notData": [
+    "function"
+   ],
+   "unrecorded": [
+    "TestRuleBuilder"
+   ]
+  },
+  {
+   "key": "dc862a3270dc",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-builder.test.ts",
+     "test": "RuleBuilder > .subjects() (F1 — filtered-subject materialization) > ANDs multiple predicates"
+    }
+   ],
+   "calls": 1,
+   "builder": "TestRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "TestRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "description": "name matches /Service$/",
+        "test": {
+         "opaque": "function",
+         "source": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "description": "is exported",
+        "test": {
+         "opaque": "function",
+         "source": "(el) => el.exported"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "name": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "exported": true
+    },
+    {
+     "name": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "exported": true
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "notData": [
+    "function"
+   ],
+   "unrecorded": [
+    "TestRuleBuilder"
+   ]
+  },
+  {
+   "key": "39c0a720e226",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-builder.test.ts",
+     "test": "RuleBuilder > .subjects() (F1 — filtered-subject materialization) > returns the full population when no predicate is set"
+    }
+   ],
+   "calls": 1,
+   "builder": "TestRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "TestRuleBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "name": "UserService",
+     "file": "src/services/user.ts",
+     "line": 5,
+     "exported": true
+    },
+    {
+     "name": "OrderService",
+     "file": "src/services/order.ts",
+     "line": 3,
+     "exported": true
+    },
+    {
+     "name": "helperFn",
+     "file": "src/helpers/util.ts",
+     "line": 1,
+     "exported": false
+    },
+    {
+     "name": "UserRepository",
+     "file": "src/repos/user.ts",
+     "line": 10,
+     "exported": true
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "TestRuleBuilder"
+   ]
+  },
+  {
+   "key": "4b8b6981e8ae",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/rule-builder.test.ts",
+     "test": "RuleBuilder > .subjects() (F1 — filtered-subject materialization) > returns empty when nothing matches — and does NOT warn about missing conditions"
+    }
+   ],
+   "calls": 1,
+   "builder": "TestRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "TestRuleBuilder"
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "description": "name matches /^Nope$/",
+        "test": {
+         "opaque": "function",
+         "source": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "notData": [
+    "function"
+   ],
+   "unrecorded": [
+    "TestRuleBuilder"
+   ]
+  }
+ ]
+}

@@ -23,7 +23,7 @@ relationship. A markdown file can cite a code location (`pointers()`,
 both are checked — `corpus()` indexes the whole repo tree for resolution
 targets. But a **source file citing a doc back** is invisible: `corpus()`
 only ever _parses_ `.md` files into the `MdDocument`s that `links()` walks
-(`corpus.ts:91`, `.filter((rel) => rel.endsWith('.md') ...)`). A `.ts`/`.vue`
+(`corpus.ts` line 91 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/corpus_load.rs`), `.filter((rel) => rel.endsWith('.md') ...)`). A `.ts`/`.vue`
 file's comments are never read at all.
 
 In practice, engineers write exactly this citation — a `//` or `/** */`
@@ -62,9 +62,9 @@ public documentation:
 
 - `packages/core/src/condition.ts:27` — "See …", citing ts-archunit proposal 011 and ts-archunit plan 0057.
   Neither exists here.
-- `packages/core/src/report.ts:9` — "([plan 0070](../plans/completed/0070-caller-owns-reporting.md), [ADR-008](../../adr/008-caller-owns-reporting.md))". [Plan 0070](../plans/completed/0070-caller-owns-reporting.md) lives
+- `packages/core/src/report.ts` line 9 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/report.rs`) — "([plan 0070](../plans/completed/0070-caller-owns-reporting.md), [ADR-008](../../adr/008-caller-owns-reporting.md))". [Plan 0070](../plans/completed/0070-caller-owns-reporting.md) lives
   only in `work/plans/completed/`; it moved when it closed.
-- `packages/core/src/apply-fixes.ts:33` — "([plan 0066](../plans/completed/0066-eess-deterministic-autofix.md))". Likewise.
+- `packages/core/src/apply-fixes.ts:22` — "([plan 0066](../plans/completed/0066-eess-deterministic-autofix.md))". Likewise.
 
 The second and third are exactly the lifecycle the submission describes: a
 citation written when the target was live, left behind when our own close
@@ -98,7 +98,7 @@ files yields:
 | Bare-identifier citations    | 130       | 79 resolve     | 51 dangling     |
 
 Both false positives are prose _describing_ link syntax, inside inline-code
-spans in a real comment: `packages/md/src/model/links.ts:54` and
+spans in a real comment: `packages/md/src/model/links.ts:34` and
 `spec.rules.ts:160`. See _Review_ for why that is a design defect rather than a
 tuning problem.
 
@@ -131,7 +131,7 @@ submitting one: a source file citing a doc is invisible to `corpus()`, the
 citation rots on the corpus's own normal lifecycle, and nothing watches it.
 The layering analysis is the strongest part of the submission — every field it
 claims `linkResolves()` and `mdViolation()` read was checked against
-`packages/md/src/conditions/resolve.ts:77` and found accurate, so the "condition
+`packages/md/src/conditions/resolve.ts` line 77 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/resolve.rs`) and found accurate, so the "condition
 runs unmodified" and "autofix comes for free" claims both hold. That is what
 makes the rework cheap rather than a rewrite.
 
@@ -149,9 +149,9 @@ makes the rework cheap rather than a rewrite.
 3. **The false positives come from dropping a protection the cited precedent
    keeps.** `collectLinks()` gets inline-code and fenced-code immunity free
    from mdast — its own docstring says so at
-   `packages/md/src/model/links.ts:54`. `extractPointers()` is **not** the pure
+   `packages/md/src/model/links.ts:34`. `extractPointers()` is **not** the pure
    line-by-line regex scan this proposal cites it as: it calls `fencedRanges()`
-   first (`packages/md/src/model/pointers.ts:52`) precisely to buy that
+   first (`packages/md/src/model/pointers.ts` line 52 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/pointers.rs`)) precisely to buy that
    protection back. The submission cites the technique and drops the guard.
    Stripping inline-code spans removes both false positives — and still yields
    zero true positives here.
@@ -227,16 +227,16 @@ commentLinks(c, { include: ['server/**', 'app/**', 'shared/**'] })
 **Recommended approach:** extract markdown-style `[text](url)` occurrences
 from comment regions of source files with a regex scan (mirroring the
 existing `extractPointers()` technique — line-by-line regex over raw text,
-`model/pointers.ts:52-86`), and wrap each match in the _existing_ `MdLink`
+`model/pointers.ts` lines 52-86 at 8595143), and wrap each match in the _existing_ `MdLink`
 shape, backed by a minimal document carrier built from the real source
 file's real text — not a synthetic markdown-parsed document. Feed the result
 straight into the **unmodified** `linkResolves()` condition
-(`conditions/resolve.ts:77`).
+(`conditions/resolve.ts` line 77 at 8595143).
 
 **Why this layering wins:**
 
 - `linkResolves()` and `mdViolation()` need zero changes. Reading
-  `conditions/resolve.ts:31-91`, the only fields of `MdLink`/`link.doc` they
+  `conditions/resolve.ts` lines 31-91 at 8595143, the only fields of `MdLink`/`link.doc` they
   touch are `url`, `line`, `external`, `urlStart`/`urlEnd`, and
   `doc.relPath`/`doc.file`/`doc.text` — none of `MdDocument`'s
   markdown-structural fields (`sections`, `tables`, `codeBlocks`, `root`).
@@ -245,14 +245,14 @@ straight into the **unmodified** `linkResolves()` condition
   interface and the condition runs unchanged. The existing, tested doc↔doc
   link-resolution path carries zero risk from this addition.
 - `Corpus.fileIndex` already indexes **every file in the repo, any
-  extension** — it's built by `walk()` (`corpus.ts:50-67`) before the `.md`
-  filter is applied (`corpus.ts:91`). `commentLinks()` needs no change to
+  extension** — it's built by `walk()` (`corpus.ts:44-61`) before the `.md`
+  filter is applied (`corpus.ts` line 91 at 8595143). `commentLinks()` needs no change to
   `corpus()`/`CorpusOptions` at all; it filters the existing `fileIndex` by
   its own `include` globs and reads those files directly.
 - **Autofix comes for free.** `ArchFix` and its applier
   (`packages/core/src/apply-fixes.ts`) operate on `{file, start, end,
 replacement}` with no markdown-specific assumption anywhere in that
-  signature. `movedLinkFix()` (`packages/md/src/model/resolve-link.ts:257-280`, moved from `conditions/resolve.ts` by [plan 0404](../plans/completed/0404-md-one-link-resolver-names-each-case.md)) already
+  signature. `movedLinkFix()` (`packages/md/src/model/resolve-link.ts` lines 257-280 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/resolve.rs`), moved from `conditions/resolve.ts` by [plan 0404](../plans/completed/0404-md-one-link-resolver-names-each-case.md)) already
   computes a relative-path rewrite from any `link.urlStart`/`urlEnd` inside
   any `link.doc.file` — pointed at a `.ts` file's comment instead of a `.md`
   file's prose, the same "byte-eksakt" repair `eess:fix` already gives
@@ -459,7 +459,7 @@ own convention that a gate whose red has never been watched is not evidence
    revisiting, and whether that revisit stays inside `eess-md` or becomes a
    `crossvalidate` preset.
 2. **Which file extensions ship in v1.** `extractPointers()`'s `CODE_EXT`
-   list (`model/pointers.ts:23`) already names a web-stack-plus-JVM/legacy
+   list (`model/pointers.ts` line 23 at 8595143) already names a web-stack-plus-JVM/legacy
    set for markdown-side pointers. Whether `commentLinks()`'s default
    `extensions` option should mirror that list exactly, or start narrower
    (e.g. `ts|tsx|vue` only, matching what's actually been observed carrying

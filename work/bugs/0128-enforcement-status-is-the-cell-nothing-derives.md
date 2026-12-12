@@ -38,7 +38,7 @@ prose deliberately. That is honest and is not the defect.
 The defect is the last column of every row. `adrEnforcement` validates that the
 section exists, that the tier is 1–5, and that cited paths resolve. It never reads
 the Status value — not its truth, and not even its membership in the fixed
-vocabulary. `packages/md/src/rules/adr.ts:41`:
+vocabulary. `packages/md/src/rules/adr.ts:29`:
 
 ```ts
 const RULE_IDS = ['adr/enforcement-declared', 'adr/valid-tiers', 'adr/citations-resolve'] as const
@@ -67,6 +67,11 @@ Shorter and equally decisive: set any Status cell to `definitely-gated`. Measure
 
 ## Root cause
 
+At the native cutover `adrEnforcement` is judged by eess-md-native
+(`crates/eess-md-native/src/adr.rs`: `IDS`, about line 169, has the same three rules and no status
+rule, and the Status cell is never read); stock's `packages/md/src/rules/adr.ts` lines 36-115 are
+gone. Fix 1 goes there, and in the host builder for a `statuses` option.
+
 `check:corpus` verifies citations at **file-existence granularity**. That is the
 right check for a path and the wrong granularity for the claim the row makes —
 `gated` is a statement about CI behaviour.
@@ -87,7 +92,7 @@ the resolver being wrong; this one is about how few rows it reaches at all.
 
 Note there are **two** `it()` resolvers of differing strength, which slightly
 sharpens the case: `check:crossval` resolves against the real test AST, while
-`adrEnforcement`'s own `testDefinesIt` (`packages/md/src/rules/adr.ts:47`) matches
+`adrEnforcement`'s own `testDefinesIt` (`packages/md/src/rules/adr.ts:35`) matches
 at text level under `adr/citations-resolve` — its own comment says 0059 upgrades it
 to AST.
 
@@ -116,7 +121,7 @@ Three, in ascending cost; the first is independent of any engine work.
    `adr/valid-status`, rejecting anything outside the declared set. **Ship the set
    as `statuses?: readonly string[]` with the six-token eess default**, following
    the precedent one line up: `tiers?: readonly number[]`
-   (`packages/md/src/rules/adr.ts:36`) exists so a team can bring its own tier set,
+   (`packages/md/src/rules/adr.ts:24`) exists so a team can bring its own tier set,
    and the preset's own docstring says teams whose ADRs differ compose their own
    gate. Hardcoding this repo's convention into a published preset would make it a
    constraint on every adopter's ADRs.
@@ -126,7 +131,7 @@ Three, in ascending cost; the first is independent of any engine work.
      that is a `breaking`-flagged changelog entry with a migration line, not a
      quiet minor — and `check:release` will require the changeset regardless.
    - The opt-out already works: `validateOverrides(options.overrides, [...RULE_IDS])`
-     (`packages/md/src/rules/adr.ts:115`) accepts the new id, so
+     (`packages/md/src/rules/adr.ts` line 115 at 8595143) accepts the new id, so
      `overrides: { 'adr/valid-status': 'off' }` is reachable. Document it in the
      same entry, or the first an adopter learns of it is a red build.
    - **The kit must state the vocabulary in the same PR**, or the rule ships a

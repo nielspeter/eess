@@ -13,10 +13,10 @@
 
 ## Symptom
 
-The evidence gate (`withEvidenceGate`, `packages/core/src/report.ts:101`) is not idempotent. A
+The evidence gate (`withEvidenceGate`, `packages/core/src/report.ts` line 101 at 8595143) is not idempotent. A
 receipt that examined something and carries two contradicted flags gets one finding on the first
 pass and a second finding on the next pass. Its docstring says "a value that already carries a
-finding passes through untouched" (`packages/core/src/report.ts:97`), and
+finding passes through untouched" (`packages/core/src/report.ts` line 97 at 8595143), and
 [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) §4 says the emitter does
 not stack a second cause on a value that already carries a finding.
 
@@ -60,7 +60,7 @@ merged receipts: 33824 | with two flags contradicted by examined > 0: 0 | gate(g
 ```
 
 A merged receipt never carries `notRun`, and it carries `declaredEmpty` only when nothing was
-examined (`packages/core/src/collect-result.ts:217`, `:232`), so the two-flag case cannot reach
+examined (`packages/core/src/collect-result.ts` line 217 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/collect_result.rs`), `:232`), so the two-flag case cannot reach
 either script. `node scripts/check-release.mjs --format json` on this tree printed nothing and
 exited 0 (0.10 s). `check-corpus.mjs` was not run here; its receipt is a merge, which the
 measurement above covers. The defect is reachable from a hand-built receipt, which is the
@@ -68,16 +68,22 @@ population [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidenc
 
 ## Root cause
 
+At the native cutover the evidence gate is in eess-kernel-native
+(`crates/eess-kernel-native/src/report.rs`, about line 157), which adds the contradictory-evidence
+finding again on a second pass as stock 8595143 did; `packages/core/src/report.ts` and
+`collect-result.ts` only call it. The fix goes there; the scripts it cites (check-corpus,
+check-release, release-gate) are unchanged.
+
 Each of the three contradiction branches reports the first contradiction it finds and returns. It
 stamps a new receipt that drops the flag it reported and carries others forward:
 
-- the expired-declaration branch (`packages/core/src/report.ts:113`) carries `sourceEmpty`
-  (`packages/core/src/report.ts:116`) and drops `notRun` without reporting it;
-- the `notRun` branch (`packages/core/src/report.ts:129`) carries `sourceEmpty`
-  (`packages/core/src/report.ts:132`);
-- the `sourceEmpty` branch (`packages/core/src/report.ts:148`) carries nothing.
+- the expired-declaration branch (`packages/core/src/report.ts` line 113 at 8595143) carries `sourceEmpty`
+  (`packages/core/src/report.ts` line 116 at 8595143) and drops `notRun` without reporting it;
+- the `notRun` branch (`packages/core/src/report.ts` line 129 at 8595143) carries `sourceEmpty`
+  (`packages/core/src/report.ts` line 132 at 8595143);
+- the `sourceEmpty` branch (`packages/core/src/report.ts` line 148 at 8595143) carries nothing.
 
-The branches run before the `length > 0` pass-through (`packages/core/src/report.ts:157`), on
+The branches run before the `length > 0` pass-through (`packages/core/src/report.ts` line 157 at 8595143), on
 purpose, so a flag beside real violations is still caught. A second pass therefore finds the
 `sourceEmpty` the first pass carried forward and reports it.
 

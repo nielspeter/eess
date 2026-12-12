@@ -11,13 +11,18 @@
 ## Symptom
 
 `honestyAtClose` reports, for example, `ledger/state-folder-mismatch` with that id in `rule` and
-`ruleId` unset (`packages/md/src/rules/ledger.ts:731` is one of them; no finding in the file sets
+`ruleId` unset (`packages/md/src/rules/ledger.ts` line 731 at 8595143 is one of them; no finding in the file sets
 `ruleId`). Since [bug 0606](./fixed/0606-the-terminal-formats-never-print-a-rule-id.md) the terminal
 format prints `Rule: <ruleId> — <rule>` and the plain format a `[<ruleId>]` prefix, both only when
 `ruleId` is set. A ledger finding prints neither, so its id appears only as the rule's text, and a
 reader filtering by the `[id]` prefix misses it. The JSON `ruleId` field is empty too.
 
 ## Root cause
+
+At the native cutover ledger findings are built in eess-md-native
+(`crates/eess-md-native/src/ledger_findings.rs`, about line 44, which sets `rule_id: None`);
+`packages/md/src/rules/ledger.ts` (1200->273 lines) only calls it. The fix (rule_id beside rule)
+goes there.
 
 The ledger builds its findings by hand with the id as `rule`, which predates `ruleId`. Other eess-md
 findings (links, vocabulary, code blocks, the unread findings) set `ruleId`.

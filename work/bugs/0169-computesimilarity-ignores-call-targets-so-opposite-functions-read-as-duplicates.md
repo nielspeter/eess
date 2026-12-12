@@ -29,6 +29,11 @@ the remedy the finding suggests (consolidate them) would be a defect.
 
 ## Root cause
 
+At the native cutover the similarity is eess-ts-native's (`crates/eess-ts-native/src/smells.rs`
+`compute_similarity`, about line 657, LCS over syntax kinds, called from `similarity` about line
+649); stock's `fingerprint.ts` `computeSimilarity` is a call into it. Items 1-3 are built; the
+polarity veto goes there.
+
 `buildFingerprint` collects call targets into `Fingerprint.calls`, and
 `computeSimilarity` **never reads them**. Measured: `.calls` has no reader
 anywhere in `packages/ts/src`. The score is an LCS over the `SyntaxKind`
@@ -105,8 +110,8 @@ detector, not a gate, and that is the right weight for it.
 
 Whether `duplicateBodies` should ship at all, and the wider question of which of
 eess's ported code-quality heuristics earn their place. Related but separate:
-[bug 0167](./0167-method-size-rules-can-only-be-excluded-by-class.md) and
-[bug 0168](./0168-no-unused-exports-misses-barrel-re-exports-and-inline-type-imports.md).
+[bug 0167](./fixed/0167-method-size-rules-can-only-be-excluded-by-class.md) and
+[bug 0168](./fixed/0168-no-unused-exports-misses-barrel-re-exports-and-inline-type-imports.md).
 
 ## Correction, 2026-08-19 — the first fix was wrong and is reverted
 
@@ -305,7 +310,7 @@ constructed violation. Weaker: consolidating costs generics over three axes, so
 reasonable people differ. Borderline, not false.
 
 **`isExcludedByComment` core ~ ts, 100%** — literal duplication, and following it
-found [bug 0227](./0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md), a
+found [bug 0227](./fixed/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md), a
 live defect nine days old. A true positive that paid for itself.
 
 ### What this changes
@@ -417,14 +422,14 @@ Both of these scored **100%**:
 Same score, opposite verdicts, and the thing that separates them costs nothing to
 compute. It is also how the valuable finding in eess was reached:
 `isExcludedByComment` present in two packages under the same name led to
-[bug 0227](./0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md).
+[bug 0227](./fixed/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md).
 
 **Caution against over-fitting this.** Same-class siblings (20.4%) are frequently
 the most consolidatable of all — one repository in the corpus above has six
 `exists*` methods differing only in a table name and a where-clause set. So name
 identity is a RANKING signal, not a filter: dropping the different-name bucket
 would discard real same-class duplication, and dropping cross-file would have
-discarded [bug 0227](./0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md).
+discarded [bug 0227](./fixed/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md).
 
 ### What the fix is, after all of this
 
@@ -512,7 +517,7 @@ builder, on the committed source:
 
 On this repo the **top 12 findings are all cross-package copies** — the ranking
 surfaces the kernel/dialect duplication first, including the `exclusion-comments`
-pair that led to [bug 0227](./0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md).
+pair that led to [bug 0227](./fixed/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md).
 34 are literal copies, 14 vary in one axis, 31 are clusters of three or more.
 
 The wider corpus opens with exactly what it should:

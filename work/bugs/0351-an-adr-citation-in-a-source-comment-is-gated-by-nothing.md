@@ -82,6 +82,13 @@ mechanism distinguishes "derived from Rule 4" from "quoted from Rule 4".
 
 ## Fix
 
+Two of the three quotation sites went at the cutover with the baseline code
+(packages/ts/src/helpers/baseline-diagnostics.ts deleted; helpers/baseline.ts no longer carries the
+line); packages/core/src/comment-suppression.ts (about line 18) still quotes 'Identities, not a
+total ([ADR-009](../../adr/009-agent-first-failure-surfaces.md) rule 4)' and
+packages/ts/src/builders/correspondence-builder.ts (about line 58) still cites ts-archunit's ADR-008
+Rule 5. 362 ADR references remain in packages/\*/src comments, still gated by nothing.
+
 Not decided, but the shape is clear and **the derive/quote split is the gate's
 design, not merely its sizing** — conflating the two makes the check either
 toothless or unbuildable.

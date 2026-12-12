@@ -19,8 +19,8 @@
   > blockquoted, or indented `**Ruling:` line was silently invisible,
   > reproduced live against the real corpus. The shipped `terms()`/
   > `vocabulary()` primitive this bug is about does **not** have that defect
-  > (`collectTerms` uses an unanchored `label.exec(line)` —
-  > `packages/md/src/builders/vocabulary.ts:115` — so a line prefix is
+  > (`collectTerms` uses an unanchored `label.exec(line)`,
+  > so a line prefix is
   > irrelevant by construction). That is the strongest evidence this bug
   > argues, and the first draft undercut it by asserting correctness instead
   > of citing the defect. Now fixed (both sides share a `LABEL_PREFIX`
@@ -97,6 +97,12 @@ prefixes `vocabulary.ts` never had to special-case. This is not a hypothetical
 cost of not reusing the primitive — it is the actual cost, paid once already.
 
 ## Root cause
+
+The script half is unchanged (`scripts/lib/proposal-ruling.mjs`). The primitive it should use is
+still `terms()`/`vocabulary()` (host builder `packages/md/src/builders/vocabulary.ts`), but at the
+native cutover its matching is in eess-md-native: `collectTerms` is
+`crates/eess-md-native/src/terms_rule.rs` `collect_terms` (about line 429) and `stateMatcher` is
+`src/ledger.rs` `state_matcher` (about line 183).
 
 `scripts/lib/proposal-ruling.mjs` was written by extracting policy out of
 `scripts/check-corpus.mjs` (following `scripts/lib/corpus-link-routing.mjs`'s

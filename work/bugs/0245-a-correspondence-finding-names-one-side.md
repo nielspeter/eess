@@ -15,16 +15,23 @@
 
 ## Symptom
 
+At the native cutover the finding is built in eess-kernel-native
+(`crates/eess-kernel-native/src/host_rule.rs` `correspondence_violation`, about line 645) and
+eess-crossvalidate-native (`crates/eess-crossvalidate-native/src/corr.rs` `violation`, about line
+55), neither setting `related_files`; the fix goes there.
+`packages/ts/src/smells/duplicate-report.ts` is removed (the duplicate-pair order is in
+eess-ts-native's smells).
+
 `correspondence()` is the kernel's two-sided join: it binds two element
 selections and reports where they disagree. Every finding it emits is therefore a
 fact about **two** elements. It is constructed by one function
-(`packages/core/src/correspondence.ts:65`) which takes a single `ElementInfo` and
+(`packages/core/src/correspondence.ts:62`) which takes a single `ElementInfo` and
 sets `file` from it. Nothing sets `relatedFiles`.
 
 `relatedFiles` is the field
 [0239](./fixed/0239-a-cluster-finding-carries-one-file-so-diff-aware-drops-the-rest.md)
 added for exactly this shape, and `DiffFilter` reads it
-(`packages/core/src/diff-aware.ts:57`): a violation survives `--changed` when its
+(`packages/core/src/diff-aware.ts` line 57 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/diff_aware.rs`)): a violation survives `--changed` when its
 own `file` changed **or** when any file it names as related did. A finding with
 no related files survives only from its anchor.
 
@@ -41,14 +48,14 @@ a real file. The finding reads:
 ```
 
 anchored on the left element. The right counterpart is a located element the
-matcher already holds (`packages/core/src/correspondence.ts:255-271`). Delete the
+matcher already holds (`packages/core/src/correspondence.ts` lines 255-271 at 8595143). Delete the
 relation on the RIGHT — the edit that causes the finding — and a `--changed` run
 touching only that file drops it.
 
 `beComplete` splits in two, and the first draft of this record treated it as one.
 Architecture review found the half that was missed:
 
-- **`leftAmbiguous`** (`packages/core/src/correspondence.ts:210`) — _"matches
+- **`leftAmbiguous`** (`packages/core/src/correspondence.ts` line 210 at 8595143) — _"matches
   multiple Rs — the correspondence is ambiguous"_. Those counterparts are real,
   located elements. That is not an open question at all; it is the same clear
   defect as `preserveRelations`, and the record did not name it.
@@ -60,7 +67,7 @@ Architecture review found the half that was missed:
 
 **And the severity is understated, in a way that widens the defect.**
 `violationFor` sets `file: info.file ?? '<selection>'`
-(`packages/core/src/correspondence.ts:70`), and `ElementInfo.file` is optional.
+(`packages/core/src/correspondence.ts:67`), and `ElementInfo.file` is optional.
 A selection whose `identify` yields no file therefore produces a violation whose
 `file` is the literal string `'<selection>'` — never a path, never in any changed
 set, and `bypassFilters` is not set. Such a finding is invisible under
@@ -84,7 +91,7 @@ where the invisibility lands on the person who made the edit.
 
 Not yet written as a fixture. By inspection, verified 2026-09-04:
 
-- `violationFor` (`packages/core/src/correspondence.ts:65`) constructs every
+- `violationFor` (`packages/core/src/correspondence.ts:62`) constructs every
   correspondence violation and sets `rule`, `ruleId`, `element`, `file`, `line`,
   `message`, `codeFrame` — and no `relatedFiles`.
 - `grep relatedFiles packages/core/src` returns the type declaration, the JSON
@@ -113,9 +120,9 @@ Two things to settle before building:
 
 Whoever fixes this will need "which of these locations does the finding sit at",
 and `eess-ts` already answers it: `comparePositions`
-(`packages/ts/src/smells/duplicate-report.ts:126`) is the total order — path,
+(`packages/ts/src/smells/duplicate-report.ts` line 126 at 8595143) is the total order — path,
 then line, then name — and `anchorIndex`
-(`packages/ts/src/smells/duplicate-report.ts:168`) picks the minimum. Written
+(`packages/ts/src/smells/duplicate-report.ts` line 168 at 8595143) picks the minimum. Written
 down here on architecture review's instruction, because re-deriving it
 independently in the kernel is precisely the reinvent-in-a-second-place failure
 that would justify promoting it, arrived at by accident instead of on purpose.

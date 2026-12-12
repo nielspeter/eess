@@ -23,7 +23,6 @@ import { ArchConfigError, ArchRuleError } from '@nielspeter/eess'
 import { havePropertyNamed } from '../../src/conditions/members.js'
 import { formatViolationsGitHub } from '@nielspeter/eess'
 import { formatViolations } from '@nielspeter/eess'
-import { severityFor } from '@nielspeter/eess/internal'
 
 describe('ruleFileFailure', () => {
   const failure = ruleFileFailure('rules/arch.rules.ts', new RangeError('malformed rule'), 2)
@@ -77,13 +76,6 @@ describe('ruleFileFailure', () => {
     expect(annotation).toContain('file=rules/arch.rules.ts')
     expect(annotation).not.toContain('line=0')
     expect(annotation).toMatch(/line=[1-9]/)
-  })
-
-  it('is a configuration finding: error severity whatever the rule asked for', () => {
-    // A rule file that could not run enforced nothing. That is not a violation
-    // to grade, and not one to accept into a baseline.
-    expect(failure.bypassFilters).toBe(true)
-    expect(severityFor(failure, 'warn')).toBe('error')
   })
 
   it('carries the error text as evidence, and a remedy that does not assert a cause', () => {

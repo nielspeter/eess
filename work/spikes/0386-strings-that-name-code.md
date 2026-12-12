@@ -87,7 +87,7 @@ there the honest answer is to disclose, not refuse.
 anything that makes it fail:
 
 - names **nothing** (stale): a stderr warning, which [ADR-009](../../adr/009-agent-first-failure-surfaces.md) says agents do not read;
-- names **everything** (`/.*/`): silent — [bug 0233](../bugs/0233-an-exclusion-that-suppresses-every-violation-is-silent.md), the shape measured in production;
+- names **everything** (`/.*/`): silent — [bug 0233](../bugs/fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md), the shape measured in production;
 - names **more than it says** (one pattern absorbing several subjects): silent — [bug 0298](../bugs/0298-an-exclusion-that-absorbs-several-subjects-says-nothing.md).
 
 Measured on this repo: **0** stale exclusions across `check:arch`, `spec`, `family`, `diagram`,

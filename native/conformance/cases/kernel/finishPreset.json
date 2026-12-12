@@ -1,0 +1,2073 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "finishPreset",
+ "module": "report",
+ "cases": [
+  {
+   "key": "00425bd6c5bf",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > a bare member is the no-receipt finding, not a silent zero"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "emitter/no-receipt",
+       "ruleId": "emitter/no-receipt",
+       "element": "emitter/no-receipt",
+       "file": "",
+       "line": 0,
+       "message": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).",
+       "suggestion": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     "props": {
+      "examined": 0
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/no-receipt",
+      "ruleId": "emitter/no-receipt",
+      "element": "emitter/no-receipt",
+      "file": "",
+      "line": 0,
+      "message": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).",
+      "suggestion": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1372d4836895",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/expired-declaration — declared empty, then examined > fires, and removing the declaration clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 3
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 3
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1430ae1d1a7d",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > fires, and widening the selection clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 12
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 12
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1e67c7d317dc",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > fires, and a source that loaded units clears it"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > does not send the reader to the remedy that cannot work"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 0,
+      "sourceEmpty": true
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "21177e3b08b4",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/no-receipt — a bare array > fires, and returning a receipt clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 7
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 7
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2774b3ddf312",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the finding leaves by every door (ADR-014 §5) > rides the throw under the default throw mode"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 0
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "emitter/pass-without-evidence",
+        "ruleId": "emitter/pass-without-evidence",
+        "element": "emitter/pass-without-evidence",
+        "file": "",
+        "line": 0,
+        "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+        "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+        "bypassFilters": true
+       }
+      ],
+      "props": {
+       "examined": 0
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: emitter/pass-without-evidence\n\n  this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.\n  Fix: this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: emitter/pass-without-evidence\n\n  this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.\n  Fix: this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "319c027b909c",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > a contradictory MEMBER is caught by the merge, which the gate cannot see"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "emitter/contradictory-evidence",
+       "ruleId": "emitter/contradictory-evidence",
+       "element": "emitter/contradictory-evidence",
+       "file": "",
+       "line": 0,
+       "message": "this verdict is marked as never having run, but examined 7 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet.",
+       "suggestion": "this verdict is marked as never having run, but examined 7 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     "props": {
+      "examined": 107
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/contradictory-evidence",
+      "ruleId": "emitter/contradictory-evidence",
+      "element": "emitter/contradictory-evidence",
+      "file": "",
+      "line": 0,
+      "message": "this verdict is marked as never having run, but examined 7 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet.",
+      "suggestion": "this verdict is marked as never having run, but examined 7 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 107
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3ccc333bc0ea",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > emits JSON to stdout when format is json (preset can emit machine-readable)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "r",
+       "element": "e0",
+       "file": "f0.ts",
+       "line": 1,
+       "message": "m0"
+      }
+     ],
+     "props": {
+      "examined": 10
+     }
+    },
+    {
+     "format": "json"
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "r",
+        "element": "e0",
+        "file": "f0.ts",
+        "line": 1,
+        "message": "m0"
+       }
+      ],
+      "props": {
+       "examined": 10
+      }
+     }
+    }
+   },
+   "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": 10\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"r\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"e0\",\n      \"file\": \"f0.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"m0\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+   "stdoutWrites": [
+    "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": 10\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"r\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"e0\",\n      \"file\": \"f0.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"m0\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "419d7de65e39",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > OUTRANKS a declaration, which is the remedy it refuses to offer"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 0,
+      "sourceEmpty": true,
+      "declaredEmpty": true
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4ae900e64c74",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a pass whose evidence proves nothing > CONTROL — a healthy run that examined units and found nothing stays green"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 42
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 42
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "55a2e9e0b46d",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > marked never-run, yet examined something, is the contradiction finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 4,
+      "notRun": true
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/contradictory-evidence",
+      "ruleId": "emitter/contradictory-evidence",
+      "element": "emitter/contradictory-evidence",
+      "file": "",
+      "line": 0,
+      "message": "this verdict is marked as never having run, but examined 4 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet.",
+      "suggestion": "this verdict is marked as never having run, but examined 4 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 4
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "595d2cc8ec15",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > emits then throws under the default throw mode"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "r",
+       "element": "e0",
+       "file": "f0.ts",
+       "line": 1,
+       "message": "m0"
+      }
+     ],
+     "props": {
+      "examined": 10
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "r",
+        "element": "e0",
+        "file": "f0.ts",
+        "line": 1,
+        "message": "m0"
+       }
+      ],
+      "props": {
+       "examined": 10
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: r\n\n  m0\n  f0.ts:1 — e0\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: r\n\n  m0\n  f0.ts:1 — e0\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6557cacd086b",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the finding leaves by every door (ADR-014 §5) > THROWS under warn for a contradicted notRun too — every emitter finding escalates"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 5,
+      "notRun": true
+     }
+    },
+    {
+     "report": "warn"
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "emitter/contradictory-evidence",
+       "ruleId": "emitter/contradictory-evidence",
+       "element": "emitter/contradictory-evidence",
+       "file": "",
+       "line": 0,
+       "message": "this verdict is marked as never having run, but examined 5 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet.",
+       "suggestion": "this verdict is marked as never having run, but examined 5 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: emitter/contradictory-evidence\n\n  this verdict is marked as never having run, but examined 5 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet.\n  Fix: this verdict is marked as never having run, but examined 5 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: emitter/contradictory-evidence\n\n  this verdict is marked as never having run, but examined 5 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet.\n  Fix: this verdict is marked as never having run, but examined 5 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6ce6d85086fb",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a pass with no evidence at all > a bare array reaching finishPreset is the no-receipt finding"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/no-receipt — a bare array > fires, and returning a receipt clears it"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/no-receipt — a bare array > names the call the remedy requires, so the reader can apply it"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [],
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/no-receipt",
+      "ruleId": "emitter/no-receipt",
+      "element": "emitter/no-receipt",
+      "file": "",
+      "line": 0,
+      "message": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).",
+      "suggestion": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7016f1670f5b",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > declared only if EVERY zero-contributing member declared"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "emitter/pass-without-evidence",
+       "ruleId": "emitter/pass-without-evidence",
+       "element": "emitter/pass-without-evidence",
+       "file": "",
+       "line": 0,
+       "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+       "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     "props": {
+      "examined": 0
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/pass-without-evidence",
+      "ruleId": "emitter/pass-without-evidence",
+      "element": "emitter/pass-without-evidence",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+      "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "76cb66481c78",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > CONTROL — a genuine notRun (zero examined, nothing found) stays green"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/contradictory-evidence — notRun beside evidence > fires, and dropping the evidence clears it"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 0,
+      "notRun": true
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "notRun": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "77de68f7ab9e",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > marked never-run, yet carrying a violation, is the contradiction finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "some/real-rule",
+       "ruleId": "some/real-rule",
+       "element": "e",
+       "file": "f.ts",
+       "line": 1,
+       "message": "m:some/real-rule"
+      }
+     ],
+     "props": {
+      "examined": 0,
+      "notRun": true
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "some/real-rule",
+      "ruleId": "some/real-rule",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:some/real-rule"
+     },
+     {
+      "rule": "emitter/contradictory-evidence",
+      "ruleId": "emitter/contradictory-evidence",
+      "element": "emitter/contradictory-evidence",
+      "file": "",
+      "line": 0,
+      "message": "this verdict is marked as never having run, but examined 0 unit(s) and carries 1 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet.",
+      "suggestion": "this verdict is marked as never having run, but examined 0 unit(s) and carries 1 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "792af49e3c99",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the finding leaves by every door (ADR-014 §5) > THROWS under warn — a printed unsuppressable finding above a zero exit is the lie"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 0
+     }
+    },
+    {
+     "report": "warn"
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "emitter/pass-without-evidence",
+       "ruleId": "emitter/pass-without-evidence",
+       "element": "emitter/pass-without-evidence",
+       "file": "",
+       "line": 0,
+       "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+       "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: emitter/pass-without-evidence\n\n  this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.\n  Fix: this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: emitter/pass-without-evidence\n\n  this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.\n  Fix: this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8201c961cc9c",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > fires, and a source that loaded units clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 4
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 4
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8643685aa104",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > reads an undefined or null report mode as throw"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "r",
+       "element": "e0",
+       "file": "f0.ts",
+       "line": 1,
+       "message": "m0"
+      }
+     ],
+     "props": {
+      "examined": 10
+     }
+    },
+    {
+     "report": null
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "r",
+        "element": "e0",
+        "file": "f0.ts",
+        "line": 1,
+        "message": "m0"
+       }
+      ],
+      "props": {
+       "examined": 10
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: r\n\n  m0\n  f0.ts:1 — e0\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: r\n\n  m0\n  f0.ts:1 — e0\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8aa73a52a6d6",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a pass whose evidence proves nothing > CONTROL — zero examined WITH a declaration stays green"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a declaration that has expired (ADR-014 §3) > CONTROL — declared empty AND examined zero stays green"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > an honest notRun member beside members that all declared empty is a declared pass"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > fires, and declaring the emptiness on the receipt clears it"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > CONTROL — an honest receipt reaches none of these"
+    }
+   ],
+   "calls": 5,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 0,
+      "declaredEmpty": true
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9a98736a04dc",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a declaration that has expired (ADR-014 §3) > fires even beside real violations — the declaration is wrong independently"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "some/real-rule",
+       "ruleId": "some/real-rule",
+       "element": "e",
+       "file": "f.ts",
+       "line": 1,
+       "message": "m:some/real-rule"
+      }
+     ],
+     "props": {
+      "examined": 2,
+      "declaredEmpty": true
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "some/real-rule",
+      "ruleId": "some/real-rule",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:some/real-rule"
+     },
+     {
+      "rule": "emitter/expired-declaration",
+      "ruleId": "emitter/expired-declaration",
+      "element": "emitter/expired-declaration",
+      "file": "",
+      "line": 0,
+      "message": "this verdict was declared empty but examined 2 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand.",
+      "suggestion": "this verdict was declared empty but examined 2 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9ebc66a82cea",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > refuses retrun and false before the return comparison"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "r",
+       "element": "e0",
+       "file": "f0.ts",
+       "line": 1,
+       "message": "m0"
+      }
+     ],
+     "props": {
+      "examined": 10
+     }
+    },
+    {
+     "report": "retrun"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "report: 'retrun' is not a report mode; the modes are 'throw', 'return', 'warn'. An unknown mode used to print the violations and pass.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "report"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9fed6c6186bc",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "finishPreset's report: 'warn' (bug 0577) > an ordinary violation is printed and returned, not thrown"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "demo rule",
+       "ruleId": "demo/rule",
+       "element": "a.ts",
+       "file": "a.ts",
+       "line": 1,
+       "message": "an ordinary violation"
+      }
+     ],
+     "props": {
+      "examined": 1
+     }
+    },
+    {
+     "report": "warn"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "demo rule",
+      "ruleId": "demo/rule",
+      "element": "a.ts",
+      "file": "a.ts",
+      "line": 1,
+      "message": "an ordinary violation"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: demo/rule — demo rule\n\n  an ordinary violation\n  a.ts:1 — a.ts\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: demo/rule — demo rule\n\n  an ordinary violation\n  a.ts:1 — a.ts\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a311aa33c6d4",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > reads an undefined or null report mode as throw"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "r",
+       "element": "e0",
+       "file": "f0.ts",
+       "line": 1,
+       "message": "m0"
+      }
+     ],
+     "props": {
+      "examined": 10
+     }
+    },
+    {
+     "report": {
+      "$undefined": true
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "r",
+        "element": "e0",
+        "file": "f0.ts",
+        "line": 1,
+        "message": "m0"
+       }
+      ],
+      "props": {
+       "examined": 10
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: r\n\n  m0\n  f0.ts:1 — e0\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: r\n\n  m0\n  f0.ts:1 — e0\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a3740f2ee538",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a pass with no evidence at all > fires even when the run was healthy — the defect is the shape, not the verdict"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "some/real-rule",
+      "ruleId": "some/real-rule",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:some/real-rule"
+     }
+    ],
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "some/real-rule",
+      "ruleId": "some/real-rule",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:some/real-rule"
+     },
+     {
+      "rule": "emitter/no-receipt",
+      "ruleId": "emitter/no-receipt",
+      "element": "emitter/no-receipt",
+      "file": "",
+      "line": 0,
+      "message": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]).",
+      "suggestion": "this verdict arrived with no evidence of what was examined, so eess cannot tell a clean run from a loop that never ran. Hand the emitter what the pipeline minted — a builder's violations(), or a preset's result — rather than an array assembled by hand. If you are writing the builder: return collectResult(violations, { examined }) instead of a plain array, where `examined` is how many units you actually looked at. If you are combining builders, use mergeCollectResults([...]). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a58e47ba2ca8",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > names both numbers, because which half contradicted the flag is the fix"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "a",
+       "ruleId": "a",
+       "element": "e",
+       "file": "f.ts",
+       "line": 1,
+       "message": "m:a"
+      },
+      {
+       "rule": "b",
+       "ruleId": "b",
+       "element": "e",
+       "file": "f.ts",
+       "line": 1,
+       "message": "m:b"
+      }
+     ],
+     "props": {
+      "examined": 9,
+      "notRun": true
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "a",
+      "ruleId": "a",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:a"
+     },
+     {
+      "rule": "b",
+      "ruleId": "b",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:b"
+     },
+     {
+      "rule": "emitter/contradictory-evidence",
+      "ruleId": "emitter/contradictory-evidence",
+      "element": "emitter/contradictory-evidence",
+      "file": "",
+      "line": 0,
+      "message": "this verdict is marked as never having run, but examined 9 unit(s) and carries 2 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet.",
+      "suggestion": "this verdict is marked as never having run, but examined 9 unit(s) and carries 2 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 9
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a58ef8a8b4da",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a declaration that has expired (ADR-014 §3) > declared empty, then examined something, is the expired-declaration finding"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/expired-declaration — declared empty, then examined > fires, and removing the declaration clears it"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/expired-declaration — declared empty, then examined > names the number, so the reader knows the declaration is stale"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 3,
+      "declaredEmpty": true
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/expired-declaration",
+      "ruleId": "emitter/expired-declaration",
+      "element": "emitter/expired-declaration",
+      "file": "",
+      "line": 0,
+      "message": "this verdict was declared empty but examined 3 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand.",
+      "suggestion": "this verdict was declared empty but examined 3 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a69b0f5358ba",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/contradictory-evidence — notRun beside evidence > fires, and dropping the flag clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 5
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 5
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bb3beb6cc3a0",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a declaration that has expired (ADR-014 §3) > names the number, because the number IS the finding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 7,
+      "declaredEmpty": true
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/expired-declaration",
+      "ruleId": "emitter/expired-declaration",
+      "element": "emitter/expired-declaration",
+      "file": "",
+      "line": 0,
+      "message": "this verdict was declared empty but examined 7 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand.",
+      "suggestion": "this verdict was declared empty but examined 7 unit(s) — the declaration has expired. If the set legitimately grew past empty, remove the declaration; the violations above (if any) still stand. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 7
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c268435606c7",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "finishPreset's report: 'warn' (bug 0577) > a configuration finding is thrown, alone, as a builder's .warn() throws it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "demo rule",
+       "ruleId": "demo/rule",
+       "element": "a.ts",
+       "file": "a.ts",
+       "line": 1,
+       "message": "an ordinary violation"
+      },
+      {
+       "rule": "demo rule",
+       "ruleId": "demo/dead-scope",
+       "element": "a.ts",
+       "file": "a.ts",
+       "line": 1,
+       "message": "the scope selects nothing",
+       "suggestion": "widen the scope",
+       "bypassFilters": true
+      }
+     ],
+     "props": {
+      "examined": 1
+     }
+    },
+    {
+     "report": "warn"
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "demo rule",
+       "ruleId": "demo/dead-scope",
+       "element": "a.ts",
+       "file": "a.ts",
+       "line": 1,
+       "message": "the scope selects nothing",
+       "suggestion": "widen the scope",
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "stderr": "Architecture Violation [1 of 2]\n\n  Rule: demo/rule — demo rule\n\n  an ordinary violation\n  a.ts:1 — a.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: demo/dead-scope — demo rule\n\n  the scope selects nothing\n  a.ts:1 — a.ts\n  Fix: widen the scope\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 2]\n\n  Rule: demo/rule — demo rule\n\n  an ordinary violation\n  a.ts:1 — a.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: demo/dead-scope — demo rule\n\n  the scope selects nothing\n  a.ts:1 — a.ts\n  Fix: widen the scope\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c58c72cfd8cb",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/contradictory-evidence — notRun beside evidence > fires, and dropping the flag clears it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 5,
+      "notRun": true
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/contradictory-evidence",
+      "ruleId": "emitter/contradictory-evidence",
+      "element": "emitter/contradictory-evidence",
+      "file": "",
+      "line": 0,
+      "message": "this verdict is marked as never having run, but examined 5 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet.",
+      "suggestion": "this verdict is marked as never having run, but examined 5 unit(s) and carries 0 violation(s) — a rule that did not run can have neither. Drop the notRun flag if the rule ran, or drop the evidence if it did not; notRun exists for a rule turned off, not for one whose result you want quiet. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 5
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c6754576f8f5",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a notRun that contradicts its own evidence (ADR-014 §3) > CONTROL — an honest notRun member beside a healthy one stays green"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 100
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 100
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cbf70641f492",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/source-empty — the source loaded nothing > OUTRANKS a declaration, which is the remedy it refuses to offer"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 0,
+      "sourceEmpty": true,
+      "notRun": true
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "notRun": true
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e061d4a53ab0",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > returns violations without emitting under report: return"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "r",
+       "element": "e0",
+       "file": "f0.ts",
+       "line": 1,
+       "message": "m0"
+      },
+      {
+       "rule": "r",
+       "element": "e1",
+       "file": "f1.ts",
+       "line": 2,
+       "message": "m1"
+      },
+      {
+       "rule": "r",
+       "element": "e2",
+       "file": "f2.ts",
+       "line": 3,
+       "message": "m2"
+      }
+     ],
+     "props": {
+      "examined": 10
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "e0",
+      "file": "f0.ts",
+      "line": 1,
+      "message": "m0"
+     },
+     {
+      "rule": "r",
+      "element": "e1",
+      "file": "f1.ts",
+      "line": 2,
+      "message": "m1"
+     },
+     {
+      "rule": "r",
+      "element": "e2",
+      "file": "f2.ts",
+      "line": 3,
+      "message": "m2"
+     }
+    ],
+    "props": {
+     "examined": 10
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e0bbc77b4d07",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a pass whose evidence proves nothing > zero examined, zero violations, no declaration is the vacuous-pass finding"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the finding leaves by every door (ADR-014 §5) > is returned, not thrown, under report: return — the caller owns it"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > every member notRun is still not a declared pass — nothing ran"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "the merge is fail-closed (ADR-014 §7, D7) > zero members is zero examined, not an absent denominator"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > fires, and widening the selection clears it"
+    },
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > emitter/pass-without-evidence — zero examined, undeclared > names no preset option — ADR-014 §4, at a seam that may not be a preset"
+    }
+   ],
+   "calls": 6,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 0
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/pass-without-evidence",
+      "ruleId": "emitter/pass-without-evidence",
+      "element": "emitter/pass-without-evidence",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+      "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ebff2ec57b7c",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > emits without throwing under report: warn"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "r",
+       "element": "e0",
+       "file": "f0.ts",
+       "line": 1,
+       "message": "m0"
+      },
+      {
+       "rule": "r",
+       "element": "e1",
+       "file": "f1.ts",
+       "line": 2,
+       "message": "m1"
+      }
+     ],
+     "props": {
+      "examined": 10
+     }
+    },
+    {
+     "report": "warn"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "r",
+      "element": "e0",
+      "file": "f0.ts",
+      "line": 1,
+      "message": "m0"
+     },
+     {
+      "rule": "r",
+      "element": "e1",
+      "file": "f1.ts",
+      "line": 2,
+      "message": "m1"
+     }
+    ],
+    "props": {
+     "examined": 10
+    }
+   },
+   "stderr": "Architecture Violation [1 of 2]\n\n  Rule: r\n\n  m0\n  f0.ts:1 — e0\n\nArchitecture Violation [2 of 2]\n\n  Rule: r\n\n  m1\n  f1.ts:2 — e1\n",
+   "stderrWrites": [
+    "Architecture Violation [1 of 2]\n\n  Rule: r\n\n  m0\n  f0.ts:1 — e0\n\nArchitecture Violation [2 of 2]\n\n  Rule: r\n\n  m1\n  f1.ts:2 — e1\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ec9ab50c7b8d",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > refuses retrun and false before the return comparison"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "r",
+       "element": "e0",
+       "file": "f0.ts",
+       "line": 1,
+       "message": "m0"
+      }
+     ],
+     "props": {
+      "examined": 10
+     }
+    },
+    {
+     "report": false
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "report: false is not a report mode; the modes are 'throw', 'return', 'warn'. An unknown mode used to print the violations and pass.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "report"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f3aec283ce2f",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/remedy-remediates.test.ts",
+     "test": "every emitter remedy remediates (ADR-009 rule 2) > CONTROL — an honest receipt reaches none of these"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [],
+     "props": {
+      "examined": 9
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 9
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f7968fc43770",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > refuses an unknown report mode instead of printing and passing"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "r",
+       "element": "e0",
+       "file": "f0.ts",
+       "line": 1,
+       "message": "m0"
+      }
+     ],
+     "props": {
+      "examined": 10
+     }
+    },
+    {
+     "report": "thorw"
+    }
+   ],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "report: 'thorw' is not a report mode; the modes are 'throw', 'return', 'warn'. An unknown mode used to print the violations and pass.",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "report"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f9b5fe1fbea8",
+   "function": "finishPreset",
+   "module": "report",
+   "tests": [
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a pass whose evidence proves nothing > does NOT stack on a receipt that already carries a finding"
+    },
+    {
+     "file": "packages/core/tests/emitter-refuses-without-evidence.test.ts",
+     "test": "a pass whose evidence proves nothing > carries THAT finding through, asserted by identity not by length"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$array": [
+      {
+       "rule": "core/zero-examined",
+       "ruleId": "core/zero-examined",
+       "element": "e",
+       "file": "f.ts",
+       "line": 1,
+       "message": "m:core/zero-examined"
+      }
+     ],
+     "props": {
+      "examined": 0
+     }
+    },
+    {
+     "report": "return"
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "core/zero-examined",
+      "ruleId": "core/zero-examined",
+      "element": "e",
+      "file": "f.ts",
+      "line": 1,
+      "message": "m:core/zero-examined"
+     }
+    ],
+    "props": {
+     "examined": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

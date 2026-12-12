@@ -13,10 +13,10 @@ Two things `check:release` enforces beyond stock changesets:
 
 1. **Every changed package needs a declaration** — a bump, or `'@nielspeter/eess-<x>': none`
    if it ships nothing a consumer sees (bug 0106).
-2. **A breaking change must be marked in the body and bumped past `patch`** (bug 0184).
+2. **A breaking change must be marked in the body and bumped `major`** (bug 0184).
    Write a line starting `**Breaking …**`, a `## Breaking` heading, or `BREAKING CHANGE`.
-   On a `0.x` package a break is a **`minor`** — `major` means `1.0.0` and claims
-   stability. The gate reads the marker, not your prose, so an unmarked break is
+   From 1.0 a break is a **`major`**: a `minor` or a `patch` is what an adopter's
+   `^1.0.0` takes without asking. The gate reads the marker, not your prose, so an unmarked break is
    not caught: if you are breaking something, write the marker.
 
    **A bolded `**Breaking …**` lead fires the gate whatever the sentence says**,

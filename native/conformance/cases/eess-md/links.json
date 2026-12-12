@@ -1,0 +1,1130 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/links.test.ts",
+ "corpora": {
+  "18aefe08678ed671": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/bad.md",
+     "frozen": false,
+     "sha1": "ce96623e6fdc6c1fc8dca2f94d4c4a3f526a42a5"
+    },
+    {
+     "relPath": "docs/good.md",
+     "frozen": false,
+     "sha1": "703f40276751695299fba53395d930bf4889ebdc"
+    },
+    {
+     "relPath": "docs/links.md",
+     "frozen": false,
+     "sha1": "1873bf0c4c8c91ff9c568db757b00b1c969af725"
+    },
+    {
+     "relPath": "docs/pointers.md",
+     "frozen": false,
+     "sha1": "719f2f2f48451cac2eb25183f124c354cd661dec"
+    },
+    {
+     "relPath": "docs/sanctioned-pointer.md",
+     "frozen": false,
+     "sha1": "0a288816f24b8fdb8130338a90e8d40b403c3d02"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "743032e359aeefec": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/links.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "docs/links.md",
+     "frozen": false,
+     "sha1": "1873bf0c4c8c91ff9c568db757b00b1c969af725"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "d510c930f24e1bb5": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "site/home.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "site/home.md",
+     "frozen": false,
+     "sha1": "ab2716f884837a11ff561c82a0d59cf1c7a3ba3e"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "86a790be17c1e189": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "repo-links/board.md",
+       "repo-links/fixed/**",
+       "repo-links/indexed/**"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "repo-links/board.md",
+     "frozen": false,
+     "sha1": "88573a527addd6d740a9810f77e903e2b8b7e6fd"
+    },
+    {
+     "relPath": "repo-links/fixed/0001-item.md",
+     "frozen": false,
+     "sha1": "56f8ae2b778ee2886e2eff077366423a4efbad48"
+    },
+    {
+     "relPath": "repo-links/indexed/index.md",
+     "frozen": false,
+     "sha1": "912dc8a1bcb7db5cc8cc41222d3eeb6f27589ae5"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "ebc14473de7d326e": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "site/ambiguous.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "site/ambiguous.md",
+     "frozen": false,
+     "sha1": "52f1fa1f23ac357b4858f95f444cafb4e1b7a8db"
+    }
+   ],
+   "fileIndexSize": 23
+  },
+  "d4c5db3b763fc135": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "site/absolute.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/corpus"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/corpus",
+   "documents": [
+    {
+     "relPath": "site/absolute.md",
+     "frozen": false,
+     "sha1": "1b2d894fb2ecc03d9dfd5e48b54030fcfaa21045"
+    }
+   ],
+   "fileIndexSize": 23
+  }
+ },
+ "cases": [
+  {
+   "key": "20b4038e8ce1",
+   "tests": [
+    "links() > resolve() flags exactly the broken internal link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "18aefe08678ed671"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "18aefe08678ed671"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/links.md → ./missing.md",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/links.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken link: \"./missing.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Links\n    2 | \n    3 | - A valid link to [the bad ADR](./bad.md)\n  > 4 | - A broken link to [a missing doc](./missing.md)\n    5 | - An external link to [example](https://example.com)\n    6 | - A link with an anchor to [good](./good.md#enforcement)\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "65cd00cf5e29",
+   "tests": [
+    "links() > ignores links inside fenced code (would be broken if extracted)",
+    "links() > external links are never flagged by resolve()",
+    "links() > anchored internal link resolves by its file part"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "743032e359aeefec"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "743032e359aeefec"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/links.md → ./missing.md",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/docs/links.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken link: \"./missing.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Links\n    2 | \n    3 | - A valid link to [the bad ADR](./bad.md)\n  > 4 | - A broken link to [a missing doc](./missing.md)\n    5 | - An external link to [example](https://example.com)\n    6 | - A link with an anchor to [good](./good.md#enforcement)\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "906017e2be89",
+   "tests": [
+    "links() > resolve() without options flags extensionless static-site links"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d510c930f24e1bb5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d510c930f24e1bb5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "site/home.md → ./guide",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/site/home.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./guide\" does not resolve to a file in the repo — \"site/guide\" is a real directory; this check runs with resolveDirectories off",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Home\n    2 | \n  > 3 | Extensionless page link: [guide](./guide)\n    4 | Directory link: [section](./guide/)\n    5 | Broken even with options: [nope](./nowhere)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "site/home.md → ./guide/",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/site/home.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken link: \"./guide/\" does not resolve to a file in the repo — \"site/guide\" is a real directory; this check runs with resolveDirectories off",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Home\n    2 | \n    3 | Extensionless page link: [guide](./guide)\n  > 4 | Directory link: [section](./guide/)\n    5 | Broken even with options: [nope](./nowhere)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "site/home.md → ./nowhere",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/site/home.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./nowhere\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | Extensionless page link: [guide](./guide)\n    4 | Directory link: [section](./guide/)\n  > 5 | Broken even with options: [nope](./nowhere)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "1372cbf006c8",
+   "tests": [
+    "links() > resolve({ tryExtensions, tryIndex }) resolves extensionless and directory links"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d510c930f24e1bb5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "tryExtensions": [
+         ".md"
+        ],
+        "tryIndex": "index.md"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d510c930f24e1bb5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "site/home.md → ./nowhere",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/site/home.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./nowhere\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | Extensionless page link: [guide](./guide)\n    4 | Directory link: [section](./guide/)\n  > 5 | Broken even with options: [nope](./nowhere)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "1af0588af130",
+   "tests": [
+    "links() — directory targets (bug 0086) > a link to an existing directory with no index file is broken today (the bug)",
+    "links() — directory targets (bug 0086) > an ordinary file resolution is unaffected by resolveDirectories",
+    "links() — directory targets (bug 0086) > resolveDirectories defaults to off — existing callers see no behaviour change",
+    "links() — broken-link messages name the near-miss (bug 0137) > a real directory with resolveDirectories off says so, naming it exactly",
+    "links() — broken-link messages name the near-miss (bug 0137) > the same directory written with no trailing slash gets the hint too",
+    "links() — broken-link messages name the near-miss (bug 0137) > a genuinely missing target keeps the generic message — the hint is not a blanket addition"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 6,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "86a790be17c1e189"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "86a790be17c1e189"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./fixed/",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./fixed/\" does not resolve to a file in the repo — \"repo-links/fixed\" is a real directory; this check runs with resolveDirectories off",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Board\n    2 | \n  > 3 | - [fixed/](./fixed/) — a real directory, no index file (bug 0086's exact shape).\n    4 | - [fixed, no slash](./fixed) — the same directory, written without a trailing\n    5 |   slash (the shape `work/README.md` actually uses).\n    6 | - [an item inside fixed/](./fixed/0001-item.md) — an ordinary file resolution,",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./fixed",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken link: \"./fixed\" does not resolve to a file in the repo — \"repo-links/fixed\" is a real directory; this check runs with resolveDirectories off",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Board\n    2 | \n    3 | - [fixed/](./fixed/) — a real directory, no index file (bug 0086's exact shape).\n  > 4 | - [fixed, no slash](./fixed) — the same directory, written without a trailing\n    5 |   slash (the shape `work/README.md` actually uses).\n    6 | - [an item inside fixed/](./fixed/0001-item.md) — an ordinary file resolution,\n    7 |   proving the new directory branch doesn't disturb the existing file-index path.",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./missing/",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "broken link: \"./missing/\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 |   slash (the shape `work/README.md` actually uses).\n     6 | - [an item inside fixed/](./fixed/0001-item.md) — an ordinary file resolution,\n     7 |   proving the new directory branch doesn't disturb the existing file-index path.\n  >  8 | - [missing/](./missing/) — does not exist; must stay broken either way.\n     9 | - [missing, no slash](./missing) — same, no slash.\n    10 | - [indexed/](./indexed/) — a directory that DOES have an index file, to prove\n    11 |   `tryIndex` and `resolveDirectories` compose rather than conflict when both",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./missing",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "broken link: \"./missing\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 | - [an item inside fixed/](./fixed/0001-item.md) — an ordinary file resolution,\n     7 |   proving the new directory branch doesn't disturb the existing file-index path.\n     8 | - [missing/](./missing/) — does not exist; must stay broken either way.\n  >  9 | - [missing, no slash](./missing) — same, no slash.\n    10 | - [indexed/](./indexed/) — a directory that DOES have an index file, to prove\n    11 |   `tryIndex` and `resolveDirectories` compose rather than conflict when both\n    12 |   are on.",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./indexed/",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 10,
+     "kind": "violation",
+     "message": "broken link: \"./indexed/\" does not resolve to a file in the repo — \"repo-links/indexed\" is a real directory; this check runs with resolveDirectories off",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     7 |   proving the new directory branch doesn't disturb the existing file-index path.\n     8 | - [missing/](./missing/) — does not exist; must stay broken either way.\n     9 | - [missing, no slash](./missing) — same, no slash.\n  > 10 | - [indexed/](./indexed/) — a directory that DOES have an index file, to prove\n    11 |   `tryIndex` and `resolveDirectories` compose rather than conflict when both\n    12 |   are on.\n    13 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 6
+  },
+  {
+   "key": "de840f9c6537",
+   "tests": [
+    "links() — directory targets (bug 0086) > resolve({ resolveDirectories: true }) resolves a real directory, slash or not",
+    "links() — directory targets (bug 0086) > resolve({ resolveDirectories: true }) still flags a directory that does not exist",
+    "links() — directory targets (bug 0086) > an ordinary file resolution is unaffected by resolveDirectories",
+    "links() — broken-link messages name the near-miss (bug 0137) > the hint disappears once resolveDirectories is on — the link resolves instead of merely explaining itself",
+    "links() — broken-link messages name the near-miss (bug 0137) > resolveDirectories on + a genuinely missing target still gets the plain message"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 5,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "86a790be17c1e189"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "resolveDirectories": true
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "86a790be17c1e189"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./missing/",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "broken link: \"./missing/\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 |   slash (the shape `work/README.md` actually uses).\n     6 | - [an item inside fixed/](./fixed/0001-item.md) — an ordinary file resolution,\n     7 |   proving the new directory branch doesn't disturb the existing file-index path.\n  >  8 | - [missing/](./missing/) — does not exist; must stay broken either way.\n     9 | - [missing, no slash](./missing) — same, no slash.\n    10 | - [indexed/](./indexed/) — a directory that DOES have an index file, to prove\n    11 |   `tryIndex` and `resolveDirectories` compose rather than conflict when both",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./missing",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "broken link: \"./missing\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 | - [an item inside fixed/](./fixed/0001-item.md) — an ordinary file resolution,\n     7 |   proving the new directory branch doesn't disturb the existing file-index path.\n     8 | - [missing/](./missing/) — does not exist; must stay broken either way.\n  >  9 | - [missing, no slash](./missing) — same, no slash.\n    10 | - [indexed/](./indexed/) — a directory that DOES have an index file, to prove\n    11 |   `tryIndex` and `resolveDirectories` compose rather than conflict when both\n    12 |   are on.",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 6
+  },
+  {
+   "key": "dc28fd9d8062",
+   "tests": [
+    "links() — directory targets (bug 0086) > tryIndex and resolveDirectories compose — a directory WITH an index resolves either way"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "86a790be17c1e189"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "tryIndex": "index.md",
+        "resolveDirectories": true
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "86a790be17c1e189"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./missing/",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "broken link: \"./missing/\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 |   slash (the shape `work/README.md` actually uses).\n     6 | - [an item inside fixed/](./fixed/0001-item.md) — an ordinary file resolution,\n     7 |   proving the new directory branch doesn't disturb the existing file-index path.\n  >  8 | - [missing/](./missing/) — does not exist; must stay broken either way.\n     9 | - [missing, no slash](./missing) — same, no slash.\n    10 | - [indexed/](./indexed/) — a directory that DOES have an index file, to prove\n    11 |   `tryIndex` and `resolveDirectories` compose rather than conflict when both",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./missing",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "broken link: \"./missing\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 | - [an item inside fixed/](./fixed/0001-item.md) — an ordinary file resolution,\n     7 |   proving the new directory branch doesn't disturb the existing file-index path.\n     8 | - [missing/](./missing/) — does not exist; must stay broken either way.\n  >  9 | - [missing, no slash](./missing) — same, no slash.\n    10 | - [indexed/](./indexed/) — a directory that DOES have an index file, to prove\n    11 |   `tryIndex` and `resolveDirectories` compose rather than conflict when both\n    12 |   are on.",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 6
+  },
+  {
+   "key": "ef889a4cb87a",
+   "tests": [
+    "links() — directory targets (bug 0086) > resolveDirectories defaults to off — existing callers see no behaviour change"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "86a790be17c1e189"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "resolveDirectories": false
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "86a790be17c1e189"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./fixed/",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./fixed/\" does not resolve to a file in the repo — \"repo-links/fixed\" is a real directory; this check runs with resolveDirectories off",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Board\n    2 | \n  > 3 | - [fixed/](./fixed/) — a real directory, no index file (bug 0086's exact shape).\n    4 | - [fixed, no slash](./fixed) — the same directory, written without a trailing\n    5 |   slash (the shape `work/README.md` actually uses).\n    6 | - [an item inside fixed/](./fixed/0001-item.md) — an ordinary file resolution,",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./fixed",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken link: \"./fixed\" does not resolve to a file in the repo — \"repo-links/fixed\" is a real directory; this check runs with resolveDirectories off",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Board\n    2 | \n    3 | - [fixed/](./fixed/) — a real directory, no index file (bug 0086's exact shape).\n  > 4 | - [fixed, no slash](./fixed) — the same directory, written without a trailing\n    5 |   slash (the shape `work/README.md` actually uses).\n    6 | - [an item inside fixed/](./fixed/0001-item.md) — an ordinary file resolution,\n    7 |   proving the new directory branch doesn't disturb the existing file-index path.",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./missing/",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 8,
+     "kind": "violation",
+     "message": "broken link: \"./missing/\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 |   slash (the shape `work/README.md` actually uses).\n     6 | - [an item inside fixed/](./fixed/0001-item.md) — an ordinary file resolution,\n     7 |   proving the new directory branch doesn't disturb the existing file-index path.\n  >  8 | - [missing/](./missing/) — does not exist; must stay broken either way.\n     9 | - [missing, no slash](./missing) — same, no slash.\n    10 | - [indexed/](./indexed/) — a directory that DOES have an index file, to prove\n    11 |   `tryIndex` and `resolveDirectories` compose rather than conflict when both",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./missing",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "broken link: \"./missing\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 | - [an item inside fixed/](./fixed/0001-item.md) — an ordinary file resolution,\n     7 |   proving the new directory branch doesn't disturb the existing file-index path.\n     8 | - [missing/](./missing/) — does not exist; must stay broken either way.\n  >  9 | - [missing, no slash](./missing) — same, no slash.\n    10 | - [indexed/](./indexed/) — a directory that DOES have an index file, to prove\n    11 |   `tryIndex` and `resolveDirectories` compose rather than conflict when both\n    12 |   are on.",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "repo-links/board.md → ./indexed/",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/repo-links/board.md",
+     "line": 10,
+     "kind": "violation",
+     "message": "broken link: \"./indexed/\" does not resolve to a file in the repo — \"repo-links/indexed\" is a real directory; this check runs with resolveDirectories off",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     7 |   proving the new directory branch doesn't disturb the existing file-index path.\n     8 | - [missing/](./missing/) — does not exist; must stay broken either way.\n     9 | - [missing, no slash](./missing) — same, no slash.\n  > 10 | - [indexed/](./indexed/) — a directory that DOES have an index file, to prove\n    11 |   `tryIndex` and `resolveDirectories` compose rather than conflict when both\n    12 |   are on.\n    13 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 6
+  },
+  {
+   "key": "bade66d9dcf2",
+   "tests": [
+    "links() — broken-link messages name the near-miss (bug 0137) > a rootDir ambiguity names WHICH candidate is real, not just that one is"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ebc14473de7d326e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "rootDir": "site"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ebc14473de7d326e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "site/ambiguous.md → /decoy/",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/site/ambiguous.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"/decoy/\" does not resolve to a file in the repo — \"decoy\" (repo-root) is a real directory; this check runs with resolveDirectories off",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Ambiguous site-absolute link\n    2 | \n  > 3 | [decoy](/decoy/) — repo-root has a real `decoy/` directory; the intended\n    4 | content-root page (`site/decoy/`) does not exist. The hint must name the\n    5 | repo-root candidate explicitly, not report it as if it were the page the\n    6 | author meant.",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "e89b3e0c4453",
+   "tests": [
+    "links() — rootDir (site-absolute links) > resolves leading-/ links against the content root"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d4c5db3b763fc135"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "tryExtensions": [
+         ".md"
+        ],
+        "tryIndex": "index.md",
+        "rootDir": "site"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d4c5db3b763fc135"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "site/absolute.md → /no-such-page",
+     "file": "<EESS>/packages/md/tests/fixtures/corpus/site/absolute.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken link: \"/no-such-page\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Absolute links\n    2 | \n    3 | Site-root link: [guide](/guide)\n  > 4 | Still broken: [gone](/no-such-page)\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  }
+ ]
+}

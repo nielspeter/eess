@@ -1,8 +1,9 @@
 # Migrating From ts-archunit
 
-`@nielspeter/eess-ts` is the successor to `@nielspeter/ts-archunit`. Same engine,
-same rule vocabulary, same baseline format — it was renamed when it became one
-dialect of a family rather than a standalone tool.
+`@nielspeter/eess-ts` is the successor to `@nielspeter/ts-archunit`. Same rule
+vocabulary, same baseline format — it was renamed when it became one dialect of a
+family rather than a standalone tool. From 1.0 its rules are judged by eess's native
+engine, not ts-archunit's: see [Migrating to 1.0](./migrating-to-1.0.md).
 
 **Most projects change one line.** This page is longer than that because four things
 do change, and one of them is silent if you do not know about it.
@@ -111,7 +112,8 @@ one family is a trap.
 
 `setCorrespondence` and `CorrespondenceResult` keep their names. These are the
 **only two exports** that moved: every other ts-archunit export is present in
-eess-ts under the same name.
+eess-ts under the same name, until 1.0 removes `fromArrowVariableDeclaration`
+([Migrating to 1.0](./migrating-to-1.0.md#the-eleven-deprecated-aliases-are-removed-eess-ts)).
 
 **One consequence worth knowing:** the violation `rule` string changes with it, from
 `correspondence [a <-> b]` to `crossProject [a <-> b]`. Baselines key on that string
@@ -149,11 +151,10 @@ Two exceptions, both from renames rather than from the format:
 Everything else carries over. Do not regenerate in bulk "to be safe" — a
 regeneration accepts whatever drift the old baseline was holding back.
 
-## Optional: `crossLayer` is deprecated
+## Optional: `crossLayer` or `crossProject`
 
-Not required to migrate. `crossLayer()` still works; it now carries an
-`@deprecated` tag pointing at [`crossProject`](/cross-project), which supersedes it
-**for pairings that are key equality**.
+Not required to migrate. `crossLayer()` still works.
+[`crossProject`](/cross-project) is the API for **pairings that are key equality**.
 
 If your `.mapping(fn)` is not key equality — prefix matching, directory nesting,
 "imports its schema" — or if you use `satisfyPairCondition`, keep `crossLayer`. See

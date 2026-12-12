@@ -1,0 +1,223 @@
+name: Native platforms
+
+# The native library on every platform (ADR-025 clauses 11 and 16): built on a runner of each
+# (Linux inside the manylinux_2_28 image, so it needs glibc 2.28 at most), then, on clean runners of
+# the same platform, what the file needs and the load-and-judge smoke check at the lowest and highest
+# Node, and the recorded cases replayed by the engines built there. Called by ci.yml for a pull
+# request that changes native/ and by publish.yml for a tag, whose `publish` job waits on all of it
+# and publishes these very files (clause 16).
+#
+#   claimed:                         linux-x64-gnu, linux-arm64-gnu, darwin-arm64 (packages/binding's
+#                                    napi.targets, and core's BINDING_PLATFORMS)
+#   built and checked, not claimed:  darwin-x64
+#   not built:                       Windows, musl
+#
+# The Python wheel of the same seam is built and smoke-checked beside the library; nothing goes to
+# PyPI until eess has a Python package.
+
+on:
+  workflow_call:
+    inputs:
+      conformance-linux-x64:
+        description: Replay the cases on linux-x64 too (a pull request's native-test job already does).
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  MATURIN: 'maturin==1.16.0'
+
+jobs:
+  build:
+    name: build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64-gnu
+            runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            container: quay.io/pypa/manylinux_2_28_x86_64
+            wheel-floor: --compatibility manylinux_2_28
+          - platform: linux-arm64-gnu
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            container: quay.io/pypa/manylinux_2_28_aarch64
+            wheel-floor: --compatibility manylinux_2_28
+          - platform: darwin-arm64
+            runner: macos-15
+            target: aarch64-apple-darwin
+            container: ''
+            wheel-floor: ''
+          - platform: darwin-x64
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+            container: ''
+            wheel-floor: ''
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # Set from the shell: in a container job `github.workspace` names the host's path.
+      - name: Target folder
+        run: echo "CARGO_TARGET_DIR=$GITHUB_WORKSPACE/native/target" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        if: matrix.container == ''
+        with:
+          python-version: '3.12'
+      - uses: ./.github/actions/rust
+        with:
+          cache-key: platform-${{ matrix.platform }}
+      - name: The target's standard library
+        working-directory: native
+        run: rustup target add ${{ matrix.target }}
+      - name: The Node library (the binding profile)
+        run: node packages/binding/scripts/build.mjs --profile binding --target ${{ matrix.target }}
+      - name: The Python wheel (PyO3 abi3-py312, maturin, the binding profile)
+        working-directory: native/crates/eess-seam-python
+        run: |
+          pipx run "$MATURIN" build --profile binding --target ${{ matrix.target }} ${{ matrix.wheel-floor }} \
+            -o "$GITHUB_WORKSPACE/out/wheel"
+      - name: What the artifacts need (floor, machine, unwinding)
+        run: native/ci/inspect-library.sh ${{ matrix.platform }} packages/binding/eess-binding.${{ matrix.platform }}.node out/wheel/*.whl
+      - uses: actions/upload-artifact@v5
+        with:
+          name: native-${{ matrix.platform }}
+          path: |
+            packages/binding/eess-binding.${{ matrix.platform }}.node
+            out/wheel/*.whl
+          if-no-files-found: error
+
+  smoke:
+    # The artifacts as built, on a clean runner of their platform (no container, no Rust): what the
+    # file needs, then load and judge on the lowest and highest host versions claimed.
+    name: smoke ${{ matrix.platform }} node ${{ matrix.node }}
+    needs: build
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [linux-x64-gnu, linux-arm64-gnu, darwin-arm64, darwin-x64]
+        hosts: [lowest, highest]
+        include:
+          - {
+              platform: linux-x64-gnu,
+              runner: ubuntu-24.04,
+              image: quay.io/pypa/manylinux_2_28_x86_64,
+            }
+          - {
+              platform: linux-arm64-gnu,
+              runner: ubuntu-24.04-arm,
+              image: quay.io/pypa/manylinux_2_28_aarch64,
+            }
+          - { platform: darwin-arm64, runner: macos-15, image: '' }
+          - { platform: darwin-x64, runner: macos-15-intel, image: '' }
+          - { hosts: lowest, node: 20, python: '3.12' }
+          - { hosts: highest, node: 24, python: '3.14' }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: native-${{ matrix.platform }}
+          path: artifact
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: What the artifacts need (floor, machine, unwinding)
+        run: native/ci/inspect-library.sh ${{ matrix.platform }} artifact/packages/binding/*.node artifact/out/wheel/*.whl
+      - name: Load and judge, Node (the binding's loader picks this platform's file in the package)
+        run: |
+          cp artifact/packages/binding/*.node packages/binding/
+          node native/ci/smoke.mjs native/ci/smoke-expected.json
+      # Worker after worker loading the library, as a test runner's threads do.
+      - name: Load and judge in worker threads, Node
+        run: node native/ci/workers.mjs native/ci/smoke-expected.json
+      - name: Load and judge, Python (the wheel installed from its file into a clean venv)
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --no-index artifact/out/wheel/*.whl
+          "$RUNNER_TEMP/venv/bin/python" native/ci/smoke.py native/ci/smoke-expected.json
+      - name: A caller's combinations, Python (the wheel as installed)
+        run: '"$RUNNER_TEMP/venv/bin/python" native/crates/eess-seam-python/tests/test_predicates.py'
+      - name: Load and judge at the floor (glibc 2.28, inside the manylinux_2_28 image)
+        if: matrix.image != '' && matrix.hosts == 'highest'
+        run: |
+          node_home=$(dirname "$(dirname "$(command -v node)")")
+          docker run --rm -v "$PWD:/w" -v "$node_home:/opt/node:ro" -w /w ${{ matrix.image }} bash -euo pipefail -c '
+            ldd --version | head -1
+            /opt/node/bin/node native/ci/smoke.mjs native/ci/smoke-expected.json
+            /opt/python/cp312-cp312/bin/python -m venv /tmp/venv
+            /tmp/venv/bin/pip install --no-index artifact/out/wheel/*.whl
+            /tmp/venv/bin/python native/ci/smoke.py native/ci/smoke-expected.json'
+
+  conformance:
+    # The engines built on this platform answer as the recorded cases say. They need no artifact, so
+    # they run beside the build.
+    name: conformance ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [linux-x64-gnu, linux-arm64-gnu, darwin-arm64, darwin-x64]
+        include:
+          - { platform: linux-x64-gnu, runner: ubuntu-24.04 }
+          - { platform: linux-arm64-gnu, runner: ubuntu-24.04-arm }
+          - { platform: darwin-arm64, runner: macos-15 }
+          - { platform: darwin-x64, runner: macos-15-intel }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Whether this platform replays here
+        id: here
+        run: echo "run=${{ matrix.platform != 'linux-x64-gnu' || inputs.conformance-linux-x64 }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        if: steps.here.outputs.run == 'true'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        if: steps.here.outputs.run == 'true'
+        with:
+          node-version: 24
+      - uses: ./.github/actions/stock
+        if: steps.here.outputs.run == 'true'
+      - uses: ./.github/actions/rust
+        if: steps.here.outputs.run == 'true'
+        with:
+          cache-key: conformance-${{ matrix.platform }}
+      - name: The conformance runners and the seam's tests
+        if: steps.here.outputs.run == 'true'
+        working-directory: native
+        run: |
+          cargo test --offline --locked -p eess-kernel-native --test kernel_cases --test rule_cases
+          cargo test --offline --locked -p eess-ts-native --test conformance
+          cargo test --offline --locked -p eess-md-native --test md_cases
+          cargo test --offline --locked -p eess-mermaid-native --test rule_cases
+          cargo test --offline --locked -p eess-gherkin-native --test rule_cases
+          cargo test --offline --locked -p eess-crossvalidate-native --test rule_cases
+          cargo test --offline --locked -p eess-seam

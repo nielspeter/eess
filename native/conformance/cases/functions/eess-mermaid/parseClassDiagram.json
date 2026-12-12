@@ -1,0 +1,2831 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-mermaid",
+ "function": "parseClassDiagram",
+ "modules": [
+  "parser/parse-class-diagram"
+ ],
+ "cases": [
+  {
+   "key": "0f3a42e35f1a",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > emits a warning for @id without enough parts"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\n%% @id Foo"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "directives": [
+     {
+      "$type": "Directive",
+      "text": "%% @id Foo",
+      "$cstNode": {
+       "line": 1
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "classes": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "119999383943",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > class members > omits visibility when not specified"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo {\n  bareField\n}"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "members": [
+       {
+        "$type": "ClassMember",
+        "name": "bareField",
+        "$cstNode": {
+         "line": 2
+        },
+        "abstract": false,
+        "method": false,
+        "params": [],
+        "static": false
+       }
+      ],
+      "$cstNode": {
+       "line": 1
+      },
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2744844b6d14",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > class declarations > parses one class with empty body"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo {}"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2aaac54dd293",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/cross-references.test.ts",
+     "test": "cross-references > shorthand stereotype assignment $refText matches a declared class"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\n<<service>> Foo"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "stereotypeAssignments": [
+     {
+      "$type": "StereotypeAssignment",
+      "stereotype": {
+       "$type": "StereotypeMarker",
+       "name": "service",
+       "$cstNode": {
+        "line": 2
+       }
+      },
+      "classRef": {
+       "$refText": "Foo"
+      },
+      "$cstNode": {
+       "line": 2
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2fb4db4746dc",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > relationships > parses arrow <|--"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Bar\nFoo <|-- Bar"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Bar",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Foo"
+      },
+      "arrow": "<|--",
+      "rhs": {
+       "$refText": "Bar"
+      },
+      "$cstNode": {
+       "line": 3
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "37baf312e7f9",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > class members > accepts all visibility tokens"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo {\n  +a\n  -b\n  #c\n  ~d\n}"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "members": [
+       {
+        "$type": "ClassMember",
+        "visibility": "+",
+        "name": "a",
+        "$cstNode": {
+         "line": 2
+        },
+        "abstract": false,
+        "method": false,
+        "params": [],
+        "static": false
+       },
+       {
+        "$type": "ClassMember",
+        "visibility": "-",
+        "name": "b",
+        "$cstNode": {
+         "line": 3
+        },
+        "abstract": false,
+        "method": false,
+        "params": [],
+        "static": false
+       },
+       {
+        "$type": "ClassMember",
+        "visibility": "#",
+        "name": "c",
+        "$cstNode": {
+         "line": 4
+        },
+        "abstract": false,
+        "method": false,
+        "params": [],
+        "static": false
+       },
+       {
+        "$type": "ClassMember",
+        "visibility": "~",
+        "name": "d",
+        "$cstNode": {
+         "line": 5
+        },
+        "abstract": false,
+        "method": false,
+        "params": [],
+        "static": false
+       }
+      ],
+      "$cstNode": {
+       "line": 1
+      },
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "38df3b65ac97",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > extracts a @schema path"
+    },
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > directives > captures @schema directive"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\n%% @schema ./arch.schema.ts"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "directives": [
+     {
+      "$type": "Directive",
+      "text": "%% @schema ./arch.schema.ts",
+      "$cstNode": {
+       "line": 1
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "classes": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4171b5dc0ad7",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > end-to-end integration > parses a kitchen-sink diagram covering every spec section"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\n%% @schema ./arch.schema.ts\n%% @stereotype service { allowedDeps: [repository] }\n%% just a comment, not a directive\nclass BaseService {\n  <<abstract>>\n  #logger: Logger\n  +execute()*\n}\nclass OrderService {\n  <<service>>\n  -repo: OrderRepo\n  +execute()\n  +findById(id: string) Order\n  +instance() OrderService$\n}\nclass OrderRepo\n<<repository>> OrderRepo\nBaseService <|-- OrderService\nOrderService \"1\" --> \"many\" OrderRepo : owns\nnote for OrderService \"see ADR 042\"\nnote \"system-wide note\""
+   ],
+   "output": {
+    "$type": "Diagram",
+    "directives": [
+     {
+      "$type": "Directive",
+      "text": "%% @schema ./arch.schema.ts",
+      "$cstNode": {
+       "line": 1
+      }
+     },
+     {
+      "$type": "Directive",
+      "text": "%% @stereotype service { allowedDeps: [repository] }",
+      "$cstNode": {
+       "line": 2
+      }
+     }
+    ],
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "BaseService",
+      "stereotypes": [
+       {
+        "$type": "StereotypeMarker",
+        "name": "abstract",
+        "$cstNode": {
+         "line": 5
+        }
+       }
+      ],
+      "members": [
+       {
+        "$type": "ClassMember",
+        "visibility": "#",
+        "name": "logger",
+        "type": "Logger",
+        "$cstNode": {
+         "line": 6
+        },
+        "abstract": false,
+        "method": false,
+        "params": [],
+        "static": false
+       },
+       {
+        "$type": "ClassMember",
+        "visibility": "+",
+        "name": "execute",
+        "method": true,
+        "abstract": true,
+        "$cstNode": {
+         "line": 7
+        },
+        "params": [],
+        "static": false
+       }
+      ],
+      "$cstNode": {
+       "line": 4
+      }
+     },
+     {
+      "$type": "ClassDef",
+      "name": "OrderService",
+      "stereotypes": [
+       {
+        "$type": "StereotypeMarker",
+        "name": "service",
+        "$cstNode": {
+         "line": 10
+        }
+       }
+      ],
+      "members": [
+       {
+        "$type": "ClassMember",
+        "visibility": "-",
+        "name": "repo",
+        "type": "OrderRepo",
+        "$cstNode": {
+         "line": 11
+        },
+        "abstract": false,
+        "method": false,
+        "params": [],
+        "static": false
+       },
+       {
+        "$type": "ClassMember",
+        "visibility": "+",
+        "name": "execute",
+        "method": true,
+        "$cstNode": {
+         "line": 12
+        },
+        "abstract": false,
+        "params": [],
+        "static": false
+       },
+       {
+        "$type": "ClassMember",
+        "visibility": "+",
+        "name": "findById",
+        "method": true,
+        "params": [
+         {
+          "$type": "Param",
+          "name": "id",
+          "type": "string",
+          "$cstNode": {
+           "line": 13
+          }
+         }
+        ],
+        "returnType": "Order",
+        "$cstNode": {
+         "line": 13
+        },
+        "abstract": false,
+        "static": false
+       },
+       {
+        "$type": "ClassMember",
+        "visibility": "+",
+        "name": "instance",
+        "method": true,
+        "returnType": "OrderService",
+        "static": true,
+        "$cstNode": {
+         "line": 14
+        },
+        "abstract": false,
+        "params": []
+       }
+      ],
+      "$cstNode": {
+       "line": 9
+      }
+     },
+     {
+      "$type": "ClassDef",
+      "name": "OrderRepo",
+      "$cstNode": {
+       "line": 16
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "stereotypeAssignments": [
+     {
+      "$type": "StereotypeAssignment",
+      "stereotype": {
+       "$type": "StereotypeMarker",
+       "name": "repository",
+       "$cstNode": {
+        "line": 17
+       }
+      },
+      "classRef": {
+       "$refText": "OrderRepo"
+      },
+      "$cstNode": {
+       "line": 17
+      }
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "BaseService"
+      },
+      "arrow": "<|--",
+      "rhs": {
+       "$refText": "OrderService"
+      },
+      "$cstNode": {
+       "line": 18
+      }
+     },
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "OrderService"
+      },
+      "lhsCard": "1",
+      "arrow": "-->",
+      "rhsCard": "many",
+      "rhs": {
+       "$refText": "OrderRepo"
+      },
+      "label": "owns",
+      "$cstNode": {
+       "line": 19
+      }
+     }
+    ],
+    "notes": [
+     {
+      "$type": "Note",
+      "target": {
+       "$refText": "OrderService"
+      },
+      "text": "see ADR 042",
+      "$cstNode": {
+       "line": 20
+      }
+     },
+     {
+      "$type": "Note",
+      "text": "system-wide note",
+      "$cstNode": {
+       "line": 21
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "472d2d40473a",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/cross-references.test.ts",
+     "test": "cross-references > relationship $refText matches a declared class name"
+    },
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > relationships > parses arrow -->"
+    },
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > relationships > captures lhs and rhs class references"
+    },
+    {
+     "file": "packages/mermaid/tests/parser/validate-diagram.test.ts",
+     "test": "validateReferences > reports no diagnostics for a fully resolved diagram"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Bar\nFoo --> Bar"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Bar",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Foo"
+      },
+      "arrow": "-->",
+      "rhs": {
+       "$refText": "Bar"
+      },
+      "$cstNode": {
+       "line": 3
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "484e4e07ed79",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > stereotypes > parses multiple stereotypes inside a body"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo {\n  <<interface>>\n  <<service>>\n}"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "stereotypes": [
+       {
+        "$type": "StereotypeMarker",
+        "name": "interface",
+        "$cstNode": {
+         "line": 2
+        }
+       },
+       {
+        "$type": "StereotypeMarker",
+        "name": "service",
+        "$cstNode": {
+         "line": 3
+        }
+       }
+      ],
+      "$cstNode": {
+       "line": 1
+      },
+      "members": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "507852291802",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > stereotypes > parses an inside-body stereotype marker"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo {\n  <<interface>>\n  +method()\n}"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "stereotypes": [
+       {
+        "$type": "StereotypeMarker",
+        "name": "interface",
+        "$cstNode": {
+         "line": 2
+        }
+       }
+      ],
+      "members": [
+       {
+        "$type": "ClassMember",
+        "visibility": "+",
+        "name": "method",
+        "method": true,
+        "$cstNode": {
+         "line": 3
+        },
+        "abstract": false,
+        "params": [],
+        "static": false
+       }
+      ],
+      "$cstNode": {
+       "line": 1
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "530fde0c902d",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > class declarations > rejects class names starting with a digit"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass 1Foo"
+   ],
+   "threw": {
+    "$error": "MermaidUnitParseError",
+    "message": "MermaidUnit parse failed:\nlexer:2:7 unexpected character: ->1<- at offset: 19, skipped 1 characters.",
+    "props": {
+     "errors": [
+      "lexer:2:7 unexpected character: ->1<- at offset: 19, skipped 1 characters."
+     ],
+     "name": "MermaidUnitParseError"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5d203826937c",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > class members > parses a class with one untyped field"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo {\n  +field\n}"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "members": [
+       {
+        "$type": "ClassMember",
+        "visibility": "+",
+        "name": "field",
+        "$cstNode": {
+         "line": 2
+        },
+        "abstract": false,
+        "method": false,
+        "params": [],
+        "static": false
+       }
+      ],
+      "$cstNode": {
+       "line": 1
+      },
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5fda77246ff3",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > relationships > parses arrow ..|>"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Bar\nBar ..|> Foo"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Bar",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Bar"
+      },
+      "arrow": "..|>",
+      "rhs": {
+       "$refText": "Foo"
+      },
+      "$cstNode": {
+       "line": 3
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "62243920f47f",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > emits a warning for malformed @stereotype missing braces"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\n%% @stereotype service"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "directives": [
+     {
+      "$type": "Directive",
+      "text": "%% @stereotype service",
+      "$cstNode": {
+       "line": 1
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "classes": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6630eb500b55",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > class members > parses a method with no params and no return type"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo {\n  +run()\n}"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "members": [
+       {
+        "$type": "ClassMember",
+        "visibility": "+",
+        "name": "run",
+        "method": true,
+        "$cstNode": {
+         "line": 2
+        },
+        "abstract": false,
+        "params": [],
+        "static": false
+       }
+      ],
+      "$cstNode": {
+       "line": 1
+      },
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "70980947b196",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/validate-diagram.test.ts",
+     "test": "validateReferences > reports unresolved stereotype assignment references"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\n<<interface>> Missing"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "stereotypeAssignments": [
+     {
+      "$type": "StereotypeAssignment",
+      "stereotype": {
+       "$type": "StereotypeMarker",
+       "name": "interface",
+       "$cstNode": {
+        "line": 1
+       }
+      },
+      "classRef": {
+       "$refText": "Missing"
+      },
+      "$cstNode": {
+       "line": 1
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "classes": [],
+    "directives": [],
+    "notes": [],
+    "relationships": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "733758a95481",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > relationships > parses arrow <|.."
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Bar\nFoo <|.. Bar"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Bar",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Foo"
+      },
+      "arrow": "<|..",
+      "rhs": {
+       "$refText": "Bar"
+      },
+      "$cstNode": {
+       "line": 3
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "73fab5fa99e8",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/validate-diagram.test.ts",
+     "test": "validateReferences > reports duplicate class declarations"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Foo"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "752e49bb712f",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > notes > parses a floating note"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nnote \"general note\""
+   ],
+   "output": {
+    "$type": "Diagram",
+    "notes": [
+     {
+      "$type": "Note",
+      "text": "general note",
+      "$cstNode": {
+       "line": 1
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "classes": [],
+    "directives": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "77e8babd0b22",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/cross-references.test.ts",
+     "test": "cross-references > a relationship referring to an unknown class still parses (deferred check)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nFoo --> Bar"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Foo"
+      },
+      "arrow": "-->",
+      "rhs": {
+       "$refText": "Bar"
+      },
+      "$cstNode": {
+       "line": 2
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "84b78ec9fa9e",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > extracts a @stereotype name and body"
+    },
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > directives > captures @stereotype directive"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\n%% @stereotype service { allowedDeps: [repository] }"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "directives": [
+     {
+      "$type": "Directive",
+      "text": "%% @stereotype service { allowedDeps: [repository] }",
+      "$cstNode": {
+       "line": 1
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "classes": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "87d01b9905c0",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > rejects an unknown header keyword"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "graph TD"
+   ],
+   "threw": {
+    "$error": "MermaidUnitParseError",
+    "message": "MermaidUnit parse failed:\nparser: Expecting token of type 'classDiagram' but found `graph`.\nparser: Expecting: one of these possible Token sequences:\n  1. [<|--]\n  2. [<|..]\n  3. [--|>]\n  4. [..|>]\n  5. [-->]\n  6. [..>]\n  7. [*--]\n  8. [o--]\n  9. [--]\nbut found: 'TD'",
+    "props": {
+     "errors": [
+      "parser: Expecting token of type 'classDiagram' but found `graph`.",
+      "parser: Expecting: one of these possible Token sequences:\n  1. [<|--]\n  2. [<|..]\n  3. [--|>]\n  4. [..|>]\n  5. [-->]\n  6. [..>]\n  7. [*--]\n  8. [o--]\n  9. [--]\nbut found: 'TD'"
+     ],
+     "name": "MermaidUnitParseError"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "881144b88f1f",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > relationships > parses arrow *--"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Bar\nFoo *-- Bar"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Bar",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Foo"
+      },
+      "arrow": "*--",
+      "rhs": {
+       "$refText": "Bar"
+      },
+      "$cstNode": {
+       "line": 3
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "892f226453d0",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > class declarations > parses one class"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "91693273ba21",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > class members > parses an abstract method"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo {\n  +calc()*\n}"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "members": [
+       {
+        "$type": "ClassMember",
+        "visibility": "+",
+        "name": "calc",
+        "method": true,
+        "abstract": true,
+        "$cstNode": {
+         "line": 2
+        },
+        "params": [],
+        "static": false
+       }
+      ],
+      "$cstNode": {
+       "line": 1
+      },
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a15efde7860f",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/cross-references.test.ts",
+     "test": "cross-references > targeted note $refText matches a declared class"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nnote for Foo \"see ADR\""
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "notes": [
+     {
+      "$type": "Note",
+      "target": {
+       "$refText": "Foo"
+      },
+      "text": "see ADR",
+      "$cstNode": {
+       "line": 2
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a678335708b1",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > relationships > parses arrow --"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Bar\nFoo -- Bar"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Bar",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Foo"
+      },
+      "arrow": "--",
+      "rhs": {
+       "$refText": "Bar"
+      },
+      "$cstNode": {
+       "line": 3
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b7fb90da7320",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > parses a minimal classDiagram header"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "$cstNode": {
+     "line": 0
+    },
+    "classes": [],
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bccc3982de98",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > preserves directive order"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\n%% @schema ./a.ts\n%% @id Foo X\nclass Foo\n%% @stereotype service { x: 1 }"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "directives": [
+     {
+      "$type": "Directive",
+      "text": "%% @schema ./a.ts",
+      "$cstNode": {
+       "line": 1
+      }
+     },
+     {
+      "$type": "Directive",
+      "text": "%% @id Foo X",
+      "$cstNode": {
+       "line": 2
+      }
+     },
+     {
+      "$type": "Directive",
+      "text": "%% @stereotype service { x: 1 }",
+      "$cstNode": {
+       "line": 4
+      }
+     }
+    ],
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 3
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bcf025ccfc2f",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > relationships > parses arrow ..>"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Bar\nFoo ..> Bar"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Bar",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Foo"
+      },
+      "arrow": "..>",
+      "rhs": {
+       "$refText": "Bar"
+      },
+      "$cstNode": {
+       "line": 3
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bdc0286f0513",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > extracts an @id mapping"
+    },
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > directives > captures @id directive"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\n%% @id Foo stable-id-123"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "directives": [
+     {
+      "$type": "Directive",
+      "text": "%% @id Foo stable-id-123",
+      "$cstNode": {
+       "line": 2
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c4e54bacf1f9",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > directives > captures multiple directives in order"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\n%% @schema ./a.ts\n%% @id Foo X\nclass Foo\n%% @stereotype service { }"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "directives": [
+     {
+      "$type": "Directive",
+      "text": "%% @schema ./a.ts",
+      "$cstNode": {
+       "line": 1
+      }
+     },
+     {
+      "$type": "Directive",
+      "text": "%% @id Foo X",
+      "$cstNode": {
+       "line": 2
+      }
+     },
+     {
+      "$type": "Directive",
+      "text": "%% @stereotype service { }",
+      "$cstNode": {
+       "line": 4
+      }
+     }
+    ],
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 3
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c62efaab9f19",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > class members > parses a method with params and return type"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo {\n  +sum(a: int, b: int) int\n}"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "members": [
+       {
+        "$type": "ClassMember",
+        "visibility": "+",
+        "name": "sum",
+        "method": true,
+        "params": [
+         {
+          "$type": "Param",
+          "name": "a",
+          "type": "int",
+          "$cstNode": {
+           "line": 2
+          }
+         },
+         {
+          "$type": "Param",
+          "name": "b",
+          "type": "int",
+          "$cstNode": {
+           "line": 2
+          }
+         }
+        ],
+        "returnType": "int",
+        "$cstNode": {
+         "line": 2
+        },
+        "abstract": false,
+        "static": false
+       }
+      ],
+      "$cstNode": {
+       "line": 1
+      },
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c7d132a7942a",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/validate-diagram.test.ts",
+     "test": "validateReferences > reports unresolved relationship references"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nFoo --> Missing"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Foo"
+      },
+      "arrow": "-->",
+      "rhs": {
+       "$refText": "Missing"
+      },
+      "$cstNode": {
+       "line": 2
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c8ee0bf99828",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > stereotypes > parses a shorthand stereotype assignment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\n<<interface>> Foo"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "stereotypeAssignments": [
+     {
+      "$type": "StereotypeAssignment",
+      "stereotype": {
+       "$type": "StereotypeMarker",
+       "name": "interface",
+       "$cstNode": {
+        "line": 2
+       }
+      },
+      "classRef": {
+       "$refText": "Foo"
+      },
+      "$cstNode": {
+       "line": 2
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c9294f008a8b",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/validate-diagram.test.ts",
+     "test": "validateReferences > reports unresolved note targets"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nnote for Missing \"x\""
+   ],
+   "output": {
+    "$type": "Diagram",
+    "notes": [
+     {
+      "$type": "Note",
+      "target": {
+       "$refText": "Missing"
+      },
+      "text": "x",
+      "$cstNode": {
+       "line": 1
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "classes": [],
+    "directives": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d42e06dd65c7",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > class members > parses a class with a typed field"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo {\n  -count: int\n}"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "members": [
+       {
+        "$type": "ClassMember",
+        "visibility": "-",
+        "name": "count",
+        "type": "int",
+        "$cstNode": {
+         "line": 2
+        },
+        "abstract": false,
+        "method": false,
+        "params": [],
+        "static": false
+       }
+      ],
+      "$cstNode": {
+       "line": 1
+      },
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d58255be9480",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > relationships > parses multiple relationships"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Bar\nclass Baz\nFoo --> Bar\nBar --> Baz"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Bar",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Baz",
+      "$cstNode": {
+       "line": 3
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Foo"
+      },
+      "arrow": "-->",
+      "rhs": {
+       "$refText": "Bar"
+      },
+      "$cstNode": {
+       "line": 4
+      }
+     },
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Bar"
+      },
+      "arrow": "-->",
+      "rhs": {
+       "$refText": "Baz"
+      },
+      "$cstNode": {
+       "line": 5
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d7ef364f129d",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-directives.test.ts",
+     "test": "parseDirectives > emits a warning for an unknown directive but still keeps it"
+    },
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > directives > captures even unknown directives (warnings happen later)"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\n%% @experimental whatever"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "directives": [
+     {
+      "$type": "Directive",
+      "text": "%% @experimental whatever",
+      "$cstNode": {
+       "line": 1
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "classes": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d95b1177cfa3",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > directives > ignores plain comments (no @)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\n%% just a regular comment\nclass Foo"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e84cb65f5c73",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > notes > parses a note targeted at a class"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nnote for Foo \"see the design doc\""
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "notes": [
+     {
+      "$type": "Note",
+      "target": {
+       "$refText": "Foo"
+      },
+      "text": "see the design doc",
+      "$cstNode": {
+       "line": 2
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eb75dc5fd7b1",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > relationships > parses a label after the colon"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Bar\nFoo --> Bar : owns"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Bar",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Foo"
+      },
+      "arrow": "-->",
+      "rhs": {
+       "$refText": "Bar"
+      },
+      "label": "owns",
+      "$cstNode": {
+       "line": 3
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f1873da681a4",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > class members > parses a static method"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo {\n  +instance() Foo$\n}"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "members": [
+       {
+        "$type": "ClassMember",
+        "visibility": "+",
+        "name": "instance",
+        "method": true,
+        "returnType": "Foo",
+        "static": true,
+        "$cstNode": {
+         "line": 2
+        },
+        "abstract": false,
+        "params": []
+       }
+      ],
+      "$cstNode": {
+       "line": 1
+      },
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f2532bccb409",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > class declarations > parses multiple classes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Bar\nclass Baz"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Bar",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Baz",
+      "$cstNode": {
+       "line": 3
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "relationships": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f2fb112437cd",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > relationships > parses arrow o--"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Bar\nFoo o-- Bar"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Bar",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Foo"
+      },
+      "arrow": "o--",
+      "rhs": {
+       "$refText": "Bar"
+      },
+      "$cstNode": {
+       "line": 3
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f9ce4791aaf1",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > relationships > parses cardinality strings on both sides"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Bar\nFoo \"1\" --> \"many\" Bar"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Bar",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Foo"
+      },
+      "lhsCard": "1",
+      "arrow": "-->",
+      "rhsCard": "many",
+      "rhs": {
+       "$refText": "Bar"
+      },
+      "$cstNode": {
+       "line": 3
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fba4d0e4a78c",
+   "function": "parseClassDiagram",
+   "module": "parser/parse-class-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/parse-class-diagram.test.ts",
+     "test": "parseClassDiagram > relationships > parses arrow --|>"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    "classDiagram\nclass Foo\nclass Bar\nBar --|> Foo"
+   ],
+   "output": {
+    "$type": "Diagram",
+    "classes": [
+     {
+      "$type": "ClassDef",
+      "name": "Foo",
+      "$cstNode": {
+       "line": 1
+      },
+      "members": [],
+      "stereotypes": []
+     },
+     {
+      "$type": "ClassDef",
+      "name": "Bar",
+      "$cstNode": {
+       "line": 2
+      },
+      "members": [],
+      "stereotypes": []
+     }
+    ],
+    "relationships": [
+     {
+      "$type": "Relationship",
+      "lhs": {
+       "$refText": "Bar"
+      },
+      "arrow": "--|>",
+      "rhs": {
+       "$refText": "Foo"
+      },
+      "$cstNode": {
+       "line": 3
+      }
+     }
+    ],
+    "$cstNode": {
+     "line": 0
+    },
+    "directives": [],
+    "notes": [],
+    "stereotypeAssignments": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

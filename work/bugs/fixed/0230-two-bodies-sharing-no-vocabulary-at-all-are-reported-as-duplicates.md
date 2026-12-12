@@ -138,7 +138,7 @@ the two pairs named above and nothing else.
 - [x] Sabotage, both directions. Deleting the guard reds row 1. Widening it
       from `=== 0` to `<= 5` reds row 2 — which is what makes `=== 0` a
       decision rather than a number someone liked.
-- [ ] `deferred→`[0229](../0229-a-call-site-whose-arguments-carry-logic-reads-as-copy-paste.md)
+- [ ] `deferred→`[0229](./0229-a-call-site-whose-arguments-carry-logic-reads-as-copy-paste.md)
       — the other half of the same investigation, filed separately because it
       has no clean fix.
 
@@ -146,7 +146,7 @@ Deferred: 0229.
 
 ## Relationship to 0229
 
-[0229](../0229-a-call-site-whose-arguments-carry-logic-reads-as-copy-paste.md)
+[0229](./0229-a-call-site-whose-arguments-carry-logic-reads-as-copy-paste.md)
 came out of the same investigation and is a different defect: there the two
 bodies DO share vocabulary, all of it the parameter names of a helper they both
 call. This one is the opposite end — no shared vocabulary at all. 0229 has no

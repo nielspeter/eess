@@ -1,0 +1,63 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "scenarioCitationStats",
+ "modules": [
+  "md-gherkin"
+ ],
+ "cases": [
+  {
+   "key": "a60833449670",
+   "function": "scenarioCitationStats",
+   "module": "md-gherkin",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-gherkin.test.ts",
+     "test": "scenarioCitationsResolve() — md↔gherkin > is non-vacuous on the green doc — the stats see real citations"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "docs/good.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations"
+       }
+      ]
+     }
+    },
+    {
+     "$made": {
+      "function": "features",
+      "module": "gherkin:load",
+      "input": [
+       {
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/gherkin-citations",
+        "roots": [
+         "features/**",
+         "other/**"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "output": {
+    "citations": 3,
+    "features": 3,
+    "scenarios": 4
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

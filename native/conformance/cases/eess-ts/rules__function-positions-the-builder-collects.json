@@ -1,0 +1,2353 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/function-positions-the-builder-collects.test.ts",
+ "projects": {
+  "5f61bca23b0896ba": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/positions.ts"
+    ]
+   },
+   "files": {
+    "/src/positions.ts": "export function control() { eval('control') }\nexport const Expr = class { m() { eval('class expression') } }\nexport namespace N { export class Inner { m() { eval('namespace class') } } }\nexport const o = { get x() { return eval('object getter') }, set x(v: string) { eval(v) } }\nexport class S { static { eval('static block') } }\ndeclare function memo<T>(f: T): T\nexport const memoised = memo(() => eval('call argument'))\ndeclare const flag: boolean\nexport const chosen = flag ? () => eval('conditional') : () => 0\ndeclare const app: { get(path: string, handler: () => unknown): void }\napp.get('/', () => eval('module-level callback'))\nexport class F { x = eval('field') }\nexport namespace N2 { export function g() { eval('namespace function') } }\nexport namespace N3 { export const h = () => eval('namespace arrow') }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "849ef4c0e400b42b": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/positions.ts"
+    ]
+   },
+   "files": {
+    "/src/positions.ts": "declare global { function gf(): void }\ndeclare module 'virtual:mod' { export function mg(): void }\nexport declare namespace Amb { function f(): void }\nexport namespace Real { export function r() { return 1 } }\nexport module Legacy { export function lf() { return 1 } }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "08cfa8ec42f9fe1f": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/positions.ts"
+    ]
+   },
+   "files": {
+    "/src/positions.ts": "export class Q { m() { class In { n() { eval('x') } } } }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "d9942db1dcbe9713": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/positions.ts"
+    ]
+   },
+   "files": {
+    "/src/positions.ts": "export class R { static { class In2 { n() { eval('x') } } } }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f892c581a60408da": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/positions.ts"
+    ]
+   },
+   "files": {
+    "/src/positions.ts": "export class A1 { m() { class B1 { n() { class C1 { o() { eval('x') } } } } } }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "9847225b82a0b836": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/positions.ts"
+    ]
+   },
+   "files": {
+    "/src/positions.ts": "export function outer() { class Inner { m() { eval('nested') } } return Inner }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "72dbe9470173363e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/positions.ts"
+    ]
+   },
+   "files": {
+    "/src/positions.ts": "export function outer2() { namespace N { export function g() { eval('x') } } }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "a6b5a1b84547",
+   "tests": [
+    "bug 0321: the positions a function rule reads > reads a class expression, a namespace, and an object literal accessor"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0321-positions",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0321-positions"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f61bca23b0896ba",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-positions",
+     "severity": "error",
+     "element": "control",
+     "file": "/src/positions.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "control contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-positions",
+     "severity": "error",
+     "element": "Expr.m",
+     "file": "/src/positions.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Expr.m contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-positions",
+     "severity": "error",
+     "element": "N.Inner.m",
+     "file": "/src/positions.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "N.Inner.m contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-positions",
+     "severity": "error",
+     "element": "N2.g",
+     "file": "/src/positions.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "N2.g contains call to 'eval' at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-positions",
+     "severity": "error",
+     "element": "N3.h",
+     "file": "/src/positions.ts",
+     "line": 14,
+     "kind": "violation",
+     "message": "N3.h contains call to 'eval' at line 14",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-positions",
+     "severity": "error",
+     "element": "o[\"get x\"]",
+     "file": "/src/positions.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "o[\"get x\"] contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-positions",
+     "severity": "error",
+     "element": "o[\"set x\"]",
+     "file": "/src/positions.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "o[\"set x\"] contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 8,
+   "identities": [
+    "function-body::/src/positions.ts::control::call to 'eval'#1",
+    "function-body::/src/positions.ts::m::call to 'eval'#1",
+    "function-body::/src/positions.ts::Inner.m::call to 'eval'#1",
+    "function-body::/src/positions.ts::g::call to 'eval'#1",
+    "function-body::/src/positions.ts::h::call to 'eval'#1",
+    "function-body::/src/positions.ts::x::call to 'eval'#1",
+    "function-body::/src/positions.ts::x::call to 'eval'#1#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0321: the positions a function rule reads > reads a class expression, a namespace, and an object literal accessor"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0321: the positions a function rule reads > reads a class expression, a namespace, and an object literal accessor": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "12671945d283",
+   "tests": [
+    "bug 0321: the positions a function rule reads > leaves a static block, a class field and an inline callback to the class and module rules"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0321-ruled-out",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0321-ruled-out"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f61bca23b0896ba",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-ruled-out",
+     "severity": "error",
+     "element": "control",
+     "file": "/src/positions.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "control contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-ruled-out",
+     "severity": "error",
+     "element": "Expr.m",
+     "file": "/src/positions.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Expr.m contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-ruled-out",
+     "severity": "error",
+     "element": "N.Inner.m",
+     "file": "/src/positions.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "N.Inner.m contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-ruled-out",
+     "severity": "error",
+     "element": "N2.g",
+     "file": "/src/positions.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "N2.g contains call to 'eval' at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-ruled-out",
+     "severity": "error",
+     "element": "N3.h",
+     "file": "/src/positions.ts",
+     "line": 14,
+     "kind": "violation",
+     "message": "N3.h contains call to 'eval' at line 14",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-ruled-out",
+     "severity": "error",
+     "element": "o[\"get x\"]",
+     "file": "/src/positions.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "o[\"get x\"] contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-ruled-out",
+     "severity": "error",
+     "element": "o[\"set x\"]",
+     "file": "/src/positions.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "o[\"set x\"] contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 8,
+   "identities": [
+    "function-body::/src/positions.ts::control::call to 'eval'#1",
+    "function-body::/src/positions.ts::m::call to 'eval'#1",
+    "function-body::/src/positions.ts::Inner.m::call to 'eval'#1",
+    "function-body::/src/positions.ts::g::call to 'eval'#1",
+    "function-body::/src/positions.ts::h::call to 'eval'#1",
+    "function-body::/src/positions.ts::x::call to 'eval'#1",
+    "function-body::/src/positions.ts::x::call to 'eval'#1#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0321: the positions a function rule reads > leaves a static block, a class field and an inline callback to the class and module rules"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0321: the positions a function rule reads > leaves a static block, a class field and an inline callback to the class and module rules": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b618329ec79e",
+   "tests": [
+    "bug 0321: the positions a function rule reads > leaves a static block, a class field and an inline callback to the class and module rules"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0321-classes",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0321-classes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f61bca23b0896ba",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-classes",
+     "severity": "error",
+     "element": "Inner",
+     "file": "/src/positions.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Inner contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export function control() { eval('control') }\n    2 | export const Expr = class { m() { eval('class expression') } }\n  > 3 | export namespace N { export class Inner { m() { eval('namespace class') } } }\n    4 | export const o = { get x() { return eval('object getter') }, set x(v: string) { eval(v) } }\n    5 | export class S { static { eval('static block') } }\n    6 | declare function memo<T>(f: T): T",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-classes",
+     "severity": "error",
+     "element": "S",
+     "file": "/src/positions.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "S contains call to 'eval' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | export const Expr = class { m() { eval('class expression') } }\n    3 | export namespace N { export class Inner { m() { eval('namespace class') } } }\n    4 | export const o = { get x() { return eval('object getter') }, set x(v: string) { eval(v) } }\n  > 5 | export class S { static { eval('static block') } }\n    6 | declare function memo<T>(f: T): T\n    7 | export const memoised = memo(() => eval('call argument'))\n    8 | declare const flag: boolean",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-classes",
+     "severity": "error",
+     "element": "F",
+     "file": "/src/positions.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "F contains call to 'eval' at line 12",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     9 | export const chosen = flag ? () => eval('conditional') : () => 0\n    10 | declare const app: { get(path: string, handler: () => unknown): void }\n    11 | app.get('/', () => eval('module-level callback'))\n  > 12 | export class F { x = eval('field') }\n    13 | export namespace N2 { export function g() { eval('namespace function') } }\n    14 | export namespace N3 { export const h = () => eval('namespace arrow') }\n    15 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "class-body::/src/positions.ts::Inner.m::call to 'eval'#1",
+    "class-body::/src/positions.ts::S::call to 'eval'#1",
+    "class-body::/src/positions.ts::F.x::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0321: the positions a function rule reads > leaves a static block, a class field and an inline callback to the class and module rules"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0321: the positions a function rule reads > leaves a static block, a class field and an inline callback to the class and module rules": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0fa7a2044a06",
+   "tests": [
+    "bug 0321: the positions a function rule reads > leaves a static block, a class field and an inline callback to the class and module rules"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0321-modules",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0321-modules"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f61bca23b0896ba",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-modules",
+     "severity": "error",
+     "element": "control",
+     "file": "/src/positions.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "control contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-modules",
+     "severity": "error",
+     "element": "m",
+     "file": "/src/positions.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "m contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-modules",
+     "severity": "error",
+     "element": "Inner.m",
+     "file": "/src/positions.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Inner.m contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-modules",
+     "severity": "error",
+     "element": "x",
+     "file": "/src/positions.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "x contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-modules",
+     "severity": "error",
+     "element": "x",
+     "file": "/src/positions.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "x contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-modules",
+     "severity": "error",
+     "element": "S",
+     "file": "/src/positions.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "S contains call to 'eval' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-modules",
+     "severity": "error",
+     "element": "positions.ts",
+     "file": "/src/positions.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "positions.ts contains call to 'eval' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-modules",
+     "severity": "error",
+     "element": "positions.ts",
+     "file": "/src/positions.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "positions.ts contains call to 'eval' at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-modules",
+     "severity": "error",
+     "element": "positions.ts",
+     "file": "/src/positions.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "positions.ts contains call to 'eval' at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-modules",
+     "severity": "error",
+     "element": "F.x",
+     "file": "/src/positions.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "F.x contains call to 'eval' at line 12",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-modules",
+     "severity": "error",
+     "element": "g",
+     "file": "/src/positions.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "g contains call to 'eval' at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-modules",
+     "severity": "error",
+     "element": "h",
+     "file": "/src/positions.ts",
+     "line": 14,
+     "kind": "violation",
+     "message": "h contains call to 'eval' at line 14",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/src/positions.ts::control::call to 'eval'#1",
+    "module-body::/src/positions.ts::m::call to 'eval'#1",
+    "module-body::/src/positions.ts::Inner.m::call to 'eval'#1",
+    "module-body::/src/positions.ts::x::call to 'eval'#1",
+    "module-body::/src/positions.ts::x::call to 'eval'#2",
+    "module-body::/src/positions.ts::S::call to 'eval'#1",
+    "module-body::/src/positions.ts::CallExpression::call to 'eval'#1",
+    "module-body::/src/positions.ts::CallExpression::call to 'eval'#2",
+    "module-body::/src/positions.ts::CallExpression::call to 'eval'#3",
+    "module-body::/src/positions.ts::F.x::call to 'eval'#1",
+    "module-body::/src/positions.ts::g::call to 'eval'#1",
+    "module-body::/src/positions.ts::h::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0321: the positions a function rule reads > leaves a static block, a class field and an inline callback to the class and module rules"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0321: the positions a function rule reads > leaves a static block, a class field and an inline callback to the class and module rules": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b7e1d03cd1c8",
+   "tests": [
+    "bug 0321: the positions a function rule reads > reads a namespace class with the class rules too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0321-namespace-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0321-namespace-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f61bca23b0896ba",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-namespace-class",
+     "severity": "error",
+     "element": "Inner",
+     "file": "/src/positions.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Inner contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export function control() { eval('control') }\n    2 | export const Expr = class { m() { eval('class expression') } }\n  > 3 | export namespace N { export class Inner { m() { eval('namespace class') } } }\n    4 | export const o = { get x() { return eval('object getter') }, set x(v: string) { eval(v) } }\n    5 | export class S { static { eval('static block') } }\n    6 | declare function memo<T>(f: T): T",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-namespace-class",
+     "severity": "error",
+     "element": "S",
+     "file": "/src/positions.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "S contains call to 'eval' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | export const Expr = class { m() { eval('class expression') } }\n    3 | export namespace N { export class Inner { m() { eval('namespace class') } } }\n    4 | export const o = { get x() { return eval('object getter') }, set x(v: string) { eval(v) } }\n  > 5 | export class S { static { eval('static block') } }\n    6 | declare function memo<T>(f: T): T\n    7 | export const memoised = memo(() => eval('call argument'))\n    8 | declare const flag: boolean",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-namespace-class",
+     "severity": "error",
+     "element": "F",
+     "file": "/src/positions.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "F contains call to 'eval' at line 12",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     9 | export const chosen = flag ? () => eval('conditional') : () => 0\n    10 | declare const app: { get(path: string, handler: () => unknown): void }\n    11 | app.get('/', () => eval('module-level callback'))\n  > 12 | export class F { x = eval('field') }\n    13 | export namespace N2 { export function g() { eval('namespace function') } }\n    14 | export namespace N3 { export const h = () => eval('namespace arrow') }\n    15 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "class-body::/src/positions.ts::Inner.m::call to 'eval'#1",
+    "class-body::/src/positions.ts::S::call to 'eval'#1",
+    "class-body::/src/positions.ts::F.x::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0321: the positions a function rule reads > reads a namespace class with the class rules too"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0321: the positions a function rule reads > reads a namespace class with the class rules too": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "af1940246d17",
+   "tests": [
+    "bug 0321: the positions a function rule reads > collects nothing from an ambient module, a global augmentation or a declare namespace"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0321-ambient",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^nothing-matches-this$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0321-ambient"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "849ef4c0e400b42b",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have name matching /^nothing-matches-this$/",
+     "ruleId": "test/0321-ambient",
+     "severity": "error",
+     "element": "Real.r",
+     "file": "/src/positions.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Real.r does not have a name matching /^nothing-matches-this$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have name matching /^nothing-matches-this$/",
+     "ruleId": "test/0321-ambient",
+     "severity": "error",
+     "element": "Legacy.lf",
+     "file": "/src/positions.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Legacy.lf does not have a name matching /^nothing-matches-this$/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0321: the positions a function rule reads > collects nothing from an ambient module, a global augmentation or a declare namespace"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0321: the positions a function rule reads > collects nothing from an ambient module, a global augmentation or a declare namespace": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a4956037cb0a",
+   "tests": [
+    "bug 0321: the positions a function rule reads > reports one finding for a class inside a class, at any depth"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0321-nested-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0321-nested-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "08cfa8ec42f9fe1f",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-nested-class",
+     "severity": "error",
+     "element": "Q",
+     "file": "/src/positions.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Q contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Q { m() { class In { n() { eval('x') } } } }\n    2 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/positions.ts::In.n::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0321: the positions a function rule reads > reports one finding for a class inside a class, at any depth"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0321: the positions a function rule reads > reports one finding for a class inside a class, at any depth": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9f03cd3b6eae",
+   "tests": [
+    "bug 0321: the positions a function rule reads > reports one finding for a class inside a class, at any depth"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0321-nested-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0321-nested-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d9942db1dcbe9713",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-nested-class",
+     "severity": "error",
+     "element": "R",
+     "file": "/src/positions.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "R contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class R { static { class In2 { n() { eval('x') } } } }\n    2 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/positions.ts::In2.n::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0321: the positions a function rule reads > reports one finding for a class inside a class, at any depth"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0321: the positions a function rule reads > reports one finding for a class inside a class, at any depth": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5be109f93c36",
+   "tests": [
+    "bug 0321: the positions a function rule reads > reports one finding for a class inside a class, at any depth"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0321-nested-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0321-nested-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f892c581a60408da",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-nested-class",
+     "severity": "error",
+     "element": "A1",
+     "file": "/src/positions.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "A1 contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class A1 { m() { class B1 { n() { class C1 { o() { eval('x') } } } } } }\n    2 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/positions.ts::C1.o::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0321: the positions a function rule reads > reports one finding for a class inside a class, at any depth"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0321: the positions a function rule reads > reports one finding for a class inside a class, at any depth": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6b35634de71c",
+   "tests": [
+    "bug 0321: the positions a function rule reads > reports one finding for a class or a namespace inside a function, not two"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0321-nested",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0321-nested"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9847225b82a0b836",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-nested",
+     "severity": "error",
+     "element": "outer",
+     "file": "/src/positions.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "outer contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/positions.ts::Inner.m::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0321: the positions a function rule reads > reports one finding for a class or a namespace inside a function, not two"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0321: the positions a function rule reads > reports one finding for a class or a namespace inside a function, not two": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7163e1304c8d",
+   "tests": [
+    "bug 0321: the positions a function rule reads > reports one finding for a class or a namespace inside a function, not two"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0321-nested",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0321-nested"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "72dbe9470173363e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0321-nested",
+     "severity": "error",
+     "element": "outer2",
+     "file": "/src/positions.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "outer2 contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/positions.ts::g::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0321: the positions a function rule reads > reports one finding for a class or a namespace inside a function, not two"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0321: the positions a function rule reads > reports one finding for a class or a namespace inside a function, not two": 1
+     }
+    }
+   ]
+  }
+ ]
+}

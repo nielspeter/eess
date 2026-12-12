@@ -1,0 +1,586 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/class-params.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "72cecf45eeb8",
+   "tests": [
+    "acceptParameterOfType() > passes when constructor has matching param"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "acceptParameterOfType",
+      "from": "internal:conditions/class.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1889,
+      "end": 1984,
+      "line": 121,
+      "name": "ServiceAcceptingDb"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "a367b4808917",
+   "tests": [
+    "acceptParameterOfType() > passes when method has matching param",
+    "acceptParameterOfType() > scans constructor AND methods — class with matching param only in a method still passes"
+   ],
+   "executions": 2,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "acceptParameterOfType",
+      "from": "internal:conditions/class.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2077,
+      "end": 2167,
+      "line": 133,
+      "name": "ServiceWithDbMethod"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "19b504a4b2e0",
+   "tests": [
+    "acceptParameterOfType() > fails when no param matches"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "acceptParameterOfType",
+      "from": "internal:conditions/class.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1986,
+      "end": 2075,
+      "line": 127,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "CleanService",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 127,
+      "kind": "violation",
+      "message": "CleanService has no parameter with matching type",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    124 |   }\n    125 | }\n    126 | \n  > 127 | export class CleanService {\n    128 |   constructor(private logger: Logger) {\n    129 |     void logger\n    130 |   }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "e806270953e2",
+   "tests": [
+    "notAcceptParameterOfType() > passes when no param matches"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notAcceptParameterOfType",
+      "from": "internal:conditions/class.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1986,
+      "end": 2075,
+      "line": 127,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "17d7b87baebe",
+   "tests": [
+    "notAcceptParameterOfType() > reports violation per matching param"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notAcceptParameterOfType",
+      "from": "internal:conditions/class.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2169,
+      "end": 2314,
+      "line": 139,
+      "name": "RepoAcceptingDb"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "RepoAcceptingDb",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 139,
+      "kind": "violation",
+      "message": "RepoAcceptingDb.constructor parameter \"db\" has type \"DatabaseClient\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    136 |   }\n    137 | }\n    138 | \n  > 139 | export class RepoAcceptingDb {\n    140 |   constructor(\n    141 |     private db: DatabaseClient,\n    142 |     private logger: Logger,",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "3ae95305785b",
+   "tests": [
+    "notAcceptParameterOfType() > reports violations across members"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notAcceptParameterOfType",
+      "from": "internal:conditions/class.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2410,
+      "end": 2566,
+      "line": 150,
+      "name": "ServiceWithDbEverywhere"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ServiceWithDbEverywhere",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 150,
+      "kind": "violation",
+      "message": "ServiceWithDbEverywhere.constructor parameter \"db\" has type \"DatabaseClient\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    147 | }\n    148 | \n    149 | /** Class with DatabaseClient in both constructor and method — tests multi-member scanning */\n  > 150 | export class ServiceWithDbEverywhere {\n    151 |   constructor(private db: DatabaseClient) {\n    152 |     void db\n    153 |   }",
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ServiceWithDbEverywhere",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 150,
+      "kind": "violation",
+      "message": "ServiceWithDbEverywhere.reconnect parameter \"db\" has type \"DatabaseClient\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    147 | }\n    148 | \n    149 | /** Class with DatabaseClient in both constructor and method — tests multi-member scanning */\n  > 150 | export class ServiceWithDbEverywhere {\n    151 |   constructor(private db: DatabaseClient) {\n    152 |     void db\n    153 |   }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "e228fdc7d768",
+   "tests": [
+    "notAcceptParameterOfType() > violation message includes member name and param name",
+    "notAcceptParameterOfType() > violation message includes type text"
+   ],
+   "executions": 2,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notAcceptParameterOfType",
+      "from": "internal:conditions/class.ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "matching",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "DatabaseClient",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1889,
+      "end": 1984,
+      "line": 121,
+      "name": "ServiceAcceptingDb"
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "ServiceAcceptingDb",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "line": 121,
+      "kind": "violation",
+      "message": "ServiceAcceptingDb.constructor parameter \"db\" has type \"DatabaseClient\"",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": "    118 | \n    119 | // --- Classes with typed constructor/method params ---\n    120 | \n  > 121 | export class ServiceAcceptingDb {\n    122 |   constructor(private db: DatabaseClient) {\n    123 |     void db\n    124 |   }",
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,668 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/security-modules.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "d98a2899d7e0",
+   "tests": [
+    "security rules — module variants (integration) > moduleNoEval() > catches eval in module"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/security-class.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/security-class.ts\" should not contain call to 'eval'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SecurityViolationClass.evaluate",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "SecurityViolationClass.evaluate contains call to 'eval' at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts::SecurityViolationClass.evaluate::call to 'eval'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-class.ts\" should not contain call to 'eval'\n\n  SecurityViolationClass.evaluate contains call to 'eval' at line 8\n  tests/fixtures/rules/src/security-class.ts:8 — SecurityViolationClass.evaluate\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-class.ts\" should not contain call to 'eval'\n\n  SecurityViolationClass.evaluate contains call to 'eval' at line 8\n  tests/fixtures/rules/src/security-class.ts:8 — SecurityViolationClass.evaluate\n"
+     ],
+     "tests": [
+      "security rules — module variants (integration) > moduleNoEval() > catches eval in module"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — module variants (integration) > moduleNoEval() > catches eval in module": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b758d87bfb29",
+   "tests": [
+    "security rules — module variants (integration) > moduleNoEval() > passes for clean module"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean-class.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "security rules — module variants (integration) > moduleNoEval() > passes for clean module"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — module variants (integration) > moduleNoEval() > passes for clean module": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "14257c4c9507",
+   "tests": [
+    "security rules — module variants (integration) > moduleNoProcessEnv() > catches process.env in module"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/security-class.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/security-class.ts\" should not contain access to 'process.env'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SecurityViolationClass.getConfig",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "SecurityViolationClass.getConfig contains access to 'process.env' at line 16",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts::SecurityViolationClass.getConfig::access to 'process.env'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-class.ts\" should not contain access to 'process.env'\n\n  SecurityViolationClass.getConfig contains access to 'process.env' at line 16\n  tests/fixtures/rules/src/security-class.ts:16 — SecurityViolationClass.getConfig\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-class.ts\" should not contain access to 'process.env'\n\n  SecurityViolationClass.getConfig contains access to 'process.env' at line 16\n  tests/fixtures/rules/src/security-class.ts:16 — SecurityViolationClass.getConfig\n"
+     ],
+     "tests": [
+      "security rules — module variants (integration) > moduleNoProcessEnv() > catches process.env in module"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — module variants (integration) > moduleNoProcessEnv() > catches process.env in module": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "806a18d2790f",
+   "tests": [
+    "security rules — module variants (integration) > moduleNoProcessEnv() > passes for clean module"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean-class.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "security rules — module variants (integration) > moduleNoProcessEnv() > passes for clean module"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — module variants (integration) > moduleNoProcessEnv() > passes for clean module": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "71402aa2d7ca",
+   "tests": [
+    "security rules — module variants (integration) > moduleNoConsoleLog() > catches console.log in module"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/security-class.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoConsoleLog",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/security-class.ts\" should not contain call to 'console.log'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SecurityViolationClass.debug",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+     "line": 20,
+     "kind": "violation",
+     "message": "SecurityViolationClass.debug contains call to 'console.log' at line 20",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts::SecurityViolationClass.debug::call to 'console.log'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-class.ts\" should not contain call to 'console.log'\n\n  SecurityViolationClass.debug contains call to 'console.log' at line 20\n  tests/fixtures/rules/src/security-class.ts:20 — SecurityViolationClass.debug\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/security-class.ts\" should not contain call to 'console.log'\n\n  SecurityViolationClass.debug contains call to 'console.log' at line 20\n  tests/fixtures/rules/src/security-class.ts:20 — SecurityViolationClass.debug\n"
+     ],
+     "tests": [
+      "security rules — module variants (integration) > moduleNoConsoleLog() > catches console.log in module"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — module variants (integration) > moduleNoConsoleLog() > catches console.log in module": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "261ff8ca0e21",
+   "tests": [
+    "security rules — module variants (integration) > moduleNoConsoleLog() > passes for clean module"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean-class.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoConsoleLog",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "security rules — module variants (integration) > moduleNoConsoleLog() > passes for clean module"
+     ],
+     "executions": 1,
+     "byTest": {
+      "security rules — module variants (integration) > moduleNoConsoleLog() > passes for clean module": 1
+     }
+    }
+   ]
+  }
+ ]
+}

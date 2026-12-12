@@ -1,0 +1,8 @@
+{
+ "suites": {
+  "ts-identity": {
+   "waivers-after-a-syntax-error-of-the-file-s-own · check against eess-ts baseline": "as waivers-after-a-syntax-error-of-the-file-s-own · check · ts/secret (finding 5140)",
+   "waivers-after-a-syntax-error-of-the-file-s-own · check · ts/secret": "the file has a syntax error of its own, and this engine judges what oxc read of it, not what TypeScript recovers (finding 5140): the waivers are read as eess-ts reads them (finding 5883), the expressions they waive are not found"
+  }
+ }
+}

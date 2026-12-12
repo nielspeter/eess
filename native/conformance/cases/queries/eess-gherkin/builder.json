@@ -1,0 +1,432 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-gherkin",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/gherkin/tests/builder.test.ts",
+ "corpora": {},
+ "cases": [
+  {
+   "key": "d65fe5cd0e9c",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "scenarios() rule builder > haveTag and resideInFeatureFile filter scenarios"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarios",
+      "from": "@nielspeter/eess-gherkin",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "@nielspeter/eess-gherkin",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+            "roots": [
+             "**/*.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveTag",
+      "args": [
+       "slow"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "scenario"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.title })"
+     }
+    }
+   ],
+   "builder": "ScenarioRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "title": "Trigger job manually",
+      "keyword": "Scenario Outline",
+      "feature": "Job management",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/job-management.feature",
+      "relPath": "job-management.feature",
+      "line": 13,
+      "tags": [
+       "slow",
+       "integration"
+      ]
+     }
+    ],
+    "label": "scenario",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [],
+   "cwd": "<EESS>/packages/gherkin"
+  },
+  {
+   "key": "8559cb97af5f",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "scenarios() rule builder > haveTag and resideInFeatureFile filter scenarios"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarios",
+      "from": "@nielspeter/eess-gherkin",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "@nielspeter/eess-gherkin",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+            "roots": [
+             "**/*.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFeatureFile",
+      "args": [
+       "duplicate-titles.feature"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "scenario"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.title })"
+     }
+    }
+   ],
+   "builder": "ScenarioRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "title": "Same name",
+      "keyword": "Scenario",
+      "feature": "Duplicates",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+      "relPath": "duplicate-titles.feature",
+      "line": 2,
+      "tags": []
+     },
+     {
+      "title": "Same name",
+      "keyword": "Scenario",
+      "feature": "Duplicates",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+      "relPath": "duplicate-titles.feature",
+      "line": 4,
+      "tags": []
+     }
+    ],
+    "label": "scenario",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [],
+   "cwd": "<EESS>/packages/gherkin"
+  },
+  {
+   "key": "484744e83c25",
+   "function": "features",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "select() over a feature set that loaded nothing (bug 0642) > carries sourceEmpty, and only then"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "features",
+      "from": "@nielspeter/eess-gherkin",
+      "args": [
+       {
+        "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+        "roots": [
+         "no-such-folder/**/*.feature"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "builder": "Object",
+   "output": [],
+   "corpora": [],
+   "cwd": "<EESS>/packages/gherkin"
+  },
+  {
+   "key": "c9eacc9481ff",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "select() over a feature set that loaded nothing (bug 0642) > carries sourceEmpty, and only then"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarios",
+      "from": "@nielspeter/eess-gherkin",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "@nielspeter/eess-gherkin",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+            "roots": [
+             "no-such-folder/**/*.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.title })"
+     }
+    }
+   ],
+   "builder": "ScenarioRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    },
+    "sourceEmpty": true
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [],
+   "cwd": "<EESS>/packages/gherkin"
+  },
+  {
+   "key": "5fc3fa203a95",
+   "function": "features",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "select() over a feature set that loaded nothing (bug 0642) > CONTROL: over a loaded feature set, select() carries no sourceEmpty"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "features",
+      "from": "@nielspeter/eess-gherkin",
+      "args": [
+       {
+        "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+        "roots": [
+         "duplicate-titles.feature"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "builder": "Object",
+   "output": [
+    {
+     "title": "Duplicates",
+     "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+     "relPath": "duplicate-titles.feature",
+     "line": 1,
+     "tags": [],
+     "scenarios": [
+      {
+       "title": "Same name",
+       "keyword": "Scenario",
+       "feature": "Duplicates",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+       "relPath": "duplicate-titles.feature",
+       "line": 2,
+       "tags": []
+      },
+      {
+       "title": "Same name",
+       "keyword": "Scenario",
+       "feature": "Duplicates",
+       "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+       "relPath": "duplicate-titles.feature",
+       "line": 4,
+       "tags": []
+      }
+     ]
+    }
+   ],
+   "corpora": [],
+   "cwd": "<EESS>/packages/gherkin"
+  },
+  {
+   "key": "518a4d720006",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/gherkin/tests/builder.test.ts",
+     "test": "select() over a feature set that loaded nothing (bug 0642) > CONTROL: over a loaded feature set, select() carries no sourceEmpty"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "scenarios",
+      "from": "@nielspeter/eess-gherkin",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "features",
+          "from": "@nielspeter/eess-gherkin",
+          "args": [
+           {
+            "cwd": "<EESS>/packages/gherkin/tests/fixtures",
+            "roots": [
+             "duplicate-titles.feature"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.title })"
+     }
+    }
+   ],
+   "builder": "ScenarioRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "title": "Same name",
+      "keyword": "Scenario",
+      "feature": "Duplicates",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+      "relPath": "duplicate-titles.feature",
+      "line": 2,
+      "tags": []
+     },
+     {
+      "title": "Same name",
+      "keyword": "Scenario",
+      "feature": "Duplicates",
+      "file": "<EESS>/packages/gherkin/tests/fixtures/duplicate-titles.feature",
+      "relPath": "duplicate-titles.feature",
+      "line": 4,
+      "tags": []
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [],
+   "cwd": "<EESS>/packages/gherkin"
+  }
+ ]
+}

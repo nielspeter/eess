@@ -1,0 +1,1151 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/glob-declaration.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "8d9138e3c58a",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "what each selector declares > resideInFolder declares parent-dir, resideInFile declares file-path"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/domain/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/domain/**",
+       "kind": "parent-dir",
+       "base": "absolute",
+       "position": "selector",
+       "origin": "reside in folder matching \"**/domain/**\""
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "d085d5e794e0",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "what each selector declares > resideInFolder declares parent-dir, resideInFile declares file-path"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/order.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/order.ts",
+       "kind": "file-path",
+       "base": "absolute",
+       "position": "selector",
+       "origin": "reside in file matching \"**/order.ts\""
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "d83c65736c78",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "what each selector declares > carries the exact glob string through to the site"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/a-very-specific-folder/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/a-very-specific-folder/**",
+       "kind": "parent-dir",
+       "base": "absolute",
+       "position": "selector",
+       "origin": "reside in folder matching \"**/a-very-specific-folder/**\""
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "ad776bbfa8bb",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "what each selector declares > stamps position from the phase, not from the declaration"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "description": "a condition with a glob",
+        "globs": {
+         "op": "any",
+         "children": [
+          {
+           "glob": "**/shared/**",
+           "kind": "parent-dir"
+          }
+         ]
+        },
+        "evaluate": {
+         "opaque": "function",
+         "source": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/domain/**",
+       "kind": "parent-dir",
+       "base": "absolute",
+       "position": "selector",
+       "origin": "reside in folder matching \"**/domain/**\""
+      }
+     ]
+    },
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/shared/**",
+       "kind": "parent-dir",
+       "position": "condition",
+       "origin": "a condition with a glob"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "8e65d7367c0a",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "what each selector declares > an import glob is declared but is not a path kind"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "importFrom",
+      "args": [
+       "fastify",
+       "**/legacy/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "fastify",
+       "kind": "import-target",
+       "base": {
+        "$undefined": true
+       },
+       "position": "selector",
+       "origin": "import from \"fastify\", \"**/legacy/**\" (\"fastify\")"
+      },
+      {
+       "glob": "**/legacy/**",
+       "kind": "import-target",
+       "base": {
+        "$undefined": true
+       },
+       "position": "selector",
+       "origin": "import from \"fastify\", \"**/legacy/**\" (\"**/legacy/**\")"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "f9a1d9576298",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "builders reached only through a chain > crossLayer declares one tree per layer, not one for all of them"
+    }
+   ],
+   "calls": 1,
+   "builder": "PairFinalBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossLayer",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "routes",
+       "**/routes/**"
+      ]
+     },
+     {
+      "name": "layer",
+      "args": [
+       "schemas",
+       "**/schemas/**"
+      ]
+     },
+     {
+      "name": "mapping",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => true"
+       }
+      ]
+     },
+     {
+      "name": "forEachPair",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveMatchingCounterpart",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           [
+            {
+             "name": "routes",
+             "pattern": "**/routes/**",
+             "files": []
+            },
+            {
+             "name": "schemas",
+             "pattern": "**/schemas/**",
+             "files": []
+            }
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/routes/**",
+       "kind": "file-path",
+       "base": "absolute",
+       "position": "discovery",
+       "origin": "layer(\"routes\", \"**/routes/**\")"
+      }
+     ]
+    },
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/schemas/**",
+       "kind": "file-path",
+       "base": "absolute",
+       "position": "discovery",
+       "origin": "layer(\"schemas\", \"**/schemas/**\")"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "afdde4f3ea70",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "builders reached only through a chain > slices().matching() declares the glob the MATCHER receives, not the one written"
+    },
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "builders reached only through a chain > every equivalent matching() spelling declares the SAME glob"
+    }
+   ],
+   "calls": 2,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/features/*"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/src/features/**/**",
+       "kind": "file-path",
+       "base": {
+        "$undefined": true
+       },
+       "position": "discovery",
+       "origin": "matching(\"src/features/*\")"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "e3af2a53994d",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "builders reached only through a chain > every equivalent matching() spelling declares the SAME glob"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/features/*/"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/src/features/**/**",
+       "kind": "file-path",
+       "base": {
+        "$undefined": true
+       },
+       "position": "discovery",
+       "origin": "matching(\"src/features/*/\")"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "2e402cc43114",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "builders reached only through a chain > every equivalent matching() spelling declares the SAME glob"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "./src/features/*"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/src/features/**/**",
+       "kind": "file-path",
+       "base": {
+        "$undefined": true
+       },
+       "position": "discovery",
+       "origin": "matching(\"./src/features/*\")"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "6a7df9149c8b",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "builders reached only through a chain > every equivalent matching() spelling declares the SAME glob"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "**/src/features/*"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/src/features/**/**",
+       "kind": "file-path",
+       "base": {
+        "$undefined": true
+       },
+       "position": "discovery",
+       "origin": "matching(\"**/src/features/*\")"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "1716b6b1110d",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "builders reached only through a chain > slices().assignedFrom() declares one tree per named slice"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "domain": "**/domain/**",
+        "infra": "**/infra/**"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/domain/**",
+       "kind": "file-path",
+       "base": "absolute",
+       "position": "discovery",
+       "origin": "assignedFrom({ domain: \"**/domain/**\" })"
+      }
+     ]
+    },
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/infra/**",
+       "kind": "file-path",
+       "base": "absolute",
+       "position": "discovery",
+       "origin": "assignedFrom({ infra: \"**/infra/**\" })"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "58e30ebbd2a1",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "builders reached only through a chain > resolvers(p, glob) carries its glob into the declaration"
+    }
+   ],
+   "calls": 1,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/reslvers/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "src/reslvers/**",
+       "kind": "file-path",
+       "base": "tsconfig-relative",
+       "position": "discovery",
+       "origin": "resolvers(p, \"src/reslvers/**\")"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "b2ee87c198f2",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "builders reached only through a chain > a smell detector declares inFolder as file-path and ignorePaths as exclusion"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "inFolder",
+      "args": [
+       "**/services/**"
+      ]
+     },
+     {
+      "name": "ignorePaths",
+      "args": [
+       "**/generated/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/services/**",
+       "kind": "file-path",
+       "base": "absolute",
+       "position": "discovery",
+       "origin": "inFolder(\"**/services/**\")"
+      }
+     ]
+    },
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/generated/**",
+       "kind": "file-path",
+       "base": {
+        "$undefined": true
+       },
+       "position": "exclusion",
+       "origin": "ignorePaths(\"**/generated/**\")"
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "f9c8fb936c6d",
+   "function": "globs",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "builders reached only through a chain > within(selection).functions() carries the selection's globs too"
+    }
+   ],
+   "calls": 1,
+   "builder": "ScopedFunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "within",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "calls",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "withStringArg",
+          "args": [
+           0,
+           "/api/**"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "functions",
+      "args": []
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/domain/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "/api/**",
+       "kind": "literal",
+       "position": "selector",
+       "origin": "with string argument 0 matching '/api/**'"
+      }
+     ]
+    },
+    {
+     "op": "any",
+     "children": [
+      {
+       "glob": "**/domain/**",
+       "kind": "parent-dir",
+       "base": "absolute",
+       "position": "selector",
+       "origin": "reside in folder matching \"**/domain/**\""
+      }
+     ]
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  }
+ ]
+}

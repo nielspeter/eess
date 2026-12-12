@@ -1,9 +1,15 @@
 import { type CollectResult, collectResult } from './collect-result.js'
-import { severityFor } from './violation.js'
+import {
+  called as nativeCalled,
+  passed as nativePassed,
+  kernelCall,
+  kernelKept,
+  kernelWarned,
+  member,
+} from './native-seam.js'
 import type { RuleMetadata } from './rule-metadata.js'
-import { formatViolations } from './format.js'
 import { type PresetReportOptions } from './report.js'
-import { writeStderr } from './stderr.js'
+import { isRecord } from './type-guards.js'
 
 /** Per-rule severity within a preset. */
 export type RuleSeverity = 'error' | 'warn' | 'off'
@@ -39,48 +45,46 @@ export function dispatchRule(
   defaultSeverity: RuleSeverity,
   overrides: Record<string, RuleSeverity> | undefined,
 ): CollectResult {
-  // Accept either a bare id (existing layered/data-layer/boundaries callers) or
-  // full metadata — the latter lets a preset attach because/suggestion/imperative
-  // so the rule's guidance reaches `check --format json` and `explain --format
-  // agent`, not just the id.
-  const meta = typeof rule === 'string' ? { id: rule } : rule
-  const effective = overrides?.[meta.id] ?? defaultSeverity
-  if (effective === 'off') {
-    // A real, measured zero — and deliberately NOT `declaredEmpty`.
-    //
-    // ADR-014 §3, amended 2026-09-05: a declaration is one a caller MADE over a
-    // live instrument, never one eess infers from a configuration.
-    // `overrides: { id: 'off' }` is an instruction, and it is byte-identical
-    // whether the author meant "I have scoped this out" or "I turned this off to
-    // stop a finding" — eess is not positioned to tell those apart, so by
-    // ADR-013's rule it must not decide. Marking it declared here would mint,
-    // on the author's behalf, exactly the declaration `declaredEmptyFindings`
-    // refuses to let them write ("'off' deleted the rule, so the declaration
-    // about it is dead").
-    //
-    // The consequence is deliberate: a preset with every rule off sums to zero
-    // examined with no declaration, and the emitter reports it (bug 0261).
-    return collectResult([], { examined: 0, notRun: true })
-  }
+  return nativeCalled(
+    'dispatchRule',
+    '@nielspeter/eess',
+    nativePassed([builder, rule, defaultSeverity, overrides]),
+    () => {
+      // Accept either a bare id (existing layered/data-layer/boundaries callers) or
+      // full metadata — the latter lets a preset attach because/suggestion/imperative
+      // so the rule's guidance reaches `check --format json` and `explain --format
+      // agent`, not just the id.
+      const meta = typeof rule === 'string' ? { id: rule } : rule
+      // The caller's override for the rule, read as `overrides?.[id]` reads it; what the rule's
+      // severity does is the kernel's (finding 5956). `'off'`: a real, measured zero, deliberately NOT
+      // `declaredEmpty` (ADR-014 §3, amended 2026-09-05: a declaration is one a caller MADE over a live
+      // instrument, never one eess infers from a configuration; a preset with every rule off sums to
+      // zero examined with no declaration, and the emitter reports it, bug 0261). `'warn'`: the
+      // findings written on stderr, and only those that are errors anyway kept (`bypassFilters`
+      // outranks a per-rule `'warn'`: a configuration finding is `UNSUPPRESSABLE` by its own text).
+      const given: unknown = overrides?.[meta.id]
+      const severity = kernelCall('dispatchRule', [
+        given === undefined || given === null
+          ? null
+          : typeof given === 'string'
+            ? given
+            : { other: true },
+        defaultSeverity,
+      ])
+      const off = member(severity, 'off')
+      if (isRecord(off))
+        return collectResult([], {
+          examined: Number(off['examined']),
+          notRun: off['notRun'] === true,
+        })
 
-  const violations = builder.rule(meta).violations()
-
-  if (effective === 'warn') {
-    if (violations.length > 0) {
-      writeStderr(formatViolations(violations))
-    }
-    // `bypassFilters` outranks a per-rule `overrides: { id: 'warn' }` — see
-    // `severityFor`. A config finding — a zero-examined rule, or a preset that
-    // constructed nothing — is `UNSUPPRESSABLE` by its own text; silently
-    // dropping it here just because its OWN rule was downgraded is exactly the
-    // suppression path that text promises does not exist.
-    return collectResult(
-      violations.filter((v) => severityFor(v, 'warn') === 'error'),
-      { examined: violations.examined },
-    )
-  }
-
-  return violations
+      const violations = builder.rule(meta).violations()
+      if (member(severity, 'warn') !== true) return violations
+      return collectResult(kernelKept(violations, kernelWarned(violations)), {
+        examined: violations.examined,
+      })
+    },
+  )
 }
 
 /**
@@ -96,14 +100,13 @@ export function validateOverrides(
   overrides: Partial<Record<string, RuleSeverity>> | undefined,
   knownIds: readonly string[],
 ): void {
-  if (!overrides) return
-  const knownSet = new Set(knownIds)
-  for (const key of Object.keys(overrides)) {
-    if (!knownSet.has(key)) {
-      writeStderr(
-        `[eess] Override key '${key}' does not match any rule in this preset. ` +
-          `Available rules: ${knownIds.join(', ')}`,
-      )
-    }
-  }
+  return nativeCalled(
+    'validateOverrides',
+    '@nielspeter/eess',
+    nativePassed([overrides, knownIds]),
+    () => {
+      // Which keys name no rule, and the line each is said in, are the kernel's (finding 5956).
+      kernelCall('validateOverrides', [overrides ? Object.keys(overrides) : null, knownIds])
+    },
+  )
 }

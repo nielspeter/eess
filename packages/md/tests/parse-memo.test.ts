@@ -11,13 +11,7 @@ import type { Root } from 'mdast'
 import { describe, expect, it } from 'vitest'
 import { corpus, corpusFromText, links, taskItems, type MdDocument } from '../src/index.js'
 import { createParseMemo } from '../src/model/parse-memo.js'
-import {
-  parseMemoNotice,
-  parseMemoStats,
-  parseUncached,
-  proseText,
-  reserveParseMemo,
-} from '../src/model/prose.js'
+import { parseMemoNotice, parseMemoStats, proseText, reserveParseMemo } from '../src/model/prose.js'
 import { clearRegisteredCaches } from '@nielspeter/eess/internal'
 import { findState } from '../src/rules/ledger.js'
 
@@ -114,147 +108,15 @@ describe('a text is parsed once per process, and no verdict depends on it', () =
   })
 })
 
-describe('the memo', () => {
-  it('hands the same master back for a text it holds, frozen to its leaves', () => {
-    const memo = createParseMemo(1000, parseUncached)
-    const tree = memo.master('# A *b*\n\n- [ ] [c](./c.md)\n')
-    expect(memo.master('# A *b*\n\n- [ ] [c](./c.md)\n')).toBe(tree)
-    expect(kinds(tree)).toEqual(['heading', 'list'])
-    expect(unfrozen(tree)).toEqual([])
-    expect(() => tree.children.push({ type: 'thematicBreak' })).toThrow(TypeError)
-  })
-
-  it('a key two texts share gives each text its own tree', () => {
-    const memo = createParseMemo(1000, parseUncached, () => 'one key')
-    expect(kinds(memo.master('# A\n'))).toEqual(['heading'])
-    expect(kinds(memo.master('- A\n'))).toEqual(['list'])
-    expect(kinds(memo.master('# A\n'))).toEqual(['heading'])
-  })
-
-  it('holds texts up to its bound exactly, and evicts the least recently used, not the oldest', () => {
-    const memo = createParseMemo(20, parseUncached)
-    const a = '# Aaaaaaa\n'
-    const b = '# Bbbbbbb\n'
-    const c = '# Ccccccc\n'
-    const ta = memo.master(a)
-    const tb = memo.master(b)
-    expect(memo.master(a)).toBe(ta)
-    expect(memo.master(b)).toBe(tb)
-    expect(memo.master(a)).toBe(ta)
-    const tc = memo.master(c)
-    expect(memo.master(a)).toBe(ta)
-    expect(memo.master(c)).toBe(tc)
-    const again = memo.master(b)
-    expect(again).not.toBe(tb)
-    expect(again).toEqual(tb)
-  })
-
-  it('a reset memo forgets every text and holds a full bound again', () => {
-    const memo = createParseMemo(20, parseUncached)
-    const a = '# Aaaaaaa\n'
-    const b = '# Bbbbbbb\n'
-    const before = memo.master(a)
-    memo.master(b)
-    memo.reset()
-    const ta = memo.master(a)
-    expect(ta).not.toBe(before)
-    const tb = memo.master(b)
-    expect(memo.master(a)).toBe(ta)
-    expect(memo.master(b)).toBe(tb)
-  })
-
-  it('parses a text longer than its bound whole, and does not keep it', () => {
-    const memo = createParseMemo(8, parseUncached)
-    const text = '# A heading longer than the bound\n\n- a list\n'
-    const tree = memo.master(text)
-    expect(kinds(tree)).toEqual(['heading', 'list'])
-    expect(memo.master(text)).not.toBe(tree)
-  })
-})
-
 // Bug 0666: a corpus read again in the same order, larger than the bound, reused nothing.
 describe('the memo, over a corpus larger than its bound (bug 0666)', () => {
-  const counting = (): { parse: (text: string) => Root; parses: () => number } => {
-    let n = 0
-    return {
-      parse: () => {
-        n++
-        const root: Root = { type: 'root', children: [] }
-        return root
-      },
-      parses: () => n,
-    }
-  }
-  const texts = (count: number, seed: string): string[] =>
-    Array.from({ length: count }, (_, i) => `${seed}${String(i)}`.padEnd(1000, '.'))
-  const pass = (memo: ReturnType<typeof createParseMemo>, corpus: readonly string[]): void => {
-    for (const text of corpus) memo.master(text)
-  }
-
-  it('without a reservation, a second pass at 1.01 times the bound parses every text again', () => {
-    const c = counting()
-    const memo = createParseMemo(100_000, c.parse)
-    const corpus = texts(101, 'a')
-    pass(memo, corpus)
-    pass(memo, corpus)
-    expect(c.parses()).toBe(202)
-  })
-
-  it('a corpus whose size is reserved is held whole, so a second pass parses nothing', () => {
-    const c = counting()
-    const memo = createParseMemo(100_000, c.parse, undefined, { cap: 400_000 })
-    const corpus = texts(150, 'a')
-    memo.reserve(150_000)
-    pass(memo, corpus)
-    pass(memo, corpus)
-    expect(c.parses()).toBe(150)
-    expect(memo.stats().hits).toBe(150)
-  })
-
-  it('past the cap, the memo keeps what it holds, so a second pass parses only what did not fit', () => {
-    const c = counting()
-    const memo = createParseMemo(100_000, c.parse, undefined, { cap: 100_000 })
-    const corpus = texts(150, 'a')
-    memo.reserve(150_000)
-    pass(memo, corpus)
-    pass(memo, corpus)
-    expect(c.parses()).toBe(150 + 50)
-    expect(memo.stats().refused).toBe(100)
-    expect(memo.stats().evictions).toBe(0)
-  })
-
-  it('a corpus that fits still replaces the one before it, least recently used first', () => {
-    const c = counting()
-    const memo = createParseMemo(100_000, c.parse, undefined, { cap: 100_000 })
-    const first = texts(60, 'a')
-    const second = texts(60, 'b')
-    memo.reserve(60_000)
-    pass(memo, first)
-    memo.reserve(60_000)
-    pass(memo, second)
-    pass(memo, second)
-    expect(c.parses()).toBe(120)
-    expect(memo.stats().evictions).toBe(20)
-  })
-
   it('a reset returns the bound to its limit and forgets the reservation', () => {
-    const c = counting()
-    const memo = createParseMemo(100_000, c.parse, undefined, { cap: 400_000 })
+    const memo = createParseMemo(100_000, { cap: 400_000 })
     memo.reserve(150_000)
     expect(memo.stats().bound).toBeGreaterThanOrEqual(150_000)
     memo.reset()
     expect(memo.stats().bound).toBe(100_000)
     expect(memo.stats().reserved).toBe(0)
-  })
-
-  it('identical texts within one pass are parsed once, over the bound as under it', () => {
-    const c = counting()
-    const memo = createParseMemo(100_000, c.parse, undefined, { cap: 100_000 })
-    const twice = [...texts(80, 'a'), ...texts(80, 'a')]
-    memo.reserve(160_000)
-    pass(memo, twice)
-    expect(c.parses()).toBe(80)
-    expect(memo.stats().hits).toBe(80)
   })
 
   it('corpusFromText reserves the text of every document it parses', () => {

@@ -1,0 +1,925 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/presets/cycle-claims-match-behaviour.test.ts",
+ "projects": {
+  "397945982d370018": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/features/barrel/index.ts",
+     "./src/features/billing/index.ts",
+     "./src/features/users/index.ts"
+    ]
+   },
+   "files": {
+    "/src/features/barrel/index.ts": "export { billing } from '../billing/index.js'\nexport { users } from '../users/index.js'\n",
+    "/src/features/billing/index.ts": "import { users } from '../barrel/index.js'\nexport const billing = users\n",
+    "/src/features/users/index.ts": "export const users = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "module": 99,
+     "target": 99
+    },
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "ce55c5309e2b",
+   "tests": [
+    "the presets actually detect a barrel cycle (v0.48.0) > strictBoundaries reports it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "barrel": "/src/features/barrel/**",
+        "billing": "/src/features/billing/**",
+        "users": "/src/features/users/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cycles",
+        "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+        "imperative": "Do NOT create an import cycle between boundaries",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "397945982d370018",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [barrel, billing, users] should be free of cycles",
+     "ruleId": "preset/boundaries/no-cycles",
+     "severity": "error",
+     "element": "barrel -> billing",
+     "file": "/src/features/barrel/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"barrel\" re-exports \"billing\" at index.ts:1, part of a cycle with: barrel, billing",
+     "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+     "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, billing, users] should be free of cycles",
+     "ruleId": "preset/boundaries/no-cycles",
+     "severity": "error",
+     "element": "billing -> barrel",
+     "file": "/src/features/billing/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"billing\" imports \"barrel\" at index.ts:1, part of a cycle with: barrel, billing",
+     "because": "boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+     "suggestion": "Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::barrel->billing",
+    "cycle-edge::billing->barrel"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the presets actually detect a barrel cycle (v0.48.0) > strictBoundaries reports it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the presets actually detect a barrel cycle (v0.48.0) > strictBoundaries reports it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "17bdbf660303",
+   "tests": [
+    "the presets actually detect a barrel cycle (v0.48.0) > strictBoundaries reports it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/features/barrel/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/features/barrel/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "397945982d370018",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"/src/features/barrel/**\" should only import from \"/src/features/barrel/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/barrel/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts re-exports \"/src/features/billing/index.ts\" which does not match any of [/src/features/barrel/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in folder matching \"/src/features/barrel/**\" should only import from \"/src/features/barrel/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/barrel/index.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "index.ts re-exports \"/src/features/users/index.ts\" which does not match any of [/src/features/barrel/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/features/barrel/index.ts::reexport::/src/features/billing/index.ts::billing",
+    "/src/features/barrel/index.ts::reexport::/src/features/users/index.ts::users"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the presets actually detect a barrel cycle (v0.48.0) > strictBoundaries reports it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the presets actually detect a barrel cycle (v0.48.0) > strictBoundaries reports it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "227bd6219c66",
+   "tests": [
+    "the presets actually detect a barrel cycle (v0.48.0) > strictBoundaries reports it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/features/billing/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/features/billing/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "397945982d370018",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in folder matching \"/src/features/billing/**\" should only import from \"/src/features/billing/**\"",
+     "ruleId": "preset/boundaries/no-cross-boundary",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/billing/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "index.ts imports \"/src/features/barrel/index.ts\" which does not match any of [/src/features/billing/**]",
+     "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+     "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "/src/features/billing/index.ts::import::/src/features/barrel/index.ts::users"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the presets actually detect a barrel cycle (v0.48.0) > strictBoundaries reports it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the presets actually detect a barrel cycle (v0.48.0) > strictBoundaries reports it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b8821185a15d",
+   "tests": [
+    "the presets actually detect a barrel cycle (v0.48.0) > strictBoundaries reports it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/boundaries/no-cross-boundary",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/src/features/users/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImportFromWithOptions",
+      "args": [
+       [
+        "/src/features/users/**"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/boundaries/no-cross-boundary",
+        "because": "boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names",
+        "suggestion": "No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.",
+        "imperative": "Do NOT import a file outside this boundary or its shared modules",
+        "declarationSpelling": "expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "397945982d370018",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the presets actually detect a barrel cycle (v0.48.0) > strictBoundaries reports it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the presets actually detect a barrel cycle (v0.48.0) > strictBoundaries reports it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e24eebe3b3c0",
+   "tests": [
+    "the presets actually detect a barrel cycle (v0.48.0) > layeredArchitecture reports it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/layer-order",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "barrel": "**/src/features/barrel/**",
+        "billing": "**/src/features/billing/**",
+        "users": "**/src/features/users/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "respectLayerOrder",
+      "args": [
+       [
+        "barrel",
+        "billing",
+        "users"
+       ],
+       {}
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/layer-order",
+        "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+        "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+        "imperative": "Do NOT import outwards across layers — depend inwards only",
+        "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "397945982d370018",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [barrel, billing, users] should respect layer order [barrel -> billing -> users]",
+     "ruleId": "preset/layered/layer-order",
+     "severity": "error",
+     "element": "index.ts",
+     "file": "/src/features/billing/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Layer \"billing\" imports higher layer \"barrel\" (allowed: users)",
+     "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+     "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "billing->barrel::/src/features/billing/index.ts::import::../barrel/index.js::users"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the presets actually detect a barrel cycle (v0.48.0) > layeredArchitecture reports it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the presets actually detect a barrel cycle (v0.48.0) > layeredArchitecture reports it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "44a2afc2d583",
+   "tests": [
+    "the presets actually detect a barrel cycle (v0.48.0) > layeredArchitecture reports it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/layered/no-cycles",
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "assignedFrom",
+      "args": [
+       {
+        "barrel": "**/src/features/barrel/**",
+        "billing": "**/src/features/billing/**",
+        "users": "**/src/features/users/**"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       null
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/layered/no-cycles",
+        "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+        "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+        "imperative": "Do NOT create an import cycle between layers",
+        "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "397945982d370018",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "slices [barrel, billing, users] should be free of cycles",
+     "ruleId": "preset/layered/no-cycles",
+     "severity": "error",
+     "element": "barrel -> billing",
+     "file": "/src/features/barrel/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"barrel\" re-exports \"billing\" at index.ts:1, part of a cycle with: barrel, billing",
+     "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+     "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "slices [barrel, billing, users] should be free of cycles",
+     "ruleId": "preset/layered/no-cycles",
+     "severity": "error",
+     "element": "billing -> barrel",
+     "file": "/src/features/billing/index.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Cycle detected: \"billing\" imports \"barrel\" at index.ts:1, part of a cycle with: barrel, billing",
+     "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+     "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "cycle-edge::barrel->billing",
+    "cycle-edge::billing->barrel"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "identity",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "the presets actually detect a barrel cycle (v0.48.0) > layeredArchitecture reports it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "the presets actually detect a barrel cycle (v0.48.0) > layeredArchitecture reports it": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "the presets actually detect a barrel cycle (v0.48.0) > strictBoundaries reports it": [
+   "fn ts:presets/boundaries.ts#strictBoundaries"
+  ],
+  "the presets actually detect a barrel cycle (v0.48.0) > layeredArchitecture reports it": [
+   "fn ts:presets/layered.ts#layeredArchitecture"
+  ]
+ }
+}

@@ -1,13 +1,12 @@
 import { afterAll, afterEach, describe, it, expect, vi } from 'vitest'
 import { fileURLToPath } from 'node:url'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { ArchConfigError, ArchRuleError } from '@nielspeter/eess'
 import { corpus } from '@nielspeter/eess-md'
 import { project } from '@nielspeter/eess-ts'
 import { adrCitationsResolve, adrCitationStats } from '../src/md-ts.js'
-import { citedItTitles } from '../src/it-title.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), 'fixtures/citations')
 const proj = () => project(join(root, 'tsconfig.json'))
@@ -162,14 +161,6 @@ describe('adrCitationsResolve() — a title ends at the delimiter that opened it
     expect(violations.map((v) => v.message).join('\n')).toMatch(/it\('exist'\).*no matching test/)
     expect(violations.map((v) => v.message).join('\n')).toMatch(/it\('e'\).*no matching test/)
     expect(violations).toHaveLength(2)
-  })
-
-  it('round-trips titles delimited by ", ` and one holding an escaped quote', () => {
-    // Its own denominator: `not.toThrow()` is trivially true if the ADR side
-    // extracted nothing at all, so pin the citation count first.
-    const adr = readFileSync(join(root, 'docs/adr/0004-delimiters.md'), 'utf8')
-    expect(citedItTitles(adr)).toHaveLength(3)
-    expect(() => adrCitationsResolve(c(['docs/adr/0004-delimiters.md']), proj())).not.toThrow()
   })
 })
 

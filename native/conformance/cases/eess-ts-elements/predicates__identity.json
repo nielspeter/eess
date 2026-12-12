@@ -1,0 +1,6272 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/predicates/identity.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "5ad90de25095",
+   "tests": [
+    "Predicate interface & combinators > and() — returns true only when all predicates match"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "positive",
+        "sources": {
+         "test": "(n) => n > 0"
+        }
+       },
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "even",
+        "sources": {
+         "test": "(n) => n % 2 === 0"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "elements": [
+    {
+     "opaque": "number"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "fa0a7c9196ba",
+   "tests": [
+    "Predicate interface & combinators > and() — returns true only when all predicates match"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "positive",
+        "sources": {
+         "test": "(n) => n > 0"
+        }
+       },
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "even",
+        "sources": {
+         "test": "(n) => n % 2 === 0"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "elements": [
+    {
+     "opaque": "number"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "d8123d47c65f",
+   "tests": [
+    "Predicate interface & combinators > and() — short-circuits on first false"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "false",
+        "sources": {
+         "test": "() => false"
+        }
+       },
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "spy",
+        "sources": {
+         "test": "function(...args) {\n\t\tregisterCalls(args, state, prototypeState);\n\t\tregisterInvocationOrder(invocationCallCounter++, state, prototypeState);\n\t\tconst result = {\n\t\t\ttype: \"incomplete\",\n\t\t\tvalue: undefined\n\t\t};\n\t\tconst settledResult = {\n\t\t\ttype: \"incomplete\",\n\t\t\tvalue: undefined\n\t\t};\n\t\tregisterResult(result, state, prototypeState);\n\t\tregisterSettledResult(settledResult, state, prototypeState);\n\t\tconst context = new.target ? undefined : this;\n\t\tconst [instanceIndex, instancePrototypeIndex] = registerInstance(context, state, prototypeState);\n\t\tconst [contextIndex, contextPrototypeIndex] = registerContext(context, state, prototypeState);\n\t\tconst implementation = config.onceMockImplementations.shift() || config.mockImplementation || prototypeConfig?.onceMockImplementations.shift() || prototypeConfig?.mockImplementation || original || function() {};\n\t\tlet returnValue;\n\t\tlet thrownValue;\n\t\tlet didThrow = false;\n\t\ttry {\n\t\t\tif (new.target) {\n\t\t\t\treturnValue = Reflect.construct(implementation, args, new.target);\n\t\t\t\t// jest calls this before the implementation, but we have to resolve this _after_\n\t\t\t\t// because we cannot do it before the `Reflect.construct` called the custom implementation.\n\t\t\t\t// fortunately, the constructor is always an empty function because `prototypeMethods`\n\t\t\t\t// are only used by the automocker, so this doesn't matter\n\t\t\t\tfor (const prop of prototypeMembers) {\n\t\t\t\t\tconst prototypeMock = returnValue[prop];\n\t\t\t\t\t// the method was overridden because of inheritance, ignore it\n\t\t\t\t\t// eslint-disable-next-line ts/no-use-before-define\n\t\t\t\t\tif (prototypeMock !== mock.prototype[prop]) {\n\t\t\t\t\t\tcontinue;\n\t\t\t\t\t}\n\t\t\t\t\tconst isMock = isMockFunction(prototypeMock);\n\t\t\t\t\tconst prototypeState = isMock ? prototypeMock.mock : undefined;\n\t\t\t\t\tconst prototypeConfig = isMock ? MOCK_CONFIGS.get(prototypeMock) : undefined;\n\t\t\t\t\treturnValue[prop] = createMockInstance({\n\t\t\t\t\t\toriginalImplementation: keepMembersImplementation ? prototypeConfig?.mockOriginal : undefined,\n\t\t\t\t\t\tprototypeState,\n\t\t\t\t\t\tprototypeConfig,\n\t\t\t\t\t\tkeepMembersImplementation\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\treturnValue = implementation.apply(this, args);\n\t\t\t}\n\t\t} catch (error) {\n\t\t\tthrownValue = error;\n\t\t\tdidThrow = true;\n\t\t\tif (error instanceof TypeError && error.message.includes(\"is not a constructor\")) {\n\t\t\t\tconsole.warn(`[vitest] The ${namedObject[name].getMockName()} mock did not use 'function' or 'class' in its implementation, see https://vitest.dev/api/vi#vi-spyon for examples.`);\n\t\t\t}\n\t\t\tthrow error;\n\t\t} finally {\n\t\t\tif (didThrow) {\n\t\t\t\tresult.type = \"throw\";\n\t\t\t\tresult.value = thrownValue;\n\t\t\t\tsettledResult.type = \"rejected\";\n\t\t\t\tsettledResult.value = thrownValue;\n\t\t\t} else {\n\t\t\t\tresult.type = \"return\";\n\t\t\t\tresult.value = returnValue;\n\t\t\t\tif (new.target) {\n\t\t\t\t\tstate.contexts[contextIndex - 1] = returnValue;\n\t\t\t\t\tstate.instances[instanceIndex - 1] = returnValue;\n\t\t\t\t\tif (contextPrototypeIndex != null && prototypeState) {\n\t\t\t\t\t\tprototypeState.contexts[contextPrototypeIndex - 1] = returnValue;\n\t\t\t\t\t}\n\t\t\t\t\tif (instancePrototypeIndex != null && prototypeState) {\n\t\t\t\t\t\tprototypeState.instances[instancePrototypeIndex - 1] = returnValue;\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif (returnValue instanceof Promise) {\n\t\t\t\t\treturnValue.then((settledValue) => {\n\t\t\t\t\t\tsettledResult.type = \"fulfilled\";\n\t\t\t\t\t\tsettledResult.value = settledValue;\n\t\t\t\t\t}, (rejectedValue) => {\n\t\t\t\t\t\tsettledResult.type = \"rejected\";\n\t\t\t\t\t\tsettledResult.value = rejectedValue;\n\t\t\t\t\t});\n\t\t\t\t} else {\n\t\t\t\t\tsettledResult.type = \"fulfilled\";\n\t\t\t\t\tsettledResult.value = returnValue;\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\treturn returnValue;\n\t}"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "elements": [
+    {
+     "opaque": "number"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "23c69d198604",
+   "tests": [
+    "Predicate interface & combinators > or() — returns true when any predicate matches"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "or",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "positive",
+        "sources": {
+         "test": "(n) => n > 0"
+        }
+       },
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "even",
+        "sources": {
+         "test": "(n) => n % 2 === 0"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "elements": [
+    {
+     "opaque": "number"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "017b07025dea",
+   "tests": [
+    "Predicate interface & combinators > or() — returns true when any predicate matches"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "or",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "positive",
+        "sources": {
+         "test": "(n) => n > 0"
+        }
+       },
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "even",
+        "sources": {
+         "test": "(n) => n % 2 === 0"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "elements": [
+    {
+     "opaque": "number"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "202bf6654620",
+   "tests": [
+    "Predicate interface & combinators > not() — inverts the predicate result"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "not",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "positive",
+        "sources": {
+         "test": "(n) => n > 0"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "elements": [
+    {
+     "opaque": "number"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "9252f394d96f",
+   "tests": [
+    "Predicate interface & combinators > not() — inverts the predicate result"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "not",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "positive",
+        "sources": {
+         "test": "(n) => n > 0"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "elements": [
+    {
+     "opaque": "number"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "5e6c9bad6e73",
+   "tests": [
+    "Predicate interface & combinators > nested composition — and(not(p1), or(p2, p3)) works correctly"
+   ],
+   "executions": 3,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "negative",
+            "sources": {
+             "test": "(n) => n < 0"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "or",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "even",
+            "sources": {
+             "test": "(n) => n % 2 === 0"
+            }
+           },
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "gt10",
+            "sources": {
+             "test": "(n) => n > 10"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "elements": [
+    {
+     "opaque": "number"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "0776ea119815",
+   "tests": [
+    "Predicate interface & combinators > nested composition — and(not(p1), or(p2, p3)) works correctly"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "negative",
+            "sources": {
+             "test": "(n) => n < 0"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "or",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "even",
+            "sources": {
+             "test": "(n) => n % 2 === 0"
+            }
+           },
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "description": "gt10",
+            "sources": {
+             "test": "(n) => n > 10"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "elements": [
+    {
+     "opaque": "number"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "09fe91aeb5cc",
+   "tests": [
+    "haveNameMatching > matches class name with RegExp /Service$/"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "7e9a3ccd325c",
+   "tests": [
+    "haveNameMatching > does not match class with non-matching name",
+    "haveNameMatching > returns false for unnamed element (getName() returns undefined)",
+    "edge cases > anonymous class expression — getName() returns undefined, name predicates return false"
+   ],
+   "executions": 3,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "9d301a55262d",
+   "tests": [
+    "haveNameMatching > handles string pattern — converts to RegExp"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service$"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "7dfb6a7c451a",
+   "tests": [
+    "haveNameMatching > handles string pattern — converts to RegExp"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service$"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "45899660a669",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 49,
+      "end": 826,
+      "line": 3,
+      "name": "ProductService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "8766932074fa",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "start": 0,
+      "end": 367,
+      "line": 1,
+      "name": "BaseService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "6a41c1b16bda",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "start": 369,
+      "end": 497,
+      "line": 13,
+      "name": "DomainError"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "c7261f105a45",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 260,
+      "end": 373,
+      "line": 13,
+      "name": "UserController"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "3f25dc8feefe",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 375,
+      "end": 515,
+      "line": 20,
+      "name": "UserRepository"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "8b9bcfd97d7c",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 517,
+      "end": 569,
+      "line": 28,
+      "name": "PlainClass"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "4d1323cf88ae",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "start": 49,
+      "end": 1004,
+      "line": 3,
+      "name": "EdgeCaseService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "b61cd1c92188",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "44ac50b55fe3",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1426,
+      "end": 1512,
+      "line": 96,
+      "name": "ReadonlyClass"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "b7bb78406ef8",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1514,
+      "end": 1581,
+      "line": 101,
+      "name": "MutableClass"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "f283db6f3427",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1583,
+      "end": 1665,
+      "line": 106,
+      "name": "ClassWithForbiddenProp"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "5c0caa33d203",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1889,
+      "end": 1984,
+      "line": 121,
+      "name": "ServiceAcceptingDb"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "c5a72a9b5a8f",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1986,
+      "end": 2075,
+      "line": 127,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "d238738e7db9",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2077,
+      "end": 2167,
+      "line": 133,
+      "name": "ServiceWithDbMethod"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "f5985e379572",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2169,
+      "end": 2314,
+      "line": 139,
+      "name": "RepoAcceptingDb"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "d2b578429192",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2410,
+      "end": 2566,
+      "line": 150,
+      "name": "ServiceWithDbEverywhere"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "c5ff30adc621",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2648,
+      "end": 2803,
+      "line": 160,
+      "name": "ServiceWithDbSetter"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "e163e3dca61b",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2896,
+      "end": 3055,
+      "line": 169,
+      "name": "ServiceWithLoggerSetter"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "71c579e8b5ba",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches OrderService from good-service.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^OrderService$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3101,
+      "end": 3317,
+      "line": 179,
+      "name": "MixedVisibility"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "3595eccb019c",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches parseFooOrder function from routes.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^parseFooOrder$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 50,
+      "end": 286,
+      "line": 2,
+      "name": "parseFooOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "30c5175b7e7b",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches parseFooOrder function from routes.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^parseFooOrder$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 288,
+      "end": 518,
+      "line": 8,
+      "name": "parseBarOrder"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "43dc4700bb05",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches parseFooOrder function from routes.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^parseFooOrder$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 888,
+      "end": 931,
+      "line": 22,
+      "name": "listItems"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "edebec14f819",
+   "tests": [
+    "haveNameMatching > against ts-morph: matches parseFooOrder function from routes.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameMatching",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "regex": "^parseFooOrder$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "FunctionDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+      "start": 1004,
+      "end": 1084,
+      "line": 27,
+      "name": "parseConfig"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "1e2223d1da4b",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > haveNameStartingWith(\"parse\") matches \"parseFooOrder\""
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameStartingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "parse"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "064a17d79086",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > haveNameStartingWith(\"parse\") does not match \"listItems\"",
+    "haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameStartingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "parse"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "e7bbb072d77f",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > haveNameEndingWith(\"Service\") matches \"OrderService\""
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "0f5f8db172a2",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > haveNameEndingWith(\"Service\") does not match \"DomainError\"",
+    "haveNameStartingWith / haveNameEndingWith > both return false for unnamed elements",
+    "edge cases > anonymous class expression — getName() returns undefined, name predicates return false"
+   ],
+   "executions": 3,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "46adddce457f",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 49,
+      "end": 826,
+      "line": 3,
+      "name": "ProductService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "135fcae74f6a",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "start": 0,
+      "end": 367,
+      "line": 1,
+      "name": "BaseService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "97e6c79d0977",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "start": 369,
+      "end": 497,
+      "line": 13,
+      "name": "DomainError"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "07f6025d2b2b",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 260,
+      "end": 373,
+      "line": 13,
+      "name": "UserController"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "acaf67d20e69",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 375,
+      "end": 515,
+      "line": 20,
+      "name": "UserRepository"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "cecb54704017",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 517,
+      "end": 569,
+      "line": 28,
+      "name": "PlainClass"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "4dca5731f80e",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "start": 49,
+      "end": 1004,
+      "line": 3,
+      "name": "EdgeCaseService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "32e39c08c690",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "41a14629ed64",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1426,
+      "end": 1512,
+      "line": 96,
+      "name": "ReadonlyClass"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "24b8310360ec",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1514,
+      "end": 1581,
+      "line": 101,
+      "name": "MutableClass"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "9ecb400c5310",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1583,
+      "end": 1665,
+      "line": 106,
+      "name": "ClassWithForbiddenProp"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "e5cfe7d64ff0",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1889,
+      "end": 1984,
+      "line": 121,
+      "name": "ServiceAcceptingDb"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "23d52106d680",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1986,
+      "end": 2075,
+      "line": 127,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "99e583248d44",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2077,
+      "end": 2167,
+      "line": 133,
+      "name": "ServiceWithDbMethod"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "2f2debfaa7e9",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2169,
+      "end": 2314,
+      "line": 139,
+      "name": "RepoAcceptingDb"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "86999bad9ae0",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2410,
+      "end": 2566,
+      "line": 150,
+      "name": "ServiceWithDbEverywhere"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "0ee7c40d4b22",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2648,
+      "end": 2803,
+      "line": 160,
+      "name": "ServiceWithDbSetter"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "95c5be10047b",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2896,
+      "end": 3055,
+      "line": 169,
+      "name": "ServiceWithLoggerSetter"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "e39722dfb0d0",
+   "tests": [
+    "haveNameStartingWith / haveNameEndingWith > against ts-morph: haveNameEndingWith(\"Service\") finds all service classes"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameEndingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Service"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3101,
+      "end": 3317,
+      "line": 179,
+      "name": "MixedVisibility"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "384282e93743",
+   "tests": [
+    "resideInFile > matches file path with glob **/routes.ts"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/routes.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "5f5d6a78e423",
+   "tests": [
+    "resideInFile > does not match non-matching file path"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/routes.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "2759f20fedc3",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 49,
+      "end": 826,
+      "line": 3,
+      "name": "ProductService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "1e6249723058",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "start": 0,
+      "end": 367,
+      "line": 1,
+      "name": "BaseService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "00d1be1500c0",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "start": 369,
+      "end": 497,
+      "line": 13,
+      "name": "DomainError"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "a046798d31ba",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 260,
+      "end": 373,
+      "line": 13,
+      "name": "UserController"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "7d27c19cb1cd",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 375,
+      "end": 515,
+      "line": 20,
+      "name": "UserRepository"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "a8dabd790be7",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 517,
+      "end": 569,
+      "line": 28,
+      "name": "PlainClass"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "611f87110378",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "start": 49,
+      "end": 1004,
+      "line": 3,
+      "name": "EdgeCaseService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "35e6b328f467",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "c668c06a6b61",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1426,
+      "end": 1512,
+      "line": 96,
+      "name": "ReadonlyClass"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "639d7e792960",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1514,
+      "end": 1581,
+      "line": 101,
+      "name": "MutableClass"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "cea425c3b02f",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1583,
+      "end": 1665,
+      "line": 106,
+      "name": "ClassWithForbiddenProp"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "71e6ada3bcf3",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1889,
+      "end": 1984,
+      "line": 121,
+      "name": "ServiceAcceptingDb"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "3f5ae1c071a2",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1986,
+      "end": 2075,
+      "line": 127,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "3e5f4c3fcbc5",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2077,
+      "end": 2167,
+      "line": 133,
+      "name": "ServiceWithDbMethod"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "bc8d54254abb",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2169,
+      "end": 2314,
+      "line": 139,
+      "name": "RepoAcceptingDb"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "b23fb07005df",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2410,
+      "end": 2566,
+      "line": 150,
+      "name": "ServiceWithDbEverywhere"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "f610e7397861",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2648,
+      "end": 2803,
+      "line": 160,
+      "name": "ServiceWithDbSetter"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "379ebfc7b252",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2896,
+      "end": 3055,
+      "line": 169,
+      "name": "ServiceWithLoggerSetter"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "2c10fdcfc5f4",
+   "tests": [
+    "resideInFile > against ts-morph: classes from bad-service.ts matched by **/*bad-service.ts*"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/bad-service.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3101,
+      "end": 3317,
+      "line": 179,
+      "name": "MixedVisibility"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "df0f595d9826",
+   "tests": [
+    "resideInFile > against ts-morph: **/src/*.ts matches all fixture source files"
+   ],
+   "executions": 10,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFile",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/src/*.ts"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "57b3e5fc015a",
+   "tests": [
+    "resideInFolder > matches directory portion of file path"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFolder",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/services"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "195b8cb10cf2",
+   "tests": [
+    "resideInFolder > does not match when file is in different folder"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFolder",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/services"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "bc6cc58451e4",
+   "tests": [
+    "resideInFolder > glob **/poc/src matches fixture files in tests/fixtures/poc/src/"
+   ],
+   "executions": 10,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFolder",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/poc/src"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "b2560ab9a530",
+   "tests": [
+    "resideInFolder > glob **/nonexistent/** matches nothing"
+   ],
+   "executions": 10,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFolder",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/nonexistent/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "0ed4e00cf234",
+   "tests": [
+    "resideInFolder > handles nested folders — **/fixtures/** matches tests/fixtures/poc/src/"
+   ],
+   "executions": 10,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "resideInFolder",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/fixtures/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "2a12a19ab277",
+   "tests": [
+    "areExported / areNotExported > areExported() returns true for exported element"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "34cf07839ce6",
+   "tests": [
+    "areExported / areNotExported > areExported() returns false for non-exported element"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "5555b7b91bc4",
+   "tests": [
+    "areExported / areNotExported > areNotExported() inverts — true for non-exported",
+    "edge cases > composing with not: not(areExported()) equivalent to areNotExported()"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areNotExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "14d1af6a34aa",
+   "tests": [
+    "areExported / areNotExported > areNotExported() inverts — true for non-exported",
+    "edge cases > composing with not: not(areExported()) equivalent to areNotExported()"
+   ],
+   "executions": 2,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areNotExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "d84f4e82929f",
+   "tests": [
+    "areExported / areNotExported > against ts-morph: OrderService is exported"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "91f990da8160",
+   "tests": [
+    "areExported / areNotExported > against ts-morph: StrictOptions in options.ts is NOT exported"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 498,
+      "end": 563,
+      "line": 22,
+      "name": "StrictOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "ed29617c79e5",
+   "tests": [
+    "areExported / areNotExported > against ts-morph: StrictOptions in options.ts is NOT exported"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "areNotExported",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "InterfaceDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/options.ts",
+      "start": 498,
+      "end": 563,
+      "line": 22,
+      "name": "StrictOptions"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "3c0cad95a645",
+   "tests": [
+    "edge cases > anonymous class expression — getName() returns undefined, name predicates return false"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveNameStartingWith",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "Order"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "231e6a214cac",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+      "start": 49,
+      "end": 826,
+      "line": 3,
+      "name": "ProductService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "423725d99575",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "start": 0,
+      "end": 367,
+      "line": 1,
+      "name": "BaseService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "2cfb38f68afc",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+      "start": 369,
+      "end": 497,
+      "line": 13,
+      "name": "DomainError"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "dc587835c9e9",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 260,
+      "end": 373,
+      "line": 13,
+      "name": "UserController"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "4c45276ffda0",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 375,
+      "end": 515,
+      "line": 20,
+      "name": "UserRepository"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "66391f4ea58c",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+      "start": 517,
+      "end": 569,
+      "line": 28,
+      "name": "PlainClass"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "041a1c162869",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+      "start": 49,
+      "end": 1004,
+      "line": 3,
+      "name": "EdgeCaseService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "5d7d46063f1d",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+      "start": 62,
+      "end": 542,
+      "line": 3,
+      "name": "OrderService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "41c97290c166",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1426,
+      "end": 1512,
+      "line": 96,
+      "name": "ReadonlyClass"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "b4200a4d4be6",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1514,
+      "end": 1581,
+      "line": 101,
+      "name": "MutableClass"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "47aee3ddce6d",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1583,
+      "end": 1665,
+      "line": 106,
+      "name": "ClassWithForbiddenProp"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "5a324d61f24a",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1889,
+      "end": 1984,
+      "line": 121,
+      "name": "ServiceAcceptingDb"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "e2aba682ab07",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 1986,
+      "end": 2075,
+      "line": 127,
+      "name": "CleanService"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "a1088dbc154f",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2077,
+      "end": 2167,
+      "line": 133,
+      "name": "ServiceWithDbMethod"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "11ced3458a68",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2169,
+      "end": 2314,
+      "line": 139,
+      "name": "RepoAcceptingDb"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "5e8791bdc473",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2410,
+      "end": 2566,
+      "line": 150,
+      "name": "ServiceWithDbEverywhere"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "849cf238045c",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2648,
+      "end": 2803,
+      "line": 160,
+      "name": "ServiceWithDbSetter"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "28606f9c872d",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 2896,
+      "end": 3055,
+      "line": 169,
+      "name": "ServiceWithLoggerSetter"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "cf9fe8aa3669",
+   "tests": [
+    "edge cases > composing identity predicates: and(haveNameEndingWith(\"Service\"), areExported())"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "haveNameEndingWith",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "Service"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "ClassDeclaration",
+      "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+      "start": 3101,
+      "end": 3317,
+      "line": 179,
+      "name": "MixedVisibility"
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "a330a3f99cd6",
+   "tests": [
+    "edge cases > composing with not: not(areExported()) equivalent to areNotExported()"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "not",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "9c7a8425958b",
+   "tests": [
+    "edge cases > composing with not: not(areExported()) equivalent to areNotExported()"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "not",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "areExported",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "a hand-made object"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "1b56018d3813",
+   "tests": [
+    "edge cases > empty predicate list: and() with no predicates returns true (vacuous truth)"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "and",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "string"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "3acfa04f5b54",
+   "tests": [
+    "edge cases > empty predicate list: or() with no predicates returns false"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "or",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [
+    {
+     "opaque": "string"
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  }
+ ]
+}

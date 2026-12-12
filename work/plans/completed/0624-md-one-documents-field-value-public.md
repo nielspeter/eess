@@ -56,7 +56,7 @@ and none returns the value `haveField` decides:
 - `predicateHaveField` gives the decision and the causes, and with `oneOf` the value of a
   single-valued field with a finite vocabulary, but not a free-text or split value, and it cannot
   tell "no field" from "a value outside the candidates" (the caller-side form of
-  [bug 0120](../../bugs/0120-no-state-and-cannot-find-it-are-the-same-answer.md)).
+  [bug 0120](../../bugs/fixed/0120-no-state-and-cannot-find-it-are-the-same-answer.md)).
 
 The resolver that decides is `fieldVerdict` (`packages/md/src/model/field-verdict.ts:208`), shared by
 `haveField` and `agreeWithFolder` and exported nowhere.

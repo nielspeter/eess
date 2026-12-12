@@ -1,0 +1,297 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "itTitleOf",
+ "modules": [
+  "it-title"
+ ],
+ "cases": [
+  {
+   "key": "075512c876c0",
+   "function": "itTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > captures an escaped delimiter inside the title, as written"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "it('it\\'s fine')"
+   ],
+   "output": "it\\'s fine",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "171845c90a8f",
+   "function": "itTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > returns undefined for a non-literal argument and for a foreign callee"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "describe('a suite')"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "189770233e59",
+   "function": "itTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > captures a single-quoted phrase inside a template-literal title"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "it(`keeps a 'single quote' inside`)"
+   ],
+   "output": "keeps a 'single quote' inside",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "27049ec1f816",
+   "function": "itTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > keeps two titles that share a prefix up to their first backtick distinct"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "it('catches `any` in a return position')"
+   ],
+   "output": "catches `any` in a return position",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2d6e61d4d74c",
+   "function": "itTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > reads modifier forms — it.skip and it.only"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "it.only('a focused one')"
+   ],
+   "output": "a focused one",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2e04adca7fd8",
+   "function": "itTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > returns undefined for a non-literal argument and for a foreign callee"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "it(titleVariable)"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6c54e52fb9a6",
+   "function": "itTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > captures a backticked symbol inside a single-quoted title whole"
+    },
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > keeps two titles that share a prefix up to their first backtick distinct"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "it('catches `HACK` inside a body')"
+   ],
+   "output": "catches `HACK` inside a body",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8d935da7d1ec",
+   "function": "itTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > captures a plain single-quoted title unchanged"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "it('adds two numbers')"
+   ],
+   "output": "adds two numbers",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "95bc81227df3",
+   "function": "itTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > reads modifier forms — it.skip and it.only"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "it.skip(\"a pending guarantee\")"
+   ],
+   "output": "a pending guarantee",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "99a70804de6f",
+   "function": "itTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > requires the closing delimiter to be the one that opened the string"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "it(\"mismatch')"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "99f136c04f2a",
+   "function": "itTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > returns undefined for a non-literal argument and for a foreign callee"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "test('the alias, which md↔ts does not accept')"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "abca101dc9ef",
+   "function": "itTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > does not run away past an unterminated string"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "it('unterminated"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ce126a1733f1",
+   "function": "itTitleOf",
+   "module": "it-title",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/it-title.test.ts",
+     "test": "itTitleOf() — the title ends at the delimiter that opened it > captures a single-quoted phrase inside a double-quoted title"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    "it(\"keeps a 'single quote' inside\")"
+   ],
+   "output": "keeps a 'single quote' inside",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

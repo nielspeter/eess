@@ -102,7 +102,11 @@ export type PathGlobBase = 'normalized' | 'rewritten' | 'fixed'
 export const CLASSIFIED: Readonly<Record<string, PathGlobBase>> = {
   'predicates/identity.ts': 'normalized',
   'conditions/structural.ts': 'normalized',
-  'conditions/function.ts': 'normalized',
+  // `conditions/function.ts` was a `'normalized'` surface until the native cutover, which
+  // deleted its `resideInFile` and `resideInFolder` conditions with the TypeScript engine:
+  // eess-ts-native reads those globs now, pinned by its recorded cases of
+  // `globs-under-a-dot-directory.test.ts`' two rows
+  // (proto/conformance/cases/eess-ts/core__globs-under-a-dot-directory.json).
   'conditions/reverse-dependency.ts': 'normalized',
   'builders/cross-layer-builder.ts': 'normalized',
   'smells/smell-builder.ts': 'normalized',

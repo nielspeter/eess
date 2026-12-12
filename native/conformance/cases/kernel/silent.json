@@ -1,0 +1,63 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "silent",
+ "module": "silent-exclusion",
+ "cases": [
+  {
+   "key": "01d4059a3e0c",
+   "function": "silent",
+   "module": "silent-exclusion",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > silent exclusions suppress unused-exclusion warnings > silent() helper creates correct SilentExclusion shape"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$regex": "\\.d\\.ts$",
+     "flags": ""
+    }
+   ],
+   "output": {
+    "pattern": {
+     "$regex": "\\.d\\.ts$",
+     "flags": ""
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "defe23fc743a",
+   "function": "silent",
+   "module": "silent-exclusion",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/excluding-matching.test.ts",
+     "test": "BUG-0001: .excluding() matches element, file, and message > silent exclusions suppress unused-exclusion warnings > silent exclusion matching nothing does not warn"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$regex": "nonexistent",
+     "flags": ""
+    }
+   ],
+   "output": {
+    "pattern": {
+     "$regex": "nonexistent",
+     "flags": ""
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

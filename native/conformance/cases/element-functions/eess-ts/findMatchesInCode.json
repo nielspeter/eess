@@ -1,0 +1,198 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "findMatchesInCode",
+ "projects": {
+  "a32a4afd72e9365e": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "function f() { parseInt('42', 10) }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "9abcf5a24a0a944d": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "function handler() { reply.code(400).send({}) }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  },
+  "fe46acdcd0848cd2": {
+   "kind": "morph",
+   "files": {
+    "/test.ts": "function f() { foo(); bar() }"
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {},
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "3962cbf74738",
+   "function": "findMatchesInCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > expression() ancestor deduplication (plan 0037) > does not affect targeted matchers (call uses syntaxKinds path)"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:helpers/body-traversal.ts",
+   "module": "ts:helpers/body-traversal",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/test.ts",
+     "start": 13,
+     "end": 35,
+     "line": 1
+    },
+    {
+     "chain": [
+      {
+       "name": "call",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "parseInt"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "node": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 15,
+      "end": 33,
+      "line": 1
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "a32a4afd72e9365e"
+   ]
+  },
+  {
+   "key": "97f184b1f20f",
+   "function": "findMatchesInCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > expression() ancestor deduplication (plan 0037) > produces one match for reply.code(400).send({}), not multiple ancestors"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:helpers/body-traversal.ts",
+   "module": "ts:helpers/body-traversal",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/test.ts",
+     "start": 19,
+     "end": 47,
+     "line": 1
+    },
+    {
+     "chain": [
+      {
+       "name": "expression",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "regex": "reply\\.code\\(400\\)",
+         "flags": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "node": {
+      "$node": "CallExpression",
+      "file": "/test.ts",
+      "start": 21,
+      "end": 36,
+      "line": 1
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "9abcf5a24a0a944d"
+   ]
+  },
+  {
+   "key": "f2bca6bac524",
+   "function": "findMatchesInCode",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > expression() ancestor deduplication (plan 0037) > preserves sibling matches on the same line"
+    }
+   ],
+   "calls": 1,
+   "from": "internal:helpers/body-traversal.ts",
+   "module": "ts:helpers/body-traversal",
+   "args": [
+    {
+     "$node": "Block",
+     "file": "/test.ts",
+     "start": 13,
+     "end": 29,
+     "line": 1
+    },
+    {
+     "chain": [
+      {
+       "name": "expression",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "regex": "foo|bar",
+         "flags": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "node": {
+      "$node": "Identifier",
+      "file": "/test.ts",
+      "start": 15,
+      "end": 18,
+      "line": 1
+     }
+    },
+    {
+     "node": {
+      "$node": "Identifier",
+      "file": "/test.ts",
+      "start": 22,
+      "end": 25,
+      "line": 1
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "fe46acdcd0848cd2"
+   ]
+  }
+ ]
+}

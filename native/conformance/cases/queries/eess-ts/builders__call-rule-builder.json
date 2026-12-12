@@ -1,0 +1,233 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/builders/call-rule-builder.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "041edc3be6c7",
+   "function": "getMatchedCalls",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/call-rule-builder.test.ts",
+     "test": "CallRuleBuilder > getProject and getMatchedCalls > getMatchedCalls() returns ArchCall elements matching predicates"
+    }
+   ],
+   "calls": 1,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "app"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withMethod",
+      "args": [
+       "get"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 700,
+     "end": 865,
+     "line": 19,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/express-routes.ts",
+     "start": 1057,
+     "end": 1205,
+     "line": 32,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "start": 945,
+     "end": 1127,
+     "line": 45,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/nested-properties.ts",
+     "start": 1389,
+     "end": 1603,
+     "line": 72,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 673,
+     "end": 755,
+     "line": 25,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/object-callbacks.ts",
+     "start": 1036,
+     "end": 1095,
+     "line": 44,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/optional-chaining.ts",
+     "start": 97,
+     "end": 191,
+     "line": 6,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 428,
+     "end": 546,
+     "line": 12,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 717,
+     "end": 762,
+     "line": 31,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    },
+    {
+     "$call": "CallExpression",
+     "file": "<EESS>/packages/ts/tests/fixtures/calls/src/route-options.ts",
+     "start": 967,
+     "end": 1076,
+     "line": 44,
+     "name": "app.get",
+     "object": "app",
+     "method": "get"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  },
+  {
+   "key": "5f940454a60a",
+   "function": "getMatchedCalls",
+   "tests": [
+    {
+     "file": "packages/ts/tests/builders/call-rule-builder.test.ts",
+     "test": "CallRuleBuilder > getProject and getMatchedCalls > getMatchedCalls() returns empty for non-matching predicates"
+    }
+   ],
+   "calls": 1,
+   "builder": "CallRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "onObject",
+      "args": [
+       "nonexistent"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json"
+     ],
+     "sourceFiles": 7
+    }
+   ]
+  }
+ ]
+}

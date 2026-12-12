@@ -20,8 +20,8 @@ documented divergence — and the manifest's note column says which.
 > and `work/research-external-signals-2026-07.md` came in with it. A record that
 > declared its own blind spot instead of hiding it is the reason the blind spot
 > was findable at all. **Citations below are package-relative
-> where a file is named inside a package** (`smells/duplicate-bodies.ts:125`
-> means `packages/ts/src/smells/duplicate-bodies.ts:125`); that shorthand is
+> where a file is named inside a package** (`smells/duplicate-bodies.ts` line 125
+> means `packages/ts/src/smells/duplicate-bodies.ts` line 125, both at 8595143); that shorthand is
 > another reason this file should join a checked root.
 
 ## Why this was run
@@ -74,7 +74,7 @@ counterparts do not. The kernel was deliberately re-architected.
 _verbatim file copy_, over upstream's own module graph. A fix is a diff, not a
 file — and `packages/core` itself records doing exactly what the taint number
 calls impossible: splitting a pure part out of a ts-morph-blocked file
-(`packages/core/src/project-relative.ts:6-9`, `packages/core/src/path-universe.ts:6`,
+(`packages/core/src/project-relative.ts` lines 6-9 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-kernel-native/src/paths.rs`), `packages/core/src/path-universe.ts:8`,
 `glob-site.ts:9` all say so
 in their own docstrings). So:
 
@@ -149,7 +149,7 @@ touched.)
 | 0064, 0067, 0065 | [0159](./bugs/0159-violation-identities-collide-across-distinct-findings.md)                     | distinct findings share one identity                            |
 | 0054             | [0160](./bugs/0160-within-creates-an-import-cycle-and-nothing-watches-for-cycles.md)             | `within()` cycle, and no cycle rule exists                      |
 | 0013             | [0161](./bugs/fixed/0161-smell-detectors-silently-miss-object-literal-functions.md)              | smells never collect object-literal functions                   |
-| 0023             | [0162](./bugs/0162-a-folder-glob-in-strictboundaries-shared-falsely-flags-with-no-diagnostic.md) | a folder-shaped `shared` glob falsely flags, silently           |
+| 0023             | [0162](./bugs/fixed/0162-a-folder-glob-in-strictboundaries-shared-falsely-flags-with-no-diagnostic.md) | a folder-shaped `shared` glob falsely flags, silently           |
 | 0029             | [0163](./bugs/0163-a-config-finding-prints-twice-defeating-adr-008s-gated-clause.md)             | config finding printed twice; ADR-008's gated row defeated      |
 
 ### Backlog — real, not yet filed
@@ -164,7 +164,7 @@ touched.)
 > picked up.
 
 By that rule, upstream 0013 → [bug 0161](./bugs/fixed/0161-smell-detectors-silently-miss-object-literal-functions.md),
-0023 → [bug 0162](./bugs/0162-a-folder-glob-in-strictboundaries-shared-falsely-flags-with-no-diagnostic.md),
+0023 → [bug 0162](./bugs/fixed/0162-a-folder-glob-in-strictboundaries-shared-falsely-flags-with-no-diagnostic.md),
 and 0029 → [bug 0163](./bugs/0163-a-config-finding-prints-twice-defeating-adr-008s-gated-clause.md)
 were moved out of this list and filed. What remains below produces no wrong
 result on its own.

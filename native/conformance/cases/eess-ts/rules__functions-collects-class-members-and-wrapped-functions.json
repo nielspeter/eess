@@ -1,0 +1,1899 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/functions-collects-class-members-and-wrapped-functions.test.ts",
+ "projects": {
+  "6df180571c6df89a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/shapes.ts"
+    ]
+   },
+   "files": {
+    "/src/shapes.ts": "export class Service {\n  m() { return eval('m') }\n  constructor() { eval('c') }\n  get g() { return eval('g') }\n  set g(v: string) { eval(v) }\n  handler = () => eval('h')\n  cast = ((x: string) => eval(x)) as (x: string) => unknown\n}\nexport const wrapped = ((x: string) => eval(x)) as (x: string) => unknown\nexport const satisfied = ((x: string) => eval(x)) satisfies (x: string) => unknown\nexport const asserted = <(x: string) => unknown>((x: string) => eval(x))\nexport const bang = ((x: string) => eval(x))!\nexport const plain = (x: string) => eval(x)\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "2a38da5a72910756": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/lines.ts"
+    ]
+   },
+   "files": {
+    "/src/lines.ts": "export class Lines {\n  @Tracked()\n  handler = () => {\n    work()\n    return eval('h')\n  }\n  get g() {\n    work()\n    return eval('g')\n  }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "7ae1c2d40b3d9f3e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/stubs.ts"
+    ]
+   },
+   "files": {
+    "/src/stubs.ts": "export class Stubs {\n  // TODO: handle the event\n  handler = () => work()\n  // TODO: compute it\n  get g() { return 1 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "edadf20928975d58": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/empty.ts"
+    ]
+   },
+   "files": {
+    "/src/empty.ts": "export class Injected { constructor(private readonly db: Db) {} }\nexport class Hidden { private constructor() {} }\nexport class Guarded { protected constructor() {} }\nexport class Useless { constructor() {} }\nexport class Unkept { constructor(db: Db) {} }\nexport class Getter { get x() {} }\nexport class Mixed { constructor(private readonly db: Db, log: Log) {} }\nexport class Dropped { private constructor(config: Config) {} }\nexport class Decorated { constructor(@Inject() db: Db) {} }\nexport class Explicit { public constructor() {} }\nexport class Widget { onChange = () => {} }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "045b088f615d",
+   "tests": [
+    "bug 0315: the function builder collects class members and wrapped functions > collects a constructor, accessors, a function-valued property and a wrapped function"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0315-shapes",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0315-shapes"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6df180571c6df89a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-shapes",
+     "severity": "error",
+     "element": "wrapped",
+     "file": "/src/shapes.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "wrapped contains call to 'eval' at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-shapes",
+     "severity": "error",
+     "element": "satisfied",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "satisfied contains call to 'eval' at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-shapes",
+     "severity": "error",
+     "element": "asserted",
+     "file": "/src/shapes.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "asserted contains call to 'eval' at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-shapes",
+     "severity": "error",
+     "element": "bang",
+     "file": "/src/shapes.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "bang contains call to 'eval' at line 12",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-shapes",
+     "severity": "error",
+     "element": "plain",
+     "file": "/src/shapes.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "plain contains call to 'eval' at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-shapes",
+     "severity": "error",
+     "element": "Service.m",
+     "file": "/src/shapes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Service.m contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-shapes",
+     "severity": "error",
+     "element": "Service.constructor",
+     "file": "/src/shapes.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Service.constructor contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-shapes",
+     "severity": "error",
+     "element": "Service.get g",
+     "file": "/src/shapes.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Service.get g contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-shapes",
+     "severity": "error",
+     "element": "Service.set g",
+     "file": "/src/shapes.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Service.set g contains call to 'eval' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-shapes",
+     "severity": "error",
+     "element": "Service.handler",
+     "file": "/src/shapes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "Service.handler contains call to 'eval' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-shapes",
+     "severity": "error",
+     "element": "Service.cast",
+     "file": "/src/shapes.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "Service.cast contains call to 'eval' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 11,
+   "identities": [
+    "function-body::/src/shapes.ts::CallExpression::call to 'eval'#1",
+    "function-body::/src/shapes.ts::CallExpression::call to 'eval'#1#1",
+    "function-body::/src/shapes.ts::CallExpression::call to 'eval'#1#2",
+    "function-body::/src/shapes.ts::CallExpression::call to 'eval'#1#3",
+    "function-body::/src/shapes.ts::plain::call to 'eval'#1",
+    "function-body::/src/shapes.ts::Service.m::call to 'eval'#1",
+    "function-body::/src/shapes.ts::Service.constructor::call to 'eval'#1",
+    "function-body::/src/shapes.ts::Service.g::call to 'eval'#1",
+    "function-body::/src/shapes.ts::Service.g::call to 'eval'#1#1",
+    "function-body::/src/shapes.ts::Service.handler::call to 'eval'#1",
+    "function-body::/src/shapes.ts::Service.cast::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0315: the function builder collects class members and wrapped functions > collects a constructor, accessors, a function-valued property and a wrapped function"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0315: the function builder collects class members and wrapped functions > collects a constructor, accessors, a function-valued property and a wrapped function": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2431006e45db",
+   "tests": [
+    "bug 0315: the function builder collects class members and wrapped functions > a finding on a class member is reported at the member, not the read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0315-lines",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0315-lines"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2a38da5a72910756",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-lines",
+     "severity": "error",
+     "element": "Lines.get g",
+     "file": "/src/lines.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "Lines.get g contains call to 'eval' at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-lines",
+     "severity": "error",
+     "element": "Lines.handler",
+     "file": "/src/lines.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Lines.handler contains call to 'eval' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/lines.ts::Lines.g::call to 'eval'#1",
+    "function-body::/src/lines.ts::Lines.handler::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0315: the function builder collects class members and wrapped functions > a finding on a class member is reported at the member, not the read"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0315: the function builder collects class members and wrapped functions > a finding on a class member is reported at the member, not the read": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "efa9066ba192",
+   "tests": [
+    "bug 0315: the function builder collects class members and wrapped functions > a comment above a class member belongs to the member"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0315-stubs",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noStubComments",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0315-stubs"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7ae1c2d40b3d9f3e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/",
+     "ruleId": "test/0315-stubs",
+     "severity": "error",
+     "element": "Stubs.get g",
+     "file": "/src/stubs.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Stubs.get g contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/",
+     "ruleId": "test/0315-stubs",
+     "severity": "error",
+     "element": "Stubs.handler",
+     "file": "/src/stubs.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Stubs.handler contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/stubs.ts::g::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1",
+    "function-body::/src/stubs.ts::handler::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0315: the function builder collects class members and wrapped functions > a comment above a class member belongs to the member"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0315: the function builder collects class members and wrapped functions > a comment above a class member belongs to the member": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "caab74f16407",
+   "tests": [
+    "bug 0315: the function builder collects class members and wrapped functions > includeMethods: false leaves out every class member, and still reads a wrapped variable"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0315-no-members",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeMethods": false
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0315-no-members"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6df180571c6df89a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-no-members",
+     "severity": "error",
+     "element": "wrapped",
+     "file": "/src/shapes.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "wrapped contains call to 'eval' at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-no-members",
+     "severity": "error",
+     "element": "satisfied",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "satisfied contains call to 'eval' at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-no-members",
+     "severity": "error",
+     "element": "asserted",
+     "file": "/src/shapes.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "asserted contains call to 'eval' at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-no-members",
+     "severity": "error",
+     "element": "bang",
+     "file": "/src/shapes.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "bang contains call to 'eval' at line 12",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0315-no-members",
+     "severity": "error",
+     "element": "plain",
+     "file": "/src/shapes.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "plain contains call to 'eval' at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "function-body::/src/shapes.ts::CallExpression::call to 'eval'#1",
+    "function-body::/src/shapes.ts::CallExpression::call to 'eval'#1#1",
+    "function-body::/src/shapes.ts::CallExpression::call to 'eval'#1#2",
+    "function-body::/src/shapes.ts::CallExpression::call to 'eval'#1#3",
+    "function-body::/src/shapes.ts::plain::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0315: the function builder collects class members and wrapped functions > includeMethods: false leaves out every class member, and still reads a wrapped variable"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0315: the function builder collects class members and wrapped functions > includeMethods: false leaves out every class member, and still reads a wrapped variable": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "79cb98e46c68",
+   "tests": [
+    "bug 0315: the function builder collects class members and wrapped functions > each function reports its kind, and a rule narrows by kind"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0315-not-of-kind",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNotOfKind",
+      "args": [
+       "constructor",
+       "getter",
+       "setter"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0315-not-of-kind"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6df180571c6df89a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are not of kind constructor, getter, setter should not contain call to 'eval'",
+     "ruleId": "test/0315-not-of-kind",
+     "severity": "error",
+     "element": "wrapped",
+     "file": "/src/shapes.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "wrapped contains call to 'eval' at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are not of kind constructor, getter, setter should not contain call to 'eval'",
+     "ruleId": "test/0315-not-of-kind",
+     "severity": "error",
+     "element": "satisfied",
+     "file": "/src/shapes.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "satisfied contains call to 'eval' at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are not of kind constructor, getter, setter should not contain call to 'eval'",
+     "ruleId": "test/0315-not-of-kind",
+     "severity": "error",
+     "element": "asserted",
+     "file": "/src/shapes.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "asserted contains call to 'eval' at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are not of kind constructor, getter, setter should not contain call to 'eval'",
+     "ruleId": "test/0315-not-of-kind",
+     "severity": "error",
+     "element": "bang",
+     "file": "/src/shapes.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "bang contains call to 'eval' at line 12",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are not of kind constructor, getter, setter should not contain call to 'eval'",
+     "ruleId": "test/0315-not-of-kind",
+     "severity": "error",
+     "element": "plain",
+     "file": "/src/shapes.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "plain contains call to 'eval' at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are not of kind constructor, getter, setter should not contain call to 'eval'",
+     "ruleId": "test/0315-not-of-kind",
+     "severity": "error",
+     "element": "Service.m",
+     "file": "/src/shapes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Service.m contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are not of kind constructor, getter, setter should not contain call to 'eval'",
+     "ruleId": "test/0315-not-of-kind",
+     "severity": "error",
+     "element": "Service.handler",
+     "file": "/src/shapes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "Service.handler contains call to 'eval' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are not of kind constructor, getter, setter should not contain call to 'eval'",
+     "ruleId": "test/0315-not-of-kind",
+     "severity": "error",
+     "element": "Service.cast",
+     "file": "/src/shapes.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "Service.cast contains call to 'eval' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 8,
+   "identities": [
+    "function-body::/src/shapes.ts::CallExpression::call to 'eval'#1",
+    "function-body::/src/shapes.ts::CallExpression::call to 'eval'#1#1",
+    "function-body::/src/shapes.ts::CallExpression::call to 'eval'#1#2",
+    "function-body::/src/shapes.ts::CallExpression::call to 'eval'#1#3",
+    "function-body::/src/shapes.ts::plain::call to 'eval'#1",
+    "function-body::/src/shapes.ts::Service.m::call to 'eval'#1",
+    "function-body::/src/shapes.ts::Service.handler::call to 'eval'#1",
+    "function-body::/src/shapes.ts::Service.cast::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0315: the function builder collects class members and wrapped functions > each function reports its kind, and a rule narrows by kind"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0315: the function builder collects class members and wrapped functions > each function reports its kind, and a rule narrows by kind": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9954e1b49d11",
+   "tests": [
+    "bug 0315: the function builder collects class members and wrapped functions > each function reports its kind, and a rule narrows by kind"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0315-of-kind",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOfKind",
+      "args": [
+       "getter",
+       "setter"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0315-of-kind"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6df180571c6df89a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are of kind getter, setter should not contain call to 'eval'",
+     "ruleId": "test/0315-of-kind",
+     "severity": "error",
+     "element": "Service.get g",
+     "file": "/src/shapes.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Service.get g contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are of kind getter, setter should not contain call to 'eval'",
+     "ruleId": "test/0315-of-kind",
+     "severity": "error",
+     "element": "Service.set g",
+     "file": "/src/shapes.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Service.set g contains call to 'eval' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/shapes.ts::Service.g::call to 'eval'#1",
+    "function-body::/src/shapes.ts::Service.g::call to 'eval'#1#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0315: the function builder collects class members and wrapped functions > each function reports its kind, and a rule narrows by kind"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0315: the function builder collects class members and wrapped functions > each function reports its kind, and a rule narrows by kind": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c796818f9b9e",
+   "tests": [
+    "bug 0315: the function builder collects class members and wrapped functions > noEmptyBodies reports an empty constructor only when it does nothing"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0315-empty",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0315-empty"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "edadf20928975d58",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not have an empty body",
+     "ruleId": "test/0315-empty",
+     "severity": "error",
+     "element": "Useless.constructor",
+     "file": "/src/empty.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Useless.constructor has an empty body",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have an empty body",
+     "ruleId": "test/0315-empty",
+     "severity": "error",
+     "element": "Unkept.constructor",
+     "file": "/src/empty.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Unkept.constructor has an empty body",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have an empty body",
+     "ruleId": "test/0315-empty",
+     "severity": "error",
+     "element": "Getter.get x",
+     "file": "/src/empty.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "Getter.get x has an empty body",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have an empty body",
+     "ruleId": "test/0315-empty",
+     "severity": "error",
+     "element": "Mixed.constructor",
+     "file": "/src/empty.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "Mixed.constructor has an empty body",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have an empty body",
+     "ruleId": "test/0315-empty",
+     "severity": "error",
+     "element": "Dropped.constructor",
+     "file": "/src/empty.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "Dropped.constructor has an empty body",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have an empty body",
+     "ruleId": "test/0315-empty",
+     "severity": "error",
+     "element": "Decorated.constructor",
+     "file": "/src/empty.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "Decorated.constructor has an empty body",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have an empty body",
+     "ruleId": "test/0315-empty",
+     "severity": "error",
+     "element": "Explicit.constructor",
+     "file": "/src/empty.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "Explicit.constructor has an empty body",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have an empty body",
+     "ruleId": "test/0315-empty",
+     "severity": "error",
+     "element": "Widget.onChange",
+     "file": "/src/empty.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "Widget.onChange has an empty body",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 11,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0315: the function builder collects class members and wrapped functions > noEmptyBodies reports an empty constructor only when it does nothing"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0315: the function builder collects class members and wrapped functions > noEmptyBodies reports an empty constructor only when it does nothing": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "bug 0315: the function builder collects class members and wrapped functions > each function reports its kind, and a rule narrows by kind": [
+   "fn ts:models/arch-function.ts#collectFunctions",
+   "fn ts:models/arch-function.ts#functionKindOf",
+   "method ArchConfigError.toString"
+  ]
+ }
+}

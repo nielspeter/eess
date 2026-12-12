@@ -17,8 +17,15 @@
 
 ## Symptom
 
+At the native cutover noDeadModules is eess-ts-native's (crates/eess-ts-native/src/eval.rs, about
+line 1053, Cond::BeImported, element = basename) and a string exclusion matches element, file or
+message by equality in eess-kernel-native (crates/eess-kernel-native/src/filters.rs `matches`, about
+lines 44-60); packages/ts/src/conditions/reverse-dependency.ts no longer reports. docs/recipes.md
+(about line 202) and the JSDoc at packages/ts/src/rules/hygiene.ts (about line 21) still teach the
+basename form.
+
 `docs/recipes.md:202` teaches `.excluding('index.ts', 'main.ts', 'config.ts', /\.d\.ts$/)`, and
-the JSDoc example on `noDeadModules` (`packages/ts/src/rules/hygiene.ts:21`) teaches
+the JSDoc example on `noDeadModules` (`packages/ts/src/rules/hygiene.ts:17`) teaches
 `.excluding('index.ts', 'main.ts')`. `noDeadModules` reports a module's **basename** as its
 `element` (`packages/ts/src/conditions/reverse-dependency.ts`), and a string exclusion matches
 by equality against `element`, `file` or `message`.

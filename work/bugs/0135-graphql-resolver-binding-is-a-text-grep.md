@@ -17,7 +17,7 @@
 
 ## Symptom
 
-`packages/ts/src/graphql/schema-conditions.ts:88-126`. The docstring at `:80-84`
+`packages/ts/src/graphql/schema-conditions.ts` lines 88-126 at 8595143. The docstring at `:80-84`
 promises a cross-reference: _"A field 'users' on type 'Query' is matched if any
 resolver file exports a function/variable named 'users' or contains a property
 assignment 'Query.users'."_ The implementation is a substring search over every
@@ -50,11 +50,11 @@ consequences, each independently disqualifying:
    elements only (`:97`). A resolver for a field the schema no longer declares —
    the orphan that rots _after_ a field is deleted — is not detected by anything
    in this module.
-4. **Attribution points at the wrong file.** `packages/ts/src/graphql/schema-rule-builder.ts:143`
+4. **Attribution points at the wrong file.** `packages/ts/src/graphql/schema-rule-builder.ts` line 143 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native/src/graphql/mod.rs`)
    computes `const firstFile = this.loaded.documents[0]?.filePath` and stamps it
    onto every element (`:158`, `:169`); all three conditions hard-code `line: 1`
    (`schema-conditions.ts:32`, `:65`, `:118`). `loadSchemaFromGlob` is explicitly
-   a multi-file loader (`schema-loader.ts:97-121`), so in its designed use case
+   a multi-file loader (`schema-loader.ts:96-120`), so in its designed use case
    every violation reports line 1 of whichever `.graphql` file sorted first,
    regardless of where the field is declared.
 
@@ -83,10 +83,15 @@ resolver file that mentions `id` for any reason.
 
 ## Root cause
 
+At the native cutover `haveMatchingResolver` is judged by eess-ts-native
+(`crates/eess-ts-native/src/graphql/mod.rs`: resolver texts joined about line 258, the name matched
+in `names_resolver` about line 690); stock's `packages/ts/src/graphql/schema-conditions.ts` lines
+88-126 are gone. The AST rewrite and its API change go there and in the host builder.
+
 The condition was written against file **text**, not the AST, in a dialect whose
 entire premise is that it reads the AST ([ADR-002](../../adr/002-ts-morph-ast-engine.md): ts-morph is the sole AST
 engine). The resolver side is already loaded as real source files —
-`resolvers()` at `packages/ts/src/graphql/index.ts:82-88` filters
+`resolvers()` at `packages/ts/src/graphql/index.ts` lines 82-88 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native/src/graphql/mod.rs`) filters
 `p.getSourceFiles()` — so the ts-morph nodes are in hand at the call site and
 are flattened to strings before the condition sees them.
 
@@ -150,7 +155,7 @@ caveat ("no dogfood corpus") is a sharper filter than that proposal realized.
       resolver still matches) — the fix must not invert into false positives.
 - [ ] Violations report the field's own file and line, not `documents[0]` line 1.
 - [ ] The orphan-resolver direction is implemented, or the docstring at
-      `schema-conditions.ts:80-84` stops claiming it.
+      `schema-conditions.ts` lines 80-84 at 8595143 stops claiming it.
 - [ ] A nonvacuity fixture reddens the graphql surface, or a stated waiver records
       that it is ungated.
 - [ ] A changeset naming `@nielspeter/eess-ts` — public condition behaviour and

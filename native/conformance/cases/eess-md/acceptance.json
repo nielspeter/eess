@@ -1,0 +1,426 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/acceptance.test.ts",
+ "corpora": {
+  "87abce5c3230daa5": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "adr/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/madr"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/madr",
+   "documents": [
+    {
+     "relPath": "adr/0001-use-postgres.md",
+     "frozen": false,
+     "sha1": "e7456f327e2709bea8582787c5770b34e008c6ad"
+    },
+    {
+     "relPath": "adr/0002-incomplete.md",
+     "frozen": false,
+     "sha1": "c506b87f3a1961f72d6f9af54bf92115769a9e56"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "c2967265b8bd1214": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "adr/0001-use-postgres.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/madr"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/madr",
+   "documents": [
+    {
+     "relPath": "adr/0001-use-postgres.md",
+     "frozen": false,
+     "sha1": "e7456f327e2709bea8582787c5770b34e008c6ad"
+    }
+   ],
+   "fileIndexSize": 3
+  },
+  "8b19fe64631b22ca": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/adr/*.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/deutsch"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/deutsch",
+   "documents": [
+    {
+     "relPath": "docs/adr/0001-deutsch.md",
+     "frozen": false,
+     "sha1": "8d66206cc73b5a846adca3a28d36e5dece05b1d3"
+    }
+   ],
+   "fileIndexSize": 1
+  }
+ },
+ "cases": [
+  {
+   "key": "9c8984ff5538",
+   "tests": [
+    "acceptance: plain MADR corpus (generic primitives only) > validates MADR section completeness without adrEnforcement"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "87abce5c3230daa5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "adr/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Decision"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "87abce5c3230daa5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder adr/** should have section \"Decision\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "adr/0002-incomplete.md",
+     "file": "<EESS>/packages/md/tests/fixtures/madr/adr/0002-incomplete.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Decision\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # ADR-2: Incomplete record\n    2 | \n    3 | ## Status\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "39dfff970650",
+   "tests": [
+    "acceptance: plain MADR corpus (generic primitives only) > grounds links and code pointers in a plain corpus"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "87abce5c3230daa5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "87abce5c3230daa5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "af6335d1ab73",
+   "tests": [
+    "acceptance: plain MADR corpus (generic primitives only) > grounds links and code pointers in a plain corpus"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "87abce5c3230daa5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "87abce5c3230daa5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "0a4321891a7c",
+   "tests": [
+    "acceptance: plain MADR corpus (generic primitives only) > a well-formed MADR record passes a composed generic gate"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c2967265b8bd1214"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Status"
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Decision"
+      ]
+     },
+     {
+      "name": "andShould",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Consequences"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c2967265b8bd1214"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "2e355c3d3664",
+   "tests": [
+    "acceptance: localized (German) ADR via adrEnforcement config > validates a Durchsetzung / Umsetzung table with config, no fork"
+   ],
+   "terminals": [
+    "adrEnforcement"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "adrEnforcement",
+      "from": "@nielspeter/eess-md/rules/adr",
+      "args": [
+       {
+        "corpus": "8b19fe64631b22ca"
+       },
+       {
+        "section": {
+         "regex": "durchsetzung",
+         "flags": "i"
+        },
+        "columns": {
+         "tier": {
+          "regex": "tier",
+          "flags": "i"
+         },
+         "mechanism": {
+          "regex": "umsetzung",
+          "flags": "i"
+         },
+         "status": {
+          "regex": "status",
+          "flags": "i"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8b19fe64631b22ca"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 3,
+   "innerTerminals": 3
+  },
+  {
+   "key": "db321f0d93af",
+   "tests": [
+    "acceptance: localized (German) ADR via adrEnforcement config > needs its columns option: without it the localized table is not found"
+   ],
+   "terminals": [
+    "adrEnforcement"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "adrEnforcement",
+      "from": "@nielspeter/eess-md/rules/adr",
+      "args": [
+       {
+        "corpus": "8b19fe64631b22ca"
+       },
+       {
+        "section": {
+         "regex": "durchsetzung",
+         "flags": "i"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8b19fe64631b22ca"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder docs/adr/** and not (have name matching /^(README|index)\\.md$/i) should have a table with columns /tier/i, /mechanism/i, /status/i in section \"/durchsetzung/i\"",
+     "ruleId": "adr/enforcement-declared",
+     "severity": null,
+     "element": "docs/adr/0001-deutsch.md",
+     "file": "<EESS>/packages/md/tests/fixtures/deutsch/docs/adr/0001-deutsch.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "no table with the required columns (/tier/i, /mechanism/i, /status/i) in section \"/durchsetzung/i\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Durchsetzung\n    4 | \n  > 5 | | Klausel             | Tier | Umsetzung | Status |\n    6 | | ------------------- | ---- | --------- | ------ |\n    7 | | kein hartes Löschen | 1    | eess-ts   | gated  |\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  }
+ ]
+}

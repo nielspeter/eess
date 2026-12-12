@@ -1,0 +1,227 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/adr-citations-check-paths-not-titles.test.ts",
+ "corpora": {
+  "991d14ba9c1cd0e5": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**/*.md",
+       "src/**/*.ts"
+      ],
+      "cwd": "/tmp/adr-0111-45eP1k"
+     }
+    ]
+   },
+   "root": "/tmp/adr-0111-45eP1k",
+   "documents": [
+    {
+     "relPath": "docs/adr/0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/adr/0001-x.md": "# ADR-0001 — X\n\n## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a clause | 2 | `src/a.test.ts` · `it('no such test')` | gated |\n",
+    "src/a.test.ts": "it('a real test', () => {})\n"
+   },
+   "fileIndex": [
+    "docs/adr/0001-x.md",
+    "src/a.test.ts"
+   ]
+  },
+  "45f374ffca18ce44": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**/*.md",
+       "src/**/*.ts"
+      ],
+      "cwd": "/tmp/adr-0111-onD68a"
+     }
+    ]
+   },
+   "root": "/tmp/adr-0111-onD68a",
+   "documents": [
+    {
+     "relPath": "docs/adr/0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/adr/0001-x.md": "# ADR-0001 — X\n\n## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a clause | 2 | `src/a.test.ts` · `it('a real test')` | gated |\n",
+    "src/a.test.ts": "it('a real test', () => {})\n"
+   },
+   "fileIndex": [
+    "docs/adr/0001-x.md",
+    "src/a.test.ts"
+   ]
+  },
+  "087e0ac541ad328d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**/*.md",
+       "src/**/*.ts"
+      ],
+      "cwd": "/tmp/adr-0111-L30QPM"
+     }
+    ]
+   },
+   "root": "/tmp/adr-0111-L30QPM",
+   "documents": [
+    {
+     "relPath": "docs/adr/0001-x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/adr/0001-x.md": "# ADR-0001 — X\n\n## Enforcement\n\n| Clause | Tier | Mechanism | Status |\n| ------ | ---- | --------- | ------ |\n| a clause | 2 | `src/gone.test.ts` · `it('a real test')` | gated |\n",
+    "src/a.test.ts": "it('a real test', () => {})\n"
+   },
+   "fileIndex": [
+    "docs/adr/0001-x.md",
+    "src/a.test.ts"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "2ddfea62686d",
+   "tests": [
+    "bug 0111: eess-md checks cited paths, not test titles > reports no finding about a cited it() title, present or absent"
+   ],
+   "terminals": [
+    "adrEnforcement"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "adrEnforcement",
+      "from": "@nielspeter/eess-md/rules/adr",
+      "args": [
+       {
+        "corpus": "991d14ba9c1cd0e5"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "991d14ba9c1cd0e5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 3,
+   "innerTerminals": 3
+  },
+  {
+   "key": "69331e803576",
+   "tests": [
+    "bug 0111: eess-md checks cited paths, not test titles > reports no finding about a cited it() title, present or absent"
+   ],
+   "terminals": [
+    "adrEnforcement"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "adrEnforcement",
+      "from": "@nielspeter/eess-md/rules/adr",
+      "args": [
+       {
+        "corpus": "45f374ffca18ce44"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "45f374ffca18ce44"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 3,
+   "innerTerminals": 3
+  },
+  {
+   "key": "20737804ced2",
+   "tests": [
+    "bug 0111: eess-md checks cited paths, not test titles > still reports a cited file path that does not exist"
+   ],
+   "terminals": [
+    "adrEnforcement"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "adrEnforcement",
+      "from": "@nielspeter/eess-md/rules/adr",
+      "args": [
+       {
+        "corpus": "087e0ac541ad328d"
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "087e0ac541ad328d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder docs/adr/** and not (have name matching /^(README|index)\\.md$/i) should have table rows satisfying the row validator",
+     "ruleId": "adr/citations-resolve",
+     "severity": null,
+     "element": "docs/adr/0001-x.md (/^enforcement$/i row 1)",
+     "file": "/tmp/adr-0111-L30QPM/docs/adr/0001-x.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "clause \"a clause\" cites missing file `src/gone.test.ts`",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Enforcement\n    4 | \n  > 5 | | Clause | Tier | Mechanism | Status |\n    6 | | ------ | ---- | --------- | ------ |\n    7 | | a clause | 2 | `src/gone.test.ts` · `it('a real test')` | gated |\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3,
+   "innerTerminals": 3
+  }
+ ]
+}

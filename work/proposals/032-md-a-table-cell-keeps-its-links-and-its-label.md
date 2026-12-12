@@ -27,7 +27,7 @@ Measured 2026-12-02 on `main` with `corpusFromText`:
   (`packages/md/src/model/document.ts:18-30`).
 - `resolveFieldValue(doc, { label: 'Status' })` over all four forms returns `absent`, with the message
   `no Status field (…); it carries no wrapped label`. That sends the author to add a second field: the
-  unread-label scan requires a colon (`packages/md/src/model/field-unread.ts:19-25`), so a table cell is
+  unread-label scan requires a colon (`packages/md/src/model/field-unread.ts` lines 19-25 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/docs.rs`)), so a table cell is
   never seen as a label it did not read.
 
 > **Corrected in review, 2026-12-02:** the stated cause is wrong: with the colon (`| **Status:** | Proposed |`) the message is the same; the leading `|` defeats the line anchor (see the Review).
@@ -46,14 +46,14 @@ One per-cell model, built once, serving both:
 > **Corrected in review, 2026-12-02:** B and C share a table walk, not a model: B's data survives flattening, and what it needs is each cell's source span (see the Review).
 
 - **C, additive on the link side**, beside the existing `block` and `sectionPath` fields
-  (`packages/md/src/model/links.ts:53`): `MdLink.cell?: { row: number; column: string }`, with
+  (`packages/md/src/model/links.ts:33`): `MdLink.cell?: { row: number; column: string }`, with
   `links().that().areInTableColumn('Owner')`. Not `MdRow.cells[i].links`: `MdRow.cells` is a published
   `readonly string[]` (`packages/md/src/builders/rows.ts`), so that shape is a break.
 - **B, a fifth field form**, `'table'`: a two-column table whose left cell is the label, the header row
   included. Form and region stay separate axes: `region: 'header'` already says where, so `'table'`
   says only how the label is written.
 
-> **Corrected in review, 2026-12-02:** `MdRow` is declared in `packages/md/src/model/rows.ts:12`, not the builder.
+> **Corrected in review, 2026-12-02:** `MdRow` is declared in `packages/md/src/model/rows.ts:11`, not the builder.
 
 ## Alternatives considered
 
@@ -75,7 +75,7 @@ One per-cell model, built once, serving both:
   Whether `'table'` joins the structured forms is decided before the plan: if it does, corpora that
   pass today gain findings, and the changeset is **Breaking**.
 
-> **Corrected in review, 2026-12-02:** field labels already compare ignoring case and runs of whitespace (`packages/md/src/model/fields.ts:86`), so a case near miss does not exist for any form.
+> **Corrected in review, 2026-12-02:** field labels already compare ignoring case and runs of whitespace (`packages/md/src/model/fields.ts:27`), so a case near miss does not exist for any form.
 
 - Non-vacuity: a fixture-tier row per capability with a sabotage that drops the cell reading; tier 1.
 
@@ -104,19 +104,19 @@ repository's own tables.
   row is `["Status","Proposed"]`); what B needs is each cell's source span. B and C share a table walk, not
   a model.
 - The stated cause of today's message is wrong: `| **Status:** | Proposed |`, with the colon, still reads
-  "carries no wrapped label". The leading `|` defeats the line anchor (`field-unread.ts:22`) and
-  `labelsOf` (`field-verdict.ts:190-197`).
+  "carries no wrapped label". The leading `|` defeats the line anchor (`packages/md/src/model/field-unread.ts` line 22 at 8595143) and
+  `labelsOf` (`packages/md/src/model/field-verdict.ts` lines 190-197 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/field_reading.rs`)).
 - "A label off by case or spacing is the family's near miss" contradicts the field model: labels compare
-  ignoring case and runs of whitespace today (`fields.ts:86`; measured, `**STATUS:**` reads as `Status`).
+  ignoring case and runs of whitespace today (`fields.ts:27`; measured, `**STATUS:**` reads as `Status`).
 - The `MdRow.cells` pointer names the wrong file.
 
 **Critical.**
 
-1. **The shared defect is [bug 0292](../bugs/0292-a-table-nested-in-a-list-never-reaches-the-model.md), uncited.** `doc.tables` holds top-level tables only, while `links()`
+1. **The shared defect is [bug 0292](../bugs/fixed/0292-a-table-nested-in-a-list-never-reaches-the-model.md), uncited.** `doc.tables` holds top-level tables only, while `links()`
    walks every depth: measured, tables inside a blockquote or list item (21 here) and raw HTML `<table>`s
    are absent from `doc.tables`, their links still examined. A column rule built on `doc.tables` silently
    skips a broken link in a nested column, green while any top-level table has that header. C is built on
-   one table walk at every depth, after [bug 0292](../bugs/0292-a-table-nested-in-a-list-never-reaches-the-model.md)'s fix or as its first phase.
+   one table walk at every depth, after [bug 0292](../bugs/fixed/0292-a-table-nested-in-a-list-never-reaches-the-model.md)'s fix or as its first phase.
 2. **The promised sabotage cannot tell working from broken.** With the cell reading dropped, C's rule
    selects nothing and reds through the generic zero-examined floor; B's fixture becomes `absent` and reds
    too. Each row asserts its own rule id, message and line, with sabotages the floors cannot absorb (a
@@ -151,7 +151,7 @@ named ([ADR-022](../../adr/022-eess-mds-root-fixes-no-documents-shape.md)); a re
 
 ### Disposition, per ask
 
-| Ask                                 | Disposition | Condition                                                                                                                                                                                                                                              |
-| ----------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **C** — a link knows its table cell | **Held**    | Unholds when built on one table walk at every depth (after or with [bug 0292](../bugs/0292-a-table-nested-in-a-list-never-reaches-the-model.md)), with a column index, the raw-HTML and unread cases stated, and one sabotage row per failure path.    |
-| **B** — a label written in a table  | **Held**    | Unholds when its reading has a source and a definition that does not misread legend tables, its value is read from the cell's source span, and its Breaking question (joining `STRUCTURED_FORMS`, widening `FieldForm`) is decided. Sequenced after C. |
+| Ask                                 | Disposition | Condition                                                                                                                                                                                                                                                 |
+| ----------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **C** — a link knows its table cell | **Held**    | Unholds when built on one table walk at every depth (after or with [bug 0292](../bugs/fixed/0292-a-table-nested-in-a-list-never-reaches-the-model.md)), with a column index, the raw-HTML and unread cases stated, and one sabotage row per failure path. |
+| **B** — a label written in a table  | **Held**    | Unholds when its reading has a source and a definition that does not misread legend tables, its value is read from the cell's source span, and its Breaking question (joining `STRUCTURED_FORMS`, widening `FieldForm`) is decided. Sequenced after C.    |

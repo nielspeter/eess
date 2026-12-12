@@ -1,12 +1,10 @@
+export * from '../native-glue.js'
+import { recordedCondition } from '../core/recorded.js'
+import { nativePassed } from '@nielspeter/eess/internal'
 import type { SourceFile } from 'ts-morph'
 import type { Condition } from '@nielspeter/eess'
 import type { ArchFunction } from '../models/arch-function.js'
-import { comment, STUB_PATTERNS } from '../helpers/matchers.js'
-import { beImported, haveNoUnusedExports } from '../conditions/reverse-dependency.js'
-import {
-  functionNotContain,
-  functionNotHaveEmptyBody,
-} from '../conditions/body-analysis-function.js'
+import { STUB_PATTERNS } from '../helpers/matchers.js'
 
 /**
  * Module must be imported by at least one other module.
@@ -22,7 +20,7 @@ import {
  *   .check()
  */
 export function noDeadModules(): Condition<SourceFile> {
-  return beImported()
+  return recordedCondition('noDeadModules', '@nielspeter/eess-ts', [])
 }
 
 /**
@@ -36,7 +34,7 @@ export function noDeadModules(): Condition<SourceFile> {
  *   .check()
  */
 export function noUnusedExports(): Condition<SourceFile> {
-  return haveNoUnusedExports()
+  return recordedCondition('noUnusedExports', '@nielspeter/eess-ts', [])
 }
 
 /**
@@ -52,8 +50,10 @@ export function noUnusedExports(): Condition<SourceFile> {
  *   .should().satisfy(noStubComments())
  *   .check()
  */
-export function noStubComments(pattern: RegExp = STUB_PATTERNS): Condition<ArchFunction> {
-  return functionNotContain(comment(pattern))
+// The default is the shipped pattern itself, so a call that passes it reads as one that leaves it out.
+export function noStubComments(_pattern: RegExp = STUB_PATTERNS): Condition<ArchFunction> {
+  const given = nativePassed([_pattern === STUB_PATTERNS ? undefined : _pattern])
+  return recordedCondition('noStubComments', '@nielspeter/eess-ts', given)
 }
 
 /**
@@ -69,5 +69,5 @@ export function noStubComments(pattern: RegExp = STUB_PATTERNS): Condition<ArchF
  *   .check()
  */
 export function noEmptyBodies(): Condition<ArchFunction> {
-  return functionNotHaveEmptyBody()
+  return recordedCondition('noEmptyBodies', '@nielspeter/eess-ts', [])
 }

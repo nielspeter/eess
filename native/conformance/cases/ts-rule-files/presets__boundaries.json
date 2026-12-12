@@ -1,0 +1,129 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/presets__boundaries.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "70e58440200b",
+      "rulesFile": "// eess-ts rule case presets__boundaries#70e58440200b, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json\"))\n    .assignedFrom({ \"feature-a\": \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**\", \"feature-b\": \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**\" })\n    .should()\n    .beFreeOfCycles(null)\n    .rule({ \"id\": \"preset/boundaries/no-cycles\", \"because\": \"boundaries in a cycle cannot be built, tested, released or reasoned about separately, which is the whole point of having them. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.\", \"suggestion\": \"Break the cycle at its weakest edge: move the shared type or helper into the shared module, or invert one direction with an interface owned by the depended-on side.\", \"imperative\": \"Do NOT create an import cycle between boundaries\", \"declarationSpelling\": \"expectEmpty: ['preset/boundaries/no-cycles'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "54cd3781f573",
+      "rulesFile": "// eess-ts rule case presets__boundaries#54cd3781f573, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**\")\n    .should()\n    .onlyImportFromWithOptions([\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**\", \"**/shared/**\"], {  })\n    .rule({ \"id\": \"preset/boundaries/no-cross-boundary\", \"because\": \"boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names\", \"suggestion\": \"Move the code both boundaries need into a shared folder (**/shared/**), or remove the dependency on the other boundary.\", \"imperative\": \"Do NOT import a file outside this boundary or its shared modules\", \"declarationSpelling\": \"expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "be0db873569f",
+      "rulesFile": "// eess-ts rule case presets__boundaries#be0db873569f, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**\")\n    .should()\n    .onlyImportFromWithOptions([\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**\", \"**/shared/**\"], {  })\n    .rule({ \"id\": \"preset/boundaries/no-cross-boundary\", \"because\": \"boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names\", \"suggestion\": \"Move the code both boundaries need into a shared folder (**/shared/**), or remove the dependency on the other boundary.\", \"imperative\": \"Do NOT import a file outside this boundary or its shared modules\", \"declarationSpelling\": \"expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a06f10b5a1e2",
+      "rulesFile": "// eess-ts rule case presets__boundaries#a06f10b5a1e2, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\nimport { atPath } from \"./node_modules/@nielspeter/eess-ts/dist/presets/shared.js\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json\"))\n    .that()\n    .satisfy(atPath(\"**/shared/**\", \"shared\"))\n    .should()\n    .notImportFromWithOptions([\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**\"], {  })\n    .rule({ \"id\": \"preset/boundaries/shared-isolation\", \"because\": \"shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it\", \"suggestion\": \"Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.\", \"imperative\": \"Do NOT import a boundary from shared code — invert the dependency\", \"declarationSpelling\": \"expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "64b4493312d1",
+      "rulesFile": "// eess-ts rule case presets__boundaries#64b4493312d1, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\nimport { atPath } from \"./node_modules/@nielspeter/eess-ts/dist/presets/shared.js\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json\"))\n    .that()\n    .satisfy(atPath(\"**/shared/**\", \"shared\"))\n    .should()\n    .notImportFromWithOptions([\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**\"], {  })\n    .rule({ \"id\": \"preset/boundaries/shared-isolation\", \"because\": \"shared code is imported by every boundary, so a dependency from shared back into one of them couples all of them to it\", \"suggestion\": \"Invert the dependency: move what shared needs into shared, or pass it in as a parameter or interface from the boundary that owns it.\", \"imperative\": \"Do NOT import a boundary from shared code — invert the dependency\", \"declarationSpelling\": \"expectEmpty: ['preset/boundaries/shared-isolation'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "c700cade2302",
+      "rulesFile": "// eess-ts rule case presets__boundaries#c700cade2302, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**\")\n    .should()\n    .onlyImportFromWithOptions([\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**\"], {  })\n    .rule({ \"id\": \"preset/boundaries/no-cross-boundary\", \"because\": \"boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names\", \"suggestion\": \"No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.\", \"imperative\": \"Do NOT import a file outside this boundary or its shared modules\", \"declarationSpelling\": \"expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in folder matching \\\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**\\\" should only import from \\\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**\\\"\",\n      \"ruleId\": \"preset/boundaries/no-cross-boundary\",\n      \"severity\": \"error\",\n      \"element\": \"service.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"service.ts imports \\\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/shared/logger.ts\\\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**]\",\n      \"because\": \"boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names\",\n      \"suggestion\": \"No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "91e2ef1442bf",
+      "rulesFile": "// eess-ts rule case presets__boundaries#91e2ef1442bf, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json\"))\n    .that()\n    .resideInFolder(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**\")\n    .should()\n    .onlyImportFromWithOptions([\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**\"], {  })\n    .rule({ \"id\": \"preset/boundaries/no-cross-boundary\", \"because\": \"boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names\", \"suggestion\": \"No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.\", \"imperative\": \"Do NOT import a file outside this boundary or its shared modules\", \"declarationSpelling\": \"expectEmpty: ['preset/boundaries/no-cross-boundary'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in folder matching \\\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**\\\" should only import from \\\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**\\\"\",\n      \"ruleId\": \"preset/boundaries/no-cross-boundary\",\n      \"severity\": \"error\",\n      \"element\": \"service.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"service.ts imports \\\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/shared/logger.ts\\\" which does not match any of [<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**]\",\n      \"because\": \"boundaries may only depend on themselves and the shared modules — an import from another boundary couples the two, whichever file it names\",\n      \"suggestion\": \"No shared folders are configured — add one to strictBoundaries({ shared }) and move the code both boundaries need there, or remove the dependency on the other boundary.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "040c91e18c8d",
+      "rulesFile": "// eess-ts rule case presets__boundaries#040c91e18c8d, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json\"))\n    .that()\n    .resideInFile(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**/*.test.*\")\n    .should()\n    .notImportFromWithOptions([\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**/*.test.*\"], {  })\n    .rule({ \"id\": \"preset/boundaries/test-isolation\", \"because\": \"one boundary's tests reaching into another's makes the two impossible to move, delete or run independently\", \"suggestion\": \"Duplicate the small fixture it needs, or promote the shared helper into a test-support module both boundaries may import.\", \"imperative\": \"Do NOT import another boundary's tests — duplicate the fixture or share it explicitly\", \"declarationSpelling\": \"expectEmpty: ['preset/boundaries/test-isolation'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "a327130111b8",
+      "rulesFile": "// eess-ts rule case presets__boundaries#a327130111b8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, modules } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json\"))\n    .that()\n    .resideInFile(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/**/*.test.*\")\n    .should()\n    .notImportFromWithOptions([\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/**/*.test.*\"], {  })\n    .rule({ \"id\": \"preset/boundaries/test-isolation\", \"because\": \"one boundary's tests reaching into another's makes the two impossible to move, delete or run independently\", \"suggestion\": \"Duplicate the small fixture it needs, or promote the shared helper into a test-support module both boundaries may import.\", \"imperative\": \"Do NOT import another boundary's tests — duplicate the fixture or share it explicitly\", \"declarationSpelling\": \"expectEmpty: ['preset/boundaries/test-isolation'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "6d9ba56ca7da",
+      "rulesFile": "// eess-ts rule case presets__boundaries#6d9ba56ca7da, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json\"))\n    .rule({ \"id\": \"preset/boundaries/no-duplicate-bodies\", \"because\": \"the same body in two boundaries drifts independently, so a fix applied in one silently leaves the other wrong\", \"suggestion\": \"Extract the shared logic into the shared module and call it from both. If the similarity is coincidental, raise withMinSimilarity() or exclude the pair.\", \"imperative\": \"Do NOT copy a function body across boundaries — extract it into shared\", \"declarationSpelling\": \"expectEmpty: ['preset/boundaries/no-duplicate-bodies'] in this preset's options\" })\n    .asSeverity(\"warn\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 0,\n    \"warnings\": 1,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 8)\",\n      \"ruleId\": \"preset/boundaries/no-duplicate-bodies\",\n      \"severity\": \"warn\",\n      \"element\": \"helperA\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/helper.ts\",\n      \"line\": 4,\n      \"kind\": \"violation\",\n      \"message\": \"helperA (<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/helper.ts:4) is 100% similar to helperB (<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/helper.ts:3) — identical text: a literal copy\",\n      \"because\": \"the same body in two boundaries drifts independently, so a fix applied in one silently leaves the other wrong\",\n      \"suggestion\": \"Extract the shared logic into the shared module and call it from both. If the similarity is coincidental, raise withMinSimilarity() or exclude the pair.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/helper.ts\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "590000c163c5",
+      "rulesFile": "// eess-ts rule case presets__boundaries#590000c163c5, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { smells, project } from \"@nielspeter/eess-ts\"\n\nexport default [\n  smells\n    .duplicateBodies(project(\"<EESS>/packages/ts/tests/fixtures/presets/boundaries/tsconfig.json\"))\n    .rule({ \"id\": \"preset/boundaries/no-duplicate-bodies\", \"because\": \"the same body in two boundaries drifts independently, so a fix applied in one silently leaves the other wrong\", \"suggestion\": \"Extract the shared logic into the shared module and call it from both. If the similarity is coincidental, raise withMinSimilarity() or exclude the pair.\", \"imperative\": \"Do NOT copy a function body across boundaries — extract it into shared\", \"declarationSpelling\": \"expectEmpty: ['preset/boundaries/no-duplicate-bodies'] in this preset's options\" })\n    .asSeverity(\"error\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"No duplicate function bodies in all files (similarity >= 0.85, minLines >= 5, minDistinctVocabulary >= 8)\",\n      \"ruleId\": \"preset/boundaries/no-duplicate-bodies\",\n      \"severity\": \"error\",\n      \"element\": \"helperA\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/helper.ts\",\n      \"line\": 4,\n      \"kind\": \"violation\",\n      \"message\": \"helperA (<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-a/helper.ts:4) is 100% similar to helperB (<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/helper.ts:3) — identical text: a literal copy\",\n      \"because\": \"the same body in two boundaries drifts independently, so a fix applied in one silently leaves the other wrong\",\n      \"suggestion\": \"Extract the shared logic into the shared module and call it from both. If the similarity is coincidental, raise withMinSimilarity() or exclude the pair.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": [\n        \"<EESS>/packages/ts/tests/fixtures/presets/boundaries/src/feature-b/helper.ts\"\n      ]\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

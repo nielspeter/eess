@@ -1,0 +1,4 @@
+{
+ "about": "Scenarios of filters.json (recorded from eess 8595143 by record.mjs) whose difference is a limit of the replay, by index, each with its cause (finding 0014); none today. A scenario the native kernel answers otherwise on purpose is not listed here: its whole answer is pinned in decided.json beside this list, with the record that decided it (finding 6127). The test fails on a difference neither lists, on a listed scenario that no longer differs, and on a pinned answer native no longer gives. The recorded answers are never edited.",
+ "filters": {}
+}

@@ -1,0 +1,2164 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/presets/agent-guardrails.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "721faa48c42c",
+   "tests": [
+    "agentGuardrails preset > catches inline parseInt (error severity)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-inline-logic/parseInt",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/mistakes.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "parseInt"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-inline-logic/parseInt",
+        "because": "an inline parseInt call is logic that belongs behind a named helper",
+        "suggestion": "extract the parseInt call into a named helper function",
+        "imperative": "Do NOT call parseInt inline — extract it behind a named helper",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-inline-logic/parseInt'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/mistakes.ts\" should not contain call to 'parseInt'",
+     "ruleId": "preset/agent/no-inline-logic/parseInt",
+     "severity": "error",
+     "element": "parseCount",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseCount contains call to 'parseInt' at line 2",
+     "because": "an inline parseInt call is logic that belongs behind a named helper",
+     "suggestion": "extract the parseInt call into a named helper function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts::parseCount::call to 'parseInt'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails preset > catches inline parseInt (error severity)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails preset > catches inline parseInt (error severity)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "78ed5088c6f8",
+   "tests": [
+    "agentGuardrails preset > catches generic Error, stubs, and empty bodies",
+    "agentGuardrails preset > rules carry agent-facing metadata (id/suggestion/because) on violations",
+    "agentGuardrails preset > plan 0100: the remedy is proven — enabling one flag clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/agent/no-generic-errors",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/mistakes.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoGenericErrors",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-generic-errors",
+        "because": "a generic Error loses the type/context callers need to handle it",
+        "suggestion": "throw a domain-specific error (NotFoundError, ValidationError, …)",
+        "imperative": "Do NOT throw new Error() — throw a domain-specific error class",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-generic-errors'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/mistakes.ts\" should not contain new 'Error'",
+     "ruleId": "preset/agent/no-generic-errors",
+     "severity": "error",
+     "element": "boom",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "boom contains new 'Error' at line 6",
+     "because": "a generic Error loses the type/context callers need to handle it",
+     "suggestion": "throw a domain-specific error (NotFoundError, ValidationError, …)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts::boom::new 'Error'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails preset > catches generic Error, stubs, and empty bodies",
+      "agentGuardrails preset > rules carry agent-facing metadata (id/suggestion/because) on violations",
+      "agentGuardrails preset > plan 0100: the remedy is proven — enabling one flag clears the finding"
+     ],
+     "executions": 3,
+     "byTest": {
+      "agentGuardrails preset > catches generic Error, stubs, and empty bodies": 1,
+      "agentGuardrails preset > rules carry agent-facing metadata (id/suggestion/because) on violations": 1,
+      "agentGuardrails preset > plan 0100: the remedy is proven — enabling one flag clears the finding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c22594cea387",
+   "tests": [
+    "agentGuardrails preset > catches generic Error, stubs, and empty bodies"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-stubs",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/mistakes.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noStubComments",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-stubs",
+        "because": "stub comments (TODO/FIXME/\"not implemented\") ship unfinished work",
+        "suggestion": "implement the body or remove the stub before committing",
+        "imperative": "Do NOT leave stub comments (TODO/FIXME/\"not implemented\") in a function body",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-stubs'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/mistakes.ts\" should not contain comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/",
+     "ruleId": "preset/agent/no-stubs",
+     "severity": "error",
+     "element": "todo",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "todo contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 10",
+     "because": "stub comments (TODO/FIXME/\"not implemented\") ship unfinished work",
+     "suggestion": "implement the body or remove the stub before committing",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts::todo::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails preset > catches generic Error, stubs, and empty bodies"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails preset > catches generic Error, stubs, and empty bodies": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e31f494288ab",
+   "tests": [
+    "agentGuardrails preset > catches generic Error, stubs, and empty bodies"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/mistakes.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-empty-bodies",
+        "because": "an empty function body is almost always an unfinished stub",
+        "suggestion": "implement the body — every function must have at least one statement",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/mistakes.ts\" should not have an empty body",
+     "ruleId": "preset/agent/no-empty-bodies",
+     "severity": "error",
+     "element": "todo",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "todo has an empty body",
+     "because": "an empty function body is almost always an unfinished stub",
+     "suggestion": "implement the body — every function must have at least one statement",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/mistakes.ts\" should not have an empty body",
+     "ruleId": "preset/agent/no-empty-bodies",
+     "severity": "error",
+     "element": "emptyBody",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "emptyBody has an empty body",
+     "because": "an empty function body is almost always an unfinished stub",
+     "suggestion": "implement the body — every function must have at least one statement",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails preset > catches generic Error, stubs, and empty bodies"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails preset > catches generic Error, stubs, and empty bodies": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7dd376ec592f",
+   "tests": [
+    "agentGuardrails preset > no-copy-paste is a warn-severity builder"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-copy-paste",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.9
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-copy-paste",
+        "because": "near-identical bodies are copy-paste instead of reuse",
+        "suggestion": "extract the shared logic into one function",
+        "imperative": "Do NOT duplicate a function body — extract the shared logic",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-copy-paste'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.9, minLines >= 5, minDistinctVocabulary >= 8)",
+     "ruleId": "preset/agent/no-copy-paste",
+     "severity": "warn",
+     "element": "dupOne",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts",
+     "line": 17,
+     "kind": "violation",
+     "message": "dupOne (<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts:17) is 100% similar to dupTwo (<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts:26) — 1 varying axis: x -> y",
+     "because": "near-identical bodies are copy-paste instead of reuse",
+     "suggestion": "extract the shared logic into one function",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts#dupOne::<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts#dupTwo"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails preset > no-copy-paste is a warn-severity builder"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails preset > no-copy-paste is a warn-severity builder": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1eb519a08988",
+   "tests": [
+    "agentGuardrails preset > override to \"warn\" downgrades the severity"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-generic-errors",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/mistakes.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoGenericErrors",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-generic-errors",
+        "because": "a generic Error loses the type/context callers need to handle it",
+        "suggestion": "throw a domain-specific error (NotFoundError, ValidationError, …)",
+        "imperative": "Do NOT throw new Error() — throw a domain-specific error class",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-generic-errors'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "warn"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/mistakes.ts\" should not contain new 'Error'",
+     "ruleId": "preset/agent/no-generic-errors",
+     "severity": "warn",
+     "element": "boom",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "boom contains new 'Error' at line 6",
+     "because": "a generic Error loses the type/context callers need to handle it",
+     "suggestion": "throw a domain-specific error (NotFoundError, ValidationError, …)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/src/mistakes.ts::boom::new 'Error'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails preset > override to \"warn\" downgrades the severity"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails preset > override to \"warn\" downgrades the severity": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "db2f79a979e9",
+   "tests": [
+    "agentGuardrails preset > produces zero violations on clean code (no false positives)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-inline-logic/parseInt",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "parseInt"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-inline-logic/parseInt",
+        "because": "an inline parseInt call is logic that belongs behind a named helper",
+        "suggestion": "extract the parseInt call into a named helper function",
+        "imperative": "Do NOT call parseInt inline — extract it behind a named helper",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-inline-logic/parseInt'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails preset > produces zero violations on clean code (no false positives)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails preset > produces zero violations on clean code (no false positives)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "07ce0a5e1313",
+   "tests": [
+    "agentGuardrails preset > produces zero violations on clean code (no false positives)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-inline-logic/eval",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "eval"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-inline-logic/eval",
+        "because": "an inline eval call is logic that belongs behind a named helper",
+        "suggestion": "extract the eval call into a named helper function",
+        "imperative": "Do NOT call eval inline — extract it behind a named helper",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-inline-logic/eval'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails preset > produces zero violations on clean code (no false positives)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails preset > produces zero violations on clean code (no false positives)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8965d300679f",
+   "tests": [
+    "agentGuardrails preset > produces zero violations on clean code (no false positives)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-inline-logic/JSON.parse",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "JSON.parse"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-inline-logic/JSON.parse",
+        "because": "an inline JSON.parse call is logic that belongs behind a named helper",
+        "suggestion": "extract the JSON.parse call into a named helper function",
+        "imperative": "Do NOT call JSON.parse inline — extract it behind a named helper",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-inline-logic/JSON.parse'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails preset > produces zero violations on clean code (no false positives)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails preset > produces zero violations on clean code (no false positives)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "110f5a2ffb7f",
+   "tests": [
+    "agentGuardrails preset > produces zero violations on clean code (no false positives)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-generic-errors",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoGenericErrors",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-generic-errors",
+        "because": "a generic Error loses the type/context callers need to handle it",
+        "suggestion": "throw a domain-specific error (NotFoundError, ValidationError, …)",
+        "imperative": "Do NOT throw new Error() — throw a domain-specific error class",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-generic-errors'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails preset > produces zero violations on clean code (no false positives)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails preset > produces zero violations on clean code (no false positives)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "23f4953794c7",
+   "tests": [
+    "agentGuardrails preset > produces zero violations on clean code (no false positives)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-stubs",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noStubComments",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-stubs",
+        "because": "stub comments (TODO/FIXME/\"not implemented\") ship unfinished work",
+        "suggestion": "implement the body or remove the stub before committing",
+        "imperative": "Do NOT leave stub comments (TODO/FIXME/\"not implemented\") in a function body",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-stubs'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails preset > produces zero violations on clean code (no false positives)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails preset > produces zero violations on clean code (no false positives)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7aef286b2537",
+   "tests": [
+    "agentGuardrails preset > produces zero violations on clean code (no false positives)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "preset/agent/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-empty-bodies",
+        "because": "an empty function body is almost always an unfinished stub",
+        "suggestion": "implement the body — every function must have at least one statement",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/agent-guardrails/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails preset > produces zero violations on clean code (no false positives)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "agentGuardrails preset > produces zero violations on clean code (no false positives)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "889f0ca398a0",
+   "tests": [
+    "agentGuardrails sees handler maps > flags the same defect in a named function and an object-literal handler",
+    "agentGuardrails sees handler maps > flags an empty arrow used as a handler-map value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/agent/no-generic-errors",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/handler-map/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoGenericErrors",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-generic-errors",
+        "because": "a generic Error loses the type/context callers need to handle it",
+        "suggestion": "throw a domain-specific error (NotFoundError, ValidationError, …)",
+        "imperative": "Do NOT throw new Error() — throw a domain-specific error class",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-generic-errors'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/handler-map/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain new 'Error'",
+     "ruleId": "preset/agent/no-generic-errors",
+     "severity": "error",
+     "element": "namedHandler",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "namedHandler contains new 'Error' at line 6",
+     "because": "a generic Error loses the type/context callers need to handle it",
+     "suggestion": "throw a domain-specific error (NotFoundError, ValidationError, …)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain new 'Error'",
+     "ruleId": "preset/agent/no-generic-errors",
+     "severity": "error",
+     "element": "handlers.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "handlers.ts contains new 'Error' at line 12",
+     "because": "a generic Error loses the type/context callers need to handle it",
+     "suggestion": "throw a domain-specific error (NotFoundError, ValidationError, …)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts::namedHandler::new 'Error'#1",
+    "module-body::<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts::NewExpression::new 'Error'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails sees handler maps > flags the same defect in a named function and an object-literal handler",
+      "agentGuardrails sees handler maps > flags an empty arrow used as a handler-map value"
+     ],
+     "executions": 3,
+     "byTest": {
+      "agentGuardrails sees handler maps > flags the same defect in a named function and an object-literal handler": 2,
+      "agentGuardrails sees handler maps > flags an empty arrow used as a handler-map value": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3fbf782a598d",
+   "tests": [
+    "agentGuardrails sees handler maps > flags the same defect in a named function and an object-literal handler",
+    "agentGuardrails sees handler maps > flags an empty arrow used as a handler-map value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/agent/no-stubs",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/handler-map/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noStubComments",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-stubs",
+        "because": "stub comments (TODO/FIXME/\"not implemented\") ship unfinished work",
+        "suggestion": "implement the body or remove the stub before committing",
+        "imperative": "Do NOT leave stub comments (TODO/FIXME/\"not implemented\") in a function body",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-stubs'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/handler-map/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/",
+     "ruleId": "preset/agent/no-stubs",
+     "severity": "error",
+     "element": "namedHandler",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "namedHandler contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 5",
+     "because": "stub comments (TODO/FIXME/\"not implemented\") ship unfinished work",
+     "suggestion": "implement the body or remove the stub before committing",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not contain comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/",
+     "ruleId": "preset/agent/no-stubs",
+     "severity": "error",
+     "element": "routes.objectHandler",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "routes.objectHandler contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 11",
+     "because": "stub comments (TODO/FIXME/\"not implemented\") ship unfinished work",
+     "suggestion": "implement the body or remove the stub before committing",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts::namedHandler::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1",
+    "function-body::<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts::SyntaxList::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails sees handler maps > flags the same defect in a named function and an object-literal handler",
+      "agentGuardrails sees handler maps > flags an empty arrow used as a handler-map value"
+     ],
+     "executions": 3,
+     "byTest": {
+      "agentGuardrails sees handler maps > flags the same defect in a named function and an object-literal handler": 2,
+      "agentGuardrails sees handler maps > flags an empty arrow used as a handler-map value": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6b4152afab8f",
+   "tests": [
+    "agentGuardrails sees handler maps > flags the same defect in a named function and an object-literal handler",
+    "agentGuardrails sees handler maps > flags an empty arrow used as a handler-map value"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 3,
+   "id": "preset/agent/no-empty-bodies",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/presets/handler-map/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "includeObjectLiteralFunctions": true
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noEmptyBodies",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "preset/agent/no-empty-bodies",
+        "because": "an empty function body is almost always an unfinished stub",
+        "suggestion": "implement the body — every function must have at least one statement",
+        "imperative": "Do NOT leave a function body empty",
+        "declarationSpelling": "expectEmpty: ['preset/agent/no-empty-bodies'] in this preset's options"
+       }
+      ]
+     },
+     {
+      "name": "asSeverity",
+      "args": [
+       "error"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/handler-map/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/src/**\" should not have an empty body",
+     "ruleId": "preset/agent/no-empty-bodies",
+     "severity": "error",
+     "element": "routes.emptyHandler",
+     "file": "<EESS>/packages/ts/tests/fixtures/presets/handler-map/src/handlers.ts",
+     "line": 14,
+     "kind": "violation",
+     "message": "routes.emptyHandler has an empty body",
+     "because": "an empty function body is almost always an unfinished stub",
+     "suggestion": "implement the body — every function must have at least one statement",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "agentGuardrails sees handler maps > flags the same defect in a named function and an object-literal handler",
+      "agentGuardrails sees handler maps > flags an empty arrow used as a handler-map value"
+     ],
+     "executions": 3,
+     "byTest": {
+      "agentGuardrails sees handler maps > flags the same defect in a named function and an object-literal handler": 2,
+      "agentGuardrails sees handler maps > flags an empty arrow used as a handler-map value": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "agentGuardrails preset > catches inline parseInt (error severity)": [
+   "fn ts:presets/agent-guardrails.ts#agentGuardrails"
+  ],
+  "agentGuardrails preset > catches generic Error, stubs, and empty bodies": [
+   "fn ts:presets/agent-guardrails.ts#agentGuardrails"
+  ],
+  "agentGuardrails preset > rules carry agent-facing metadata (id/suggestion/because) on violations": [
+   "fn ts:presets/agent-guardrails.ts#agentGuardrails"
+  ],
+  "agentGuardrails preset > plan 0100: the remedy is proven — enabling one flag clears the finding": [
+   "fn core:collect-result.js#collectResult",
+   "fn ts:presets/agent-guardrails.ts#agentGuardrails"
+  ],
+  "agentGuardrails preset > no-copy-paste is a warn-severity builder": [
+   "fn ts:presets/agent-guardrails.ts#agentGuardrails"
+  ],
+  "agentGuardrails preset > override to \"warn\" downgrades the severity": [
+   "fn ts:presets/agent-guardrails.ts#agentGuardrails"
+  ],
+  "agentGuardrails preset > produces zero violations on clean code (no false positives)": [
+   "fn ts:presets/agent-guardrails.ts#agentGuardrails"
+  ],
+  "agentGuardrails sees handler maps > flags the same defect in a named function and an object-literal handler": [
+   "fn ts:presets/agent-guardrails.ts#agentGuardrails"
+  ],
+  "agentGuardrails sees handler maps > flags an empty arrow used as a handler-map value": [
+   "fn ts:presets/agent-guardrails.ts#agentGuardrails"
+  ]
+ }
+}

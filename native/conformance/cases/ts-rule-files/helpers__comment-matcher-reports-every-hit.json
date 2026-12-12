@@ -1,0 +1,29 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/helpers__comment-matcher-reports-every-hit.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "d6d5d6679585",
+      "rulesFile": "// eess-ts rule case helpers__comment-matcher-reports-every-hit#d6d5d6679585, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, calls, comment } from \"@nielspeter/eess-ts\"\nimport { notHaveCallbackContaining } from \"./node_modules/@nielspeter/eess-ts/dist/conditions/call.js\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/comments/tsconfig.json\"))\n    .that()\n    .onObject(\"items\")\n    .should()\n    .satisfy(notHaveCallbackContaining(comment(\"@ts-ignore\"))),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that on object 'items' should not have callback containing comment containing '@ts-ignore'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"items.map\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/comments/src/callbacks.ts\",\n      \"line\": 4,\n      \"kind\": \"violation\",\n      \"message\": \"items.map has callback containing comment containing '@ts-ignore' at line 5\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

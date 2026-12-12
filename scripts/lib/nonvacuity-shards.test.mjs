@@ -5,7 +5,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkNonvacuityJobs, duplicateNames } from './nonvacuity-shards.mjs'
+import {
+  checkNonvacuityJobs,
+  corpusRuleIdSources,
+  corpusRuleIds,
+  duplicateNames,
+} from './nonvacuity-shards.mjs'
 
 // Plan 0509. These drive the harness itself — its shard, merge and plan modes —
 // not the helpers, so a harness that stops calling the helpers goes red here.
@@ -35,15 +40,7 @@ function plan(n) {
 
 // The ids `check-corpus.mjs` can emit, read the way the harness's audit reads them,
 // so a complete set of fake reports can claim every one.
-const CORPUS_IDS = [
-  ...new Set(
-    [
-      ...readFileSync(join(repoRoot, 'scripts', 'check-corpus.mjs'), 'utf8').matchAll(
-        /'(corpus\/[a-z0-9-]+)'/g,
-      ),
-    ].map((m) => m[1]),
-  ),
-]
+const CORPUS_IDS = [...corpusRuleIds(corpusRuleIdSources(repoRoot))]
 
 /** Reports as four honest shards would write them; `edit` breaks them per test. */
 function merge(edit = (reports) => reports) {
@@ -177,6 +174,29 @@ test('an empty report directory fails the merge', () => {
 
 test('a rule id no shard asserted fails the merge', () => {
   const missing = CORPUS_IDS[0]
+  const r = merge((reports) => {
+    for (const x of reports) x.assertedRuleIds = x.assertedRuleIds.filter((id) => id !== missing)
+    return reports
+  })
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, /rule-id coverage — FAILED/)
+  assert.ok(r.out.includes(missing), r.out)
+})
+
+// Finding 6122: `corpus/frozen-scope` is quoted only in the module the gate imports it from, so
+// an audit of the gate's own file never asked a row for it.
+test('an id the gate takes from a module it imports is audited too', () => {
+  const sources = corpusRuleIdSources(repoRoot)
+  assert.deepEqual(
+    sources.slice(0, 1).map((s) => s.path),
+    ['scripts/check-corpus.mjs'],
+  )
+  assert.ok(
+    sources.some((s) => s.path === 'scripts/lib/frozen-scope.mjs'),
+    sources.map((s) => s.path).join(', '),
+  )
+  assert.ok(!corpusRuleIds(sources.slice(0, 1)).has('corpus/frozen-scope'))
+  const missing = 'corpus/frozen-scope'
   const r = merge((reports) => {
     for (const x of reports) x.assertedRuleIds = x.assertedRuleIds.filter((id) => id !== missing)
     return reports

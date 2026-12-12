@@ -3,9 +3,9 @@
 ## Status
 
 - **State:** Draft — measured. No KNOWN-GAP test: what is missing is the fixture itself.
-- **Severity:** Medium — `check:arch` runs `eess/no-magic-numbers` (`arch.internal.rules.ts:195`),
-  `eess/max-complexity` (`arch.internal.rules.ts:213`), `eess/max-method-lines`
-  (`arch.internal.rules.ts:279`) and `eess/max-parameters` (`arch.internal.rules.ts:299`) over this
+- **Severity:** Medium — `check:arch` runs `eess/no-magic-numbers` (`arch.internal.rules.ts:190`),
+  `eess/max-complexity` (`arch.internal.rules.ts:208`), `eess/max-method-lines`
+  (`arch.internal.rules.ts:272`) and `eess/max-parameters` (`arch.internal.rules.ts:292`) over this
   repo, and `check:nonvacuity` plants a probe for none of them. A green from these four is evidence
   that they were declared, not that they can fire on this repo: a selector that went dead, or a
   condition wired wrongly, would stay green. Unit tests and 0306's sabotage matrix prove the

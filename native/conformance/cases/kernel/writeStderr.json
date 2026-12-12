@@ -1,0 +1,215 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "writeStderr",
+ "module": "stderr",
+ "cases": [
+  {
+   "key": "0ebc6ea0f0b3",
+   "function": "writeStderr",
+   "module": "stderr",
+   "tests": [
+    {
+     "file": "packages/core/tests/stderr.test.ts",
+     "test": "writeStderr > adds a trailing newline when absent"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "no newline"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "no newline\n",
+   "stderrWrites": [
+    "no newline\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "186ec210290d",
+   "function": "writeStderr",
+   "module": "stderr",
+   "tests": [
+    {
+     "file": "packages/core/tests/stderr.test.ts",
+     "test": "writeStderr > resetStderrGuardForTests lets the next writeStderr call reattach the listener"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "before reset"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "before reset\n",
+   "stderrWrites": [
+    "before reset\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3fd244164393",
+   "function": "writeStderr",
+   "module": "stderr",
+   "tests": [
+    {
+     "file": "packages/core/tests/stderr.test.ts",
+     "test": "writeStderr > attaches the EPIPE guard listener lazily, once, not per write"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "second"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "second\n",
+   "stderrWrites": [
+    "second\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4ce6b46c89d5",
+   "function": "writeStderr",
+   "module": "stderr",
+   "tests": [
+    {
+     "file": "packages/core/tests/stderr.test.ts",
+     "test": "writeStderr > writes the message to process.stderr"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "hello"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "hello\n",
+   "stderrWrites": [
+    "hello\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "61e60df1c10d",
+   "function": "writeStderr",
+   "module": "stderr",
+   "tests": [
+    {
+     "file": "packages/core/tests/stderr.test.ts",
+     "test": "writeStderr > attaches the EPIPE guard listener lazily, once, not per write"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "first"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "first\n",
+   "stderrWrites": [
+    "first\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "86432d5b7a0b",
+   "function": "writeStderr",
+   "module": "stderr",
+   "tests": [
+    {
+     "file": "packages/core/tests/stderr.test.ts",
+     "test": "writeStderr > attaches the EPIPE guard listener lazily, once, not per write"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "third"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "third\n",
+   "stderrWrites": [
+    "third\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c3bb29cd534d",
+   "function": "writeStderr",
+   "module": "stderr",
+   "tests": [
+    {
+     "file": "packages/core/tests/stderr.test.ts",
+     "test": "writeStderr > does not double a newline that is already present"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "already terminated\n"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "already terminated\n",
+   "stderrWrites": [
+    "already terminated\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ed97ece8e24a",
+   "function": "writeStderr",
+   "module": "stderr",
+   "tests": [
+    {
+     "file": "packages/core/tests/stderr.test.ts",
+     "test": "writeStderr > resetStderrGuardForTests lets the next writeStderr call reattach the listener"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "after reset"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "after reset\n",
+   "stderrWrites": [
+    "after reset\n"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

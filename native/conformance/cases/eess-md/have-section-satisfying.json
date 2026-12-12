@@ -1,0 +1,2330 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/have-section-satisfying.test.ts",
+ "corpora": {
+  "33fcdddf193e67ad": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/none.md": "# None\n\n## Notes\n\nNothing related.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/940cfbbb598a6450",
+   "documents": [
+    {
+     "relPath": "work/none.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f78b5576c72e4839": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/cites.md": "# Cites\n\n## Relations\n\nSee `src/a.ts:3`.\n",
+      "work/links-only.md": "# Links only\n\n## Relations\n\nSee [cites](./cites.md).\n",
+      "work/two-qualifying.md": "# Two\n\n## Relations\n\nSee `src/a.ts:3`.\n\n## Relations\n\nSee `src/b.ts:4`.\n",
+      "work/one-of-two.md": "# Mixed\n\n## Relations\n\nSee [cites](./cites.md).\n\n## Relations\n\nSee `src/a.ts:3`.\n",
+      "work/none.md": "# None\n\n## Notes\n\nNothing related.\n",
+      "work/elsewhere.md": "# Elsewhere\n\n## Relations\n\nSee [cites](./cites.md).\n\n## Notes\n\nSee `src/a.ts:3`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/e2add3d5f0e9cfc2",
+   "documents": [
+    {
+     "relPath": "work/cites.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/elsewhere.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/links-only.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/none.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/one-of-two.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/two-qualifying.md",
+     "frozen": false
+    }
+   ]
+  },
+  "cb6defefc1c9dbb3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/t.md": "# T\n\n## Relations\n\nx\n\n## Relations\n\ny\n\n## Relations\n\nz\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/0cb621c987ae5122",
+   "documents": [
+    {
+     "relPath": "work/t.md",
+     "frozen": false
+    }
+   ]
+  },
+  "54b7ee9d40dfa0fb": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/two-qualifying.md": "# Two\n\n## Relations\n\nSee `src/a.ts:3`.\n\n## Relations\n\nSee `src/b.ts:4`.\n",
+      "work/one-of-two.md": "# Mixed\n\n## Relations\n\nSee [cites](./cites.md).\n\n## Relations\n\nSee `src/a.ts:3`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/9e7d6955301c3924",
+   "documents": [
+    {
+     "relPath": "work/one-of-two.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/two-qualifying.md",
+     "frozen": false
+    }
+   ]
+  },
+  "006faebe36677311": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/cites.md": "# Cites\n\n## Relations\n\nSee `src/a.ts:3`.\n",
+      "work/links-only.md": "# Links only\n\n## Relations\n\nSee [cites](./cites.md).\n\nAnd `src/c.ts:1`.\n",
+      "work/two-qualifying.md": "# Two\n\n## Relations\n\nSee `src/a.ts:3`.\n\n## Relations\n\nSee `src/b.ts:4`.\n",
+      "work/one-of-two.md": "# Mixed\n\n## Relations\n\nSee [cites](./cites.md).\n\n## Relations\n\nSee `src/a.ts:3`.\n",
+      "work/none.md": "# None\n\n## Notes\n\nNothing related.\n",
+      "work/elsewhere.md": "# Elsewhere\n\n## Relations\n\nSee [cites](./cites.md).\n\n## Notes\n\nSee `src/a.ts:3`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f30d0f6b02eec104",
+   "documents": [
+    {
+     "relPath": "work/cites.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/elsewhere.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/links-only.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/none.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/one-of-two.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/two-qualifying.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f69e9a693d5bd6ca": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/cites.md": "# Cites\n\n## Relations\n\nSee `src/a.ts:3`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/509f48c21bf1fa7f",
+   "documents": [
+    {
+     "relPath": "work/cites.md",
+     "frozen": false
+    }
+   ]
+  },
+  "4c9cb8d886ba837f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/none.md": "# None\n\n## Notes\n\nNothing related.\n\n## Relations\n\nSee `src/a.ts:3`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f4247837b29662f3",
+   "documents": [
+    {
+     "relPath": "work/none.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f7030ea58e9750db": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/d.md": "# D\n\n## Relations\n\nSee `src/a.ts:3`.\n\n### Relations\n\nSee [a](./a.md).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/2b8d599b385d6eb0",
+   "documents": [
+    {
+     "relPath": "work/d.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3af29e24f5dd79a6": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/r.md": "# R\n\n## Relations\n\nsee <a href=./a.md title=a/b>x</a>\n",
+      "work/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5fd0251f2fb8861b",
+   "documents": [
+    {
+     "relPath": "work/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/r.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1e1f1bae440f72a7": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/r.md": "# R\n\n## Relations\n\nsee <a href=\"./a.md\" title=\"a/b\">x</a>\n",
+      "work/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/67c18ba11fa771d4",
+   "documents": [
+    {
+     "relPath": "work/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/r.md",
+     "frozen": false
+    }
+   ]
+  },
+  "f6cb0e31f870d6db": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/r.md": "# R\n\n## Relations\n\nsee <a href=./a.md title=a/b>x</a>\n\n## Relations\n\n[a](./a.md)\n",
+      "work/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ffd0eb59a17e4b4c",
+   "documents": [
+    {
+     "relPath": "work/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "work/r.md",
+     "frozen": false
+    }
+   ]
+  },
+  "0b4eaa5ca6df6c3e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/r.md": "# R\n\n## relations\n\nSee `src/a.ts:3`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/90010353120bcdd8",
+   "documents": [
+    {
+     "relPath": "work/r.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d0dc09af67311048": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "work/r.md": "# R\n\n## Relations\n\n### code\n\nx\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5c8a7f360aa09fe3",
+   "documents": [
+    {
+     "relPath": "work/r.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "725d90a5593d",
+   "tests": [
+    "without the option, haveSection is unchanged (plan 0582) > the predicate and the condition keep their descriptions, byte for byte"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "33fcdddf193e67ad"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "33fcdddf193e67ad"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have section \"Relations\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/none.md",
+     "file": "/__eess_text_corpus__/940cfbbb598a6450/work/none.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Relations\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # None\n    2 | \n    3 | ## Notes\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "4038beb36e10",
+   "tests": [
+    "without the option, haveSection is unchanged (plan 0582) > with it, the description says \"a section … satisfying\""
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "records/relations-cite-code-strict",
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "33fcdddf193e67ad"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "work/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithCodePointer",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "records/relations-cite-code-strict"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "33fcdddf193e67ad"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder work/** should have a section \"Relations\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code-strict",
+     "severity": null,
+     "element": "work/none.md",
+     "file": "/__eess_text_corpus__/940cfbbb598a6450/work/none.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Relations\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # None\n    2 | \n    3 | ## Notes\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "096129cd0b94",
+   "tests": [
+    "the conditional rule: a record with a Relations section cites code in one > reds the record whose only Relations section links, and the one citing code only elsewhere"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "records/relations-cite-code",
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f78b5576c72e4839"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "work/**"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithCodePointer",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "records/relations-cite-code"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f78b5576c72e4839"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder work/** and have section \"Relations\" should have a section \"Relations\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code",
+     "severity": null,
+     "element": "work/elsewhere.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/elsewhere.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "no section \"Relations\" satisfies \"hold a code pointer\" (the section at line 3)",
+     "because": null,
+     "suggestion": "make any one of these sections satisfy \"hold a code pointer\"; renaming or removing the heading only moves the document out of a rule that selects it by the section",
+     "docs": null,
+     "codeFrame": "    1 | # Elsewhere\n    2 | \n  > 3 | ## Relations\n    4 | \n    5 | See [cites](./cites.md).\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder work/** and have section \"Relations\" should have a section \"Relations\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code",
+     "severity": null,
+     "element": "work/links-only.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/links-only.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "no section \"Relations\" satisfies \"hold a code pointer\" (the section at line 3)",
+     "because": null,
+     "suggestion": "make any one of these sections satisfy \"hold a code pointer\"; renaming or removing the heading only moves the document out of a rule that selects it by the section",
+     "docs": null,
+     "codeFrame": "    1 | # Links only\n    2 | \n  > 3 | ## Relations\n    4 | \n    5 | See [cites](./cites.md).\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 5
+  },
+  {
+   "key": "a296ee881dc6",
+   "tests": [
+    "the conditional rule: a record with a Relations section cites code in one > one finding per record when every Relations section fails, naming each"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "records/relations-cite-code",
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cb6defefc1c9dbb3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "work/**"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithCodePointer",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "records/relations-cite-code"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cb6defefc1c9dbb3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder work/** and have section \"Relations\" should have a section \"Relations\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code",
+     "severity": null,
+     "element": "work/t.md",
+     "file": "/__eess_text_corpus__/0cb621c987ae5122/work/t.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "no section \"Relations\" satisfies \"hold a code pointer\" (the sections at lines 3, 7, 11)",
+     "because": null,
+     "suggestion": "make any one of these sections satisfy \"hold a code pointer\"; renaming or removing the heading only moves the document out of a rule that selects it by the section",
+     "docs": null,
+     "codeFrame": "    1 | # T\n    2 | \n  > 3 | ## Relations\n    4 | \n    5 | x\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "e36f98853f98",
+   "tests": [
+    "the conditional rule: a record with a Relations section cites code in one > two qualifying sections, or one qualifying and one link-only, are green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "records/relations-cite-code",
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "54b7ee9d40dfa0fb"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "work/**"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithCodePointer",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "records/relations-cite-code"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "54b7ee9d40dfa0fb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "b94ea5e6af71",
+   "tests": [
+    "the conditional rule: a record with a Relations section cites code in one > a misspelt group name reds the rule with the zero-examined finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "records/relations-cite-code",
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f78b5576c72e4839"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "work/**"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relatons"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relatons",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithCodePointer",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "records/relations-cite-code"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f78b5576c72e4839"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder work/** and have section \"Relatons\" should have a section \"Relatons\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code",
+     "severity": null,
+     "element": "records/relations-cite-code",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "3baffe53e23f",
+   "tests": [
+    "the conditional rule: a record with a Relations section cites code in one > the remedy, a pointer in the section, clears the finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "records/relations-cite-code",
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "006faebe36677311"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "work/**"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithCodePointer",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "records/relations-cite-code"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "006faebe36677311"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder work/** and have section \"Relations\" should have a section \"Relations\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code",
+     "severity": null,
+     "element": "work/elsewhere.md",
+     "file": "/__eess_text_corpus__/f30d0f6b02eec104/work/elsewhere.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "no section \"Relations\" satisfies \"hold a code pointer\" (the section at line 3)",
+     "because": null,
+     "suggestion": "make any one of these sections satisfy \"hold a code pointer\"; renaming or removing the heading only moves the document out of a rule that selects it by the section",
+     "docs": null,
+     "codeFrame": "    1 | # Elsewhere\n    2 | \n  > 3 | ## Relations\n    4 | \n    5 | See [cites](./cites.md).\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 5
+  },
+  {
+   "key": "9c4769db8c7e",
+   "tests": [
+    "the strict rule: every record in scope has a Relations section that cites code > also reds a record with no Relations section, at line 1"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "records/relations-cite-code-strict",
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f78b5576c72e4839"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "work/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithCodePointer",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "records/relations-cite-code-strict"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f78b5576c72e4839"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder work/** should have a section \"Relations\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code-strict",
+     "severity": null,
+     "element": "work/elsewhere.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/elsewhere.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "no section \"Relations\" satisfies \"hold a code pointer\" (the section at line 3)",
+     "because": null,
+     "suggestion": "make any one of these sections satisfy \"hold a code pointer\"; renaming or removing the heading only moves the document out of a rule that selects it by the section",
+     "docs": null,
+     "codeFrame": "    1 | # Elsewhere\n    2 | \n  > 3 | ## Relations\n    4 | \n    5 | See [cites](./cites.md).\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder work/** should have a section \"Relations\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code-strict",
+     "severity": null,
+     "element": "work/links-only.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/links-only.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "no section \"Relations\" satisfies \"hold a code pointer\" (the section at line 3)",
+     "because": null,
+     "suggestion": "make any one of these sections satisfy \"hold a code pointer\"; renaming or removing the heading only moves the document out of a rule that selects it by the section",
+     "docs": null,
+     "codeFrame": "    1 | # Links only\n    2 | \n  > 3 | ## Relations\n    4 | \n    5 | See [cites](./cites.md).\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder work/** should have a section \"Relations\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code-strict",
+     "severity": null,
+     "element": "work/none.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/none.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Relations\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # None\n    2 | \n    3 | ## Notes\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 6
+  },
+  {
+   "key": "ad7210fe2c07",
+   "tests": [
+    "the strict rule: every record in scope has a Relations section that cites code > a misspelt name reds every record; a case drift names the heading meant"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "records/relations-cite-code-strict",
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f78b5576c72e4839"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "work/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relatons",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithCodePointer",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "records/relations-cite-code-strict"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f78b5576c72e4839"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder work/** should have a section \"Relatons\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code-strict",
+     "severity": null,
+     "element": "work/cites.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/cites.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Relatons\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Cites\n    2 | \n    3 | ## Relations\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder work/** should have a section \"Relatons\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code-strict",
+     "severity": null,
+     "element": "work/elsewhere.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/elsewhere.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Relatons\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Elsewhere\n    2 | \n    3 | ## Relations\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder work/** should have a section \"Relatons\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code-strict",
+     "severity": null,
+     "element": "work/links-only.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/links-only.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Relatons\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Links only\n    2 | \n    3 | ## Relations\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder work/** should have a section \"Relatons\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code-strict",
+     "severity": null,
+     "element": "work/none.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/none.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Relatons\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # None\n    2 | \n    3 | ## Notes\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder work/** should have a section \"Relatons\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code-strict",
+     "severity": null,
+     "element": "work/one-of-two.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/one-of-two.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Relatons\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Mixed\n    2 | \n    3 | ## Relations\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that reside in folder work/** should have a section \"Relatons\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code-strict",
+     "severity": null,
+     "element": "work/two-qualifying.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/two-qualifying.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"Relatons\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Two\n    2 | \n    3 | ## Relations\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 6
+  },
+  {
+   "key": "cee4087c6dbe",
+   "tests": [
+    "the strict rule: every record in scope has a Relations section that cites code > a misspelt name reds every record; a case drift names the heading meant"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "records/relations-cite-code-strict",
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f69e9a693d5bd6ca"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "work/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithCodePointer",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "records/relations-cite-code-strict"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f69e9a693d5bd6ca"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder work/** should have a section \"relations\" satisfying \"hold a code pointer\"",
+     "ruleId": "records/relations-cite-code-strict",
+     "severity": null,
+     "element": "work/cites.md",
+     "file": "/__eess_text_corpus__/509f48c21bf1fa7f/work/cites.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "missing section \"relations\"; the heading \"Relations\" at line 3 differs from \"relations\" only by case or spacing",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | # Cites\n    2 | \n    3 | ## Relations\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "26bd1e5fc6aa",
+   "tests": [
+    "the strict rule: every record in scope has a Relations section that cites code > the remedy, a Relations section that cites code, clears the record"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "records/relations-cite-code-strict",
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4c9cb8d886ba837f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "work/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithCodePointer",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "records/relations-cite-code-strict"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4c9cb8d886ba837f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "506d08a39710",
+   "tests": [
+    "the strict rule: every record in scope has a Relations section that cites code > with a depth, only a section of the name at that depth counts"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f7030ea58e9750db"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "depth": 3,
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithCodePointer",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f7030ea58e9750db"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a section \"Relations\" at depth 3 satisfying \"hold a code pointer\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/d.md",
+     "file": "/__eess_text_corpus__/2b8d599b385d6eb0/work/d.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "no section \"Relations\" at depth 3 satisfies \"hold a code pointer\" (the section at line 7)",
+     "because": null,
+     "suggestion": "make any one of these sections satisfy \"hold a code pointer\"; renaming or removing the heading only moves the document out of a rule that selects it by the section",
+     "docs": null,
+     "codeFrame": "     4 | \n     5 | See `src/a.ts:3`.\n     6 | \n  >  7 | ### Relations\n     8 | \n     9 | See [a](./a.md).\n    10 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "98555149efe3",
+   "tests": [
+    "the strict rule: every record in scope has a Relations section that cites code > over a dead scope, the rule reds with the zero-examined finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f78b5576c72e4839"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "wrok/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithCodePointer",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f78b5576c72e4839"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder wrok/** should have a section \"Relations\" satisfying \"hold a code pointer\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder wrok/** should have a section \"Relations\" satisfying \"hold a code pointer\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "e6fd32126f57",
+   "tests": [
+    "a section the predicate cannot judge (ADR-021) > is reported at its own line, unsuppressably, and nothing else is said of the record"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3af29e24f5dd79a6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/r.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithLink",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3af29e24f5dd79a6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file work/r.md should have a section \"Relations\" satisfying \"hold a link\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/r.md:5",
+     "file": "/__eess_text_corpus__/5fd0251f2fb8861b/work/r.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether its section holds a link cannot be judged. Quote `href`'s and `title`'s values: write each in double quotes.",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "d8eb9212a540",
+   "tests": [
+    "a section the predicate cannot judge (ADR-021) > its remedy, quoting the attributes, clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1e1f1bae440f72a7"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/r.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithLink",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1e1f1bae440f72a7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "d6529114e42c",
+   "tests": [
+    "a section the predicate cannot judge (ADR-021) > is not reported where another section of the name decides the record"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f6cb0e31f870d6db"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/r.md"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithLink",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f6cb0e31f870d6db"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "f509e17b0f54",
+   "tests": [
+    "a section the predicate cannot judge (ADR-021) > in the predicate form, the record is neither selected nor dropped, and test() refuses it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3af29e24f5dd79a6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "work/r.md"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Relations",
+               {
+                "satisfying": {
+                 "chain": [
+                  {
+                   "name": "sectionsWithLink",
+                   "from": "@nielspeter/eess-md",
+                   "args": []
+                  }
+                 ]
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3af29e24f5dd79a6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in file work/r.md and not (have a section \"Relations\" satisfying \"hold a link\") should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/r.md:5",
+     "file": "/__eess_text_corpus__/5fd0251f2fb8861b/work/r.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether its section holds a link cannot be judged. Quote `href`'s and `title`'s values: write each in double quotes.",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "8bc48befc1f8",
+   "tests": [
+    "the predicate form records the name it reads (plan 0582) > a heading that drifted from the name is reported, not silently skipped"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0b4eaa5ca6df6c3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithCodePointer",
+           "from": "@nielspeter/eess-md",
+           "args": []
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0b4eaa5ca6df6c3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a section \"Relations\" satisfying \"hold a code pointer\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/r.md → section \"relations\" (near miss)",
+     "file": "/__eess_text_corpus__/90010353120bcdd8/work/r.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "the heading \"relations\" is not the declared section \"Relations\", so this rule does not read it",
+     "because": null,
+     "suggestion": "write it \"Relations\"",
+     "docs": null,
+     "codeFrame": "    1 | # R\n    2 | \n  > 3 | ## relations\n    4 | \n    5 | See `src/a.ts:3`.\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "90dcf6904de0",
+   "tests": [
+    "the predicate form records the name it reads (plan 0582) > selects the records with a section that satisfies, inside satisfy()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f78b5576c72e4839"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "predicateHaveSection",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           "Relations",
+           {
+            "satisfying": {
+             "chain": [
+              {
+               "name": "sectionsWithCodePointer",
+               "from": "@nielspeter/eess-md",
+               "args": []
+              }
+             ]
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f78b5576c72e4839"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a section \"Relations\" satisfying \"hold a code pointer\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/cites.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/cites.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "work/cites.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have a section \"Relations\" satisfying \"hold a code pointer\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/one-of-two.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/one-of-two.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "work/one-of-two.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have a section \"Relations\" satisfying \"hold a code pointer\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/two-qualifying.md",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/two-qualifying.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "work/two-qualifying.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "d41a6a500c5b",
+   "tests": [
+    "the predicate form records the name it reads (plan 0582) > records the section names the predicate reads, so a drifted subsection is named"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d0dc09af67311048"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Relations",
+       {
+        "satisfying": {
+         "chain": [
+          {
+           "name": "sectionsWithSubsection",
+           "from": "@nielspeter/eess-md",
+           "args": [
+            "Code"
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d0dc09af67311048"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should have a section \"Relations\" satisfying \"have subsection \"Code\"\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/r.md",
+     "file": "/__eess_text_corpus__/5c8a7f360aa09fe3/work/r.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "no section \"Relations\" satisfies \"have subsection \"Code\"\" (the section at line 3)",
+     "because": null,
+     "suggestion": "make any one of these sections satisfy \"have subsection \"Code\"\"; renaming or removing the heading only moves the document out of a rule that selects it by the section",
+     "docs": null,
+     "codeFrame": "    1 | # R\n    2 | \n  > 3 | ## Relations\n    4 | \n    5 | ### code\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should have a section \"Relations\" satisfying \"have subsection \"Code\"\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/r.md → section \"code\" (near miss)",
+     "file": "/__eess_text_corpus__/5c8a7f360aa09fe3/work/r.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "the heading \"code\" is not the declared section \"Code\", so this rule does not read it",
+     "because": null,
+     "suggestion": "write it \"Code\"",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Relations\n    4 | \n  > 5 | ### code\n    6 | \n    7 | x\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "b827baa98a19",
+   "tests": [
+    "the predicate form records the name it reads (plan 0582) > lifts through inDocuments onto the links of the records that satisfy it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f78b5576c72e4839"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Relations",
+               {
+                "satisfying": {
+                 "chain": [
+                  {
+                   "name": "sectionsWithCodePointer",
+                   "from": "@nielspeter/eess-md",
+                   "args": []
+                  }
+                 ]
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f78b5576c72e4839"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have a section \"Relations\" satisfying \"hold a code pointer\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "work/one-of-two.md:5",
+     "file": "/__eess_text_corpus__/e2add3d5f0e9cfc2/work/one-of-two.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "work/one-of-two.md:5 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  }
+ ]
+}

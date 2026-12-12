@@ -1,0 +1,263 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "hashViolation",
+ "modules": [
+  "helpers/baseline"
+ ],
+ "cases": [
+  {
+   "key": "11b5582adb67",
+   "function": "hashViolation",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "hashViolation > produces different hashes for different violations"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "contains call to parseInt",
+     "element": "OrderService"
+    }
+   ],
+   "output": "c562814c85aeccdc",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1e822e3b82b8",
+   "function": "hashViolation",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "which violations plan 0082 actually moved in the baseline > a producer that sets identity keeps its hash — the name is not in it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "does not contain call to 'x'",
+     "element": "<anonymous>",
+     "identity": "function-body::/src/a.ts::CallExpression::call to 'x'#1"
+    }
+   ],
+   "output": "7bf1dcd82e65d787",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2902ecc88ecb",
+   "function": "hashViolation",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "hashViolation > survives line number change (same hash)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 99,
+     "message": "contains call to parseInt",
+     "element": "ProductService"
+    }
+   ],
+   "output": "f37602ef4b2c076a",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8c973a209c6b",
+   "function": "hashViolation",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "which violations plan 0082 actually moved in the baseline > a producer with no identity DOES move, which is what the note should say"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "does not contain call to 'x'",
+     "element": "handler"
+    }
+   ],
+   "output": "3acc5fd18aa78fcc",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c161f56492c0",
+   "function": "hashViolation",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "hashViolation > produces consistent hashes for the same violation"
+    },
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "hashViolation > produces different hashes for different violations"
+    },
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "hashViolation > survives line number change (same hash)"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "contains call to parseInt",
+     "element": "ProductService"
+    }
+   ],
+   "output": "f37602ef4b2c076a",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cc3c53c2b12e",
+   "function": "hashViolation",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "hashViolation > changes when element name changes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "contains call to parseInt",
+     "element": "OldName"
+    }
+   ],
+   "output": "0bf9237aa7b70b81",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d098536c5568",
+   "function": "hashViolation",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "hashViolation > changes when element name changes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "contains call to parseInt",
+     "element": "NewName"
+    }
+   ],
+   "output": "f778c0cac2d4a6d0",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d09d00803090",
+   "function": "hashViolation",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "which violations plan 0082 actually moved in the baseline > a producer with no identity DOES move, which is what the note should say"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "does not contain call to 'x'",
+     "element": "<anonymous>"
+    }
+   ],
+   "output": "ac9494c41f68521d",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f3f0e3d7bc0b",
+   "function": "hashViolation",
+   "module": "helpers/baseline",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "which violations plan 0082 actually moved in the baseline > a producer that sets identity keeps its hash — the name is not in it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "does not contain call to 'x'",
+     "element": "handler",
+     "identity": "function-body::/src/a.ts::CallExpression::call to 'x'#1"
+    }
+   ],
+   "output": "7bf1dcd82e65d787",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

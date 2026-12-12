@@ -1,0 +1,684 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/autofix.test.ts",
+ "corpora": {
+  "ff8f6b975f209ab2": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/autofix"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/autofix",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false,
+     "sha1": "900858b75bfd0690e4c7676d6632e53634750e26"
+    }
+   ],
+   "fileIndexSize": 5
+  },
+  "49f693754f2f952c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/eess-autofix-6B9Sdr"
+     }
+    ]
+   },
+   "root": "/tmp/eess-autofix-6B9Sdr",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# Autofix fixture\n\n- moved link (fixable): [t](./target.md)\n- missing/renamed link (no fix): [g](./ghost.md)\n- ambiguous basename (no fix): [d](./dup.md)\n- broken pointer, unique suffix: `app/x.ts:2`\n",
+    "a/dup.md": "# dup a\n",
+    "b/dup.md": "# dup b\n",
+    "code/app/x.ts": "export const a = 1\nexport const b = 2\nexport const c = 3\n",
+    "moved/target.md": "# moved target\n"
+   },
+   "fileIndex": [
+    "a/dup.md",
+    "b/dup.md",
+    "code/app/x.ts",
+    "doc.md",
+    "moved/target.md"
+   ]
+  },
+  "d8f49d057c9c2308": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-autofix-lLCJ8g"
+     }
+    ]
+   },
+   "root": "/tmp/eess-autofix-lLCJ8g",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n**Related to:** [b](./old/b.md \"./old/b.md\")\n",
+    "docs/new/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new/b.md"
+   ]
+  },
+  "fbadea247fed79d8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-autofix-5dSJj7"
+     }
+    ]
+   },
+   "root": "/tmp/eess-autofix-5dSJj7",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\nSee [b](./old/b.md) and [again](./old/b.md).\n",
+    "docs/new/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new/b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "5fcfd50611d2",
+   "tests": [
+    "(outside a test)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ff8f6b975f209ab2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ff8f6b975f209ab2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md → ./target.md",
+     "file": "<EESS>/packages/md/tests/fixtures/autofix/doc.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./target.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Autofix fixture\n    2 | \n  > 3 | - moved link (fixable): [t](./target.md)\n    4 | - missing/renamed link (no fix): [g](./ghost.md)\n    5 | - ambiguous basename (no fix): [d](./dup.md)\n    6 | - broken pointer, unique suffix: `app/x.ts:2`",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "<EESS>/packages/md/tests/fixtures/autofix/doc.md",
+      "start": 47,
+      "end": 58,
+      "replacement": "./moved/target.md",
+      "describe": "rewrite link \"./target.md\" → \"./moved/target.md\""
+     }
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md → ./ghost.md",
+     "file": "<EESS>/packages/md/tests/fixtures/autofix/doc.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken link: \"./ghost.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Autofix fixture\n    2 | \n    3 | - moved link (fixable): [t](./target.md)\n  > 4 | - missing/renamed link (no fix): [g](./ghost.md)\n    5 | - ambiguous basename (no fix): [d](./dup.md)\n    6 | - broken pointer, unique suffix: `app/x.ts:2`\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md → ./dup.md",
+     "file": "<EESS>/packages/md/tests/fixtures/autofix/doc.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./dup.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | - moved link (fixable): [t](./target.md)\n    4 | - missing/renamed link (no fix): [g](./ghost.md)\n  > 5 | - ambiguous basename (no fix): [d](./dup.md)\n    6 | - broken pointer, unique suffix: `app/x.ts:2`\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "b0a851c9d157",
+   "tests": [
+    "autofix (plan 0066) — pointers > a broken pointer (exact mode) with a unique suffix carries a rewrite to the full path"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ff8f6b975f209ab2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "paths": "exact"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ff8f6b975f209ab2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md → app/x.ts:2",
+     "file": "<EESS>/packages/md/tests/fixtures/autofix/doc.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "broken code pointer: \"app/x.ts:2\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | - moved link (fixable): [t](./target.md)\n    4 | - missing/renamed link (no fix): [g](./ghost.md)\n    5 | - ambiguous basename (no fix): [d](./dup.md)\n  > 6 | - broken pointer, unique suffix: `app/x.ts:2`\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "<EESS>/packages/md/tests/fixtures/autofix/doc.md",
+      "start": 188,
+      "end": 196,
+      "replacement": "code/app/x.ts",
+      "describe": "rewrite pointer \"app/x.ts\" → \"code/app/x.ts\""
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "0ac209f485f4",
+   "tests": [
+    "autofix (plan 0066) — end-to-end apply > applyFixes rewrites the moved link in a real copy of the doc"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "49f693754f2f952c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "49f693754f2f952c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md → ./target.md",
+     "file": "/tmp/eess-autofix-6B9Sdr/doc.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./target.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Autofix fixture\n    2 | \n  > 3 | - moved link (fixable): [t](./target.md)\n    4 | - missing/renamed link (no fix): [g](./ghost.md)\n    5 | - ambiguous basename (no fix): [d](./dup.md)\n    6 | - broken pointer, unique suffix: `app/x.ts:2`",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/tmp/eess-autofix-6B9Sdr/doc.md",
+      "start": 47,
+      "end": 58,
+      "replacement": "./moved/target.md",
+      "describe": "rewrite link \"./target.md\" → \"./moved/target.md\""
+     }
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md → ./ghost.md",
+     "file": "/tmp/eess-autofix-6B9Sdr/doc.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken link: \"./ghost.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # Autofix fixture\n    2 | \n    3 | - moved link (fixable): [t](./target.md)\n  > 4 | - missing/renamed link (no fix): [g](./ghost.md)\n    5 | - ambiguous basename (no fix): [d](./dup.md)\n    6 | - broken pointer, unique suffix: `app/x.ts:2`\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md → ./dup.md",
+     "file": "/tmp/eess-autofix-6B9Sdr/doc.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./dup.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | - moved link (fixable): [t](./target.md)\n    4 | - missing/renamed link (no fix): [g](./ghost.md)\n  > 5 | - ambiguous basename (no fix): [d](./dup.md)\n    6 | - broken pointer, unique suffix: `app/x.ts:2`\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "210e8d2b2d43",
+   "tests": [
+    "autofix — two rules, one moved link (bugs 0563, 0564) > resolve() and beLinkedBack() propose one fix for one moved link, and it is applied once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d8f49d057c9c2308"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d8f49d057c9c2308"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md",
+     "file": "/tmp/eess-autofix-lLCJ8g/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/b.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [b](./old/b.md \"./old/b.md\")\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/tmp/eess-autofix-lLCJ8g/docs/a.md",
+      "start": 25,
+      "end": 35,
+      "replacement": "./new/b.md",
+      "describe": "rewrite link \"./old/b.md\" → \"./new/b.md\""
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1c38ea5a62bf",
+   "tests": [
+    "autofix — two rules, one moved link (bugs 0563, 0564) > resolve() and beLinkedBack() propose one fix for one moved link, and it is applied once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d8f49d057c9c2308"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "d8f49d057c9c2308"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md",
+     "file": "/tmp/eess-autofix-lLCJ8g/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "./old/b.md does not exist",
+     "because": null,
+     "suggestion": "correct the link to the record it means — the same fix clears resolve()",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [b](./old/b.md \"./old/b.md\")\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/tmp/eess-autofix-lLCJ8g/docs/a.md",
+      "start": 25,
+      "end": 35,
+      "replacement": "./new/b.md",
+      "describe": "rewrite link \"./old/b.md\" → \"./new/b.md\""
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "e0c4019a839d",
+   "tests": [
+    "autofix — two links to one moved file (bug 0564) > each link gets its own fix, and both are applied"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fbadea247fed79d8"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "fbadea247fed79d8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md",
+     "file": "/tmp/eess-autofix-5dSJj7/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/b.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See [b](./old/b.md) and [again](./old/b.md).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/tmp/eess-autofix-5dSJj7/docs/a.md",
+      "start": 13,
+      "end": 23,
+      "replacement": "./new/b.md",
+      "describe": "rewrite link \"./old/b.md\" → \"./new/b.md\""
+     }
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md",
+     "file": "/tmp/eess-autofix-5dSJj7/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/b.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See [b](./old/b.md) and [again](./old/b.md).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/tmp/eess-autofix-5dSJj7/docs/a.md",
+      "start": 37,
+      "end": 47,
+      "replacement": "./new/b.md",
+      "describe": "rewrite link \"./old/b.md\" → \"./new/b.md\""
+     }
+    }
+   ],
+   "examined": 2
+  }
+ ]
+}

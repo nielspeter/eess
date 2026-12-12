@@ -1,0 +1,1066 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/a-function-rule-reads-its-parameter-defaults.test.ts",
+ "projects": {
+  "6584291c09d83e2a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/functions.ts"
+    ]
+   },
+   "files": {
+    "/src/functions.ts": "export function plain(g = eval('a')) { return g }\nexport function destructured({ g = eval('b') } = {}) { return g }\nexport function nested({ o: { g = eval('c') } = {} } = {}) { return g }\nexport function key({ [eval('d')]: g } = {}) { return g }\nexport const arrow = (g = eval('e')) => g\nexport class C { constructor(readonly f = eval('f')) {} }\nexport function clean(g = 1) { return g }\nexport function arr([g = eval('g')] = []) { return g }\nexport function rest(...[g = eval('h')]: unknown[]) { return g }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "7c0e07d5d621826d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/functions.ts"
+    ]
+   },
+   "files": {
+    "/src/functions.ts": "export function both(g = eval('a')) {\n  return eval('b')\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "c2b730904b815538": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/functions.ts"
+    ]
+   },
+   "files": {
+    "/src/functions.ts": "export function inDefault(g = (() => { try { return 1 } catch { return 2 } })()) { return g }\nexport const concise = () => [0].map(() => { try { return 1 } catch { return 2 } })\nexport function inBody() { try { return 1 } catch { return 2 } }\nexport function handled() { try { return 1 } catch (e) { return String(e) } }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "37a6d1c62d4887e0": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/functions.ts"
+    ]
+   },
+   "files": {
+    "/src/functions.ts": "export function both(g = (() => { try { return 1 } catch { return 2 } })()) {\n  try { return g } catch { return 3 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "73bd51c17aea5dfe": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/functions.ts"
+    ]
+   },
+   "files": {
+    "/src/functions.ts": "declare function legacy(): number\nexport function onlyDefault(g = legacy()) { return g }\nexport function neither(g = 1) { return g }\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "5ebe3fa6d466",
+   "tests": [
+    "bug 0314: the function rules read a function’s parameter defaults > functionNoEval reports eval in a default, a destructured or rest parameter and a computed key"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0314-eval",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0314-eval"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6584291c09d83e2a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0314-eval",
+     "severity": "error",
+     "element": "plain",
+     "file": "/src/functions.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "plain contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0314-eval",
+     "severity": "error",
+     "element": "destructured",
+     "file": "/src/functions.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "destructured contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0314-eval",
+     "severity": "error",
+     "element": "nested",
+     "file": "/src/functions.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "nested contains call to 'eval' at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0314-eval",
+     "severity": "error",
+     "element": "key",
+     "file": "/src/functions.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "key contains call to 'eval' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0314-eval",
+     "severity": "error",
+     "element": "arr",
+     "file": "/src/functions.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "arr contains call to 'eval' at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0314-eval",
+     "severity": "error",
+     "element": "rest",
+     "file": "/src/functions.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "rest contains call to 'eval' at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0314-eval",
+     "severity": "error",
+     "element": "arrow",
+     "file": "/src/functions.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "arrow contains call to 'eval' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0314-eval",
+     "severity": "error",
+     "element": "C.constructor",
+     "file": "/src/functions.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "C.constructor contains call to 'eval' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 9,
+   "identities": [
+    "function-body::/src/functions.ts::plain::call to 'eval'#1",
+    "function-body::/src/functions.ts::destructured::call to 'eval'#1",
+    "function-body::/src/functions.ts::nested::call to 'eval'#1",
+    "function-body::/src/functions.ts::key::call to 'eval'#1",
+    "function-body::/src/functions.ts::arr::call to 'eval'#1",
+    "function-body::/src/functions.ts::rest::call to 'eval'#1",
+    "function-body::/src/functions.ts::arrow::call to 'eval'#1",
+    "function-body::/src/functions.ts::C.constructor::call to 'eval'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0314: the function rules read a function’s parameter defaults > functionNoEval reports eval in a default, a destructured or rest parameter and a computed key"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0314: the function rules read a function’s parameter defaults > functionNoEval reports eval in a default, a destructured or rest parameter and a computed key": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9a355904dae0",
+   "tests": [
+    "bug 0314: the function rules read a function’s parameter defaults > a finding in the body keeps its identity, and a default’s is numbered after it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0314-order",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoEval",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0314-order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7c0e07d5d621826d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0314-order",
+     "severity": "error",
+     "element": "both",
+     "file": "/src/functions.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "both contains call to 'eval' at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain call to 'eval'",
+     "ruleId": "test/0314-order",
+     "severity": "error",
+     "element": "both",
+     "file": "/src/functions.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "both contains call to 'eval' at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/functions.ts::both::call to 'eval'#1",
+    "function-body::/src/functions.ts::both::call to 'eval'#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0314: the function rules read a function’s parameter defaults > a finding in the body keeps its identity, and a default’s is numbered after it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0314: the function rules read a function’s parameter defaults > a finding in the body keeps its identity, and a default’s is numbered after it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "52112ebe1814",
+   "tests": [
+    "bug 0314: the function rules read a function’s parameter defaults > functionNoSilentCatch reads a default and a concise arrow’s body"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0314-catch",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0314-catch"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c2b730904b815538",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "test/0314-catch",
+     "severity": "error",
+     "element": "inDefault",
+     "file": "/src/functions.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export function inDefault(g = (() => { try { return 1 } catch { return 2 } })()) { return g }\n    2 | export const concise = () => [0].map(() => { try { return 1 } catch { return 2 } })\n    3 | export function inBody() { try { return 1 } catch { return 2 } }\n    4 | export function handled() { try { return 1 } catch (e) { return String(e) } }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "test/0314-catch",
+     "severity": "error",
+     "element": "inBody",
+     "file": "/src/functions.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export function inDefault(g = (() => { try { return 1 } catch { return 2 } })()) { return g }\n    2 | export const concise = () => [0].map(() => { try { return 1 } catch { return 2 } })\n  > 3 | export function inBody() { try { return 1 } catch { return 2 } }\n    4 | export function handled() { try { return 1 } catch (e) { return String(e) } }\n    5 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "test/0314-catch",
+     "severity": "error",
+     "element": "concise",
+     "file": "/src/functions.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export function inDefault(g = (() => { try { return 1 } catch { return 2 } })()) { return g }\n  > 2 | export const concise = () => [0].map(() => { try { return 1 } catch { return 2 } })\n    3 | export function inBody() { try { return 1 } catch { return 2 } }\n    4 | export function handled() { try { return 1 } catch (e) { return String(e) } }\n    5 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0314: the function rules read a function’s parameter defaults > functionNoSilentCatch reads a default and a concise arrow’s body"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0314: the function rules read a function’s parameter defaults > functionNoSilentCatch reads a default and a concise arrow’s body": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "743952e0c3cc",
+   "tests": [
+    "bug 0314: the function rules read a function’s parameter defaults > a silent catch in the body keeps its identity, and one in a default is numbered after it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0314-catch-order",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0314-catch-order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "37a6d1c62d4887e0",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "test/0314-catch-order",
+     "severity": "error",
+     "element": "both",
+     "file": "/src/functions.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export function both(g = (() => { try { return 1 } catch { return 2 } })()) {\n  > 2 |   try { return g } catch { return 3 }\n    3 | }\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not have silent catch blocks (catch must reference the error)",
+     "ruleId": "test/0314-catch-order",
+     "severity": "error",
+     "element": "both",
+     "file": "/src/functions.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export function both(g = (() => { try { return 1 } catch { return 2 } })()) {\n    2 |   try { return g } catch { return 3 }\n    3 | }\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    null,
+    "both::catch block has no error binding — error is silently discarded#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0314: the function rules read a function’s parameter defaults > a silent catch in the body keeps its identity, and one in a default is numbered after it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0314: the function rules read a function’s parameter defaults > a silent catch in the body keeps its identity, and one in a default is numbered after it": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8a6a1cb175c8",
+   "tests": [
+    "bug 0314: the function rules read a function’s parameter defaults > a requirement is met by a call in a default"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0314-requirement",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(onlyDefault|neither)$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "legacy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0314-requirement"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "73bd51c17aea5dfe",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^(onlyDefault|neither)$/ should contain call to 'legacy'",
+     "ruleId": "test/0314-requirement",
+     "severity": "error",
+     "element": "neither",
+     "file": "/src/functions.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "neither does not contain call to 'legacy'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0314: the function rules read a function’s parameter defaults > a requirement is met by a call in a default"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0314: the function rules read a function’s parameter defaults > a requirement is met by a call in a default": 1
+     }
+    }
+   ]
+  }
+ ]
+}

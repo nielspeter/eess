@@ -1,0 +1,99 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "record/ts-rule-files-written.mjs",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "functions-name-unbalanced",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions } from \"@nielspeter/eess-ts\"\n\nconst p = project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")\n\nexport default [\n  functions(p).that().haveNameMatching('(').should().beExported(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: Invalid regular expression: /(/: Unterminated group.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-name-quantified-boundary",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions } from \"@nielspeter/eess-ts\"\n\nconst p = project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")\n\nexport default [\n  functions(p).that().haveNameMatching('\\\\b+').should().beExported(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: Invalid regular expression: /\\\\b+/: Nothing to repeat.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-name-after-should",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions } from \"@nielspeter/eess-ts\"\n\nconst p = project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")\n\nexport default [\n  functions(p).should().haveNameMatching('['),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: Invalid regular expression: /[/: Unterminated character class.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-name-unterminated-class",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes } from \"@nielspeter/eess-ts\"\n\nconst p = project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")\n\nexport default [\n  classes(p).that().haveNameMatching('[a-').should().beExported(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: Invalid regular expression: /[a-/: Unterminated character class.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-name-after-should",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes } from \"@nielspeter/eess-ts\"\n\nconst p = project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")\n\nexport default [\n  classes(p).should().haveNameMatching('*'),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: Invalid regular expression: /*/: Nothing to repeat.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "modules-identity-lone-quantifier",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, modules, haveNameMatching } from \"@nielspeter/eess-ts\"\n\nconst p = project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")\n\nexport default [\n  modules(p).that().satisfy(haveNameMatching('+')).should().notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: Invalid regular expression: /+/: Nothing to repeat.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-return-type-unbalanced",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions, haveReturnType } from \"@nielspeter/eess-ts\"\n\nconst p = project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")\n\nexport default [\n  functions(p).that().satisfy(haveReturnType(')')).should().beExported(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: Invalid regular expression: /)/: Unmatched ')'.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "calls-argument-unbalanced",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, withArgMatching } from \"@nielspeter/eess-ts\"\n\nconst p = project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")\n\nexport default [\n  calls(p).that().satisfy(withArgMatching(0, '(')).should().notExist(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: Invalid regular expression: /(/: Unterminated group.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

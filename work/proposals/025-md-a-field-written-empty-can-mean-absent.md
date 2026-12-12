@@ -22,8 +22,8 @@ eess-md reads an empty value as unreadable. [Plan 0468](../plans/completed/0468-
 review made `readFields` yield an empty value instead of dropping it, so that nothing is skipped
 silently, and [plan 0469](../plans/completed/0469-havefield-a-document-has-a-value.md) made it "a
 fifth unreadable cause": the resolver returns `'empty'`
-(`packages/md/src/model/field-resolve.ts:44`), and the verdict reports
-`<label> at line N has no value this rule can read` (`packages/md/src/model/field-verdict.ts:120`)
+(`packages/md/src/model/field-resolve.ts` line 44 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/field_reading.rs`)), and the verdict reports
+`<label> at line N has no value this rule can read` (`packages/md/src/model/field-verdict.ts:33`)
 before `oneOf` is consulted. As a predicate it is undecided
 ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)), so the finding
 carries `bypassFilters`, and `not()` keeps it undecided. Neither record weighed a corpus that uses
@@ -55,12 +55,12 @@ reader beside eess-md's.
 
 ## Existing code survey
 
-- **One verdict, one reader below it.** `resolveField` (`packages/md/src/model/field-resolve.ts:48`)
+- **One verdict, one reader below it.** `resolveField` (`packages/md/src/model/field-resolve.ts` line 48 at 8595143)
   decides the value for `fieldVerdict`, which `haveField`/`predicateHaveField`
-  (`packages/md/src/builders/have-field.ts:23`) and `agreeWithFolder`
-  (`packages/md/src/conditions/agree-with-folder.ts:352`, [plan 0495](../plans/completed/0495-a-value-agrees-with-its-folder.md)) read. `fields()` reads
-  `readFields` directly and reports an empty value itself (`packages/md/src/builders/vocabulary.ts:217`).
-  All of them take `FieldOptions` (`packages/md/src/model/fields.ts:84`), so an option there
+  (`packages/md/src/builders/have-field.ts:11`) and `agreeWithFolder`
+  (`packages/md/src/conditions/agree-with-folder.ts` line 352 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/agree_rule.rs`), [plan 0495](../plans/completed/0495-a-value-agrees-with-its-folder.md)) read. `fields()` reads
+  `readFields` directly and reports an empty value itself (`packages/md/src/builders/vocabulary.ts` line 217 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/terms_rule.rs`)).
+  All of them take `FieldOptions` (`packages/md/src/model/fields.ts:26`), so an option there
   reaches each.
 - **`FieldOptions` already carries the caller's conventions:** `forms` (required: "eess-md has no
   default form"), `aliases`, `value`, `split` and `region`. What an empty value means is the same
@@ -152,9 +152,9 @@ was edited. The changes below are carried by the owning plan,
 
 - **Ask A is genuinely new, and it belongs in eess-md.** A grep across `packages/*/src` found no
   "empty means absent" reading in any dialect or in the kernel. The slot it needs already exists.
-  `FieldCause.kind` already has `'absent'` (`packages/md/src/model/field-verdict.ts:29`), and
+  `FieldCause.kind` already has `'absent'` (`packages/md/src/model/field-verdict.ts` line 29 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/field_reading.rs`)), and
   `predicateHaveField` treats only an `'unreadable'` cause as undecided
-  (`packages/md/src/builders/have-field.ts:83-87`). So the predicate and the condition need no
+  (`packages/md/src/builders/have-field.ts` lines 83-87 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/field_reading.rs`)). So the predicate and the condition need no
   change of their own. The change sits in the model: `readFields`, `resolveField`, `fieldVerdict`
   and `fieldTerms`.
 - **It is partly a docs gap.** `fields(c, spec).should().resolveAgainst(allowed)` already says "if
@@ -169,7 +169,7 @@ was edited. The changes below are carried by the owning plan,
 
 - **`@nielspeter/eess-md` only, as an additive minor.** Only eess-md reads labelled values. Nothing
   moves into `packages/core`. eess-crossvalidate does not move: its source uses no field reader.
-  This is not the refused `.allowEmpty()` in another form (`packages/core/src/cardinality.ts:1-38`):
+  This is not the refused `.allowEmpty()` in another form (`packages/core/src/cardinality.ts` lines 1-38 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/vacuity.rs`)):
   that silenced the empty-selection gate on any rule, and this option touches no selection
   cardinality.
 - **The reading is classified once.** `readFields` is the one labelled-value reader. It marks an
@@ -193,9 +193,9 @@ Made by this review. Each can be overruled, and each names its basis.
 1. **`'absent'` keys on a label written blank, not on a value that is empty after cutting.** An
    occurrence is written empty when its `raw` is blank and its field ends at once. `raw` is "the
    text after the label, continuation lines included, before cutting"
-   (`packages/md/src/model/fields.ts:115`). The field ends at once when the next non-blank line is
+   (`packages/md/src/model/fields.ts` line 115 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/fields.rs`)). The field ends at once when the next non-blank line is
    another label, a heading, a thematic break, or the end of the region. The test is decided
-   before the caller's `value` runs (`packages/md/src/model/fields.ts:286`). Every other
+   before the caller's `value` runs (`packages/md/src/model/fields.ts` line 286 at 8595143). Every other
    occurrence that is empty after cutting stays `'unreadable'` under either setting, so the
    reading fails closed when it cannot tell. These stay as today:
    - an emoji-only value such as `✅`, which `cleanValue` strips to nothing;
@@ -207,7 +207,7 @@ Made by this review. Each can be overruled, and each names its basis.
      lead-in above a block.
 
    **Basis.** The submission's wording keys on "an occurrence whose values are all empty", which is
-   `isEmpty` after the cut (`packages/md/src/model/field-resolve.ts:37`). Under it, optional and
+   `isEmpty` after the cut (`packages/md/src/model/field-resolve.ts` line 37 at 8595143). Under it, optional and
    selector rules would drop each shape above without a finding. That is the silent drop
    [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) forbids. It also
    undoes [plan 0468](../plans/completed/0468-fields-read-a-labelled-value-in-the-callers-forms.md)'s
@@ -220,7 +220,7 @@ Made by this review. Each can be overruled, and each names its basis.
    above still gives today's unreadable finding, and stays undecided in selector position.
 
 2. **A heading-form label whose value is on the next line stays unreadable, as today.** A heading
-   takes no continuation lines (`packages/md/src/model/fields.ts:255-258`), so its `raw` is blank
+   takes no continuation lines (`packages/md/src/model/fields.ts` lines 255-258 at 8595143), so its `raw` is blank
    whether the field is empty or its value sits below it. On `raw` alone the two cannot be told
    apart. **Basis:** [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md):
    report, never guess. The reviewers offered two readings: (a) it stays `'unreadable'` under
@@ -245,7 +245,7 @@ Made by this review. Each can be overruled, and each names its basis.
 
 1. **The no-value invariant, in place of "dropped before precedence".** If the empty occurrence is
    only dropped, `fieldVerdict` falls through its no-value chain and three later fallbacks re-read
-   the dropped line and report false causes (`packages/md/src/model/field-verdict.ts:153-209`): "follows a
+   the dropped line and report false causes (`packages/md/src/model/field-verdict.ts` lines 153-209 at 8595143): "follows a
    code fence that never closes", "is outside the header", and "no Confirmed field …; its labels:
    Confirmed". If `'absent'` instead returns early where `'empty'` does today, a document that also
    has the label in a shape no form reads becomes decided false when it should be undecided. The
@@ -254,7 +254,7 @@ Made by this review. Each can be overruled, and each names its basis.
    empty line. "A known false, not undecided" then holds only when nothing else on that path is
    unreadable.
 2. **A message that composes, names the declaration and gives a fix.** `agreeWithFolder`'s F4
-   builds `… and has ${c.message}` (`packages/md/src/conditions/agree-with-folder.ts:372-379`), so
+   builds `… and has ${c.message}` (`packages/md/src/conditions/agree-with-folder.ts` lines 372-379 at 8595143), so
    the submission's message reads "… and has Confirmed at line 3 is written empty, …". "This rule
    reads" also misattributes the reading, which is the `FieldOptions` declaration. The reviewers
    converged on a noun phrase that opens with "no", for example

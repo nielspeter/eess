@@ -37,7 +37,7 @@ describe('class predicates through fluent chain', () => {
       // PlainClass, UserController, UserRepository do not extend BaseService
       // but ProductService, OrderService, EdgeCaseService do
       expect(() => {
-        classes(p).that().extend('BaseService').should().shouldHaveMethodNamed('getTotal').check()
+        classes(p).that().extend('BaseService').should().haveMethodNamed('getTotal').check()
       }).toThrow(ArchRuleError) // EdgeCaseService extends BaseService but has no getTotal
     })
   })
@@ -46,18 +46,13 @@ describe('class predicates through fluent chain', () => {
     it('filters to classes implementing Serializable', () => {
       // UserController and UserRepository both implement Serializable
       expect(() => {
-        classes(p)
-          .that()
-          .implement('Serializable')
-          .should()
-          .shouldHaveMethodNamed('serialize')
-          .check()
+        classes(p).that().implement('Serializable').should().haveMethodNamed('serialize').check()
       }).not.toThrow()
     })
 
     it('combines implement with another condition', () => {
       expect(() => {
-        classes(p).that().implement('Loggable').should().shouldHaveMethodNamed('log').check()
+        classes(p).that().implement('Loggable').should().haveMethodNamed('log').check()
       }).not.toThrow()
     })
   })
@@ -66,18 +61,13 @@ describe('class predicates through fluent chain', () => {
     it('filters to classes with @Controller', () => {
       // Only UserController has @Controller
       expect(() => {
-        classes(p)
-          .that()
-          .haveDecorator('Controller')
-          .should()
-          .shouldImplement('Serializable')
-          .check()
+        classes(p).that().haveDecorator('Controller').should().implement('Serializable').check()
       }).not.toThrow()
     })
 
     it('filters to classes with @Injectable', () => {
       expect(() => {
-        classes(p).that().haveDecorator('Injectable').should().shouldImplement('Loggable').check()
+        classes(p).that().haveDecorator('Injectable').should().implement('Loggable').check()
       }).not.toThrow()
     })
   })
@@ -90,7 +80,7 @@ describe('class predicates through fluent chain', () => {
           .that()
           .haveDecoratorMatching(/^(Controller|Injectable)$/)
           .should()
-          .shouldImplement('Serializable')
+          .implement('Serializable')
           .check()
       }).not.toThrow()
     })
@@ -123,7 +113,7 @@ describe('class predicates through fluent chain', () => {
 
     it('abstract classes should have specific method', () => {
       expect(() => {
-        classes(p).that().areAbstract().should().shouldHaveMethodNamed('normalizeCount').check()
+        classes(p).that().areAbstract().should().haveMethodNamed('normalizeCount').check()
       }).not.toThrow()
     })
   })
@@ -132,18 +122,13 @@ describe('class predicates through fluent chain', () => {
     it('filters classes with getTotal method', () => {
       // ProductService and OrderService have getTotal
       expect(() => {
-        classes(p).that().haveMethodNamed('getTotal').should().shouldExtend('BaseService').check()
+        classes(p).that().haveMethodNamed('getTotal').should().extend('BaseService').check()
       }).not.toThrow()
     })
 
     it('filters classes with serialize method', () => {
       expect(() => {
-        classes(p)
-          .that()
-          .haveMethodNamed('serialize')
-          .should()
-          .shouldImplement('Serializable')
-          .check()
+        classes(p).that().haveMethodNamed('serialize').should().implement('Serializable').check()
       }).not.toThrow()
     })
   })
@@ -158,7 +143,7 @@ describe('class predicates through fluent chain', () => {
           .and()
           .haveNameMatching(/Service$/)
           .should()
-          .shouldExtend('BaseService')
+          .extend('BaseService')
           .check()
       }).not.toThrow()
     })
@@ -166,7 +151,7 @@ describe('class predicates through fluent chain', () => {
     it('regex matching with broad pattern', () => {
       // Classes with any method starting with 'with' — EdgeCaseService has them
       expect(() => {
-        classes(p).that().haveMethodMatching(/^with/).should().shouldExtend('BaseService').check()
+        classes(p).that().haveMethodMatching(/^with/).should().extend('BaseService').check()
       }).not.toThrow()
     })
   })
@@ -189,7 +174,7 @@ describe('class predicates through fluent chain', () => {
           .and()
           .areAbstract()
           .should()
-          .shouldHaveMethodNamed('normalizeCount')
+          .haveMethodNamed('normalizeCount')
           .check()
       }).not.toThrow()
     })
@@ -201,10 +186,10 @@ describe('class predicates through fluent chain', () => {
 describe('class conditions through fluent chain', () => {
   const p = loadTestProject()
 
-  describe('shouldExtend()', () => {
+  describe('extend() after should()', () => {
     it('verifies classes extend BaseService', () => {
       expect(() => {
-        classes(p).that().haveMethodNamed('getTotal').should().shouldExtend('BaseService').check()
+        classes(p).that().haveMethodNamed('getTotal').should().extend('BaseService').check()
       }).not.toThrow()
     })
 
@@ -212,32 +197,27 @@ describe('class conditions through fluent chain', () => {
       // Classes with serialize() method: UserController, UserRepository
       // Neither extends BaseService
       expect(() => {
-        classes(p).that().haveMethodNamed('serialize').should().shouldExtend('BaseService').check()
+        classes(p).that().haveMethodNamed('serialize').should().extend('BaseService').check()
       }).toThrow(ArchRuleError)
     })
   })
 
-  describe('shouldImplement()', () => {
+  describe('implement() after should()', () => {
     it('verifies decorated classes implement Serializable', () => {
       expect(() => {
-        classes(p)
-          .that()
-          .haveDecoratorMatching(/./)
-          .should()
-          .shouldImplement('Serializable')
-          .check()
+        classes(p).that().haveDecoratorMatching(/./).should().implement('Serializable').check()
       }).not.toThrow()
     })
 
     it('fails when classes do not implement interface', () => {
       // BaseService subclasses don't implement Serializable
       expect(() => {
-        classes(p).that().extend('BaseService').should().shouldImplement('Serializable').check()
+        classes(p).that().extend('BaseService').should().implement('Serializable').check()
       }).toThrow(ArchRuleError)
     })
   })
 
-  describe('shouldHaveMethodNamed()', () => {
+  describe('haveMethodNamed() after should()', () => {
     it('verifies classes have getTotal', () => {
       expect(() => {
         classes(p)
@@ -246,19 +226,14 @@ describe('class conditions through fluent chain', () => {
           .and()
           .extend('BaseService')
           .should()
-          .shouldHaveMethodNamed('getTotal')
+          .haveMethodNamed('getTotal')
           .check()
       }).toThrow(ArchRuleError) // EdgeCaseService extends BaseService but has no getTotal
     })
 
     it('passes when all matching classes have the method', () => {
       expect(() => {
-        classes(p)
-          .that()
-          .implement('Serializable')
-          .should()
-          .shouldHaveMethodNamed('serialize')
-          .check()
+        classes(p).that().implement('Serializable').should().haveMethodNamed('serialize').check()
       }).not.toThrow()
     })
   })

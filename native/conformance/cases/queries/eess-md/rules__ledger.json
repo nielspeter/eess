@@ -1,0 +1,398 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/rules/ledger.test.ts",
+ "corpora": {
+  "68d451a46147cc92": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "guard-blockquote.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "guard-blockquote.md",
+     "frozen": false,
+     "sha1": "4b67f78f57767ae13c11b2565fbbd3d8429b1f9d"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "81f6acd4732e4ea9": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-wIyy51"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-wIyy51",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State:** Draft\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "9944633eb46fd295": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "guard-code-fence.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "guard-code-fence.md",
+     "frozen": false,
+     "sha1": "db3bda3be404c70d479a58c2ed850e7a7d177a09"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "bbf265b2017b48b8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-mTwJvA"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-mTwJvA",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\nNo state here.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "dcd1a61c2cd23b8f": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "red-fence-above-box.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "red-fence-above-box.md",
+     "frozen": false,
+     "sha1": "536d6d4dd54a939a098d1442dcf86e73b8ad46f9"
+    }
+   ],
+   "fileIndexSize": 13
+  }
+ },
+ "cases": [
+  {
+   "key": "690933770f17",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/ledger.test.ts",
+     "test": "taskItems() primitive — mdast gives the false-positive guards for free > yields open boxes but not the ones in a blockquote"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "68d451a46147cc92"
+       }
+      ]
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "t"
+     },
+     "sources": {
+      "identify": "() => ({ name: \"\" })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "t",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "68d451a46147cc92"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "307bf7071bc5",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/ledger.test.ts",
+     "test": "taskItems() primitive — mdast gives the false-positive guards for free > does not see a `- [ ]` inside a fenced code block"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9944633eb46fd295"
+       }
+      ]
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "t"
+     },
+     "sources": {
+      "identify": "() => ({ name: \"\" })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "t",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "9944633eb46fd295"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "0b7ae8b496bb",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/ledger.test.ts",
+     "test": "taskItems() primitive — mdast gives the false-positive guards for free > sees a real open box even when a code fence sits above it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "dcd1a61c2cd23b8f"
+       }
+      ]
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "t"
+     },
+     "sources": {
+      "identify": "() => ({ name: \"\" })"
+     }
+    }
+   ],
+   "builder": "TaskItemRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "mark": " ",
+      "state": "open",
+      "text": "Echter Prod-Lauf fehlt noch",
+      "checked": false,
+      "line": 14,
+      "doc": {
+       "$document": "red-fence-above-box.md",
+       "file": "<EESS>/packages/md/tests/fixtures/ledger/red-fence-above-box.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "t",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "dcd1a61c2cd23b8f"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "4556f2a1e607",
+   "function": "ledgerStats",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/ledger.test.ts",
+     "test": "honestyAtClose — an empty vocabulary is a real config, not a caller error > ledgerStats reports a State:-shaped line as unreadable, not readable, when states is empty"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "81f6acd4732e4ea9"
+       },
+       {
+        "states": [],
+        "terminalStates": []
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "scanned": 1,
+    "withReadableState": 0,
+    "unreadableState": 1,
+    "doneItems": 0
+   },
+   "corpora": [
+    "81f6acd4732e4ea9"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "4fe2b3e5a0b6",
+   "function": "ledgerStats",
+   "tests": [
+    {
+     "file": "packages/md/tests/rules/ledger.test.ts",
+     "test": "honestyAtClose — an empty vocabulary is a real config, not a caller error > an empty vocabulary still reports nothing for a document with no State line at all"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "bbf265b2017b48b8"
+       },
+       {
+        "states": [],
+        "terminalStates": []
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "output": {
+    "scanned": 1,
+    "withReadableState": 0,
+    "unreadableState": 0,
+    "doneItems": 0
+   },
+   "corpora": [
+    "bbf265b2017b48b8"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

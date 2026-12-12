@@ -11,12 +11,18 @@
 ## Symptom
 
 An untagged fence whose diagram is an `erDiagram` is read by `tableErAgree`
-(`packages/crossvalidate/src/md-mermaid-er.ts:65`, pinned by `it('still reads an untagged erDiagram')`).
+(`packages/crossvalidate/src/md-mermaid-er.ts` line 65 at 8595143, pinned by `it('still reads an untagged erDiagram')`).
 An untagged `classDiagram` is not read by `embeddedDiagramsMatchCode`
-(`packages/crossvalidate/src/md-mermaid.ts:161`), and eess-md's `parseCodeBlocks` reads no untagged
-block (`packages/md/src/model/code-block-parse.ts:287`).
+(`packages/crossvalidate/src/md-mermaid.ts` line 161 at 8595143), and eess-md's `parseCodeBlocks` reads no untagged
+block (`packages/md/src/model/code-block-parse.ts` line 287 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/code_blocks_rule.rs`)).
 
 ## Root cause
+
+At the native cutover the two readings are in eess-crossvalidate-native
+(`crates/eess-crossvalidate-native/src/mermaid_bind.rs`: `class_diagram_blocks`, about line 125,
+selects a tagged block only; `er_blocks`, about line 285, selects a tagged or untagged one), which
+keep stock 8595143's split; the TS bindings md-mermaid.ts and md-mermaid-er.ts are now calls into
+the engine.
 
 [ADR-019](../../adr/019-a-code-blocks-language-tag-is-read-in-any-letter-case.md) decides how a tag is compared, not whether a block with no tag can be selected by its
 content. The ER binding chose to, so an untagged schema diagram is not skipped; no other reader did.

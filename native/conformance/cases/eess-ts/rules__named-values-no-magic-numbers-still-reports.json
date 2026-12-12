@@ -1,0 +1,295 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/named-values-no-magic-numbers-still-reports.test.ts",
+ "projects": {
+  "5d9bfbbc2f834631": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/named.ts"
+    ]
+   },
+   "files": {
+    "/src/named.ts": "export class Named {\n  static readonly Status = { OK: 4200, NotFound: 4404 }\n  private readonly delays = [4250, 4500]\n  handler = (retries = 4003) => retries\n  method() { const TIMEOUT_MS = 4005; return TIMEOUT_MS }\n  static readonly LIMIT = 4999\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "1a4647a78625",
+   "tests": [
+    "bug 0317: numbers named other than by a property or parameter of the class > KNOWN GAP — a keyed table, an array element, an arrow property default and a local constant are reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0317-named-values",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noMagicNumbers",
+          "from": "@nielspeter/eess-ts/rules/code-quality",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0317-named-values"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5d9bfbbc2f834631",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0317-named-values",
+     "severity": "error",
+     "element": "Named.method",
+     "file": "/src/named.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "Named.method contains magic number 4005 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 |   static readonly Status = { OK: 4200, NotFound: 4404 }\n    3 |   private readonly delays = [4250, 4500]\n    4 |   handler = (retries = 4003) => retries\n  > 5 |   method() { const TIMEOUT_MS = 4005; return TIMEOUT_MS }\n    6 |   static readonly LIMIT = 4999\n    7 | }\n    8 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0317-named-values",
+     "severity": "error",
+     "element": "Named.Status",
+     "file": "/src/named.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Named.Status contains magic number 4200 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Named {\n  > 2 |   static readonly Status = { OK: 4200, NotFound: 4404 }\n    3 |   private readonly delays = [4250, 4500]\n    4 |   handler = (retries = 4003) => retries\n    5 |   method() { const TIMEOUT_MS = 4005; return TIMEOUT_MS }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0317-named-values",
+     "severity": "error",
+     "element": "Named.Status",
+     "file": "/src/named.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Named.Status contains magic number 4404 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Named {\n  > 2 |   static readonly Status = { OK: 4200, NotFound: 4404 }\n    3 |   private readonly delays = [4250, 4500]\n    4 |   handler = (retries = 4003) => retries\n    5 |   method() { const TIMEOUT_MS = 4005; return TIMEOUT_MS }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0317-named-values",
+     "severity": "error",
+     "element": "Named.delays",
+     "file": "/src/named.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Named.delays contains magic number 4250 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Named {\n    2 |   static readonly Status = { OK: 4200, NotFound: 4404 }\n  > 3 |   private readonly delays = [4250, 4500]\n    4 |   handler = (retries = 4003) => retries\n    5 |   method() { const TIMEOUT_MS = 4005; return TIMEOUT_MS }\n    6 |   static readonly LIMIT = 4999",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0317-named-values",
+     "severity": "error",
+     "element": "Named.delays",
+     "file": "/src/named.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "Named.delays contains magic number 4500 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Named {\n    2 |   static readonly Status = { OK: 4200, NotFound: 4404 }\n  > 3 |   private readonly delays = [4250, 4500]\n    4 |   handler = (retries = 4003) => retries\n    5 |   method() { const TIMEOUT_MS = 4005; return TIMEOUT_MS }\n    6 |   static readonly LIMIT = 4999",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should have no magic numbers in member code",
+     "ruleId": "test/0317-named-values",
+     "severity": "error",
+     "element": "Named.handler",
+     "file": "/src/named.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Named.handler contains magic number 4003 — extract to a named constant",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class Named {\n    2 |   static readonly Status = { OK: 4200, NotFound: 4404 }\n    3 |   private readonly delays = [4250, 4500]\n  > 4 |   handler = (retries = 4003) => retries\n    5 |   method() { const TIMEOUT_MS = 4005; return TIMEOUT_MS }\n    6 |   static readonly LIMIT = 4999\n    7 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0317: numbers named other than by a property or parameter of the class > KNOWN GAP — a keyed table, an array element, an arrow property default and a local constant are reported"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0317: numbers named other than by a property or parameter of the class > KNOWN GAP — a keyed table, an array element, an arrow property default and a local constant are reported": 1
+     }
+    }
+   ]
+  }
+ ]
+}

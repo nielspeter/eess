@@ -1,0 +1,5348 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/builders/function-rule-builder.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "a301d7ab122a",
+   "tests": [
+    "FunctionRuleBuilder > getElements() scans both patterns > finds FunctionDeclarations"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parseFooOrder$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parseFooOrder$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > getElements() scans both patterns > finds FunctionDeclarations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > getElements() scans both patterns > finds FunctionDeclarations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bfd782f11073",
+   "tests": [
+    "FunctionRuleBuilder > getElements() scans both patterns > finds arrow function VariableDeclarations"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parseBazOrder$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parseBazOrder$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseBazOrder$/ should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseBazOrder$/ should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > getElements() scans both patterns > finds arrow function VariableDeclarations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > getElements() scans both patterns > finds arrow function VariableDeclarations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2cdfb76adb8c",
+   "tests": [
+    "FunctionRuleBuilder > identity predicates > haveNameMatching filters by regex"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse\\w+Order$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse\\w+Order$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse\\w+Order$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse\\w+Order$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > identity predicates > haveNameMatching filters by regex"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > identity predicates > haveNameMatching filters by regex": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "47f103fc1381",
+   "tests": [
+    "FunctionRuleBuilder > identity predicates > haveNameMatching with string pattern"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       "parseFoo"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /parseFoo/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /parseFoo/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /parseFoo/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > identity predicates > haveNameMatching with string pattern"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > identity predicates > haveNameMatching with string pattern": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "05c79cd7ae07",
+   "tests": [
+    "FunctionRuleBuilder > identity predicates > haveNameStartingWith filters by prefix"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameStartingWith",
+      "args": [
+       "parse"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name starting with \"parse\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name starting with \"parse\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name starting with \"parse\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 27,
+     "kind": "violation",
+     "message": "parseConfig should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name starting with \"parse\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 4]\n\n  Rule: that have name starting with \"parse\" should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 4]\n\n  Rule: that have name starting with \"parse\" should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 4]\n\n  Rule: that have name starting with \"parse\" should not exist\n\n  parseConfig should not exist\n  tests/fixtures/poc/src/routes.ts:27 — parseConfig\n\nArchitecture Violation [4 of 4]\n\n  Rule: that have name starting with \"parse\" should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 4]\n\n  Rule: that have name starting with \"parse\" should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 4]\n\n  Rule: that have name starting with \"parse\" should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 4]\n\n  Rule: that have name starting with \"parse\" should not exist\n\n  parseConfig should not exist\n  tests/fixtures/poc/src/routes.ts:27 — parseConfig\n\nArchitecture Violation [4 of 4]\n\n  Rule: that have name starting with \"parse\" should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > identity predicates > haveNameStartingWith filters by prefix"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > identity predicates > haveNameStartingWith filters by prefix": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b52e5aa077d0",
+   "tests": [
+    "FunctionRuleBuilder > identity predicates > haveNameEndingWith filters by suffix"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameEndingWith",
+      "args": [
+       "Order"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name ending with \"Order\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name ending with \"Order\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name ending with \"Order\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: that have name ending with \"Order\" should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 3]\n\n  Rule: that have name ending with \"Order\" should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 3]\n\n  Rule: that have name ending with \"Order\" should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: that have name ending with \"Order\" should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 3]\n\n  Rule: that have name ending with \"Order\" should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 3]\n\n  Rule: that have name ending with \"Order\" should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > identity predicates > haveNameEndingWith filters by suffix"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > identity predicates > haveNameEndingWith filters by suffix": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5c44df72d189",
+   "tests": [
+    "FunctionRuleBuilder > identity predicates > resideInFile filters by file glob"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse\\w+Order$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/routes.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse\\w+Order$/ and reside in file matching \"**/routes.ts\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse\\w+Order$/ and reside in file matching \"**/routes.ts\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse\\w+Order$/ and reside in file matching \"**/routes.ts\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ and reside in file matching \"**/routes.ts\" should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ and reside in file matching \"**/routes.ts\" should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ and reside in file matching \"**/routes.ts\" should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ and reside in file matching \"**/routes.ts\" should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ and reside in file matching \"**/routes.ts\" should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ and reside in file matching \"**/routes.ts\" should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > identity predicates > resideInFile filters by file glob"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > identity predicates > resideInFile filters by file glob": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9aa11ef6fa41",
+   "tests": [
+    "FunctionRuleBuilder > identity predicates > areExported filters to exported functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areExported",
+      "args": []
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parseFooOrder$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are exported and have name matching /^parseFooOrder$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are exported and have name matching /^parseFooOrder$/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are exported and have name matching /^parseFooOrder$/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > identity predicates > areExported filters to exported functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > identity predicates > areExported filters to exported functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cf976841d9bb",
+   "tests": [
+    "FunctionRuleBuilder > function-specific predicates > areAsync filters async functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAsync",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are async should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService.getTotal",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "ProductService.getTotal should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are async should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService.findById",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "ProductService.findById should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are async should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService.buildUrl",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "ProductService.buildUrl should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are async should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService.getTotal",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "OrderService.getTotal should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are async should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService.findById",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "OrderService.findById should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are async should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService.search",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "line": 17,
+     "kind": "violation",
+     "message": "OrderService.search should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 6,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 6]\n\n  Rule: that are async should not exist\n\n  ProductService.getTotal should not exist\n  tests/fixtures/poc/src/bad-service.ts:4 — ProductService.getTotal\n\nArchitecture Violation [2 of 6]\n\n  Rule: that are async should not exist\n\n  ProductService.findById should not exist\n  tests/fixtures/poc/src/bad-service.ts:10 — ProductService.findById\n\nArchitecture Violation [3 of 6]\n\n  Rule: that are async should not exist\n\n  ProductService.buildUrl should not exist\n  tests/fixtures/poc/src/bad-service.ts:19 — ProductService.buildUrl\n\nArchitecture Violation [4 of 6]\n\n  Rule: that are async should not exist\n\n  OrderService.getTotal should not exist\n  tests/fixtures/poc/src/good-service.ts:4 — OrderService.getTotal\n\nArchitecture Violation [5 of 6]\n\n  Rule: that are async should not exist\n\n  OrderService.findById should not exist\n  tests/fixtures/poc/src/good-service.ts:9 — OrderService.findById\n\nArchitecture Violation [6 of 6]\n\n  Rule: that are async should not exist\n\n  OrderService.search should not exist\n  tests/fixtures/poc/src/good-service.ts:17 — OrderService.search\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 6]\n\n  Rule: that are async should not exist\n\n  ProductService.getTotal should not exist\n  tests/fixtures/poc/src/bad-service.ts:4 — ProductService.getTotal\n\nArchitecture Violation [2 of 6]\n\n  Rule: that are async should not exist\n\n  ProductService.findById should not exist\n  tests/fixtures/poc/src/bad-service.ts:10 — ProductService.findById\n\nArchitecture Violation [3 of 6]\n\n  Rule: that are async should not exist\n\n  ProductService.buildUrl should not exist\n  tests/fixtures/poc/src/bad-service.ts:19 — ProductService.buildUrl\n\nArchitecture Violation [4 of 6]\n\n  Rule: that are async should not exist\n\n  OrderService.getTotal should not exist\n  tests/fixtures/poc/src/good-service.ts:4 — OrderService.getTotal\n\nArchitecture Violation [5 of 6]\n\n  Rule: that are async should not exist\n\n  OrderService.findById should not exist\n  tests/fixtures/poc/src/good-service.ts:9 — OrderService.findById\n\nArchitecture Violation [6 of 6]\n\n  Rule: that are async should not exist\n\n  OrderService.search should not exist\n  tests/fixtures/poc/src/good-service.ts:17 — OrderService.search\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > function-specific predicates > areAsync filters async functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > function-specific predicates > areAsync filters async functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fb891b461d68",
+   "tests": [
+    "FunctionRuleBuilder > function-specific predicates > haveParameterCount filters by parameter count"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^listItems$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveParameterCount",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^listItems$/ and have 0 parameters should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "listItems",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 22,
+     "kind": "violation",
+     "message": "listItems should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^listItems$/ and have 0 parameters should not exist\n\n  listItems should not exist\n  tests/fixtures/poc/src/routes.ts:22 — listItems\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^listItems$/ and have 0 parameters should not exist\n\n  listItems should not exist\n  tests/fixtures/poc/src/routes.ts:22 — listItems\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > function-specific predicates > haveParameterCount filters by parameter count"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > function-specific predicates > haveParameterCount filters by parameter count": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b3bcd9ff3649",
+   "tests": [
+    "FunctionRuleBuilder > function-specific predicates > haveParameterNamed filters by parameter name"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveParameterNamed",
+      "args": [
+       "order"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have a parameter named \"order\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have a parameter named \"order\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have a parameter named \"order\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: that have a parameter named \"order\" should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 3]\n\n  Rule: that have a parameter named \"order\" should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 3]\n\n  Rule: that have a parameter named \"order\" should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: that have a parameter named \"order\" should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 3]\n\n  Rule: that have a parameter named \"order\" should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 3]\n\n  Rule: that have a parameter named \"order\" should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > function-specific predicates > haveParameterNamed filters by parameter name"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > function-specific predicates > haveParameterNamed filters by parameter name": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "86ff18d17f58",
+   "tests": [
+    "FunctionRuleBuilder > function-specific predicates > haveReturnType filters by return type"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parseFooOrder$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveReturnType",
+      "args": [
+       {
+        "regex": "field",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parseFooOrder$/ and have return type matching /field/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ and have return type matching /field/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ and have return type matching /field/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > function-specific predicates > haveReturnType filters by return type"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > function-specific predicates > haveReturnType filters by return type": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "118d9279cb5f",
+   "tests": [
+    "FunctionRuleBuilder > real-world rule patterns > detects parseXxxOrder anti-pattern across both function syntaxes"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse\\w+Order$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "because",
+      "args": [
+       "use shared parseOrder() utility instead"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse\\w+Order$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": "use shared parseOrder() utility instead",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse\\w+Order$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": "use shared parseOrder() utility instead",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse\\w+Order$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": "use shared parseOrder() utility instead",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n  Why: use shared parseOrder() utility instead\n\nArchitecture Violation [2 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n  Why: use shared parseOrder() utility instead\n\nArchitecture Violation [3 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n  Why: use shared parseOrder() utility instead\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n  Why: use shared parseOrder() utility instead\n\nArchitecture Violation [2 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n  Why: use shared parseOrder() utility instead\n\nArchitecture Violation [3 of 3]\n\n  Rule: that have name matching /^parse\\w+Order$/ should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n  Why: use shared parseOrder() utility instead\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > real-world rule patterns > detects parseXxxOrder anti-pattern across both function syntaxes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > real-world rule patterns > detects parseXxxOrder anti-pattern across both function syntaxes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3da54a9bf094",
+   "tests": [
+    "FunctionRuleBuilder > real-world rule patterns > named selection reuse works — the documented form",
+    "FunctionRuleBuilder > real-world rule patterns > an exclusion does not leak onto the selection it came from (bug 0016)",
+    "FunctionRuleBuilder > real-world rule patterns > the documented repeated-.should() form is unaffected (no regression)"
+   ],
+   "terminals": [
+    "check",
+    "violations"
+   ],
+   "executions": 4,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 27,
+     "kind": "violation",
+     "message": "parseConfig should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ],
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 4]\n\n  Rule: that have name matching /^parse/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 4]\n\n  Rule: that have name matching /^parse/ should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 4]\n\n  Rule: that have name matching /^parse/ should not exist\n\n  parseConfig should not exist\n  tests/fixtures/poc/src/routes.ts:27 — parseConfig\n\nArchitecture Violation [4 of 4]\n\n  Rule: that have name matching /^parse/ should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 4]\n\n  Rule: that have name matching /^parse/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 4]\n\n  Rule: that have name matching /^parse/ should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 4]\n\n  Rule: that have name matching /^parse/ should not exist\n\n  parseConfig should not exist\n  tests/fixtures/poc/src/routes.ts:27 — parseConfig\n\nArchitecture Violation [4 of 4]\n\n  Rule: that have name matching /^parse/ should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > real-world rule patterns > named selection reuse works — the documented form"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > real-world rule patterns > named selection reuse works — the documented form": 1
+     }
+    },
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "FunctionRuleBuilder > real-world rule patterns > an exclusion does not leak onto the selection it came from (bug 0016)",
+      "FunctionRuleBuilder > real-world rule patterns > the documented repeated-.should() form is unaffected (no regression)"
+     ],
+     "executions": 3,
+     "byTest": {
+      "FunctionRuleBuilder > real-world rule patterns > an exclusion does not leak onto the selection it came from (bug 0016)": 1,
+      "FunctionRuleBuilder > real-world rule patterns > the documented repeated-.should() form is unaffected (no regression)": 2
+     }
+    }
+   ]
+  },
+  {
+   "key": "5abd8ff8af87",
+   "tests": [
+    "FunctionRuleBuilder > real-world rule patterns > named selection reuse works — the documented form"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "FunctionRuleBuilder > real-world rule patterns > named selection reuse works — the documented form"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > real-world rule patterns > named selection reuse works — the documented form": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9be35911167c",
+   "tests": [
+    "FunctionRuleBuilder > real-world rule patterns > narrowing a named selection does NOT mutate it (bug 0016)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Order$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/ and have name matching /Order$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ and have name matching /Order$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ and have name matching /Order$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "FunctionRuleBuilder > real-world rule patterns > narrowing a named selection does NOT mutate it (bug 0016)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > real-world rule patterns > narrowing a named selection does NOT mutate it (bug 0016)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "13263c937604",
+   "tests": [
+    "FunctionRuleBuilder > real-world rule patterns > an exclusion does not leak onto the selection it came from (bug 0016)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": "Order$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 27,
+     "kind": "violation",
+     "message": "parseConfig should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "FunctionRuleBuilder > real-world rule patterns > an exclusion does not leak onto the selection it came from (bug 0016)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > real-world rule patterns > an exclusion does not leak onto the selection it came from (bug 0016)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "416a029c7a46",
+   "tests": [
+    "FunctionRuleBuilder > additional predicate and condition wiring > areNotAsync filters to non-async functions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parseFooOrder$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "areNotAsync",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parseFooOrder$/ and are not async should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ and are not async should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ and are not async should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > additional predicate and condition wiring > areNotAsync filters to non-async functions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > additional predicate and condition wiring > areNotAsync filters to non-async functions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2fca77696e1a",
+   "tests": [
+    "FunctionRuleBuilder > additional predicate and condition wiring > haveParameterCountGreaterThan filters by min parameters"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parseFooOrder$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveParameterCountGreaterThan",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parseFooOrder$/ and have more than 0 parameters should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ and have more than 0 parameters should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ and have more than 0 parameters should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > additional predicate and condition wiring > haveParameterCountGreaterThan filters by min parameters"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > additional predicate and condition wiring > haveParameterCountGreaterThan filters by min parameters": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "73fb73548e63",
+   "tests": [
+    "FunctionRuleBuilder > additional predicate and condition wiring > haveParameterCountLessThan filters by max parameters"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^listItems$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveParameterCountLessThan",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^listItems$/ and have fewer than 1 parameter should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "listItems",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 22,
+     "kind": "violation",
+     "message": "listItems should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^listItems$/ and have fewer than 1 parameter should not exist\n\n  listItems should not exist\n  tests/fixtures/poc/src/routes.ts:22 — listItems\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^listItems$/ and have fewer than 1 parameter should not exist\n\n  listItems should not exist\n  tests/fixtures/poc/src/routes.ts:22 — listItems\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > additional predicate and condition wiring > haveParameterCountLessThan filters by max parameters"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > additional predicate and condition wiring > haveParameterCountLessThan filters by max parameters": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6dd54c4c483d",
+   "tests": [
+    "FunctionRuleBuilder > additional predicate and condition wiring > resideInFolder filters by folder glob"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parseFooOrder$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parseFooOrder$/ and reside in folder matching \"**/src/**\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ and reside in folder matching \"**/src/**\" should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ and reside in folder matching \"**/src/**\" should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > additional predicate and condition wiring > resideInFolder filters by folder glob"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > additional predicate and condition wiring > resideInFolder filters by folder glob": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b57e0c0edb8b",
+   "tests": [
+    "FunctionRuleBuilder > additional predicate and condition wiring > conditionHaveNameMatching asserts name pattern"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "conditionHaveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "FunctionRuleBuilder > additional predicate and condition wiring > conditionHaveNameMatching asserts name pattern"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > additional predicate and condition wiring > conditionHaveNameMatching asserts name pattern": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1972fb34b2bd",
+   "tests": [
+    "FunctionRuleBuilder > additional predicate and condition wiring > beAsync condition asserts functions are async"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parseFooOrder$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beAsync",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parseFooOrder$/ should be async",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder is not async",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ should be async\n\n  parseFooOrder is not async\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ should be async\n\n  parseFooOrder is not async\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > additional predicate and condition wiring > beAsync condition asserts functions are async"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > additional predicate and condition wiring > beAsync condition asserts functions are async": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7c1d2c9621bb",
+   "tests": [
+    "FunctionRuleBuilder > additional predicate and condition wiring > contain asserts function body contains matcher"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parseFooOrder$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "JSON.parse"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parseFooOrder$/ should contain call to 'JSON.parse'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder does not contain call to 'JSON.parse'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ should contain call to 'JSON.parse'\n\n  parseFooOrder does not contain call to 'JSON.parse'\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ should contain call to 'JSON.parse'\n\n  parseFooOrder does not contain call to 'JSON.parse'\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > additional predicate and condition wiring > contain asserts function body contains matcher"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > additional predicate and condition wiring > contain asserts function body contains matcher": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2ce5a2a230f3",
+   "tests": [
+    "FunctionRuleBuilder > additional predicate and condition wiring > notContain asserts function body does not contain matcher"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^listItems$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "parseInt"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "FunctionRuleBuilder > additional predicate and condition wiring > notContain asserts function body does not contain matcher"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > additional predicate and condition wiring > notContain asserts function body does not contain matcher": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cc081a1461f2",
+   "tests": [
+    "FunctionRuleBuilder > chain methods > .that().and() chains multiple predicates"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveParameterCount",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "areExported",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parse/ and have 1 parameter and are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ and have 1 parameter and are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ and have 1 parameter and are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 27,
+     "kind": "violation",
+     "message": "parseConfig should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^parse/ and have 1 parameter and are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 4]\n\n  Rule: that have name matching /^parse/ and have 1 parameter and are exported should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 4]\n\n  Rule: that have name matching /^parse/ and have 1 parameter and are exported should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 4]\n\n  Rule: that have name matching /^parse/ and have 1 parameter and are exported should not exist\n\n  parseConfig should not exist\n  tests/fixtures/poc/src/routes.ts:27 — parseConfig\n\nArchitecture Violation [4 of 4]\n\n  Rule: that have name matching /^parse/ and have 1 parameter and are exported should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 4]\n\n  Rule: that have name matching /^parse/ and have 1 parameter and are exported should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [2 of 4]\n\n  Rule: that have name matching /^parse/ and have 1 parameter and are exported should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [3 of 4]\n\n  Rule: that have name matching /^parse/ and have 1 parameter and are exported should not exist\n\n  parseConfig should not exist\n  tests/fixtures/poc/src/routes.ts:27 — parseConfig\n\nArchitecture Violation [4 of 4]\n\n  Rule: that have name matching /^parse/ and have 1 parameter and are exported should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > chain methods > .that().and() chains multiple predicates"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > chain methods > .that().and() chains multiple predicates": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "887eb0406d58",
+   "tests": [
+    "FunctionRuleBuilder > chain methods > .should() forks the builder for named selections"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areExported",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService.getTotal",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "ProductService.getTotal should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService.findById",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "ProductService.findById should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ProductService.buildUrl",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "ProductService.buildUrl should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BaseService.normalizeCount",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "BaseService.normalizeCount should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BaseService.toError",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "BaseService.toError should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "DomainError.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/base-service.ts",
+     "line": 14,
+     "kind": "violation",
+     "message": "DomainError.constructor should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Controller",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "Controller should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "Injectable",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "Injectable should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserController.serialize",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "UserController.serialize should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserRepository.serialize",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 22,
+     "kind": "violation",
+     "message": "UserRepository.serialize should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserRepository.log",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 25,
+     "kind": "violation",
+     "message": "UserRepository.log should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "PlainClass.doSomething",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/decorated.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "PlainClass.doSomething should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService.withOptionalChain",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "EdgeCaseService.withOptionalChain should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService.withDestructuring",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "EdgeCaseService.withDestructuring should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService.withNesting",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 18,
+     "kind": "violation",
+     "message": "EdgeCaseService.withNesting should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService.withChaining",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 23,
+     "kind": "violation",
+     "message": "EdgeCaseService.withChaining should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "EdgeCaseService.withMultiple",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 28,
+     "kind": "violation",
+     "message": "EdgeCaseService.withMultiple should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService.getTotal",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "OrderService.getTotal should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService.findById",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "OrderService.findById should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService.search",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/good-service.ts",
+     "line": 17,
+     "kind": "violation",
+     "message": "OrderService.search should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "createServiceWithDb",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 194,
+     "kind": "violation",
+     "message": "createServiceWithDb should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "createCleanService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 198,
+     "kind": "violation",
+     "message": "createCleanService should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceAcceptingDb.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 122,
+     "kind": "violation",
+     "message": "ServiceAcceptingDb.constructor should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "CleanService.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 128,
+     "kind": "violation",
+     "message": "CleanService.constructor should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithDbMethod.connect",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 134,
+     "kind": "violation",
+     "message": "ServiceWithDbMethod.connect should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "RepoAcceptingDb.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 140,
+     "kind": "violation",
+     "message": "RepoAcceptingDb.constructor should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithDbEverywhere.reconnect",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 154,
+     "kind": "violation",
+     "message": "ServiceWithDbEverywhere.reconnect should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithDbEverywhere.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 151,
+     "kind": "violation",
+     "message": "ServiceWithDbEverywhere.constructor should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithDbSetter.set db",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 162,
+     "kind": "violation",
+     "message": "ServiceWithDbSetter.set db should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "ServiceWithLoggerSetter.set logger",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 171,
+     "kind": "violation",
+     "message": "ServiceWithLoggerSetter.set logger should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "MixedVisibility.getPublicData",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 180,
+     "kind": "violation",
+     "message": "MixedVisibility.getPublicData should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "MixedVisibility.loadInternal",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 183,
+     "kind": "violation",
+     "message": "MixedVisibility.loadInternal should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "MixedVisibility.validate",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 184,
+     "kind": "violation",
+     "message": "MixedVisibility.validate should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "MixedVisibility.noModifier",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/members.ts",
+     "line": 187,
+     "kind": "violation",
+     "message": "MixedVisibility.noModifier should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBarOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "parseBarOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "listItems",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 22,
+     "kind": "violation",
+     "message": "listItems should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseConfig",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 27,
+     "kind": "violation",
+     "message": "parseConfig should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseBazOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "parseBazOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "withRest",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "withRest should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "withOptional",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "withOptional should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "withDefault",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "withDefault should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "allRequired",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 15,
+     "kind": "violation",
+     "message": "allRequired should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "withBoth",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "withBoth should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "returnsString",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 25,
+     "kind": "violation",
+     "message": "returnsString should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "returnsPromiseNumber",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "returnsPromiseNumber should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "returnsVoid",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 33,
+     "kind": "violation",
+     "message": "returnsVoid should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "listUsers",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 42,
+     "kind": "violation",
+     "message": "listUsers should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "listOrders",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 46,
+     "kind": "violation",
+     "message": "listOrders should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that are exported should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "createUser",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/signature-variants.ts",
+     "line": 50,
+     "kind": "violation",
+     "message": "createUser should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 50,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 50]\n\n  Rule: that are exported should not exist\n\n  ProductService.getTotal should not exist\n  tests/fixtures/poc/src/bad-service.ts:4 — ProductService.getTotal\n\nArchitecture Violation [2 of 50]\n\n  Rule: that are exported should not exist\n\n  ProductService.findById should not exist\n  tests/fixtures/poc/src/bad-service.ts:10 — ProductService.findById\n\nArchitecture Violation [3 of 50]\n\n  Rule: that are exported should not exist\n\n  ProductService.buildUrl should not exist\n  tests/fixtures/poc/src/bad-service.ts:19 — ProductService.buildUrl\n\nArchitecture Violation [4 of 50]\n\n  Rule: that are exported should not exist\n\n  BaseService.normalizeCount should not exist\n  tests/fixtures/poc/src/base-service.ts:4 — BaseService.normalizeCount\n\nArchitecture Violation [5 of 50]\n\n  Rule: that are exported should not exist\n\n  BaseService.toError should not exist\n  tests/fixtures/poc/src/base-service.ts:8 — BaseService.toError\n\nArchitecture Violation [6 of 50]\n\n  Rule: that are exported should not exist\n\n  DomainError.constructor should not exist\n  tests/fixtures/poc/src/base-service.ts:14 — DomainError.constructor\n\nArchitecture Violation [7 of 50]\n\n  Rule: that are exported should not exist\n\n  Controller should not exist\n  tests/fixtures/poc/src/decorated.ts:10 — Controller\n\nArchitecture Violation [8 of 50]\n\n  Rule: that are exported should not exist\n\n  Injectable should not exist\n  tests/fixtures/poc/src/decorated.ts:11 — Injectable\n\nArchitecture Violation [9 of 50]\n\n  Rule: that are exported should not exist\n\n  UserController.serialize should not exist\n  tests/fixtures/poc/src/decorated.ts:15 — UserController.serialize\n\nArchitecture Violation [10 of 50]\n\n  Rule: that are exported should not exist\n\n  UserRepository.serialize should not exist\n  tests/fixtures/poc/src/decorated.ts:22 — UserRepository.serialize\n\nArchitecture Violation [11 of 50]\n\n  Rule: that are exported should not exist\n\n  UserRepository.log should not exist\n  tests/fixtures/poc/src/decorated.ts:25 — UserRepository.log\n\nArchitecture Violation [12 of 50]\n\n  Rule: that are exported should not exist\n\n  PlainClass.doSomething should not exist\n  tests/fixtures/poc/src/decorated.ts:29 — PlainClass.doSomething\n\nArchitecture Violation [13 of 50]\n\n  Rule: that are exported should not exist\n\n  EdgeCaseService.withOptionalChain should not exist\n  tests/fixtures/poc/src/edge-cases.ts:5 — EdgeCaseService.withOptionalChain\n\nArchitecture Violation [14 of 50]\n\n  Rule: that are exported should not exist\n\n  EdgeCaseService.withDestructuring should not exist\n  tests/fixtures/poc/src/edge-cases.ts:11 — EdgeCaseService.withDestructuring\n\nArchitecture Violation [15 of 50]\n\n  Rule: that are exported should not exist\n\n  EdgeCaseService.withNesting should not exist\n  tests/fixtures/poc/src/edge-cases.ts:18 — EdgeCaseService.withNesting\n\nArchitecture Violation [16 of 50]\n\n  Rule: that are exported should not exist\n\n  EdgeCaseService.withChaining should not exist\n  tests/fixtures/poc/src/edge-cases.ts:23 — EdgeCaseService.withChaining\n\nArchitecture Violation [17 of 50]\n\n  Rule: that are exported should not exist\n\n  EdgeCaseService.withMultiple should not exist\n  tests/fixtures/poc/src/edge-cases.ts:28 — EdgeCaseService.withMultiple\n\nArchitecture Violation [18 of 50]\n\n  Rule: that are exported should not exist\n\n  OrderService.getTotal should not exist\n  tests/fixtures/poc/src/good-service.ts:4 — OrderService.getTotal\n\nArchitecture Violation [19 of 50]\n\n  Rule: that are exported should not exist\n\n  OrderService.findById should not exist\n  tests/fixtures/poc/src/good-service.ts:9 — OrderService.findById\n\nArchitecture Violation [20 of 50]\n\n  Rule: that are exported should not exist\n\n  OrderService.search should not exist\n  tests/fixtures/poc/src/good-service.ts:17 — OrderService.search\n\nArchitecture Violation [21 of 50]\n\n  Rule: that are exported should not exist\n\n  createServiceWithDb should not exist\n  tests/fixtures/poc/src/members.ts:194 — createServiceWithDb\n\nArchitecture Violation [22 of 50]\n\n  Rule: that are exported should not exist\n\n  createCleanService should not exist\n  tests/fixtures/poc/src/members.ts:198 — createCleanService\n\nArchitecture Violation [23 of 50]\n\n  Rule: that are exported should not exist\n\n  ServiceAcceptingDb.constructor should not exist\n  tests/fixtures/poc/src/members.ts:122 — ServiceAcceptingDb.constructor\n\nArchitecture Violation [24 of 50]\n\n  Rule: that are exported should not exist\n\n  CleanService.constructor should not exist\n  tests/fixtures/poc/src/members.ts:128 — CleanService.constructor\n\nArchitecture Violation [25 of 50]\n\n  Rule: that are exported should not exist\n\n  ServiceWithDbMethod.connect should not exist\n  tests/fixtures/poc/src/members.ts:134 — ServiceWithDbMethod.connect\n\nArchitecture Violation [26 of 50]\n\n  Rule: that are exported should not exist\n\n  RepoAcceptingDb.constructor should not exist\n  tests/fixtures/poc/src/members.ts:140 — RepoAcceptingDb.constructor\n\nArchitecture Violation [27 of 50]\n\n  Rule: that are exported should not exist\n\n  ServiceWithDbEverywhere.reconnect should not exist\n  tests/fixtures/poc/src/members.ts:154 — ServiceWithDbEverywhere.reconnect\n\nArchitecture Violation [28 of 50]\n\n  Rule: that are exported should not exist\n\n  ServiceWithDbEverywhere.constructor should not exist\n  tests/fixtures/poc/src/members.ts:151 — ServiceWithDbEverywhere.constructor\n\nArchitecture Violation [29 of 50]\n\n  Rule: that are exported should not exist\n\n  ServiceWithDbSetter.set db should not exist\n  tests/fixtures/poc/src/members.ts:162 — ServiceWithDbSetter.set db\n\nArchitecture Violation [30 of 50]\n\n  Rule: that are exported should not exist\n\n  ServiceWithLoggerSetter.set logger should not exist\n  tests/fixtures/poc/src/members.ts:171 — ServiceWithLoggerSetter.set logger\n\nArchitecture Violation [31 of 50]\n\n  Rule: that are exported should not exist\n\n  MixedVisibility.getPublicData should not exist\n  tests/fixtures/poc/src/members.ts:180 — MixedVisibility.getPublicData\n\nArchitecture Violation [32 of 50]\n\n  Rule: that are exported should not exist\n\n  MixedVisibility.loadInternal should not exist\n  tests/fixtures/poc/src/members.ts:183 — MixedVisibility.loadInternal\n\nArchitecture Violation [33 of 50]\n\n  Rule: that are exported should not exist\n\n  MixedVisibility.validate should not exist\n  tests/fixtures/poc/src/members.ts:184 — MixedVisibility.validate\n\nArchitecture Violation [34 of 50]\n\n  Rule: that are exported should not exist\n\n  MixedVisibility.noModifier should not exist\n  tests/fixtures/poc/src/members.ts:187 — MixedVisibility.noModifier\n\nArchitecture Violation [35 of 50]\n\n  Rule: that are exported should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [36 of 50]\n\n  Rule: that are exported should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [37 of 50]\n\n  Rule: that are exported should not exist\n\n  listItems should not exist\n  tests/fixtures/poc/src/routes.ts:22 — listItems\n\nArchitecture Violation [38 of 50]\n\n  Rule: that are exported should not exist\n\n  parseConfig should not exist\n  tests/fixtures/poc/src/routes.ts:27 — parseConfig\n\nArchitecture Violation [39 of 50]\n\n  Rule: that are exported should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n\nArchitecture Violation [40 of 50]\n\n  Rule: that are exported should not exist\n\n  withRest should not exist\n  tests/fixtures/poc/src/signature-variants.ts:3 — withRest\n\nArchitecture Violation [41 of 50]\n\n  Rule: that are exported should not exist\n\n  withOptional should not exist\n  tests/fixtures/poc/src/signature-variants.ts:7 — withOptional\n\nArchitecture Violation [42 of 50]\n\n  Rule: that are exported should not exist\n\n  withDefault should not exist\n  tests/fixtures/poc/src/signature-variants.ts:11 — withDefault\n\nArchitecture Violation [43 of 50]\n\n  Rule: that are exported should not exist\n\n  allRequired should not exist\n  tests/fixtures/poc/src/signature-variants.ts:15 — allRequired\n\nArchitecture Violation [44 of 50]\n\n  Rule: that are exported should not exist\n\n  withBoth should not exist\n  tests/fixtures/poc/src/signature-variants.ts:19 — withBoth\n\nArchitecture Violation [45 of 50]\n\n  Rule: that are exported should not exist\n\n  returnsString should not exist\n  tests/fixtures/poc/src/signature-variants.ts:25 — returnsString\n\nArchitecture Violation [46 of 50]\n\n  Rule: that are exported should not exist\n\n  returnsPromiseNumber should not exist\n  tests/fixtures/poc/src/signature-variants.ts:29 — returnsPromiseNumber\n\nArchitecture Violation [47 of 50]\n\n  Rule: that are exported should not exist\n\n  returnsVoid should not exist\n  tests/fixtures/poc/src/signature-variants.ts:33 — returnsVoid\n\nArchitecture Violation [48 of 50]\n\n  Rule: that are exported should not exist\n\n  listUsers should not exist\n  tests/fixtures/poc/src/signature-variants.ts:42 — listUsers\n\nArchitecture Violation [49 of 50]\n\n  Rule: that are exported should not exist\n\n  listOrders should not exist\n  tests/fixtures/poc/src/signature-variants.ts:46 — listOrders\n\nArchitecture Violation [50 of 50]\n\n  Rule: that are exported should not exist\n\n  createUser should not exist\n  tests/fixtures/poc/src/signature-variants.ts:50 — createUser\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 50]\n\n  Rule: that are exported should not exist\n\n  ProductService.getTotal should not exist\n  tests/fixtures/poc/src/bad-service.ts:4 — ProductService.getTotal\n\nArchitecture Violation [2 of 50]\n\n  Rule: that are exported should not exist\n\n  ProductService.findById should not exist\n  tests/fixtures/poc/src/bad-service.ts:10 — ProductService.findById\n\nArchitecture Violation [3 of 50]\n\n  Rule: that are exported should not exist\n\n  ProductService.buildUrl should not exist\n  tests/fixtures/poc/src/bad-service.ts:19 — ProductService.buildUrl\n\nArchitecture Violation [4 of 50]\n\n  Rule: that are exported should not exist\n\n  BaseService.normalizeCount should not exist\n  tests/fixtures/poc/src/base-service.ts:4 — BaseService.normalizeCount\n\nArchitecture Violation [5 of 50]\n\n  Rule: that are exported should not exist\n\n  BaseService.toError should not exist\n  tests/fixtures/poc/src/base-service.ts:8 — BaseService.toError\n\nArchitecture Violation [6 of 50]\n\n  Rule: that are exported should not exist\n\n  DomainError.constructor should not exist\n  tests/fixtures/poc/src/base-service.ts:14 — DomainError.constructor\n\nArchitecture Violation [7 of 50]\n\n  Rule: that are exported should not exist\n\n  Controller should not exist\n  tests/fixtures/poc/src/decorated.ts:10 — Controller\n\nArchitecture Violation [8 of 50]\n\n  Rule: that are exported should not exist\n\n  Injectable should not exist\n  tests/fixtures/poc/src/decorated.ts:11 — Injectable\n\nArchitecture Violation [9 of 50]\n\n  Rule: that are exported should not exist\n\n  UserController.serialize should not exist\n  tests/fixtures/poc/src/decorated.ts:15 — UserController.serialize\n\nArchitecture Violation [10 of 50]\n\n  Rule: that are exported should not exist\n\n  UserRepository.serialize should not exist\n  tests/fixtures/poc/src/decorated.ts:22 — UserRepository.serialize\n\nArchitecture Violation [11 of 50]\n\n  Rule: that are exported should not exist\n\n  UserRepository.log should not exist\n  tests/fixtures/poc/src/decorated.ts:25 — UserRepository.log\n\nArchitecture Violation [12 of 50]\n\n  Rule: that are exported should not exist\n\n  PlainClass.doSomething should not exist\n  tests/fixtures/poc/src/decorated.ts:29 — PlainClass.doSomething\n\nArchitecture Violation [13 of 50]\n\n  Rule: that are exported should not exist\n\n  EdgeCaseService.withOptionalChain should not exist\n  tests/fixtures/poc/src/edge-cases.ts:5 — EdgeCaseService.withOptionalChain\n\nArchitecture Violation [14 of 50]\n\n  Rule: that are exported should not exist\n\n  EdgeCaseService.withDestructuring should not exist\n  tests/fixtures/poc/src/edge-cases.ts:11 — EdgeCaseService.withDestructuring\n\nArchitecture Violation [15 of 50]\n\n  Rule: that are exported should not exist\n\n  EdgeCaseService.withNesting should not exist\n  tests/fixtures/poc/src/edge-cases.ts:18 — EdgeCaseService.withNesting\n\nArchitecture Violation [16 of 50]\n\n  Rule: that are exported should not exist\n\n  EdgeCaseService.withChaining should not exist\n  tests/fixtures/poc/src/edge-cases.ts:23 — EdgeCaseService.withChaining\n\nArchitecture Violation [17 of 50]\n\n  Rule: that are exported should not exist\n\n  EdgeCaseService.withMultiple should not exist\n  tests/fixtures/poc/src/edge-cases.ts:28 — EdgeCaseService.withMultiple\n\nArchitecture Violation [18 of 50]\n\n  Rule: that are exported should not exist\n\n  OrderService.getTotal should not exist\n  tests/fixtures/poc/src/good-service.ts:4 — OrderService.getTotal\n\nArchitecture Violation [19 of 50]\n\n  Rule: that are exported should not exist\n\n  OrderService.findById should not exist\n  tests/fixtures/poc/src/good-service.ts:9 — OrderService.findById\n\nArchitecture Violation [20 of 50]\n\n  Rule: that are exported should not exist\n\n  OrderService.search should not exist\n  tests/fixtures/poc/src/good-service.ts:17 — OrderService.search\n\nArchitecture Violation [21 of 50]\n\n  Rule: that are exported should not exist\n\n  createServiceWithDb should not exist\n  tests/fixtures/poc/src/members.ts:194 — createServiceWithDb\n\nArchitecture Violation [22 of 50]\n\n  Rule: that are exported should not exist\n\n  createCleanService should not exist\n  tests/fixtures/poc/src/members.ts:198 — createCleanService\n\nArchitecture Violation [23 of 50]\n\n  Rule: that are exported should not exist\n\n  ServiceAcceptingDb.constructor should not exist\n  tests/fixtures/poc/src/members.ts:122 — ServiceAcceptingDb.constructor\n\nArchitecture Violation [24 of 50]\n\n  Rule: that are exported should not exist\n\n  CleanService.constructor should not exist\n  tests/fixtures/poc/src/members.ts:128 — CleanService.constructor\n\nArchitecture Violation [25 of 50]\n\n  Rule: that are exported should not exist\n\n  ServiceWithDbMethod.connect should not exist\n  tests/fixtures/poc/src/members.ts:134 — ServiceWithDbMethod.connect\n\nArchitecture Violation [26 of 50]\n\n  Rule: that are exported should not exist\n\n  RepoAcceptingDb.constructor should not exist\n  tests/fixtures/poc/src/members.ts:140 — RepoAcceptingDb.constructor\n\nArchitecture Violation [27 of 50]\n\n  Rule: that are exported should not exist\n\n  ServiceWithDbEverywhere.reconnect should not exist\n  tests/fixtures/poc/src/members.ts:154 — ServiceWithDbEverywhere.reconnect\n\nArchitecture Violation [28 of 50]\n\n  Rule: that are exported should not exist\n\n  ServiceWithDbEverywhere.constructor should not exist\n  tests/fixtures/poc/src/members.ts:151 — ServiceWithDbEverywhere.constructor\n\nArchitecture Violation [29 of 50]\n\n  Rule: that are exported should not exist\n\n  ServiceWithDbSetter.set db should not exist\n  tests/fixtures/poc/src/members.ts:162 — ServiceWithDbSetter.set db\n\nArchitecture Violation [30 of 50]\n\n  Rule: that are exported should not exist\n\n  ServiceWithLoggerSetter.set logger should not exist\n  tests/fixtures/poc/src/members.ts:171 — ServiceWithLoggerSetter.set logger\n\nArchitecture Violation [31 of 50]\n\n  Rule: that are exported should not exist\n\n  MixedVisibility.getPublicData should not exist\n  tests/fixtures/poc/src/members.ts:180 — MixedVisibility.getPublicData\n\nArchitecture Violation [32 of 50]\n\n  Rule: that are exported should not exist\n\n  MixedVisibility.loadInternal should not exist\n  tests/fixtures/poc/src/members.ts:183 — MixedVisibility.loadInternal\n\nArchitecture Violation [33 of 50]\n\n  Rule: that are exported should not exist\n\n  MixedVisibility.validate should not exist\n  tests/fixtures/poc/src/members.ts:184 — MixedVisibility.validate\n\nArchitecture Violation [34 of 50]\n\n  Rule: that are exported should not exist\n\n  MixedVisibility.noModifier should not exist\n  tests/fixtures/poc/src/members.ts:187 — MixedVisibility.noModifier\n\nArchitecture Violation [35 of 50]\n\n  Rule: that are exported should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n\nArchitecture Violation [36 of 50]\n\n  Rule: that are exported should not exist\n\n  parseBarOrder should not exist\n  tests/fixtures/poc/src/routes.ts:8 — parseBarOrder\n\nArchitecture Violation [37 of 50]\n\n  Rule: that are exported should not exist\n\n  listItems should not exist\n  tests/fixtures/poc/src/routes.ts:22 — listItems\n\nArchitecture Violation [38 of 50]\n\n  Rule: that are exported should not exist\n\n  parseConfig should not exist\n  tests/fixtures/poc/src/routes.ts:27 — parseConfig\n\nArchitecture Violation [39 of 50]\n\n  Rule: that are exported should not exist\n\n  parseBazOrder should not exist\n  tests/fixtures/poc/src/routes.ts:15 — parseBazOrder\n\nArchitecture Violation [40 of 50]\n\n  Rule: that are exported should not exist\n\n  withRest should not exist\n  tests/fixtures/poc/src/signature-variants.ts:3 — withRest\n\nArchitecture Violation [41 of 50]\n\n  Rule: that are exported should not exist\n\n  withOptional should not exist\n  tests/fixtures/poc/src/signature-variants.ts:7 — withOptional\n\nArchitecture Violation [42 of 50]\n\n  Rule: that are exported should not exist\n\n  withDefault should not exist\n  tests/fixtures/poc/src/signature-variants.ts:11 — withDefault\n\nArchitecture Violation [43 of 50]\n\n  Rule: that are exported should not exist\n\n  allRequired should not exist\n  tests/fixtures/poc/src/signature-variants.ts:15 — allRequired\n\nArchitecture Violation [44 of 50]\n\n  Rule: that are exported should not exist\n\n  withBoth should not exist\n  tests/fixtures/poc/src/signature-variants.ts:19 — withBoth\n\nArchitecture Violation [45 of 50]\n\n  Rule: that are exported should not exist\n\n  returnsString should not exist\n  tests/fixtures/poc/src/signature-variants.ts:25 — returnsString\n\nArchitecture Violation [46 of 50]\n\n  Rule: that are exported should not exist\n\n  returnsPromiseNumber should not exist\n  tests/fixtures/poc/src/signature-variants.ts:29 — returnsPromiseNumber\n\nArchitecture Violation [47 of 50]\n\n  Rule: that are exported should not exist\n\n  returnsVoid should not exist\n  tests/fixtures/poc/src/signature-variants.ts:33 — returnsVoid\n\nArchitecture Violation [48 of 50]\n\n  Rule: that are exported should not exist\n\n  listUsers should not exist\n  tests/fixtures/poc/src/signature-variants.ts:42 — listUsers\n\nArchitecture Violation [49 of 50]\n\n  Rule: that are exported should not exist\n\n  listOrders should not exist\n  tests/fixtures/poc/src/signature-variants.ts:46 — listOrders\n\nArchitecture Violation [50 of 50]\n\n  Rule: that are exported should not exist\n\n  createUser should not exist\n  tests/fixtures/poc/src/signature-variants.ts:50 — createUser\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > chain methods > .should() forks the builder for named selections"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > chain methods > .should() forks the builder for named selections": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "693a0c3a2fe7",
+   "tests": [
+    "FunctionRuleBuilder > chain methods > .should() forks the builder for named selections"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areExported",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beExported",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 50,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "FunctionRuleBuilder > chain methods > .should() forks the builder for named selections"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > chain methods > .should() forks the builder for named selections": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "316d92e01e57",
+   "tests": [
+    "FunctionRuleBuilder > chain methods > withCondition accepts standalone conditions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parseFooOrder$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "notExist",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^parseFooOrder$/ should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseFooOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "parseFooOrder should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^parseFooOrder$/ should not exist\n\n  parseFooOrder should not exist\n  tests/fixtures/poc/src/routes.ts:2 — parseFooOrder\n"
+     ],
+     "tests": [
+      "FunctionRuleBuilder > chain methods > withCondition accepts standalone conditions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "FunctionRuleBuilder > chain methods > withCondition accepts standalone conditions": 1
+     }
+    }
+   ]
+  }
+ ]
+}

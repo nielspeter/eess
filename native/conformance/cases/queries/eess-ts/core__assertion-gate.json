@@ -1,0 +1,3021 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/assertion-gate.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "6321ccbb9cda",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 1: .should() with no condition"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "ba97afaeb4cd",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 1: .should() with no condition"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > an assertion-less rule now FAILS, as a configuration finding (0.23.0 flip)"
+    }
+   ],
+   "calls": 4,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "1d5420021607",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 2: a predicate-only method after .should(), predicate named"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "areAsync",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "05c3e8aee290",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 2: a predicate-only method after .should(), predicate named"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "areAsync",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule asserts nothing: \"are async\" is a predicate, which filters subjects rather than asserting anything about them. Move it before .should(), then add a condition.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "a7521a64adec",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 2, plural: two misplaced predicates are both named, with plural grammar"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "areAsync",
+      "args": []
+     },
+     {
+      "name": "areExported",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "0ef7bbf5a7bc",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 2, plural: two misplaced predicates are both named, with plural grammar"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "areAsync",
+      "args": []
+     },
+     {
+      "name": "areExported",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule asserts nothing: \"are async\", \"are exported\" are predicates, which filter subjects rather than asserting anything about them. Move them before .should(), then add a condition.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "abe91d85b9f9",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 3/4: the rule never reached .should()"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "15ac74dc8af2",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 3/4: the rule never reached .should()"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "fb24e434c1b7",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 3/4: the rule never reached .should()"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "7b90f3bd7306",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 3/4: the rule never reached .should()"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule never reached .should(), so it asserts nothing and can never fail. Add .should() and a condition, or delete the rule.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "9641ce0a7dec",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 4b: .should().that() reached .should(), so it gets state 1's remedy"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "that",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "86854112701f",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 4b: .should().that() reached .should(), so it gets state 1's remedy"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "that",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "910bcb4e4ec7",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 5: tsconfig() with no requirements"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ]
+  },
+  {
+   "key": "8b4fd7d1b307",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 5: tsconfig() with no requirements"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 3,
+   "builder": "TsconfigBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "tsconfig",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule has no requirements, so it asserts nothing and can never fail. Add .requires({...}) with at least one compiler option, or delete the rule.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ]
+  },
+  {
+   "key": "c88c7defdc97",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 6: inconsistentSiblings() with no pattern"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ]
+  },
+  {
+   "key": "7e9d996444d4",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 6: inconsistentSiblings() with no pattern"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "this detector has no pattern, so it detects nothing and can never fail. Add .forPattern(...), or use smells.duplicateBodies() for patternless duplicate detection.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ]
+  },
+  {
+   "key": "049078dc8971",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 7: correspondence names the fault it actually has"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       {
+        "chain": [
+         {
+          "name": "functions",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "haveNameMatching",
+          "args": [
+           {
+            "regex": "^parse",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(f) => f.getName() ?? \"?\""
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       [
+        "x"
+       ]
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "729fc84a4358",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 7: correspondence names the fault it actually has"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 3,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       {
+        "chain": [
+         {
+          "name": "functions",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "haveNameMatching",
+          "args": [
+           {
+            "regex": "^parse",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(f) => f.getName() ?? \"?\""
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "b",
+       [
+        "x"
+       ]
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "this crossProject asserts nothing: call .beComplete(), .haveNoOrphans(), or .beBijective().",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "4eba712cf40a",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 7: correspondence names the fault it actually has"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       {
+        "chain": [
+         {
+          "name": "functions",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "haveNameMatching",
+          "args": [
+           {
+            "regex": "^parse",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(f) => f.getName() ?? \"?\""
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "82f070b6179f",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > state 7: correspondence names the fault it actually has"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "CrossProjectBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "crossProject",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "side",
+      "args": [
+       "a",
+       {
+        "chain": [
+         {
+          "name": "functions",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "project",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "that",
+          "args": []
+         },
+         {
+          "name": "haveNameMatching",
+          "args": [
+           {
+            "regex": "^parse",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "opaque": "function",
+        "source": "(f) => f.getName() ?? \"?\""
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "this crossProject has 1 side(s) and needs exactly two, so it compares nothing. Add the missing .side(name, ...) call.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "b5a59ca21ab6",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > slice, schema and resolver each carry their own remedy"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ]
+  },
+  {
+   "key": "ea1cd5715440",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > slice, schema and resolver each carry their own remedy"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 3,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. beFreeOfCycles(), respectLayerOrder(...) or notDependOn(...).",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ]
+  },
+  {
+   "key": "ab08559b6282",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > slice, schema and resolver each carry their own remedy"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "type Query { a: String }"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "queries",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": []
+  },
+  {
+   "key": "a9d807ce61be",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > slice, schema and resolver each carry their own remedy"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 3,
+   "builder": "SchemaRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "schemaFromSDL",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       "type Query { a: String }"
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "queries",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. haveFields(...) or acceptArgs(...).",
+   "cwd": "<EESS>/packages/ts",
+   "projects": []
+  },
+  {
+   "key": "8015e5823c04",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > slice, schema and resolver each carry their own remedy"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 2,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**/*.resolver.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ]
+  },
+  {
+   "key": "62e0edd2ac8d",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > slice, schema and resolver each carry their own remedy"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    },
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 3,
+   "builder": "ResolverRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "resolvers",
+      "from": "@nielspeter/eess-ts/graphql",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       "src/**/*.resolver.ts"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. contain(...), notContain(...) or useInsteadOf(...).",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ]
+  },
+  {
+   "key": "91bbeead5dc2",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 1,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "areAsync",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": false,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "e69eb9dde5f7",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > NO remedy may name a mechanism that does not remediate"
+    }
+   ],
+   "calls": 1,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "areAsync",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule's \"are async\" is a predicate, which filters subjects rather than asserting anything about them, and it comes after .should() — so it narrowed the selection this rule's conditions are evaluated over, and if that narrowed it to nothing the conditions hold vacuously. Move it before .should(), where the filtering is explicit.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "25c0e3f31bee",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > CONTROL: a rule with a real condition asserts something and offers no remedy"
+    }
+   ],
+   "calls": 1,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$function": {
+      "name": "parseFooOrder",
+      "line": 2,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "parseBarOrder",
+      "line": 8,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "parseConfig",
+      "line": 27,
+      "async": false,
+      "exported": true
+     }
+    },
+    {
+     "$function": {
+      "name": "parseBazOrder",
+      "line": 15,
+      "async": false,
+      "exported": true
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "55131be61d99",
+   "function": "assertsSomething",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > CONTROL: a rule with a real condition asserts something and offers no remedy"
+    }
+   ],
+   "calls": 1,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "de230a8614fd",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "functions",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "haveNameMatching",
+        "args": [
+         {
+          "regex": "^parse",
+          "flags": ""
+         }
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "that have name matching /^parse/",
+     "advice": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "40c805e819de",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "slices",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "matching",
+        "args": [
+         "src/"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "slices [bad, controllers, domain, feature-a, feature-b, feature-c, services] should ",
+     "advice": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. beFreeOfCycles(), respectLayerOrder(...) or notDependOn(...)."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json"
+     ],
+     "sourceFiles": 8
+    }
+   ]
+  },
+  {
+   "key": "2b5e12fce7eb",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "schemaFromSDL",
+        "from": "@nielspeter/eess-ts/graphql",
+        "args": [
+         "type Query { a: String }"
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "queries",
+        "args": []
+       },
+       {
+        "name": "should",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "schema that are queries",
+     "advice": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. haveFields(...) or acceptArgs(...)."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": []
+  },
+  {
+   "key": "f13ee8febb82",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "resolvers",
+        "from": "@nielspeter/eess-ts/graphql",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+            ]
+           }
+          ]
+         },
+         "src/**/*.resolver.ts"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "resolvers",
+     "advice": "this rule has no condition, so it asserts nothing and can never fail. Add a condition after .should(), e.g. contain(...), notContain(...) or useInsteadOf(...)."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/graphql/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ]
+  },
+  {
+   "key": "8d82b13282a7",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "tsconfig",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "tsconfig compiler options must satisfy requirements",
+     "advice": "this rule has no requirements, so it asserts nothing and can never fail. Add .requires({...}) with at least one compiler option, or delete the rule."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ]
+  },
+  {
+   "key": "178b01391012",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "crossProject",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "a",
+         {
+          "chain": [
+           {
+            "name": "functions",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             {
+              "chain": [
+               {
+                "name": "project",
+                "from": "@nielspeter/eess-ts",
+                "args": [
+                 "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "name": "that",
+            "args": []
+           },
+           {
+            "name": "haveNameMatching",
+            "args": [
+             {
+              "regex": "^parse",
+              "flags": ""
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "opaque": "function",
+          "source": "(f) => f.getName() ?? \"?\""
+         }
+        ]
+       },
+       {
+        "name": "side",
+        "args": [
+         "b",
+         [
+          "x"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "crossProject [a <-> b]",
+     "advice": "this crossProject asserts nothing: call .beComplete(), .haveNoOrphans(), or .beBijective()."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ],
+   "notData": [
+    "function"
+   ]
+  },
+  {
+   "key": "247e461a0cea",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "smells",
+        "from": "@nielspeter/eess-ts"
+       },
+       {
+        "name": "inconsistentSiblings",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "Sibling files should consistently use unknown pattern",
+     "advice": "this detector has no pattern, so it detects nothing and can never fail. Add .forPattern(...), or use smells.duplicateBodies() for patternless duplicate detection."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ]
+  },
+  {
+   "key": "5d85b2f6a206",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 1,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "this detector has no pattern, so it detects nothing and can never fail. Add .forPattern(...), or use smells.duplicateBodies() for patternless duplicate detection.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ]
+  },
+  {
+   "key": "1c5518a6b0f0",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "(built outside the recorder)",
+        "opaque": "AdviceLessBuilder"
+       },
+       {
+        "name": "rule",
+        "args": [
+         {
+          "id": "test/advice-less"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "no-condition",
+     "rule": "test/advice-less",
+     "advice": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule."
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "AdviceLessBuilder"
+   ]
+  },
+  {
+   "key": "ef692f95b113",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the doctor advice IS the builder's own advice, for every hook"
+    }
+   ],
+   "calls": 1,
+   "builder": "AdviceLessBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "AdviceLessBuilder"
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/advice-less"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "AdviceLessBuilder"
+   ]
+  },
+  {
+   "key": "0cb711db5aee",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > the inherited base advice names the fault and both remedies"
+    }
+   ],
+   "calls": 1,
+   "builder": "AdviceLessBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "AdviceLessBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "AdviceLessBuilder"
+   ]
+  },
+  {
+   "key": "819270c8588c",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "diagnose() parity — one string, one place > a rule that asserts something produces no no-condition finding"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "functions",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "haveNameMatching",
+        "args": [
+         {
+          "regex": "^parse",
+          "flags": ""
+         }
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notExist",
+        "args": []
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "4341b79d66c2",
+   "function": "assertionAdvice",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "assertionAdvice: one remedy per state, and only its own > the gate finding carries its own identity, remedy and docs — not the author's"
+    }
+   ],
+   "calls": 1,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^parse",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "arch/example",
+        "because": "the reason the rule exists",
+        "suggestion": "the author's fix for a VIOLATION of the rule",
+        "docs": "https://example.com/author-docs"
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": "this rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert; if it comes from a preset (ruleId \"preset/...\"), report it to the preset's author.",
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json"
+     ],
+     "sourceFiles": 10
+    }
+   ]
+  },
+  {
+   "key": "2d53285e876d",
+   "function": "diagnose",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "empty-project parity — one string, one place > the doctor's empty-project advice IS the builder's, character for character"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/diagnose",
+   "args": [
+    [
+     {
+      "chain": [
+       {
+        "name": "modules",
+        "from": "@nielspeter/eess-ts",
+        "args": [
+         {
+          "chain": [
+           {
+            "name": "project",
+            "from": "@nielspeter/eess-ts",
+            "args": [
+             "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "that",
+        "args": []
+       },
+       {
+        "name": "resideInFolder",
+        "args": [
+         "**/x/**"
+        ]
+       },
+       {
+        "name": "should",
+        "args": []
+       },
+       {
+        "name": "notImportFrom",
+        "args": [
+         "**/y/**"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "output": [
+    {
+     "kind": "project-empty",
+     "rule": "that reside in folder matching \"**/x/**\" should not import from \"**/y/**\"",
+     "advice": "the project loaded 0 source files (<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json), so no glob can match. Check that this tsconfig includes your sources — and if it delegates to project references (\"files\": [] with \"references\"), it loads none of them itself, so the rules need the tsconfig that holds your sources rather than this one"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ]
+  },
+  {
+   "key": "a2fe6c86e326",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/assertion-gate.test.ts",
+     "test": "empty-project parity — one string, one place > the doctor's empty-project advice IS the builder's, character for character"
+    }
+   ],
+   "calls": 1,
+   "builder": "SliceRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "slices",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "matching",
+      "args": [
+       "src/"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "slices [] should be free of cycles",
+    "id": {
+     "$undefined": true
+    },
+    "because": {
+     "$undefined": true
+    },
+    "suggestion": {
+     "$undefined": true
+    },
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": {
+     "$undefined": true
+    }
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/does-not-load/tsconfig.json"
+     ],
+     "sourceFiles": 0
+    }
+   ]
+  }
+ ]
+}

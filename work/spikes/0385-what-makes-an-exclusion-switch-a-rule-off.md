@@ -1,7 +1,7 @@
 # Spike 0385: what makes an exclusion switch a rule off?
 
 Measured 2026-10-05 for
-[bug 0233](../bugs/0233-an-exclusion-that-suppresses-every-violation-is-silent.md), after its
+[bug 0233](../bugs/fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md), after its
 first fix failed review and was withdrawn before it was pushed.
 
 ## The question

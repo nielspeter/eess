@@ -1,0 +1,226 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "ArchConfigError.toString",
+ "module": "ArchConfigError",
+ "cases": [
+  {
+   "key": "0aba99059d39",
+   "function": "ArchConfigError.toString",
+   "module": "ArchConfigError",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "readReportMode() > accepts a dialect's extra mode and lists it in the refusal"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "ArchConfigError: report: 'builder' is not a report mode; the modes are 'throw', 'return', 'warn', 'builders'. An unknown mode used to print the violations and pass.",
+   "receiver": {
+    "new": "ArchConfigError",
+    "input": [
+     "report",
+     "report: 'builder' is not a report mode; the modes are 'throw', 'return', 'warn', 'builders'. An unknown mode used to print the violations and pass."
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0ccb98ffd6ce",
+   "function": "ArchConfigError.toString",
+   "module": "ArchConfigError",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "the truth table (ADR-021 clause 2) > a combinator's test() refuses a subject it cannot decide, naming the cause"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a third-party predicate whose test() does not refuse (ADR-021 clause 6) > not()'s test refuses rather than negating a guess"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a third-party predicate whose test() does not refuse (ADR-021 clause 6) > a hand wrapper around not().test in a rule refuses rather than selecting the subject"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "ArchConfigError: test() cannot answer: a predicate cannot judge a subject, and test() hands back no findings to report it. unread.md:3: unread: status cannot be read. Fix the cause, or use the rule's check(), warn() or violations(), which report it.",
+   "receiver": {
+    "new": "ArchConfigError",
+    "input": [
+     "test()",
+     "test() cannot answer: a predicate cannot judge a subject, and test() hands back no findings to report it. unread.md:3: unread: status cannot be read. Fix the cause, or use the rule's check(), warn() or violations(), which report it."
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6178431af61e",
+   "function": "ArchConfigError.toString",
+   "module": "ArchConfigError",
+   "tests": [
+    {
+     "file": "packages/core/tests/report.test.ts",
+     "test": "finishPreset() > refuses an unknown report mode instead of printing and passing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "ArchConfigError: report: 'thorw' is not a report mode; the modes are 'throw', 'return', 'warn'. An unknown mode used to print the violations and pass.",
+   "receiver": {
+    "new": "ArchConfigError",
+    "input": [
+     "report",
+     "report: 'thorw' is not a report mode; the modes are 'throw', 'return', 'warn'. An unknown mode used to print the violations and pass."
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "764d14ea5413",
+   "function": "ArchConfigError.toString",
+   "module": "ArchConfigError",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a door that hands no findings back refuses (ADR-021 clause 6) > select() throws, naming the first cause"
+    },
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a door that hands no findings back refuses (ADR-021 clause 6) > select()'s refusal names select(), the door the caller used"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "ArchConfigError: select() cannot answer: a predicate cannot judge a subject, and select() hands back no findings to report it. unread.md:3: unread: status cannot be read. Fix the cause, or use the rule's check(), warn() or violations(), which report it.",
+   "receiver": {
+    "new": "ArchConfigError",
+    "input": [
+     "select()",
+     "select() cannot answer: a predicate cannot judge a subject, and select() hands back no findings to report it. unread.md:3: unread: status cannot be read. Fix the cause, or use the rule's check(), warn() or violations(), which report it."
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c9755288563b",
+   "function": "ArchConfigError.toString",
+   "module": "ArchConfigError",
+   "tests": [
+    {
+     "file": "packages/core/tests/undecided.test.ts",
+     "test": "a door that hands no findings back refuses (ADR-021 clause 6) > matchingElements throws, naming the first cause"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "ArchConfigError: this caller cannot answer: a predicate cannot judge a subject, and this caller hands back no findings to report it. unread.md:3: unread: status cannot be read. Fix the cause, or use the rule's check(), warn() or violations(), which report it.",
+   "receiver": {
+    "new": "ArchConfigError",
+    "input": [
+     "this caller",
+     "this caller cannot answer: a predicate cannot judge a subject, and this caller hands back no findings to report it. unread.md:3: unread: status cannot be read. Fix the cause, or use the rule's check(), warn() or violations(), which report it."
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e1c4e6aaeb96",
+   "function": "ArchConfigError.toString",
+   "module": "ArchConfigError",
+   "tests": [
+    {
+     "file": "packages/core/tests/configuration-findings-not-lost.test.ts",
+     "test": "collectViolations (bug 0586) > a configuration error is rethrown, not swallowed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "ArchConfigError: report: 'retrun' is not a report mode",
+   "receiver": {
+    "function": "new ArchConfigError",
+    "input": [
+     "report",
+     "report: 'retrun' is not a report mode"
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "14b7e763f1d1",
+   "function": "ArchConfigError.toString",
+   "module": "ArchConfigError",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "undecidedViolations and refuseUndecided > a door that hands back no findings refuses, naming the first cause"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "ArchConfigError: select() cannot answer: a predicate cannot judge a subject, and select() hands back no findings to report it. a.md: status cannot be read (and 1 more). Fix the cause, or use the rule's check(), warn() or violations(), which report it.",
+   "receiver": {
+    "new": "ArchConfigError",
+    "input": [
+     "select()",
+     "select() cannot answer: a predicate cannot judge a subject, and select() hands back no findings to report it. a.md: status cannot be read (and 1 more). Fix the cause, or use the rule's check(), warn() or violations(), which report it."
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cc3b02d294a9",
+   "function": "ArchConfigError.toString",
+   "module": "ArchConfigError",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "undecidedViolations and refuseUndecided > a door that hands back no findings refuses, naming the first cause"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [],
+   "output": "ArchConfigError: test() cannot answer: a predicate cannot judge a subject, and test() hands back no findings to report it. a.md: status cannot be read. Fix the cause, or ask the rule.",
+   "receiver": {
+    "new": "ArchConfigError",
+    "input": [
+     "test()",
+     "test() cannot answer: a predicate cannot judge a subject, and test() hands back no findings to report it. a.md: status cannot be read. Fix the cause, or ask the rule."
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

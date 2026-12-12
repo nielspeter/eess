@@ -280,7 +280,7 @@ Where the build departed from the text above, each overrulable:
     selector-position dogfood → [plan 0470](./0470-a-lifted-predicate-carries-its-findings.md),
     where the lifted form is built); the rule's records are chosen with a path prefix rather than a
     glob, so a changed lane root reds as zero examined without naming the glob
-    ([bug 0484](../../bugs/0484-state-present-picks-records-by-a-path-prefix.md)); a `## State:`
+    ([bug 0484](../../bugs/fixed/0484-state-present-picks-records-by-a-path-prefix.md)); a `## State:`
     heading is reported by both `corpus/state-present` and `corpus/state-in-vocabulary-<lane>`,
     counted twice in the summary ([bug 0483](../../bugs/0483-a-state-heading-is-counted-twice.md));
     `.select()` carries none of these findings ([plan 0470](./0470-a-lifted-predicate-carries-its-findings.md)'s question); the outside-the-header cause
@@ -330,7 +330,7 @@ Where the build departed from the text above, each overrulable:
       md 481 tests)
 - [x] Close: this plan → `completed/`; boards
 
-Deferred: [plan 0470](./0470-a-lifted-predicate-carries-its-findings.md) (selector-position dogfood, one verdict per use), [bug 0482](../../bugs/0482-the-havefield-tests-cannot-see-an-extra-finding.md), [bug 0483](../../bugs/0483-a-state-heading-is-counted-twice.md), [bug 0484](../../bugs/0484-state-present-picks-records-by-a-path-prefix.md)
+Deferred: [plan 0470](./0470-a-lifted-predicate-carries-its-findings.md) (selector-position dogfood, one verdict per use), [bug 0482](../../bugs/0482-the-havefield-tests-cannot-see-an-extra-finding.md), [bug 0483](../../bugs/0483-a-state-heading-is-counted-twice.md), [bug 0484](../../bugs/fixed/0484-state-present-picks-records-by-a-path-prefix.md)
 
 The SHAs above are this branch's commits before its rebase and squash merge (PR #242), so they do
 not resolve on `main`. What they evidence holds for the merged tree: the tree validated at 9ec9c2a

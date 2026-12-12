@@ -1,0 +1,217 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "normalizeIdentityText",
+ "module": "identity-root",
+ "cases": [
+  {
+   "key": "002cf2b898e0",
+   "function": "normalizeIdentityText",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "normalizeIdentityText > replaces every occurrence of the root, including several in one message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "a (/repo/src/x.ts:2) is 90% similar to b (/repo/src/y.ts:7)",
+    "/repo"
+   ],
+   "output": "a (<root>src/x.ts:2) is 90% similar to b (<root>src/y.ts:7)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1815a797c560",
+   "function": "normalizeIdentityText",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "normalizeIdentityText > leaves backslashes in the surrounding text alone"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "functions that have name matching /\\bparse/ should not contain call 'x'",
+    "/repo"
+   ],
+   "output": "functions that have name matching /\\bparse/ should not contain call 'x'",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4d69633bb286",
+   "function": "normalizeIdentityText",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "normalizeIdentityText > replaces every occurrence of the root, including several in one message"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "a (/repo/src/x.ts:2) is 90% similar to b (/repo/src/y.ts:7)",
+    "/repo"
+   ],
+   "output": "a (<root>src/x.ts:2) is 90% similar to b (<root>src/y.ts:7)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5ec03c98c4bf",
+   "function": "normalizeIdentityText",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "normalizeIdentityText > leaves backslashes in the surrounding text alone"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "functions that have name matching /\\bparse/ should not contain call 'x'",
+    "/repo"
+   ],
+   "output": "functions that have name matching /\\bparse/ should not contain call 'x'",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "69ac3dbeecc4",
+   "function": "normalizeIdentityText",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "normalizeIdentityText > gives the same result whether or not the root has a trailing separator"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "found in /repo/src/x.ts",
+    "/repo"
+   ],
+   "output": "found in <root>src/x.ts",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "70c3e2e65984",
+   "function": "normalizeIdentityText",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "normalizeIdentityText > does not touch text that never mentions the root"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "OrderService imports from **/internal/**",
+    "/repo"
+   ],
+   "output": "OrderService imports from **/internal/**",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "90c2dedffd1e",
+   "function": "normalizeIdentityText",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "normalizeIdentityText > gives the same result whether or not the root has a trailing separator"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "found in /repo/src/x.ts",
+    "/repo/"
+   ],
+   "output": "found in <root>src/x.ts",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "91196747ca05",
+   "function": "normalizeIdentityText",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "normalizeIdentityText > gives the same result whether or not the root has a trailing separator"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "found in /repo/src/x.ts",
+    "/repo"
+   ],
+   "output": "found in <root>src/x.ts",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f9b79f41099d",
+   "function": "normalizeIdentityText",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "normalizeIdentityText > gives the same result whether or not the root has a trailing separator"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "found in /repo/src/x.ts",
+    "/repo/"
+   ],
+   "output": "found in <root>src/x.ts",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ff9ae71593db",
+   "function": "normalizeIdentityText",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/core/tests/identity-root.test.ts",
+     "test": "normalizeIdentityText > does not touch text that never mentions the root"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "OrderService imports from **/internal/**",
+    "/repo"
+   ],
+   "output": "OrderService imports from **/internal/**",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

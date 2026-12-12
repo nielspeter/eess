@@ -1,0 +1,5208 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/class-search-reads-a-comment-on-a-parameter.test.ts",
+ "projects": {
+  "593c9680a0e3d3ed": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(g = /* TODO */ 1) { return g }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "6c293cc098d0f2eb": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(\n    // TODO\n    g = 1,\n  ) { return g }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "c4a5796208d69e84": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m({ a = /* TODO */ 1 }: { a?: number }) { return a }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "b55c679ba8d52ccd": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(g: /* TODO */ number) { return g }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "bb9598e42464b6e8": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(/* TODO */ g = 1) { return g }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "0bb1d87e9d5f0155": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(/* TODO */ g: number) { return g }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "36b854ed869951f9": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(a: number, /* TODO */ b: number) { return a + b }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "a17e6c78a54ad32d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  constructor(/* TODO */ private readonly x: number) {}\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "0c3cd1db4bbb557d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(/* TODO */) { return 1 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "16987feb3987bd17": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(\n    g: number,\n    // TODO\n  ) { return g }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "8e6bc91adad23b2d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m() { const x = /* TODO */ 1; return x }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "30af9b47b2a30159": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(\n    g =\n      // TODO\n      1,\n  ) { return g }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "6fbcbd1c58d82d21": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(g = 1 /* TODO */) { return g }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "7043a8bcc5a3529a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(g = {\n    // TODO\n    a: 1,\n  }) { return g }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f673b558c9071b2a": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(a = /* TODO one */ 1, b = /* TODO two */ 2) { return a + b }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "33699da1691d0d48": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(): /* TODO */ number { return 1 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "7b499fb8ca8ac0ba": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m() /* TODO */ { return 1 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "fb6c6d8370bf2e53": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  /** TODO */\n  m() { return 1 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "e829e80c4e8ee323": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  // TODO\n  m() { return 1 }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "6e035c434b4c9c99": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(@Inject(/* TODO */ T) g: number) { return g }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "225f4965480b6f6e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(\n    // TODO\n    @Inject(T) g: number,\n  ) { return g }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "9debc743347af0e2": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(@Inject(T) /* TODO */ g: number) { return g }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "0a82076fb0ad6772": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/c.ts"
+    ]
+   },
+   "files": {
+    "/src/c.ts": "declare function Inject(t: unknown): ParameterDecorator\ndeclare const T: unknown\nexport class C {\n  m(g = /* TODO param */ 1) {\n    // TODO body\n    return g\n  }\n}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "4a42d3ef5e57",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "593c9680a0e3d3ed",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(g = /* TODO */ 1) { return g }\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c20d1672e19b",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6c293cc098d0f2eb",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(\n    5 |     // TODO\n    6 |     g = 1,",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a40e0ca835b4",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c4a5796208d69e84",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m({ a = /* TODO */ 1 }: { a?: number }) { return a }\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1672710732dd",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b55c679ba8d52ccd",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(g: /* TODO */ number) { return g }\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5c7fc8867c85",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bb9598e42464b6e8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(/* TODO */ g = 1) { return g }\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8761be81fee2",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0bb1d87e9d5f0155",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(/* TODO */ g: number) { return g }\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c36dd1f0efcc",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "36b854ed869951f9",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(a: number, /* TODO */ b: number) { return a + b }\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6d54c316e8f7",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a17e6c78a54ad32d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   constructor(/* TODO */ private readonly x: number) {}\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.constructor::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "61f34b08e796",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0c3cd1db4bbb557d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(/* TODO */) { return 1 }\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fbcc1cf1fec9",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "16987feb3987bd17",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(\n    5 |     g: number,\n    6 |     // TODO",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "95d920c996d1",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "593c9680a0e3d3ed",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9320d7a1c93d",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6c293cc098d0f2eb",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a0053d4ce436",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "c4a5796208d69e84",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d93121b97ced",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b55c679ba8d52ccd",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "322e18778b6f",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bb9598e42464b6e8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0acc2e41ae1e",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0bb1d87e9d5f0155",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9fc3a59d5bad",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "36b854ed869951f9",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "01855a078879",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a17e6c78a54ad32d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-function",
+     "severity": "error",
+     "element": "C.constructor",
+     "file": "/src/c.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "C.constructor contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/c.ts::C.constructor::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "abe8c9573e92",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0c3cd1db4bbb557d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2430f0bd366a",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "16987feb3987bd17",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports every comment in a parameter list, as the function rules do": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d3defc3a9cba",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "8e6bc91adad23b2d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m() { const x = /* TODO */ 1; return x }\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c292558453ff",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "30af9b47b2a30159",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(\n    5 |     g =\n    6 |       // TODO",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0cbc8b42ef40",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6fbcbd1c58d82d21",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(g = 1 /* TODO */) { return g }\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8a88a6a02af7",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7043a8bcc5a3529a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(g = {\n    5 |     // TODO\n    6 |     a: 1,",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3a527c2c3ae4",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f673b558c9071b2a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(a = /* TODO one */ 1, b = /* TODO two */ 2) { return a + b }\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(a = /* TODO one */ 1, b = /* TODO two */ 2) { return a + b }\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1",
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reports a comment the class search already read exactly once": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d1e6444384cc",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reads what is inside the parens and nothing outside them"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "33699da1691d0d48",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reads what is inside the parens and nothing outside them"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reads what is inside the parens and nothing outside them": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0e35edeb18c4",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reads what is inside the parens and nothing outside them"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7b499fb8ca8ac0ba",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reads what is inside the parens and nothing outside them"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reads what is inside the parens and nothing outside them": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0e291e15ec94",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > reads what is inside the parens and nothing outside them"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "33699da1691d0d48",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > reads what is inside the parens and nothing outside them"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > reads what is inside the parens and nothing outside them": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b0e165e08ce5",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > still reads no docstring on the member itself"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "fb6c6d8370bf2e53",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > still reads no docstring on the member itself"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > still reads no docstring on the member itself": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "06d72c9abac1",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > still reads no docstring on the member itself"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "e829e80c4e8ee323",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > still reads no docstring on the member itself"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > still reads no docstring on the member itself": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a9f8a7e7734d",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > still reads no docstring on the member itself"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "fb6c6d8370bf2e53",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-function",
+     "severity": "error",
+     "element": "C.m",
+     "file": "/src/c.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "C.m contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::/src/c.ts::m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > still reads no docstring on the member itself"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > still reads no docstring on the member itself": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "98da6afd20e6",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6e035c434b4c9c99",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(@Inject(/* TODO */ T) g: number) { return g }\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "701cae92c1af",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "225f4965480b6f6e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-class",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(\n    5 |     // TODO\n    6 |     @Inject(T) g: number,",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0c29fb8e33d0",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-must-contain",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-must-contain"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "6e035c434b4c9c99",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should contain comment matching /TODO/",
+     "ruleId": "test/0325-must-contain",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C does not contain comment matching /TODO/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(@Inject(/* TODO */ T) g: number) { return g }\n    5 | }\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5bf18cb89931",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-must-contain",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-must-contain"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "225f4965480b6f6e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should contain comment matching /TODO/",
+     "ruleId": "test/0325-must-contain",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C does not contain comment matching /TODO/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(\n    5 |     // TODO\n    6 |     @Inject(T) g: number,",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5c62c2b7776b",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-must-contain",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-must-contain"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "9debc743347af0e2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "dae73a786c27",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-must-contain",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "contain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-must-contain"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "593c9680a0e3d3ed",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > does not let a comment in a parameter decorator satisfy a must-contain rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "871cd22db48b",
+   "tests": [
+    "bug 0325: the class search reads a comment on a parameter > numbers a comment in the parameter list after the ones read before it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0325-order",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "comment",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "TODO",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0325-order"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0a82076fb0ad6772",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-order",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(g = /* TODO param */ 1) {\n    5 |     // TODO body\n    6 |     return g",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain comment matching /TODO/",
+     "ruleId": "test/0325-order",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/c.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "C contains comment matching /TODO/ at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare function Inject(t: unknown): ParameterDecorator\n    2 | declare const T: unknown\n  > 3 | export class C {\n    4 |   m(g = /* TODO param */ 1) {\n    5 |     // TODO body\n    6 |     return g",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#1",
+    "class-body::/src/c.ts::C.m::comment matching /TODO/#2"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0325: the class search reads a comment on a parameter > numbers a comment in the parameter list after the ones read before it"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0325: the class search reads a comment on a parameter > numbers a comment in the parameter list after the ones read before it": 1
+     }
+    }
+   ]
+  }
+ ]
+}

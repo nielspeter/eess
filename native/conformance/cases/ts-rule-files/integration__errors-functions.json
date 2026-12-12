@@ -1,0 +1,59 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__errors-functions.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "47de6aa89528",
+      "rulesFile": "// eess-ts rule case integration__errors-functions#47de6aa89528, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoGenericErrors } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/error-functions.ts\")\n    .and()\n    .haveNameMatching(new RegExp(\"^throwGeneric$\", \"\"))\n    .should()\n    .satisfy(functionNoGenericErrors()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/error-functions.ts\\\" and have name matching /^throwGeneric$/ should not contain new 'Error'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"throwGeneric\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/rules/src/error-functions.ts\",\n      \"line\": 4,\n      \"kind\": \"violation\",\n      \"message\": \"throwGeneric contains new 'Error' at line 5\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "86259454dbfa",
+      "rulesFile": "// eess-ts rule case integration__errors-functions#86259454dbfa, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoGenericErrors } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/error-functions.ts\")\n    .and()\n    .haveNameMatching(new RegExp(\"^throwCustom$\", \"\"))\n    .should()\n    .satisfy(functionNoGenericErrors()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "57e98983c044",
+      "rulesFile": "// eess-ts rule case integration__errors-functions#57e98983c044, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoTypeErrors } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/error-functions.ts\")\n    .and()\n    .haveNameMatching(new RegExp(\"^throwTypeError$\", \"\"))\n    .should()\n    .satisfy(functionNoTypeErrors()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that reside in file matching \\\"**/error-functions.ts\\\" and have name matching /^throwTypeError$/ should not contain new 'TypeError'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"throwTypeError\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/rules/src/error-functions.ts\",\n      \"line\": 8,\n      \"kind\": \"violation\",\n      \"message\": \"throwTypeError contains new 'TypeError' at line 9\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "4f9cc8019f8c",
+      "rulesFile": "// eess-ts rule case integration__errors-functions#4f9cc8019f8c, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, functions, functionNoTypeErrors } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json\"))\n    .that()\n    .resideInFile(\"**/error-functions.ts\")\n    .and()\n    .haveNameMatching(new RegExp(\"^throwCustom$\", \"\"))\n    .should()\n    .satisfy(functionNoTypeErrors()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    }
+  ]
+}

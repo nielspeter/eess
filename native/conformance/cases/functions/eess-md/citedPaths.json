@@ -1,0 +1,175 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "citedPaths",
+ "modules": [
+  "model/code-path"
+ ],
+ "cases": [
+  {
+   "key": "10fc693d6721",
+   "function": "citedPaths",
+   "module": "model/code-path",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > is made once per corpus and mode, so every rule shares one read of each file"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "/__eess_text_corpus__/13fc91baf7404a7b",
+     "fileIndex": {
+      "$set": [
+       "docs/a.md",
+       "src/one/util.ts",
+       "src/solo.ts",
+       "src/two/util.ts"
+      ]
+     }
+    },
+    "suffix"
+   ],
+   "output": {
+    "classify": {
+     "$notData": "function",
+     "source": "classify(path) {\n\t\t\tconst wanted = wantedPath(path);\n\t\t\tconst match = index.resolve(wanted);\n\t\t\tif (match.kind === \"exact\") return {\n\t\t\t\tkind: \"resolved\",\n\t\t\t\trel: match.file\n\t\t\t};\n\t\t\tif (mode === \"suffix\") {\n\t\t\t\tif (match.kind === \"unique\") return {\n\t\t\t\t\tkind: \"resolved\",\n\t\t\t\t\trel: match.file\n\t\t\t\t};\n\t\t\t\tif (match.kind === \"ambiguous\") return {\n\t\t\t\t\tkind: \"ambiguous\",\n\t\t\t\t\twanted,\n\t\t\t\t\tcandidates: match.files\n\t\t\t\t};\n\t\t\t\treturn {\n\t\t\t\t\tkind: \"broken\",\n\t\t\t\t\twanted\n\t\t\t\t};\n\t\t\t};\n\t\t\treturn match.kind === \"unique\" ? {\n\t\t\t\tkind: \"broken\",\n\t\t\t\twanted,\n\t\t\t\tunique: match.file\n\t\t\t} : {\n\t\t\t\tkind: \"broken\",\n\t\t\t\twanted\n\t\t\t};\n\t\t}"
+    },
+    "lines": {
+     "$notData": "function",
+     "source": "lines(rel) {\n\t\t\tlet n = lineCounts.get(rel);\n\t\t\tif (n === undefined) {\n\t\t\t\tn = (0,__vite_ssr_import_2__.lineCount)(text(rel));\n\t\t\t\tlineCounts.set(rel, n);\n\t\t\t};\n\t\t\treturn n;\n\t\t}"
+    },
+    "tokens": {
+     "$notData": "function",
+     "source": "tokens(rel) {\n\t\t\tlet set = tokenSets.get(rel);\n\t\t\tif (set === undefined) {\n\t\t\t\tset = new Set(text(rel).split(/[^A-Za-z0-9_$]+/).filter((t) => t !== \"\"));\n\t\t\t\ttokenSets.set(rel, set);\n\t\t\t};\n\t\t\treturn set;\n\t\t}"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5860f0faef4f",
+   "function": "citedPaths",
+   "module": "model/code-path",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > is made once per corpus and mode, so every rule shares one read of each file"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "/__eess_text_corpus__/13fc91baf7404a7b",
+     "fileIndex": {
+      "$set": [
+       "docs/a.md",
+       "src/one/util.ts",
+       "src/solo.ts",
+       "src/two/util.ts"
+      ]
+     }
+    },
+    "suffix"
+   ],
+   "output": {
+    "classify": {
+     "$notData": "function",
+     "source": "function () { [native code] }"
+    },
+    "lines": {
+     "$notData": "function",
+     "source": "function () { [native code] }"
+    },
+    "tokens": {
+     "$notData": "function",
+     "source": "function () { [native code] }"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e42ee342096b",
+   "function": "citedPaths",
+   "module": "model/code-path",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/model/code-path.test.ts",
+     "test": "plan 0648: citedPaths > is made once per corpus and mode, so every rule shares one read of each file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "documents": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     },
+     "root": "/__eess_text_corpus__/13fc91baf7404a7b",
+     "fileIndex": {
+      "$set": [
+       "docs/a.md",
+       "src/one/util.ts",
+       "src/solo.ts",
+       "src/two/util.ts"
+      ]
+     }
+    },
+    "exact"
+   ],
+   "output": {
+    "classify": {
+     "$notData": "function",
+     "source": "classify(path) {\n\t\t\tconst wanted = wantedPath(path);\n\t\t\tconst match = index.resolve(wanted);\n\t\t\tif (match.kind === \"exact\") return {\n\t\t\t\tkind: \"resolved\",\n\t\t\t\trel: match.file\n\t\t\t};\n\t\t\tif (mode === \"suffix\") {\n\t\t\t\tif (match.kind === \"unique\") return {\n\t\t\t\t\tkind: \"resolved\",\n\t\t\t\t\trel: match.file\n\t\t\t\t};\n\t\t\t\tif (match.kind === \"ambiguous\") return {\n\t\t\t\t\tkind: \"ambiguous\",\n\t\t\t\t\twanted,\n\t\t\t\t\tcandidates: match.files\n\t\t\t\t};\n\t\t\t\treturn {\n\t\t\t\t\tkind: \"broken\",\n\t\t\t\t\twanted\n\t\t\t\t};\n\t\t\t};\n\t\t\treturn match.kind === \"unique\" ? {\n\t\t\t\tkind: \"broken\",\n\t\t\t\twanted,\n\t\t\t\tunique: match.file\n\t\t\t} : {\n\t\t\t\tkind: \"broken\",\n\t\t\t\twanted\n\t\t\t};\n\t\t}"
+    },
+    "lines": {
+     "$notData": "function",
+     "source": "lines(rel) {\n\t\t\tlet n = lineCounts.get(rel);\n\t\t\tif (n === undefined) {\n\t\t\t\tn = (0,__vite_ssr_import_2__.lineCount)(text(rel));\n\t\t\t\tlineCounts.set(rel, n);\n\t\t\t};\n\t\t\treturn n;\n\t\t}"
+    },
+    "tokens": {
+     "$notData": "function",
+     "source": "tokens(rel) {\n\t\t\tlet set = tokenSets.get(rel);\n\t\t\tif (set === undefined) {\n\t\t\t\tset = new Set(text(rel).split(/[^A-Za-z0-9_$]+/).filter((t) => t !== \"\"));\n\t\t\t\ttokenSets.set(rel, set);\n\t\t\t};\n\t\t\treturn set;\n\t\t}"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

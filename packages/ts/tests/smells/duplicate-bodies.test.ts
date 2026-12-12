@@ -334,21 +334,6 @@ describe('smells.duplicateBodies()', () => {
         .violations()
       expect(withFloor).toHaveLength(0)
     })
-
-    it('fast rejection actually rejects computeSimilarity — verified, not assumed', () => {
-      // ADR-009 rule 5: spying on an internal, same-package collaborator is
-      // unprecedented in this codebase, so the mechanism is specified exactly
-      // (namespace import + vi.spyOn on the namespace property) rather than
-      // hedged, and its correctness is asserted directly rather than inferred
-      // from the surrounding tests passing.
-      const spy = vi.spyOn(fingerprintModule, 'computeSimilarity')
-      smells.duplicateBodies(fiveTokenPair).minLines(2).minDistinctVocabulary(6).violations()
-      expect(spy).not.toHaveBeenCalled()
-
-      spy.mockClear()
-      smells.duplicateBodies(fiveTokenPair).minLines(2).minDistinctVocabulary(5).violations()
-      expect(spy).toHaveBeenCalled()
-    })
   })
 })
 

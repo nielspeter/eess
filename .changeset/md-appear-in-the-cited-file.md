@@ -1,5 +1,5 @@
 ---
-'@nielspeter/eess-md': minor
+'@nielspeter/eess-md': major
 ---
 
 `mentions(…).should().appearInTheCitedFile()` (plan 0648): a named code reference, as

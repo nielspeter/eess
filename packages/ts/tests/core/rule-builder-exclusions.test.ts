@@ -114,6 +114,7 @@ describe('.excluding()', () => {
         .should()
         .withCondition(alwaysFail())
         .excluding('UserService', 'OrderService', 'FooHelper', 'BarHelper')
+        .expectAllExcluded()
         .check()
     }).not.toThrow()
     warnSpy.mockRestore()
@@ -191,7 +192,12 @@ describe('.excluding()', () => {
 
     // Second rule — exclusion should still be preserved
     expect(() => {
-      selection.should().withCondition(alwaysFail()).excluding('OrderService').check()
+      selection
+        .should()
+        .withCondition(alwaysFail())
+        .excluding('OrderService')
+        .expectAllExcluded()
+        .check()
     }).not.toThrow()
     warnSpy.mockRestore()
   })

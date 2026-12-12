@@ -1,0 +1,5841 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/predicates/heritage-predicates-walk-the-chain.test.ts",
+ "projects": {
+  "1326f88181f44896": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/audit.ts",
+     "./src/base.ts",
+     "./src/config.ts",
+     "./src/direct.ts",
+     "./src/generic.ts",
+     "./src/impl.ts",
+     "./src/interfaces.ts",
+     "./src/scoped.ts",
+     "./src/unrelated.ts",
+     "./src/unresolved.ts"
+    ]
+   },
+   "files": {
+    "/src/audit.ts": "import { ScopedRepository } from './scoped'\nexport class AuditRepository extends ScopedRepository {\n  load(): string {\n    return this.db('audit')\n  }\n}\n",
+    "/src/base.ts": "export class BaseRepository {\n  db(table: string): string {\n    return table\n  }\n}\nexport class Generic<T> {\n  value?: T\n}\n",
+    "/src/config.ts": "export interface BaseConfig {\n  a: number\n}\nexport interface Mid extends BaseConfig {}\nexport interface GrandCfg extends Mid {}\n",
+    "/src/direct.ts": "import { BaseRepository } from './base'\nexport class DirectRepository extends BaseRepository {\n  load(): string {\n    return this.db('direct')\n  }\n}\n",
+    "/src/generic.ts": "import { Generic } from './base'\nexport class GenericChild extends Generic<string> {}\n",
+    "/src/impl.ts": "import type { IBase, IChild } from './interfaces'\nexport class DirectImpl implements IBase {\n  x = 1\n}\nexport class ViaChildImpl implements IChild {\n  x = 1\n}\nexport class SubImpl extends DirectImpl {}\n",
+    "/src/interfaces.ts": "export interface IBase {\n  x: number\n}\nexport interface IChild extends IBase {}\n",
+    "/src/scoped.ts": "import { BaseRepository } from './base'\nexport class ScopedRepository extends BaseRepository {}\n",
+    "/src/unrelated.ts": "export class UnrelatedRepository {\n  db(table: string): string {\n    return table\n  }\n  load(): string {\n    return this.db('unrelated')\n  }\n}\n",
+    "/src/unresolved.ts": "import { Model } from 'not-installed-orm'\nexport class UnresolvedEntity extends Model {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f825962b5e442796": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/audit.ts",
+     "./src/base.ts",
+     "./src/config.ts",
+     "./src/direct.ts",
+     "./src/generic.ts",
+     "./src/impl.ts",
+     "./src/interfaces.ts",
+     "./src/order.ts",
+     "./src/scoped.ts",
+     "./src/unrelated.ts",
+     "./src/unresolved.ts"
+    ]
+   },
+   "files": {
+    "/src/audit.ts": "import { ScopedRepository } from './scoped'\nexport class AuditRepository extends ScopedRepository {\n  load(): string {\n    return this.db('audit')\n  }\n}\n",
+    "/src/base.ts": "export class BaseRepository {\n  db(table: string): string {\n    return table\n  }\n}\nexport class Generic<T> {\n  value?: T\n}\n",
+    "/src/config.ts": "export interface BaseConfig {\n  a: number\n}\nexport interface Mid extends BaseConfig {}\nexport interface GrandCfg extends Mid {}\n",
+    "/src/direct.ts": "import { BaseRepository } from './base'\nexport class DirectRepository extends BaseRepository {\n  load(): string {\n    return this.db('direct')\n  }\n}\n",
+    "/src/generic.ts": "import { Generic } from './base'\nexport class GenericChild extends Generic<string> {}\n",
+    "/src/impl.ts": "import type { IBase, IChild } from './interfaces'\nexport class DirectImpl implements IBase {\n  x = 1\n}\nexport class ViaChildImpl implements IChild {\n  x = 1\n}\nexport class SubImpl extends DirectImpl {}\n",
+    "/src/interfaces.ts": "export interface IBase {\n  x: number\n}\nexport interface IChild extends IBase {}\n",
+    "/src/order.ts": "import { UnresolvedEntity } from './unresolved'\nexport class Order extends UnresolvedEntity {}\n",
+    "/src/scoped.ts": "import { BaseRepository } from './base'\nexport class ScopedRepository extends BaseRepository {}\n",
+    "/src/unrelated.ts": "export class UnrelatedRepository {\n  db(table: string): string {\n    return table\n  }\n  load(): string {\n    return this.db('unrelated')\n  }\n}\n",
+    "/src/unresolved.ts": "import { Model } from 'not-installed-orm'\nexport class UnresolvedEntity extends Model {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "0bae7ccac29cf3bb": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/cycle.ts"
+    ]
+   },
+   "files": {
+    "/src/cycle.ts": "export class A extends B {}\nexport class B extends A {}\nexport interface I extends J {}\nexport interface J extends I {}\nexport class C implements I {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "a933a33a2f89296b": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/audit.ts",
+     "./src/base.ts",
+     "./src/config.ts",
+     "./src/deep-interfaces.ts",
+     "./src/direct.ts",
+     "./src/generic-deep.ts",
+     "./src/generic.ts",
+     "./src/impl.ts",
+     "./src/interfaces.ts",
+     "./src/ledger.ts",
+     "./src/orm.ts",
+     "./src/scoped.ts",
+     "./src/unrelated.ts",
+     "./src/unresolved.ts"
+    ]
+   },
+   "files": {
+    "/src/audit.ts": "import { ScopedRepository } from './scoped'\nexport class AuditRepository extends ScopedRepository {\n  load(): string {\n    return this.db('audit')\n  }\n}\n",
+    "/src/base.ts": "export class BaseRepository {\n  db(table: string): string {\n    return table\n  }\n}\nexport class Generic<T> {\n  value?: T\n}\n",
+    "/src/config.ts": "export interface BaseConfig {\n  a: number\n}\nexport interface Mid extends BaseConfig {}\nexport interface GrandCfg extends Mid {}\n",
+    "/src/deep-interfaces.ts": "import type { IChild } from './interfaces'\nimport type { GrandCfg } from './config'\nexport interface IGrandChild extends IChild {}\nexport interface GreatCfg extends GrandCfg {}\nexport class DeepImpl implements IGrandChild {\n  x = 1\n}\nexport class ViaChildBase implements IChild {\n  x = 1\n}\nexport class ViaChildSub extends ViaChildBase {}\nexport class ViaChildSubSub extends ViaChildSub {}\n",
+    "/src/direct.ts": "import { BaseRepository } from './base'\nexport class DirectRepository extends BaseRepository {\n  load(): string {\n    return this.db('direct')\n  }\n}\n",
+    "/src/generic-deep.ts": "import { Generic } from './base'\nexport class GenericMid<T> extends Generic<T> {}\nexport class GenericDeep extends GenericMid<number> {}\n",
+    "/src/generic.ts": "import { Generic } from './base'\nexport class GenericChild extends Generic<string> {}\n",
+    "/src/impl.ts": "import type { IBase, IChild } from './interfaces'\nexport class DirectImpl implements IBase {\n  x = 1\n}\nexport class ViaChildImpl implements IChild {\n  x = 1\n}\nexport class SubImpl extends DirectImpl {}\n",
+    "/src/interfaces.ts": "export interface IBase {\n  x: number\n}\nexport interface IChild extends IBase {}\n",
+    "/src/ledger.ts": "import { AuditRepository as AuditAlias } from './audit'\nexport class LedgerRepository extends AuditAlias {\n  post(): string {\n    return this.db('ledger')\n  }\n}\n",
+    "/src/orm.ts": "import type { IOrm } from 'not-installed-orm'\nexport class OrmImpl implements IOrm {}\nexport class OrmSub extends OrmImpl {}\nexport interface IOrmExt extends IOrm {}\nexport interface IOrmExt2 extends IOrmExt {}\nexport class OrmViaExt implements IOrmExt2 {}\n",
+    "/src/scoped.ts": "import { BaseRepository } from './base'\nexport class ScopedRepository extends BaseRepository {}\n",
+    "/src/unrelated.ts": "export class UnrelatedRepository {\n  db(table: string): string {\n    return table\n  }\n  load(): string {\n    return this.db('unrelated')\n  }\n}\n",
+    "/src/unresolved.ts": "import { Model } from 'not-installed-orm'\nexport class UnresolvedEntity extends Model {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "669f09a7b57592a2": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export class A extends A {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "4d0b0b23fd61e75e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export class A extends B {}\nexport class B extends A {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "1eb5bcc17fd8159d": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts",
+     "./src/b.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "import { B } from './b'\nexport class A extends B {}\n",
+    "/src/b.ts": "import { A } from './a'\nexport class B extends A {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "44ec9e5d9688ed9e": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "export class A extends B {}\nexport interface B extends A {}\nexport class B {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "ce87b3ac68bd78c7": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.ts"
+    ]
+   },
+   "files": {
+    "/src/a.ts": "type Ctor = new (...a: never[]) => object\nconst M = <T extends Ctor>(b: T) => class extends b {}\nexport class A extends M(B) {}\nexport class B extends M(A) {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f4468010ebb36f92": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a.d.ts"
+    ]
+   },
+   "files": {
+    "/src/a.d.ts": "declare class A extends B {}\ndeclare class B extends A {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  },
+  "305367a8a5678802": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "allowJs": true
+    },
+    "files": [
+     "./src/a.js"
+    ]
+   },
+   "files": {
+    "/src/a.js": "class A extends B {}\nclass B extends A {}\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {
+     "allowJs": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "03209520c1ef",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > CONTROL — extend() selects a direct child and not an unrelated class",
+    "bug 0295: heritage predicates walk the chain > extend() as a selector reaches a grandchild, so its violation is reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0295-extend-selector",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseRepository"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.db"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-extend-selector"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1326f88181f44896",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"BaseRepository\" should not contain call to 'this.db'",
+     "ruleId": "test/0295-extend-selector",
+     "severity": "error",
+     "element": "AuditRepository",
+     "file": "/src/audit.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "AuditRepository contains call to 'this.db' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { ScopedRepository } from './scoped'\n  > 2 | export class AuditRepository extends ScopedRepository {\n    3 |   load(): string {\n    4 |     return this.db('audit')\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseRepository\" should not contain call to 'this.db'",
+     "ruleId": "test/0295-extend-selector",
+     "severity": "error",
+     "element": "DirectRepository",
+     "file": "/src/direct.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "DirectRepository contains call to 'this.db' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseRepository } from './base'\n  > 2 | export class DirectRepository extends BaseRepository {\n    3 |   load(): string {\n    4 |     return this.db('direct')\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "class-body::/src/audit.ts::AuditRepository.load::call to 'this.db'#1",
+    "class-body::/src/direct.ts::DirectRepository.load::call to 'this.db'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > CONTROL — extend() selects a direct child and not an unrelated class",
+      "bug 0295: heritage predicates walk the chain > extend() as a selector reaches a grandchild, so its violation is reported"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > CONTROL — extend() selects a direct child and not an unrelated class": 1,
+      "bug 0295: heritage predicates walk the chain > extend() as a selector reaches a grandchild, so its violation is reported": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "72d0fb677035",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > CONTROL — extend() selects a generic base and a base the checker cannot resolve"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-control-Generic",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Generic"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-control-Generic"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1326f88181f44896",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"Generic\" should not exist",
+     "ruleId": "test/0295-control-Generic",
+     "severity": "error",
+     "element": "GenericChild",
+     "file": "/src/generic.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "GenericChild should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { Generic } from './base'\n  > 2 | export class GenericChild extends Generic<string> {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > CONTROL — extend() selects a generic base and a base the checker cannot resolve"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > CONTROL — extend() selects a generic base and a base the checker cannot resolve": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ae45a9e799d7",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > CONTROL — extend() selects a generic base and a base the checker cannot resolve"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-control-Model",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Model"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-control-Model"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1326f88181f44896",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"Model\" should not exist",
+     "ruleId": "test/0295-control-Model",
+     "severity": "error",
+     "element": "UnresolvedEntity",
+     "file": "/src/unresolved.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "UnresolvedEntity should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { Model } from 'not-installed-orm'\n  > 2 | export class UnresolvedEntity extends Model {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > CONTROL — extend() selects a generic base and a base the checker cannot resolve"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > CONTROL — extend() selects a generic base and a base the checker cannot resolve": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "92c4ba677017",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > extend() as a selector reaches a grandchild, so its violation is reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-every-repository",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameEndingWith",
+      "args": [
+       "Repository"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.db"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-every-repository"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1326f88181f44896",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name ending with \"Repository\" should not contain call to 'this.db'",
+     "ruleId": "test/0295-every-repository",
+     "severity": "error",
+     "element": "AuditRepository",
+     "file": "/src/audit.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "AuditRepository contains call to 'this.db' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { ScopedRepository } from './scoped'\n  > 2 | export class AuditRepository extends ScopedRepository {\n    3 |   load(): string {\n    4 |     return this.db('audit')\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name ending with \"Repository\" should not contain call to 'this.db'",
+     "ruleId": "test/0295-every-repository",
+     "severity": "error",
+     "element": "DirectRepository",
+     "file": "/src/direct.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "DirectRepository contains call to 'this.db' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseRepository } from './base'\n  > 2 | export class DirectRepository extends BaseRepository {\n    3 |   load(): string {\n    4 |     return this.db('direct')\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name ending with \"Repository\" should not contain call to 'this.db'",
+     "ruleId": "test/0295-every-repository",
+     "severity": "error",
+     "element": "UnrelatedRepository",
+     "file": "/src/unrelated.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "UnrelatedRepository contains call to 'this.db' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class UnrelatedRepository {\n    2 |   db(table: string): string {\n    3 |     return table\n    4 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 5,
+   "identities": [
+    "class-body::/src/audit.ts::AuditRepository.load::call to 'this.db'#1",
+    "class-body::/src/direct.ts::DirectRepository.load::call to 'this.db'#1",
+    "class-body::/src/unrelated.ts::UnrelatedRepository.load::call to 'this.db'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > extend() as a selector reaches a grandchild, so its violation is reported"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > extend() as a selector reaches a grandchild, so its violation is reported": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f057acfc903e",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > extend() as a condition accepts a grandchild of the base it names"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-extend-condition",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Direct|Audit|Unrelated)Repository$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseRepository"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-extend-condition"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1326f88181f44896",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^(Direct|Audit|Unrelated)Repository$/ should extend \"BaseRepository\"",
+     "ruleId": "test/0295-extend-condition",
+     "severity": "error",
+     "element": "UnrelatedRepository",
+     "file": "/src/unrelated.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "UnrelatedRepository does not extend \"BaseRepository\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class UnrelatedRepository {\n    2 |   db(table: string): string {\n    3 |     return table\n    4 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > extend() as a condition accepts a grandchild of the base it names"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > extend() as a condition accepts a grandchild of the base it names": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a99bd5bb6a35",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > implement() as a selector reaches a class that implements the interface indirectly"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-implement-selector",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "implement",
+      "args": [
+       "IBase"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-implement-selector"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1326f88181f44896",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that implement \"IBase\" should not exist",
+     "ruleId": "test/0295-implement-selector",
+     "severity": "error",
+     "element": "DirectImpl",
+     "file": "/src/impl.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "DirectImpl should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import type { IBase, IChild } from './interfaces'\n  > 2 | export class DirectImpl implements IBase {\n    3 |   x = 1\n    4 | }\n    5 | export class ViaChildImpl implements IChild {",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that implement \"IBase\" should not exist",
+     "ruleId": "test/0295-implement-selector",
+     "severity": "error",
+     "element": "ViaChildImpl",
+     "file": "/src/impl.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "ViaChildImpl should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | export class DirectImpl implements IBase {\n    3 |   x = 1\n    4 | }\n  > 5 | export class ViaChildImpl implements IChild {\n    6 |   x = 1\n    7 | }\n    8 | export class SubImpl extends DirectImpl {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that implement \"IBase\" should not exist",
+     "ruleId": "test/0295-implement-selector",
+     "severity": "error",
+     "element": "SubImpl",
+     "file": "/src/impl.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "SubImpl should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    5 | export class ViaChildImpl implements IChild {\n    6 |   x = 1\n    7 | }\n  > 8 | export class SubImpl extends DirectImpl {}\n    9 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > implement() as a selector reaches a class that implements the interface indirectly"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > implement() as a selector reaches a class that implements the interface indirectly": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "482a65abd516",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > implement() as a condition accepts a class that implements the interface indirectly"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-implement-condition",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Impl$|^UnrelatedRepository$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "implement",
+      "args": [
+       "IBase"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-implement-condition"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1326f88181f44896",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /Impl$|^UnrelatedRepository$/ should implement \"IBase\"",
+     "ruleId": "test/0295-implement-condition",
+     "severity": "error",
+     "element": "UnrelatedRepository",
+     "file": "/src/unrelated.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "UnrelatedRepository does not implement \"IBase\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class UnrelatedRepository {\n    2 |   db(table: string): string {\n    3 |     return table\n    4 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > implement() as a condition accepts a class that implements the interface indirectly"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > implement() as a condition accepts a class that implements the interface indirectly": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f594998863bb",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > extendType() reaches an interface that extends the base through another interface"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-extend-type",
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extendType",
+      "args": [
+       "BaseConfig"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-extend-type"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1326f88181f44896",
+     "sourceFiles": 10
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0295-extend-type",
+     "severity": "error",
+     "element": "Mid",
+     "file": "/src/config.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Mid should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export interface BaseConfig {\n    2 |   a: number\n    3 | }\n  > 4 | export interface Mid extends BaseConfig {}\n    5 | export interface GrandCfg extends Mid {}\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0295-extend-type",
+     "severity": "error",
+     "element": "GrandCfg",
+     "file": "/src/config.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "GrandCfg should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 |   a: number\n    3 | }\n    4 | export interface Mid extends BaseConfig {}\n  > 5 | export interface GrandCfg extends Mid {}\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > extendType() reaches an interface that extends the base through another interface"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > extendType() reaches an interface that extends the base through another interface": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2ea10af9f8e8",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > the walk still matches by name where a level of the chain cannot be resolved"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-unresolved-level",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Model"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-unresolved-level"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f825962b5e442796",
+     "sourceFiles": 11
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"Model\" should not exist",
+     "ruleId": "test/0295-unresolved-level",
+     "severity": "error",
+     "element": "Order",
+     "file": "/src/order.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "Order should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { UnresolvedEntity } from './unresolved'\n  > 2 | export class Order extends UnresolvedEntity {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"Model\" should not exist",
+     "ruleId": "test/0295-unresolved-level",
+     "severity": "error",
+     "element": "UnresolvedEntity",
+     "file": "/src/unresolved.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "UnresolvedEntity should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { Model } from 'not-installed-orm'\n  > 2 | export class UnresolvedEntity extends Model {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > the walk still matches by name where a level of the chain cannot be resolved"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > the walk still matches by name where a level of the chain cannot be resolved": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "02060202d6ae",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-cycle-a",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Nowhere"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-cycle-a"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0bae7ccac29cf3bb",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3038d55bd440",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-cycle-i",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "implement",
+      "args": [
+       "Nowhere"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-cycle-i"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0bae7ccac29cf3bb",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "051c1a3ae894",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-cycle-t",
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extendType",
+      "args": [
+       "Nowhere"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-cycle-t"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0bae7ccac29cf3bb",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8686c16364db",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-cycle-a2",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-cycle-a2"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0bae7ccac29cf3bb",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"A\" should not exist",
+     "ruleId": "test/0295-cycle-a2",
+     "severity": "error",
+     "element": "B",
+     "file": "/src/cycle.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "B should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class A extends B {}\n  > 2 | export class B extends A {}\n    3 | export interface I extends J {}\n    4 | export interface J extends I {}\n    5 | export class C implements I {}",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f953df5b023b",
+   "tests": [
+    "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-cycle-j",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "implement",
+      "args": [
+       "J"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-cycle-j"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "0bae7ccac29cf3bb",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that implement \"J\" should not exist",
+     "ruleId": "test/0295-cycle-j",
+     "severity": "error",
+     "element": "C",
+     "file": "/src/cycle.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "C should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | export class B extends A {}\n    3 | export interface I extends J {}\n    4 | export interface J extends I {}\n  > 5 | export class C implements I {}\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: heritage predicates walk the chain > a heritage cycle ends the walk instead of looping": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "294fe43fb15e",
+   "tests": [
+    "bug 0295: the walk reaches past depth 2 > extend() reaches a great-grandchild written through an aliased import, and a generic base two levels up"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-deep-extend-condition",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^(Ledger|Unrelated)Repository$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseRepository"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-deep-extend-condition"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a933a33a2f89296b",
+     "sourceFiles": 14
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^(Ledger|Unrelated)Repository$/ should extend \"BaseRepository\"",
+     "ruleId": "test/0295-deep-extend-condition",
+     "severity": "error",
+     "element": "UnrelatedRepository",
+     "file": "/src/unrelated.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "UnrelatedRepository does not extend \"BaseRepository\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class UnrelatedRepository {\n    2 |   db(table: string): string {\n    3 |     return table\n    4 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the walk reaches past depth 2 > extend() reaches a great-grandchild written through an aliased import, and a generic base two levels up"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the walk reaches past depth 2 > extend() reaches a great-grandchild written through an aliased import, and a generic base two levels up": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8b6b7b9b60d1",
+   "tests": [
+    "bug 0295: the walk reaches past depth 2 > extend() reaches a great-grandchild written through an aliased import, and a generic base two levels up"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-extend-selector",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseRepository"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.db"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-extend-selector"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a933a33a2f89296b",
+     "sourceFiles": 14
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"BaseRepository\" should not contain call to 'this.db'",
+     "ruleId": "test/0295-extend-selector",
+     "severity": "error",
+     "element": "AuditRepository",
+     "file": "/src/audit.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "AuditRepository contains call to 'this.db' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { ScopedRepository } from './scoped'\n  > 2 | export class AuditRepository extends ScopedRepository {\n    3 |   load(): string {\n    4 |     return this.db('audit')\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseRepository\" should not contain call to 'this.db'",
+     "ruleId": "test/0295-extend-selector",
+     "severity": "error",
+     "element": "DirectRepository",
+     "file": "/src/direct.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "DirectRepository contains call to 'this.db' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseRepository } from './base'\n  > 2 | export class DirectRepository extends BaseRepository {\n    3 |   load(): string {\n    4 |     return this.db('direct')\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"BaseRepository\" should not contain call to 'this.db'",
+     "ruleId": "test/0295-extend-selector",
+     "severity": "error",
+     "element": "LedgerRepository",
+     "file": "/src/ledger.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "LedgerRepository contains call to 'this.db' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { AuditRepository as AuditAlias } from './audit'\n  > 2 | export class LedgerRepository extends AuditAlias {\n    3 |   post(): string {\n    4 |     return this.db('ledger')\n    5 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "class-body::/src/audit.ts::AuditRepository.load::call to 'this.db'#1",
+    "class-body::/src/direct.ts::DirectRepository.load::call to 'this.db'#1",
+    "class-body::/src/ledger.ts::LedgerRepository.post::call to 'this.db'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the walk reaches past depth 2 > extend() reaches a great-grandchild written through an aliased import, and a generic base two levels up"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the walk reaches past depth 2 > extend() reaches a great-grandchild written through an aliased import, and a generic base two levels up": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f0e95423d2f0",
+   "tests": [
+    "bug 0295: the walk reaches past depth 2 > extend() reaches a great-grandchild written through an aliased import, and a generic base two levels up"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-deep-extend-Generic",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Generic"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-deep-extend-Generic"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a933a33a2f89296b",
+     "sourceFiles": 14
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"Generic\" should not exist",
+     "ruleId": "test/0295-deep-extend-Generic",
+     "severity": "error",
+     "element": "GenericMid",
+     "file": "/src/generic-deep.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "GenericMid should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { Generic } from './base'\n  > 2 | export class GenericMid<T> extends Generic<T> {}\n    3 | export class GenericDeep extends GenericMid<number> {}\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"Generic\" should not exist",
+     "ruleId": "test/0295-deep-extend-Generic",
+     "severity": "error",
+     "element": "GenericDeep",
+     "file": "/src/generic-deep.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "GenericDeep should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { Generic } from './base'\n    2 | export class GenericMid<T> extends Generic<T> {}\n  > 3 | export class GenericDeep extends GenericMid<number> {}\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"Generic\" should not exist",
+     "ruleId": "test/0295-deep-extend-Generic",
+     "severity": "error",
+     "element": "GenericChild",
+     "file": "/src/generic.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "GenericChild should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { Generic } from './base'\n  > 2 | export class GenericChild extends Generic<string> {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the walk reaches past depth 2 > extend() reaches a great-grandchild written through an aliased import, and a generic base two levels up"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the walk reaches past depth 2 > extend() reaches a great-grandchild written through an aliased import, and a generic base two levels up": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9bb379563dc0",
+   "tests": [
+    "bug 0295: the walk reaches past depth 2 > implement() and extendType() recurse through more than one extended interface",
+    "bug 0295: the walk reaches past depth 2 > implement() reaches through an ancestor that implements a sub-interface"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": "test/0295-deep-implement-IBase",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "implement",
+      "args": [
+       "IBase"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-deep-implement-IBase"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a933a33a2f89296b",
+     "sourceFiles": 14
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that implement \"IBase\" should not exist",
+     "ruleId": "test/0295-deep-implement-IBase",
+     "severity": "error",
+     "element": "DeepImpl",
+     "file": "/src/deep-interfaces.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "DeepImpl should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | import type { GrandCfg } from './config'\n    3 | export interface IGrandChild extends IChild {}\n    4 | export interface GreatCfg extends GrandCfg {}\n  > 5 | export class DeepImpl implements IGrandChild {\n    6 |   x = 1\n    7 | }\n    8 | export class ViaChildBase implements IChild {",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that implement \"IBase\" should not exist",
+     "ruleId": "test/0295-deep-implement-IBase",
+     "severity": "error",
+     "element": "ViaChildBase",
+     "file": "/src/deep-interfaces.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "ViaChildBase should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 | export class DeepImpl implements IGrandChild {\n     6 |   x = 1\n     7 | }\n  >  8 | export class ViaChildBase implements IChild {\n     9 |   x = 1\n    10 | }\n    11 | export class ViaChildSub extends ViaChildBase {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that implement \"IBase\" should not exist",
+     "ruleId": "test/0295-deep-implement-IBase",
+     "severity": "error",
+     "element": "ViaChildSub",
+     "file": "/src/deep-interfaces.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "ViaChildSub should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     8 | export class ViaChildBase implements IChild {\n     9 |   x = 1\n    10 | }\n  > 11 | export class ViaChildSub extends ViaChildBase {}\n    12 | export class ViaChildSubSub extends ViaChildSub {}\n    13 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that implement \"IBase\" should not exist",
+     "ruleId": "test/0295-deep-implement-IBase",
+     "severity": "error",
+     "element": "ViaChildSubSub",
+     "file": "/src/deep-interfaces.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "ViaChildSubSub should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     9 |   x = 1\n    10 | }\n    11 | export class ViaChildSub extends ViaChildBase {}\n  > 12 | export class ViaChildSubSub extends ViaChildSub {}\n    13 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that implement \"IBase\" should not exist",
+     "ruleId": "test/0295-deep-implement-IBase",
+     "severity": "error",
+     "element": "DirectImpl",
+     "file": "/src/impl.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "DirectImpl should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import type { IBase, IChild } from './interfaces'\n  > 2 | export class DirectImpl implements IBase {\n    3 |   x = 1\n    4 | }\n    5 | export class ViaChildImpl implements IChild {",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that implement \"IBase\" should not exist",
+     "ruleId": "test/0295-deep-implement-IBase",
+     "severity": "error",
+     "element": "ViaChildImpl",
+     "file": "/src/impl.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "ViaChildImpl should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | export class DirectImpl implements IBase {\n    3 |   x = 1\n    4 | }\n  > 5 | export class ViaChildImpl implements IChild {\n    6 |   x = 1\n    7 | }\n    8 | export class SubImpl extends DirectImpl {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that implement \"IBase\" should not exist",
+     "ruleId": "test/0295-deep-implement-IBase",
+     "severity": "error",
+     "element": "SubImpl",
+     "file": "/src/impl.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "SubImpl should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    5 | export class ViaChildImpl implements IChild {\n    6 |   x = 1\n    7 | }\n  > 8 | export class SubImpl extends DirectImpl {}\n    9 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 7,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the walk reaches past depth 2 > implement() and extendType() recurse through more than one extended interface",
+      "bug 0295: the walk reaches past depth 2 > implement() reaches through an ancestor that implements a sub-interface"
+     ],
+     "executions": 2,
+     "byTest": {
+      "bug 0295: the walk reaches past depth 2 > implement() and extendType() recurse through more than one extended interface": 1,
+      "bug 0295: the walk reaches past depth 2 > implement() reaches through an ancestor that implements a sub-interface": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "af3776be7e6d",
+   "tests": [
+    "bug 0295: the walk reaches past depth 2 > implement() and extendType() recurse through more than one extended interface"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-deep-extend-type",
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extendType",
+      "args": [
+       "BaseConfig"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-deep-extend-type"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a933a33a2f89296b",
+     "sourceFiles": 14
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0295-deep-extend-type",
+     "severity": "error",
+     "element": "Mid",
+     "file": "/src/config.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Mid should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export interface BaseConfig {\n    2 |   a: number\n    3 | }\n  > 4 | export interface Mid extends BaseConfig {}\n    5 | export interface GrandCfg extends Mid {}\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0295-deep-extend-type",
+     "severity": "error",
+     "element": "GrandCfg",
+     "file": "/src/config.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "GrandCfg should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 |   a: number\n    3 | }\n    4 | export interface Mid extends BaseConfig {}\n  > 5 | export interface GrandCfg extends Mid {}\n    6 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"BaseConfig\" should not exist",
+     "ruleId": "test/0295-deep-extend-type",
+     "severity": "error",
+     "element": "GreatCfg",
+     "file": "/src/deep-interfaces.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "GreatCfg should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import type { IChild } from './interfaces'\n    2 | import type { GrandCfg } from './config'\n    3 | export interface IGrandChild extends IChild {}\n  > 4 | export interface GreatCfg extends GrandCfg {}\n    5 | export class DeepImpl implements IGrandChild {\n    6 |   x = 1\n    7 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the walk reaches past depth 2 > implement() and extendType() recurse through more than one extended interface"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the walk reaches past depth 2 > implement() and extendType() recurse through more than one extended interface": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d2e5d4fee596",
+   "tests": [
+    "bug 0295: the walk reaches past depth 2 > an unresolved name in an implements or interface extends clause still matches by its text"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-deep-implement-IOrm",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "implement",
+      "args": [
+       "IOrm"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-deep-implement-IOrm"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a933a33a2f89296b",
+     "sourceFiles": 14
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that implement \"IOrm\" should not exist",
+     "ruleId": "test/0295-deep-implement-IOrm",
+     "severity": "error",
+     "element": "OrmImpl",
+     "file": "/src/orm.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "OrmImpl should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import type { IOrm } from 'not-installed-orm'\n  > 2 | export class OrmImpl implements IOrm {}\n    3 | export class OrmSub extends OrmImpl {}\n    4 | export interface IOrmExt extends IOrm {}\n    5 | export interface IOrmExt2 extends IOrmExt {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that implement \"IOrm\" should not exist",
+     "ruleId": "test/0295-deep-implement-IOrm",
+     "severity": "error",
+     "element": "OrmSub",
+     "file": "/src/orm.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "OrmSub should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import type { IOrm } from 'not-installed-orm'\n    2 | export class OrmImpl implements IOrm {}\n  > 3 | export class OrmSub extends OrmImpl {}\n    4 | export interface IOrmExt extends IOrm {}\n    5 | export interface IOrmExt2 extends IOrmExt {}\n    6 | export class OrmViaExt implements IOrmExt2 {}",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that implement \"IOrm\" should not exist",
+     "ruleId": "test/0295-deep-implement-IOrm",
+     "severity": "error",
+     "element": "OrmViaExt",
+     "file": "/src/orm.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "OrmViaExt should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | export class OrmSub extends OrmImpl {}\n    4 | export interface IOrmExt extends IOrm {}\n    5 | export interface IOrmExt2 extends IOrmExt {}\n  > 6 | export class OrmViaExt implements IOrmExt2 {}\n    7 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 3,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the walk reaches past depth 2 > an unresolved name in an implements or interface extends clause still matches by its text"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the walk reaches past depth 2 > an unresolved name in an implements or interface extends clause still matches by its text": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6b82e650b49a",
+   "tests": [
+    "bug 0295: the walk reaches past depth 2 > an unresolved name in an implements or interface extends clause still matches by its text"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-deep-unresolved-type",
+   "builder": "TypeRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "types",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extendType",
+      "args": [
+       "IOrm"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-deep-unresolved-type"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "a933a33a2f89296b",
+     "sourceFiles": 14
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend type \"IOrm\" should not exist",
+     "ruleId": "test/0295-deep-unresolved-type",
+     "severity": "error",
+     "element": "IOrmExt",
+     "file": "/src/orm.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "IOrmExt should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import type { IOrm } from 'not-installed-orm'\n    2 | export class OrmImpl implements IOrm {}\n    3 | export class OrmSub extends OrmImpl {}\n  > 4 | export interface IOrmExt extends IOrm {}\n    5 | export interface IOrmExt2 extends IOrmExt {}\n    6 | export class OrmViaExt implements IOrmExt2 {}\n    7 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend type \"IOrm\" should not exist",
+     "ruleId": "test/0295-deep-unresolved-type",
+     "severity": "error",
+     "element": "IOrmExt2",
+     "file": "/src/orm.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "IOrmExt2 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | export class OrmImpl implements IOrm {}\n    3 | export class OrmSub extends OrmImpl {}\n    4 | export interface IOrmExt extends IOrm {}\n  > 5 | export interface IOrmExt2 extends IOrmExt {}\n    6 | export class OrmViaExt implements IOrmExt2 {}\n    7 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the walk reaches past depth 2 > an unresolved name in an implements or interface extends clause still matches by its text"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the walk reaches past depth 2 > an unresolved name in an implements or interface extends clause still matches by its text": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6c36ba0434d8",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — self-extend"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-self-extend-loaded",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^[AB]$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-self-extend-loaded"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "669f09a7b57592a2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^[AB]$/ should not exist",
+     "ruleId": "test/0295-circular-self-extend-loaded",
+     "severity": "error",
+     "element": "A",
+     "file": "/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "A should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class A extends A {}\n    2 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — self-extend"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — self-extend": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5bd363d5e6de",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — self-extend"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-self-extend-none",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Nowhere"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-self-extend-none"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "669f09a7b57592a2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — self-extend"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — self-extend": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "ce01eb2091ae",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — self-extend"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-self-extend-anchor",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-self-extend-anchor"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "669f09a7b57592a2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"A\" should not exist",
+     "ruleId": "test/0295-circular-self-extend-anchor",
+     "severity": "error",
+     "element": "A",
+     "file": "/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "A should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class A extends A {}\n    2 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — self-extend"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — self-extend": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "69834afc2c63",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — pair"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-pair-loaded",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^[AB]$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-pair-loaded"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4d0b0b23fd61e75e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^[AB]$/ should not exist",
+     "ruleId": "test/0295-circular-pair-loaded",
+     "severity": "error",
+     "element": "A",
+     "file": "/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "A should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class A extends B {}\n    2 | export class B extends A {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^[AB]$/ should not exist",
+     "ruleId": "test/0295-circular-pair-loaded",
+     "severity": "error",
+     "element": "B",
+     "file": "/src/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "B should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class A extends B {}\n  > 2 | export class B extends A {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — pair"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — pair": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "6630210fd9ec",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — pair"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-pair-none",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Nowhere"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-pair-none"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4d0b0b23fd61e75e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — pair"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — pair": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a21f1879346f",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — pair"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-pair-anchor",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-pair-anchor"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4d0b0b23fd61e75e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"A\" should not exist",
+     "ruleId": "test/0295-circular-pair-anchor",
+     "severity": "error",
+     "element": "B",
+     "file": "/src/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "B should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class A extends B {}\n  > 2 | export class B extends A {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — pair"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — pair": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "80369c82ee4d",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — cross-file pair"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-cross-file pair-loaded",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^[AB]$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-cross-file pair-loaded"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1eb5bcc17fd8159d",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^[AB]$/ should not exist",
+     "ruleId": "test/0295-circular-cross-file pair-loaded",
+     "severity": "error",
+     "element": "A",
+     "file": "/src/a.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "A should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { B } from './b'\n  > 2 | export class A extends B {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^[AB]$/ should not exist",
+     "ruleId": "test/0295-circular-cross-file pair-loaded",
+     "severity": "error",
+     "element": "B",
+     "file": "/src/b.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "B should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { A } from './a'\n  > 2 | export class B extends A {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — cross-file pair"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — cross-file pair": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "389c41fda826",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — cross-file pair"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-cross-file pair-none",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Nowhere"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-cross-file pair-none"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1eb5bcc17fd8159d",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — cross-file pair"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — cross-file pair": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "280eb454e5eb",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — cross-file pair"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-cross-file pair-anchor",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-cross-file pair-anchor"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1eb5bcc17fd8159d",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"A\" should not exist",
+     "ruleId": "test/0295-circular-cross-file pair-anchor",
+     "severity": "error",
+     "element": "B",
+     "file": "/src/b.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "B should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { A } from './a'\n  > 2 | export class B extends A {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — cross-file pair"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — cross-file pair": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "12f2381b5583",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — declaration merge"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-declaration merge-loaded",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^[AB]$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-declaration merge-loaded"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "44ec9e5d9688ed9e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^[AB]$/ should not exist",
+     "ruleId": "test/0295-circular-declaration merge-loaded",
+     "severity": "error",
+     "element": "A",
+     "file": "/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "A should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class A extends B {}\n    2 | export interface B extends A {}\n    3 | export class B {}\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^[AB]$/ should not exist",
+     "ruleId": "test/0295-circular-declaration merge-loaded",
+     "severity": "error",
+     "element": "B",
+     "file": "/src/a.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "B should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class A extends B {}\n    2 | export interface B extends A {}\n  > 3 | export class B {}\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — declaration merge"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — declaration merge": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a0f0a32dc9b6",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — declaration merge"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-declaration merge-none",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Nowhere"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-declaration merge-none"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "44ec9e5d9688ed9e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — declaration merge"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — declaration merge": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "799ea5f785b9",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — declaration merge"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-declaration merge-anchor",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "B"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-declaration merge-anchor"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "44ec9e5d9688ed9e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"B\" should not exist",
+     "ruleId": "test/0295-circular-declaration merge-anchor",
+     "severity": "error",
+     "element": "A",
+     "file": "/src/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "A should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class A extends B {}\n    2 | export interface B extends A {}\n    3 | export class B {}\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that extend \"B\" should not exist",
+     "ruleId": "test/0295-circular-declaration merge-anchor",
+     "severity": "error",
+     "element": "B",
+     "file": "/src/a.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "B should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | export class A extends B {}\n    2 | export interface B extends A {}\n  > 3 | export class B {}\n    4 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — declaration merge"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — declaration merge": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fc5c9d0c157f",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — mixin"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-mixin-loaded",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^[AB]$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-mixin-loaded"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ce87b3ac68bd78c7",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^[AB]$/ should not exist",
+     "ruleId": "test/0295-circular-mixin-loaded",
+     "severity": "error",
+     "element": "A",
+     "file": "/src/a.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "A should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | type Ctor = new (...a: never[]) => object\n    2 | const M = <T extends Ctor>(b: T) => class extends b {}\n  > 3 | export class A extends M(B) {}\n    4 | export class B extends M(A) {}\n    5 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^[AB]$/ should not exist",
+     "ruleId": "test/0295-circular-mixin-loaded",
+     "severity": "error",
+     "element": "B",
+     "file": "/src/a.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "B should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | type Ctor = new (...a: never[]) => object\n    2 | const M = <T extends Ctor>(b: T) => class extends b {}\n    3 | export class A extends M(B) {}\n  > 4 | export class B extends M(A) {}\n    5 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — mixin"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — mixin": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f00e2d8b8c4d",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — mixin"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-mixin-none",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Nowhere"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-mixin-none"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ce87b3ac68bd78c7",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — mixin"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — mixin": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "508564488294",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — ambient pair"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-ambient pair-loaded",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^[AB]$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-ambient pair-loaded"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f4468010ebb36f92",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^[AB]$/ should not exist",
+     "ruleId": "test/0295-circular-ambient pair-loaded",
+     "severity": "error",
+     "element": "A",
+     "file": "/src/a.d.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "A should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | declare class A extends B {}\n    2 | declare class B extends A {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^[AB]$/ should not exist",
+     "ruleId": "test/0295-circular-ambient pair-loaded",
+     "severity": "error",
+     "element": "B",
+     "file": "/src/a.d.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "B should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare class A extends B {}\n  > 2 | declare class B extends A {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — ambient pair"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — ambient pair": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "20a37c80c283",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — ambient pair"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-ambient pair-none",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Nowhere"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-ambient pair-none"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f4468010ebb36f92",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — ambient pair"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — ambient pair": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "43327f95d944",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — ambient pair"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-ambient pair-anchor",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-ambient pair-anchor"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f4468010ebb36f92",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"A\" should not exist",
+     "ruleId": "test/0295-circular-ambient pair-anchor",
+     "severity": "error",
+     "element": "B",
+     "file": "/src/a.d.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "B should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | declare class A extends B {}\n  > 2 | declare class B extends A {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — ambient pair"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — ambient pair": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d86b4e6f1367",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — JS file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-JS file-loaded",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^[AB]$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-JS file-loaded"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "305367a8a5678802",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^[AB]$/ should not exist",
+     "ruleId": "test/0295-circular-JS file-loaded",
+     "severity": "error",
+     "element": "A",
+     "file": "/src/a.js",
+     "line": 1,
+     "kind": "violation",
+     "message": "A should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | class A extends B {}\n    2 | class B extends A {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that have name matching /^[AB]$/ should not exist",
+     "ruleId": "test/0295-circular-JS file-loaded",
+     "severity": "error",
+     "element": "B",
+     "file": "/src/a.js",
+     "line": 2,
+     "kind": "violation",
+     "message": "B should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | class A extends B {}\n  > 2 | class B extends A {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — JS file"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — JS file": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7e63aa298d99",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — JS file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-JS file-none",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "Nowhere"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-JS file-none"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "305367a8a5678802",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — JS file"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — JS file": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "481a6353b6d4",
+   "tests": [
+    "bug 0295: the checker breaks every circular class chain > a circular chain ends — JS file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0295-circular-JS file-anchor",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "A"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0295-circular-JS file-anchor"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "305367a8a5678802",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that extend \"A\" should not exist",
+     "ruleId": "test/0295-circular-JS file-anchor",
+     "severity": "error",
+     "element": "B",
+     "file": "/src/a.js",
+     "line": 2,
+     "kind": "violation",
+     "message": "B should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | class A extends B {}\n  > 2 | class B extends A {}\n    3 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — JS file"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0295: the checker breaks every circular class chain > a circular chain ends — JS file": 1
+     }
+    }
+   ]
+  }
+ ]
+}

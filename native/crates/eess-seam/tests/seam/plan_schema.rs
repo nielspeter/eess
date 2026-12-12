@@ -1,0 +1,382 @@
+//! The plan schema `eess-plan/1` against the seam (finding 4161): every request the seam judges in
+//! these tests validates as the schema's `request`, every answer it gives as its `answer`, a request
+//! the seam turns away for its shape does not validate, and the closed lists in the schema are the
+//! seam's own.
+use std::path::{Path, PathBuf};
+
+use crate::support::schema::Schema;
+use crate::support::{blank, md_requests, request, scratch, strict_plan, ts_project};
+use eess_seam::{Declined, Engine, Fault, READS};
+use serde_json::{Value, json};
+
+fn schema() -> Schema {
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/eess-plan-1.schema.json");
+    Schema::read(&path)
+}
+
+/// The declines that say the request itself is not one this library reads: its shape, version,
+/// dialect or operation. A request so declined must not validate either.
+const SHAPE: &[&str] = &[
+    "not-a-request",
+    "plan-version-not-read",
+    "dialect-not-in-this-binding",
+    "operation-not-read",
+];
+
+struct Checked {
+    judged: usize,
+    declined_for_shape: usize,
+    faults: usize,
+}
+
+/// Judges each request on one handle, in order, and checks it and its answer against the schema.
+/// The planted panics' requests are the test build's own, not the schema's: only their answers are.
+/// Each request that is an object is judged framed too, on a second handle given the same requests
+/// (finding 4546): its framed answer must be the same answer, with `stdout` unescaped after the head.
+fn judge_and_check(schema: &Schema, requests: &[Value], checked: &mut Checked) -> Vec<Value> {
+    let engine = Engine::new();
+    let framing = Engine::new();
+    requests
+        .iter()
+        .map(|r| {
+            let text = if let Value::String(raw) = r {
+                raw.clone()
+            } else {
+                r.to_string()
+            };
+            let plain = engine.judge(&text);
+            let answer: Value = serde_json::from_str(&plain).unwrap();
+            schema
+                .check("answer", &answer)
+                .unwrap_or_else(|e| panic!("an answer outside the schema: {e}\n{answer}"));
+            let reason = answer["declined"].as_str();
+            let as_request = schema.check("request", r);
+            if r.is_object() {
+                let mut framed = r.clone();
+                framed["framed"] = json!(true);
+                assert_eq!(
+                    schema.check("request", &framed).is_ok(),
+                    as_request.is_ok(),
+                    "framed or not, the same request: {r}"
+                );
+                same_framed(schema, &plain, &answer, &framing.judge(&framed.to_string()));
+            }
+            if r["dialect"] == "eess-seam" {
+                checked.faults += usize::from(answer.get("fault").is_some());
+            } else if reason.is_some_and(|r| SHAPE.contains(&r)) {
+                checked.declined_for_shape += 1;
+                // An `operation-not-read` of a request the dialect reads, but whose shape it refuses
+                // (a check with no plans list), is the schema's refusal too.
+                assert!(
+                    as_request.is_err(),
+                    "declined {reason:?}, yet valid: {r}\n{answer}"
+                );
+            } else if reason == Some("no-working-directory") && r.get("cwd").is_none() {
+                // The schema requires the `cwd` this request lacks.
+                checked.declined_for_shape += 1;
+                assert!(as_request.is_err(), "no cwd, yet valid: {r}");
+            } else {
+                as_request
+                    .unwrap_or_else(|e| panic!("a request judged outside the schema: {e}\n{r}"));
+                if answer.get("fault").is_some() {
+                    checked.faults += 1;
+                } else {
+                    checked.judged += 1;
+                }
+            }
+            answer
+        })
+        .collect()
+}
+
+/// A framed answer is the plain one: a judged answer as its head (the schema's `judged-head`), a
+/// line break and `stdout` as it is; any other answer the same one line, with no line break.
+fn same_framed(schema: &Schema, plain: &str, answer: &Value, framed: &str) {
+    if answer.get("stdout").is_none() {
+        assert!(!framed.contains('\n'), "{framed}");
+        assert_eq!(blank(framed), blank(plain));
+        return;
+    }
+    let (head, stdout) = framed
+        .split_once('\n')
+        .unwrap_or_else(|| panic!("a judged answer framed has a head: {framed}"));
+    let head: Value = serde_json::from_str(head).unwrap();
+    schema
+        .check("judged-head", &head)
+        .unwrap_or_else(|e| panic!("a head outside the schema: {e}\n{head}"));
+    let unframed = json!({ "stdout": stdout, "stderr": head["stderr"], "exit": head["exit"] });
+    assert_eq!(blank(&unframed.to_string()), blank(plain));
+}
+
+fn fixtures() -> (PathBuf, PathBuf) {
+    let dir = scratch("schema");
+    ts_project(&dir.join("loose"), 2, false);
+    std::fs::create_dir_all(dir.join("features")).unwrap();
+    std::fs::write(
+        dir.join("features/a.feature"),
+        "Feature: A\n\n  Scenario: one\n    Given x\n",
+    )
+    .unwrap();
+    std::fs::write(dir.join("a.md"), "# A\n\nSee [b](b.md).\n").unwrap();
+    (dir.clone(), dir.join("loose"))
+}
+
+#[test]
+fn every_request_judged_and_every_answer_given_is_the_schemas() {
+    let schema = schema();
+    assert_eq!(
+        READS,
+        [schema.id()],
+        "the library reads the schema's version"
+    );
+    let (dir, loose) = fixtures();
+    let mut checked = Checked {
+        judged: 0,
+        declined_for_shape: 0,
+        faults: 0,
+    };
+
+    let mut requests: Vec<Value> = vec![
+        // Not requests, by their shape.
+        json!("{"),
+        json!("[1]"),
+        json!({ "version": "eess-plan/0", "dialect": "eess-ts", "op": "rule" }),
+        json!({ "version": "eess-plan/9", "dialect": "eess-ts", "op": "rule" }),
+        json!({ "dialect": "eess-ts", "op": "rule" }),
+        request("eess-go", "x", None, json!({})),
+        request("eess-ts", "x", Some(&loose), json!({})),
+        request("eess-ts", "check", Some(&loose), json!({})),
+        request("eess-mermaid", "parse", None, json!({})),
+        json!({ "version": "eess-plan/1", "dialect": "eess-ts", "op": "rule", "cwd": "here" }),
+        json!({ "version": "eess-plan/1", "dialect": "eess-ts", "op": "rule", "cwd": loose, "env": [] }),
+        json!({ "version": "eess-plan/1", "dialect": "eess-ts", "op": "rule", "cwd": loose, "env": { "A": 1 } }),
+        // Requests the seam reads, judged or declined for want of a working directory.
+        request(
+            "eess-ts",
+            "rule",
+            None,
+            json!({ "id": "t/strict", "plan": strict_plan() }),
+        ),
+        request(
+            "eess-ts",
+            "rule",
+            Some(&loose),
+            json!({ "id": "t/strict", "plan": strict_plan() }),
+        ),
+        request(
+            "eess-ts",
+            "expand",
+            Some(&loose),
+            json!({ "expand": { "name": "noSuchPreset", "args": [] } }),
+        ),
+        request(
+            "eess-ts",
+            "check",
+            Some(&loose),
+            json!({ "plans": [{ "file": "a.rules.ts", "plan": [{ "id": "t/strict", "plan": strict_plan() }] }] }),
+        ),
+        request(
+            "eess-ts",
+            "check",
+            Some(&loose),
+            json!({ "plans": [{ "file": "a.rules.ts", "plan": 7 }] }),
+        ),
+        request(
+            "eess-mermaid",
+            "parse",
+            None,
+            json!({ "grammar": "class", "text": "classDiagram\n  class A\n  A <|-- B" }),
+        ),
+        request(
+            "eess-mermaid",
+            "parse",
+            None,
+            json!({ "grammar": "class", "text": "not a diagram" }),
+        ),
+        request(
+            "eess-gherkin",
+            "features",
+            Some(&dir),
+            json!({ "roots": ["features/**/*.feature"] }),
+        ),
+        request(
+            "eess-crossvalidate",
+            "bindings",
+            Some(&dir),
+            json!({ "cases": [] }),
+        ),
+        request(
+            "eess-crossvalidate",
+            "bindings",
+            Some(&dir),
+            json!({ "cases": {} }),
+        ),
+        request(
+            "eess-md",
+            "documents",
+            Some(&dir),
+            json!({ "files": ["a.md"], "out": "payload.bin" }),
+        ),
+        {
+            let mut r = request(
+                "eess-md",
+                "documents",
+                Some(&dir),
+                json!({ "files": ["a.md"], "out": "payload.bin" }),
+            );
+            r["env"] = json!({ "EESS_MD_NATIVE_TIMINGS": "1" });
+            r
+        },
+        request("eess-md", "drop", None, json!({ "id": "nothing-held" })),
+    ];
+    requests.extend(md_requests("c1"));
+    // `matchers: null` is no matchers.
+    requests.push(request(
+        "eess-ts",
+        "check",
+        Some(&loose),
+        json!({ "plans": [{ "file": "a.rules.ts", "plan": [{ "id": "t/strict", "plan": strict_plan() }] }], "matchers": null }),
+    ));
+    let answers = judge_and_check(&schema, &requests, &mut checked);
+
+    // What the answers say, where the shape alone does not show it.
+    let said = |i: usize| answers[i].clone();
+    let strict_check = &said(15);
+    assert_eq!(strict_check["exit"], 0, "{strict_check}");
+    assert!(
+        strict_check["stdout"]
+            .as_str()
+            .unwrap()
+            .contains("t/strict"),
+        "{strict_check}"
+    );
+    // The timings `documents` writes on stderr when asked for are carried (finding 4178).
+    let quiet = &said(22);
+    let timed = &said(23);
+    assert_eq!(quiet["stderr"], "", "{quiet}");
+    assert!(!timed["stderr"].as_str().unwrap().is_empty(), "{timed}");
+    // A command that stops on an error says so as its command line does, on stderr, exit 1.
+    let not_a_list = &said(21);
+    assert_eq!(
+        (not_a_list["exit"].clone(), not_a_list["stderr"].clone()),
+        (
+            json!(1),
+            json!("eess-crossvalidate-native: the cases are not a list\n")
+        ),
+        "{not_a_list}"
+    );
+    // The planted panics, and the handle that faulted (finding 4159).
+    let panics = judge_and_check(
+        &schema,
+        &[
+            json!({ "version": "eess-plan/1", "dialect": "eess-seam", "op": "panic" }),
+            request(
+                "eess-mermaid",
+                "parse",
+                None,
+                json!({ "grammar": "class", "text": "classDiagram\n  class A" }),
+            ),
+        ],
+        &mut checked,
+    );
+    assert_eq!(panics[0]["fault"], "panic", "{}", panics[0]);
+    assert!(
+        panics[0]["at"].as_str().unwrap().contains("planted.rs"),
+        "{}",
+        panics[0]
+    );
+    assert_eq!(panics[1]["fault"], "earlier-panic", "{}", panics[1]);
+    let pool = judge_and_check(
+        &schema,
+        &[json!({ "version": "eess-plan/1", "dialect": "eess-seam", "op": "panic-in-pool" })],
+        &mut checked,
+    );
+    assert_eq!(pool[0]["fault"], "panic", "{}", pool[0]);
+    assert_eq!(
+        pool[0]["detail"], "a planted panic on a rayon worker",
+        "{}",
+        pool[0]
+    );
+
+    assert_eq!(
+        (checked.judged, checked.declined_for_shape, checked.faults),
+        (15, 13, 3),
+        "judged, declined for their shape, faults"
+    );
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn the_closed_lists_are_the_seams() {
+    let schema = schema();
+    let declined: Vec<&str> = Declined::ALL.iter().map(|d| d.code()).collect();
+    assert_eq!(schema.enum_of("declined", "declined"), declined);
+    let faults: Vec<&str> = Fault::ALL.iter().map(|f| f.code()).collect();
+    assert_eq!(schema.enum_of("fault", "fault"), faults);
+    let dialects = schema.enum_of("envelope", "dialect");
+    assert_eq!(
+        dialects,
+        eess_seam::dialects(),
+        "every dialect of the schema is built in"
+    );
+    let version: Value = serde_json::from_str(&eess_seam::version()).unwrap();
+    schema.check("version", &version).unwrap();
+    for def in schema.defs() {
+        assert!(!def.is_empty());
+    }
+}
+
+/// The validator refuses what it should: else a schema check that passes proves nothing.
+#[test]
+fn the_validator_refuses_what_the_schema_does_not_allow() {
+    let schema = schema();
+    for (def, value) in [
+        ("answer", json!({ "stdout": "", "stderr": "" })),
+        ("answer", json!({ "stdout": "", "stderr": "", "exit": -1 })),
+        (
+            "answer",
+            json!({ "stdout": "", "stderr": "", "exit": 0, "more": 1 }),
+        ),
+        ("answer", json!({ "declined": "because", "detail": "" })),
+        ("answer", json!({ "fault": "panic" })),
+        (
+            "answer",
+            json!({ "fault": "panic", "detail": "", "stdout": "" }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-ts", "op": "rule", "cwd": "/", "id": "x" }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "rule", "plan": {} }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "drop", "id": "c", "env": { "A": 1 } }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "drop", "id": "c", "framed": "yes" }),
+        ),
+        ("judged-head", json!({ "stderr": "" })),
+        (
+            "judged-head",
+            json!({ "stderr": "", "exit": 0, "stdout": "" }),
+        ),
+    ] {
+        assert!(
+            schema.check(def, &value).is_err(),
+            "{def} let through {value}"
+        );
+    }
+    assert!(
+        schema
+            .check(
+                "answer",
+                &json!({ "fault": "earlier-panic", "detail": "x", "at": "a.rs:1:2" })
+            )
+            .is_ok()
+    );
+}

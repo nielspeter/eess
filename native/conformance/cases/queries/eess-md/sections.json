@@ -1,0 +1,1639 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/sections.test.ts",
+ "corpora": {
+  "05306400498a04e9": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-dSRFKY",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-dSRFKY",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "Title\n=====\n\nSub\n---\n\ntext\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "0d08f2307e738ce3": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-fI9yjx",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-fI9yjx",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## Two\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "13504bb47bc32524": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-zX9coN",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-zX9coN",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "intro\n\n## A\n\nbody\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "6388e3b645b0d37a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-3YpFeM",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-3YpFeM",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "---\ntitle: x\n---\n\n## A\n\nbody\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "a2cbe7948f1a6542": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-M3AHVX",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-M3AHVX",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n```md\n## Fenced\n```\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "add3ab2c266396be": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-FB1HaT",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-FB1HaT",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "c05ff8c5a8968462": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-LIJhh0",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-LIJhh0",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "c25f9d4c3bc28aaf": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-mRAuOW",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-mRAuOW",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Top\n\n## Mid\n\n### Low\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "c7266539ea57a4a6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-wHLehp",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-wHLehp",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\n## A\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "cdf90ff32821052a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Ys1Vqh",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Ys1Vqh",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## A\n\nbody"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "d98ca8d8660c910a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-0vFaoV",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-0vFaoV",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n<h2>Html</h2>\n\ntext\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "e37600952302e400": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-5dS8XP",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-5dS8XP",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "## One\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "f82834023bcb3ff8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-0kakNQ",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-0kakNQ",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "e076df2b44b8",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "what a section is (decision 4, one fixture each) > a heading line inside a fenced code block is not a section"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a2cbe7948f1a6542"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "all"
+        },
+        "sources": {
+         "test": "() => true"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "A",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-M3AHVX/a.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 5
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "a2cbe7948f1a6542"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "6a921f7dfeb8",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "what a section is (decision 4, one fixture each) > an <h2> in an HTML block is not a section"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d98ca8d8660c910a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "Html"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "d98ca8d8660c910a"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "7a885c78443a",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "what a section is (decision 4, one fixture each) > an <h2> in an HTML block is not a section"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d98ca8d8660c910a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "A",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-0vFaoV/a.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 5
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "d98ca8d8660c910a"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "a76727cd9004",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "what a section is (decision 4, one fixture each) > a setext heading is a section, its line the text line and its depth 1 or 2"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "05306400498a04e9"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAtDepth",
+      "args": [
+       1
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Title",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-dSRFKY/a.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 7
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "05306400498a04e9"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "a8e9601a4b9d",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "what a section is (decision 4, one fixture each) > a setext heading is a section, its line the text line and its depth 1 or 2"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "05306400498a04e9"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAtDepth",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Sub",
+      "depth": 2,
+      "line": 4,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-dSRFKY/a.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Title"
+      ],
+      "endLine": 7
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "05306400498a04e9"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "b0eb4212739b",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "the extent > text before the first heading is in no section; the last section runs to the last line"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "13504bb47bc32524"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "A",
+      "depth": 2,
+      "line": 3,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-zX9coN/a.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 5
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "13504bb47bc32524"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "48c1a3c3015d",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "the extent > a file with no newline at its end ends on its last line"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cdf90ff32821052a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "A",
+      "depth": 2,
+      "line": 1,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-Ys1Vqh/a.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 3
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "cdf90ff32821052a"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "6880435068e3",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "the extent > two sections of one name are two elements"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c7266539ea57a4a6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "A",
+      "depth": 2,
+      "line": 1,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-wHLehp/a.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 2
+     },
+     {
+      "name": "A",
+      "depth": 2,
+      "line": 3,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-wHLehp/a.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 3
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "c7266539ea57a4a6"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "3e2491f96ca8",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "the extent > front matter does not shift a line"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6388e3b645b0d37a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areNamed",
+      "args": [
+       "A"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "A",
+      "depth": 2,
+      "line": 5,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-3YpFeM/a.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 7
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "6388e3b645b0d37a"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "b194d37bed07",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "the extent > areInSection matches any enclosing heading, not only the nearest"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c25f9d4c3bc28aaf"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "Top"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Mid",
+      "depth": 2,
+      "line": 3,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-mRAuOW/a.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Top"
+      ],
+      "endLine": 5
+     },
+     {
+      "name": "Low",
+      "depth": 3,
+      "line": 5,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-mRAuOW/a.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Top",
+       "Mid"
+      ],
+      "endLine": 5
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "c25f9d4c3bc28aaf"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "28736ff0c642",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "the extent > two corpora with the same relPath keep their own sections"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e37600952302e400"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAtDepth",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "One",
+      "depth": 2,
+      "line": 1,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-5dS8XP/a.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 1
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "e37600952302e400"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "78047b599d4b",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "the extent > two corpora with the same relPath keep their own sections"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0d08f2307e738ce3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAtDepth",
+      "args": [
+       2
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Two",
+      "depth": 2,
+      "line": 1,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-fI9yjx/a.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 1
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "0d08f2307e738ce3"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "be60a279f842",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "a break class per new way to fail > `section` passed to the section haveTable is a configuration error"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c05ff8c5a8968462"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTable",
+      "args": [
+       {
+        "columns": [
+         {
+          "regex": "x",
+          "flags": ""
+         }
+        ],
+        "section": "A"
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "SectionRuleBuilder",
+   "threw": "ArchConfigError: sections().haveTable() takes { columns } only: the sections are the selection, so select them with .that().areNamed(…) instead of passing `section`",
+   "corpora": [
+    "c05ff8c5a8968462"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "ab2442a0ddbd",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "a break class per new way to fail > a depth that cannot match is refused"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "add3ab2c266396be"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAtDepth",
+      "args": [
+       7
+      ]
+     }
+    ]
+   },
+   "builder": "SectionRuleBuilder",
+   "threw": "ArchConfigError: areAtDepth: depth must be an integer from 1 to 6 (a heading's level), got 7",
+   "corpora": [
+    "add3ab2c266396be"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "1cd4b28feac0",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "a break class per new way to fail > a depth that cannot match is refused"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "add3ab2c266396be"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAtDepth",
+      "args": [
+       1.5
+      ]
+     }
+    ]
+   },
+   "builder": "SectionRuleBuilder",
+   "threw": "ArchConfigError: areAtDepth: depth must be an integer from 1 to 6 (a heading's level), got 1.5",
+   "corpora": [
+    "add3ab2c266396be"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "05909f32b83f",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "a break class per new way to fail > a depth that cannot match is refused"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "add3ab2c266396be"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSubsection",
+      "args": [
+       "X",
+       {
+        "depth": 0
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "SectionRuleBuilder",
+   "threw": "ArchConfigError: haveSubsection: depth must be an integer from 1 to 6 (a heading's level), got 0",
+   "corpora": [
+    "add3ab2c266396be"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "a5abe2ea6ba5",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "a break class per new way to fail > a depth that cannot match is refused"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "add3ab2c266396be"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "X",
+       {
+        "depth": 9
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "DocsRuleBuilder",
+   "threw": "ArchConfigError: haveSection: depth must be an integer from 1 to 6 (a heading's level), got 9",
+   "corpora": [
+    "add3ab2c266396be"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "afd852586636",
+   "function": "fields",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "the notes and the scan, pinned (PR #252’s testing review) > a section region’s depth outside 1 to 6, or not a number, is refused"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f82834023bcb3ff8"
+       },
+       {
+        "label": "State",
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "S",
+         "depth": 7
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: fields: depth must be an integer from 1 to 6 (a heading's level), got 7",
+   "corpora": [
+    "f82834023bcb3ff8"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "2efff14b7b96",
+   "function": "fields",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "the notes and the scan, pinned (PR #252’s testing review) > a section region’s depth outside 1 to 6, or not a number, is refused"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f82834023bcb3ff8"
+       },
+       {
+        "label": "State",
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "S",
+         "depth": 0
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: fields: depth must be an integer from 1 to 6 (a heading's level), got 0",
+   "corpora": [
+    "f82834023bcb3ff8"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "97ec12185b69",
+   "function": "fields",
+   "tests": [
+    {
+     "file": "packages/md/tests/sections.test.ts",
+     "test": "the notes and the scan, pinned (PR #252’s testing review) > a section region’s depth outside 1 to 6, or not a number, is refused"
+    }
+   ],
+   "calls": 2,
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f82834023bcb3ff8"
+       },
+       {
+        "label": "State",
+        "forms": [
+         "bold"
+        ],
+        "region": {
+         "section": "S",
+         "depth": "2"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": null,
+   "threw": "ArchConfigError: fields: a section region's depth must be a number",
+   "corpora": [
+    "f82834023bcb3ff8"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

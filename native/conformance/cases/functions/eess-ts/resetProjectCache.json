@@ -1,0 +1,208 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "resetProjectCache",
+ "modules": [
+  "core/project"
+ ],
+ "cases": [
+  {
+   "key": "4cfb37fccc79",
+   "function": "resetProjectCache",
+   "module": "core/project",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/watch.test.ts",
+     "test": "resetProjectCache > returns a fresh instance after cache reset"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > loads a project from a tsconfig path"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > returns source files matching the tsconfig include"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > singleton caching > returns the same instance for the same path"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > singleton caching > returns the same instance for relative and absolute paths to the same file"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > singleton caching > returns different instances for different tsconfig files"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > singleton caching > returns a fresh instance after cache reset"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > error handling > throws a clear error for a non-existent tsconfig"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > error handling > includes the resolved path in the error message"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > error handling > includes a hint about valid paths in the error message"
+    },
+    {
+     "file": "packages/ts/tests/core/project.test.ts",
+     "test": "project() > exposes the resolved absolute path as tsConfigPath"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a body is walked once per kind > serves the second matcher from the cache"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a body is walked once per kind > does not conflate two kinds"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a body is walked once per kind > does not conflate two nodes"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a body is walked once per kind > returns the same descendants it would have walked"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "an edit to the file invalidates it > sees a call added to the walked body"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "an edit to the file invalidates it > sees a call added to a DIFFERENT body in the same file"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "an edit to the file invalidates it > invalidates only the edited file"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "an edit to the file invalidates it > registers one listener per file, not one per miss"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > walks a body once however many broad matchers ask"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > does not conflate two nodes"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > sees an edit, and only in the edited file"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > re-walks when the cached nodes were forgotten under it"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > hands back the cached array itself, not a copy"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > is cleared by resetProjectCache(), and still invalidates afterwards"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "the broad walk is shared too > does not serve a broad query from the by-kind map, or the reverse"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a forgotten descendant does not become a crash > is cleared by resetProjectCache(), which is the documented escape hatch"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a forgotten descendant does not become a crash > still invalidates after a reset, because the listener reads the live map"
+    },
+    {
+     "file": "packages/ts/tests/core/descendant-cache.test.ts",
+     "test": "a forgotten descendant does not become a crash > hands back the cached array itself, not a copy"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a tsconfig at the filesystem root gives \"/\" — not \"\", which meant two things"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a \"..\" segment is a fault, not a project-relative glob"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a file outside the project root is never matched relatively"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > skips normalization when the project has no tsconfig to be relative to"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a NESTED package resolves against its own root, not the outer one"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > CONTROL: a single-tsconfig project registers exactly one root"
+    },
+    {
+     "file": "packages/ts/tests/core/project-relative.test.ts",
+     "test": "project-relative root registry (plan 0148 Phase 1) > a file outside every registered root of a real workspace() is unresolved, not silently the tie-break winner"
+    },
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > loads source files from all tsconfigs"
+    },
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > sets tsConfigPath to the alphabetically first tsconfig"
+    },
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > returns the same instance for the same set of tsconfigs"
+    },
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > returns the same instance regardless of tsconfig order"
+    },
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > returns a fresh instance after cache reset"
+    },
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > error handling > throws for empty paths array"
+    },
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > error handling > throws for a non-existent tsconfig"
+    },
+    {
+     "file": "packages/ts/tests/core/workspace.test.ts",
+     "test": "workspace() > error handling > throws for a mix of valid and invalid paths"
+    },
+    {
+     "file": "packages/ts/tests/config/tsconfig.test.ts",
+     "test": "tsconfig().requires — strict-family resolution > STRICT_FAMILY tracks the tsc strict family (guard against TS drift)"
+    }
+   ],
+   "calls": 51,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$undefined": true
+   },
+   "stateful": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,630 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/cross-layer-finding-owns-its-remedy.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "f13363679acf",
+   "tests": [
+    "an empty-layer finding carries its own remedy (bug 0042) > a context with too FEW layers does not win — it would pass vacuously"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMatchingCounterpart",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       [
+        {
+         "name": "ghost",
+         "pattern": "**/nowhere/**",
+         "files": []
+        },
+        {
+         "name": "schemas",
+         "pattern": "**/schemas/**",
+         "files": []
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "elements": [],
+   "context": {
+    "rule": "r",
+    "layers": [
+     {
+      "name": "solo",
+      "pattern": "**/solo/**",
+      "files": []
+     }
+    ]
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "r",
+      "ruleId": null,
+      "element": "ghost",
+      "file": null,
+      "line": null,
+      "kind": "configuration",
+      "message": "Layer \"ghost\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+      "because": null,
+      "suggestion": "Fix the .layer(\"ghost\", \"**/nowhere/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "r",
+      "ruleId": null,
+      "element": "schemas",
+      "file": null,
+      "line": null,
+      "kind": "configuration",
+      "message": "Layer \"schemas\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+      "because": null,
+      "suggestion": "Fix the .layer(\"schemas\", \"**/schemas/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "ec9559dee94d",
+   "tests": [
+    "an empty-layer finding carries its own remedy (bug 0042) > CONTROL: a USABLE context still wins over the argument"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMatchingCounterpart",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       [
+        {
+         "name": "arg-left",
+         "pattern": "**/c/**",
+         "files": []
+        },
+        {
+         "name": "arg-right",
+         "pattern": "**/d/**",
+         "files": []
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "elements": [],
+   "context": {
+    "rule": "r",
+    "layers": [
+     {
+      "name": "ctx-left",
+      "pattern": "**/a/**",
+      "files": []
+     },
+     {
+      "name": "ctx-right",
+      "pattern": "**/b/**",
+      "files": []
+     }
+    ]
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "r",
+      "ruleId": null,
+      "element": "ctx-left",
+      "file": null,
+      "line": null,
+      "kind": "configuration",
+      "message": "Layer \"ctx-left\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+      "because": null,
+      "suggestion": "Fix the .layer(\"ctx-left\", \"**/a/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "r",
+      "ruleId": null,
+      "element": "ctx-right",
+      "file": null,
+      "line": null,
+      "kind": "configuration",
+      "message": "Layer \"ctx-right\" matched 0 files — a pairing over an empty layer enforces nothing. Fix the layer glob.",
+      "because": null,
+      "suggestion": "Fix the .layer(\"ctx-right\", \"**/b/**\") glob so it matches at least one file. Dropping the layer is not available here — a chain needs two, and this one has 2. Delete the rule instead if the layer should not exist. Until then every pair through this layer is unchecked, so the rule reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "39068be79a78",
+   "tests": [
+    "an empty-layer finding carries its own remedy (bug 0042) > the PRODUCER passes the author fields through, not just the pipeline"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMatchingCounterpart",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [],
+   "context": {
+    "rule": "r",
+    "ruleId": "arch/layers",
+    "because": "every route needs a schema",
+    "suggestion": "Split the cycle by extracting a shared module.",
+    "docs": "https://example.test/authors-page",
+    "layers": [
+     {
+      "name": "routes",
+      "pattern": "**/src/routes/**",
+      "files": [
+       {
+        "opaque": "SourceFile"
+       },
+       {
+        "opaque": "SourceFile"
+       }
+      ]
+     },
+     {
+      "name": "schemas",
+      "pattern": "**/src/schemas/**",
+      "files": [
+       {
+        "opaque": "SourceFile"
+       },
+       {
+        "opaque": "SourceFile"
+       }
+      ]
+     }
+    ]
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "r",
+      "ruleId": "arch/layers",
+      "element": "order-route.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/order-route.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "File \"order-route.ts\" in layer \"routes\" has no matching counterpart in layer \"schemas\"",
+      "because": "every route needs a schema",
+      "suggestion": "Split the cycle by extracting a shared module.",
+      "docs": "https://example.test/authors-page",
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     },
+     {
+      "rule": "r",
+      "ruleId": "arch/layers",
+      "element": "user-route.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/user-route.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "File \"user-route.ts\" in layer \"routes\" has no matching counterpart in layer \"schemas\"",
+      "because": "every route needs a schema",
+      "suggestion": "Split the cycle by extracting a shared module.",
+      "docs": "https://example.test/authors-page",
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "e559d028176f",
+   "tests": [
+    "a layer set too small to judge is reported, not passed (review M1) > haveMatchingCounterpart reports a finding rather than nothing"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMatchingCounterpart",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [],
+   "context": {
+    "rule": "crossLayer [a -> b]",
+    "layers": [
+     {
+      "name": "only",
+      "pattern": "**/a/**",
+      "files": []
+     }
+    ],
+    "id": "arch/layers",
+    "because": "every route needs a schema",
+    "suggestion": "Split the cycle by extracting a shared module.",
+    "docs": "https://example.test/authors-page"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "crossLayer [a -> b]",
+      "ruleId": null,
+      "element": "(layer set)",
+      "file": null,
+      "line": null,
+      "kind": "configuration",
+      "message": "A pair condition was evaluated against 0 layer(s) — it needs two, so it judged nothing.",
+      "because": "every route needs a schema",
+      "suggestion": "Build the rule through crossLayer(project).layer(...).layer(...).mapping(...), which guarantees at least two layers. If you are calling evaluate() directly, pass a PairConditionContext whose `layers` holds every layer the pairs were drawn from — with fewer than two there are no pairs to judge, so the condition reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "7b6ac4971234",
+   "tests": [
+    "a layer set too small to judge is reported, not passed (review M1) > haveConsistentExports reports a finding rather than nothing"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveConsistentExports",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => []"
+       },
+       {
+        "opaque": "function",
+        "source": "() => []"
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "elements": [],
+   "context": {
+    "rule": "crossLayer [a -> b]",
+    "layers": [
+     {
+      "name": "only",
+      "pattern": "**/a/**",
+      "files": []
+     }
+    ],
+    "id": "arch/layers",
+    "because": "every route needs a schema",
+    "suggestion": "Split the cycle by extracting a shared module.",
+    "docs": "https://example.test/authors-page"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "crossLayer [a -> b]",
+      "ruleId": null,
+      "element": "(layer set)",
+      "file": null,
+      "line": null,
+      "kind": "configuration",
+      "message": "A pair condition was evaluated against 1 layer(s) — it needs two, so it judged nothing.",
+      "because": "every route needs a schema",
+      "suggestion": "Build the rule through crossLayer(project).layer(...).layer(...).mapping(...), which guarantees at least two layers. If you are calling evaluate() directly, pass a PairConditionContext whose `layers` holds every layer the pairs were drawn from — with fewer than two there are no pairs to judge, so the condition reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "d1696e422154",
+   "tests": [
+    "a layer set too small to judge is reported, not passed (review M1) > satisfyPairCondition reports a finding rather than nothing"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "satisfyPairCondition",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "a custom pair assertion",
+       {
+        "opaque": "function",
+        "source": "() => null"
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "elements": [],
+   "context": {
+    "rule": "crossLayer [a -> b]",
+    "layers": [
+     {
+      "name": "only",
+      "pattern": "**/a/**",
+      "files": []
+     }
+    ],
+    "id": "arch/layers",
+    "because": "every route needs a schema",
+    "suggestion": "Split the cycle by extracting a shared module.",
+    "docs": "https://example.test/authors-page"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "crossLayer [a -> b]",
+      "ruleId": null,
+      "element": "(layer set)",
+      "file": null,
+      "line": null,
+      "kind": "configuration",
+      "message": "A pair condition was evaluated against 1 layer(s) — it needs two, so it judged nothing.",
+      "because": "every route needs a schema",
+      "suggestion": "Build the rule through crossLayer(project).layer(...).layer(...).mapping(...), which guarantees at least two layers. If you are calling evaluate() directly, pass a PairConditionContext whose `layers` holds every layer the pairs were drawn from — with fewer than two there are no pairs to judge, so the condition reports nothing whether the code complies or not. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "f10f0679a28a",
+   "tests": [
+    "a layer set too small to judge is reported, not passed (review M1) > haveMatchingCounterpart: APPLYING the remedy clears the finding"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveMatchingCounterpart",
+      "from": "@nielspeter/eess-ts",
+      "args": []
+     }
+    ]
+   },
+   "elements": [],
+   "context": {
+    "rule": "crossLayer [a -> b]",
+    "layers": [
+     {
+      "name": "left",
+      "pattern": "**/a/**",
+      "files": [
+       {
+        "opaque": "SourceFile"
+       }
+      ]
+     },
+     {
+      "name": "right",
+      "pattern": "**/b/**",
+      "files": [
+       {
+        "opaque": "SourceFile"
+       }
+      ]
+     }
+    ],
+    "id": "arch/layers",
+    "because": "every route needs a schema",
+    "suggestion": "Split the cycle by extracting a shared module.",
+    "docs": "https://example.test/authors-page"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "crossLayer [a -> b]",
+      "ruleId": null,
+      "element": "order-route.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/cross-layer/src/routes/order-route.ts",
+      "line": 1,
+      "kind": "violation",
+      "message": "File \"order-route.ts\" in layer \"left\" has no matching counterpart in layer \"right\"",
+      "because": "every route needs a schema",
+      "suggestion": "Split the cycle by extracting a shared module.",
+      "docs": "https://example.test/authors-page",
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "add0e25efc9d",
+   "tests": [
+    "a layer set too small to judge is reported, not passed (review M1) > haveConsistentExports: APPLYING the remedy clears the finding"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "haveConsistentExports",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "opaque": "function",
+        "source": "() => []"
+       },
+       {
+        "opaque": "function",
+        "source": "() => []"
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "elements": [],
+   "context": {
+    "rule": "crossLayer [a -> b]",
+    "layers": [
+     {
+      "name": "left",
+      "pattern": "**/a/**",
+      "files": [
+       {
+        "opaque": "SourceFile"
+       }
+      ]
+     },
+     {
+      "name": "right",
+      "pattern": "**/b/**",
+      "files": [
+       {
+        "opaque": "SourceFile"
+       }
+      ]
+     }
+    ],
+    "id": "arch/layers",
+    "because": "every route needs a schema",
+    "suggestion": "Split the cycle by extracting a shared module.",
+    "docs": "https://example.test/authors-page"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "39286812bb3f",
+   "tests": [
+    "a layer set too small to judge is reported, not passed (review M1) > satisfyPairCondition: APPLYING the remedy clears the finding"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "satisfyPairCondition",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "a custom pair assertion",
+       {
+        "opaque": "function",
+        "source": "() => null"
+       }
+      ]
+     }
+    ]
+   },
+   "notData": [
+    "function"
+   ],
+   "elements": [],
+   "context": {
+    "rule": "crossLayer [a -> b]",
+    "layers": [
+     {
+      "name": "left",
+      "pattern": "**/a/**",
+      "files": [
+       {
+        "opaque": "SourceFile"
+       }
+      ]
+     },
+     {
+      "name": "right",
+      "pattern": "**/b/**",
+      "files": [
+       {
+        "opaque": "SourceFile"
+       }
+      ]
+     }
+    ],
+    "id": "arch/layers",
+    "because": "every route needs a schema",
+    "suggestion": "Split the cycle by extracting a shared module.",
+    "docs": "https://example.test/authors-page"
+   },
+   "recipeProjects": [],
+   "projects": [],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  }
+ ]
+}

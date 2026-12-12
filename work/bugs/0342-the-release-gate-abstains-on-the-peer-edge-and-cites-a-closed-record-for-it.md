@@ -19,7 +19,7 @@ Measured on PR #150, which ships a **breaking** `@nielspeter/eess-ts` at `minor`
 dependents  no declared break has a workspace dependent — rule weighed 0 edges
 ```
 
-`packages/crossvalidate/package.json:70` peer-depends on `@nielspeter/eess-ts` at `>=0.7.0`, which the
+`packages/crossvalidate/package.json:69` peer-depends on `@nielspeter/eess-ts` at `>=0.7.0`, which the
 new version satisfies. So a workspace dependent exists, inherits the break's blast radius through a
 range its own consumers resolve, and is not named in the changeset — the shape
 [0185](./fixed/0185-a-kernel-break-reaches-adopters-as-a-dialect-patch.md) is about, one edge kind
@@ -69,7 +69,7 @@ weighed — bug 0342)`. Cheapest, and it removes the misreading on its own.
 
 ## Verification
 
-- [x] measured on PR #150: the printed line, the peer range at `packages/crossvalidate/package.json:70`,
+- [x] measured on PR #150: the printed line, the peer range at `packages/crossvalidate/package.json:69`,
       0185's `State: Fixed`, and `FROZEN` in `scripts/check-corpus.mjs`.
 - [ ] the receipt reworded, with a test that reds on the old wording
 - [ ] a ruling on whether the peer edge is weighed

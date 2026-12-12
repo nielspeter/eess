@@ -15,12 +15,12 @@
 
 `OnDisk` is declared twice:
 
-- `packages/core/src/disk-set.ts:20`, with a docstring explaining the kernel/dialect
+- `packages/core/src/disk-set.ts` line 20 at 8595143, with a docstring explaining the kernel/dialect
   split — the shape in the kernel, the materializer in the dialect, which is correct
   under [ADR-013](../../adr/013-the-kernel-takes-the-fact-not-the-project.md).
-- `packages/ts/src/core/disk-set.ts:91`, as an identical four-member union.
+- `packages/ts/src/core/disk-set.ts` line 91 at 8595143, as an identical four-member union.
 
-Nothing outside `packages/core/src/internal.ts:18` imports the kernel's. Every consumer
+Nothing outside `packages/core/src/internal.ts` line 18 at 8595143 (the file has changed since) imports the kernel's. Every consumer
 — `contradictsAbsence`, `ON_DISK_ADVICE`, `diagnoseGlob`, and the exhaustive pinning test
 — reads the dialect's copy. So a fifth member added to the kernel's declaration changes
 nothing anywhere, and the kernel's docstring describes a contract no code is held to.
@@ -31,7 +31,7 @@ A structural-typing coincidence doing the work of an import. The same shape is r
 one file over about `PathUniverse`, where the dialect's comment says the kernel's type
 "compiled only because the two are structurally identical today, which is a coincidence
 to stop relying on rather than a contract"
-(`packages/ts/src/core/vacuity-diagnosis.ts:4-9`). This is that case, un-annotated.
+(`packages/ts/src/core/vacuity-diagnosis.ts` lines 4-9 at 8595143). This is that case, un-annotated.
 
 ## Why it matters now
 
@@ -61,6 +61,12 @@ The practical consequence while that is undecided: #168 added a member to `DiskS
 Inert today precisely because nobody has a reason to implement one, which is the wart.
 
 ## Fix
+
+The kernel's copy went at the cutover (packages/core/src/disk-set.ts and
+packages/ts/src/core/vacuity-diagnosis.ts deleted), so OnDisk has one declaration,
+packages/ts/src/core/disk-set.ts (about line 20), and the duplication is gone. What remains is the
+folded third member: packages/ts/src/index.ts (about lines 554-555) still publishes DiskSet, OnDisk
+and diskSet with no public function that takes a DiskSet.
 
 Not decided, and the choice is a product one rather than a mechanical one: either the
 dialect imports the kernel's type and the duplication goes, or the kernel's declaration

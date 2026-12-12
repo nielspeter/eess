@@ -10,7 +10,12 @@
 
 ## Symptom
 
-`corpus()` builds its `fileIndex` by walking the directory (`packages/md/src/corpus.ts:66`) and never
+At the native cutover the file index is built by eess-md-native's walk
+(`crates/eess-md-native/src/corpus_load.rs` `corpus`, about line 104, via `mention::walk`), which
+never asks git, as stock 8595143's corpus.ts (line 66) did; corpus.ts now only hands the walk to the
+engine.
+
+`corpus()` builds its `fileIndex` by walking the directory (`packages/md/src/corpus.ts:60`) and never
 asks git. Reproduced in a scratch repository: `docs/a.md` (committed) links `./b.md`; `docs/b.md`
 exists but is untracked. `links(c).should().resolve()` reports nothing, and `docs/b.md` is loaded as
 a document. A clean clone has no `b.md`.

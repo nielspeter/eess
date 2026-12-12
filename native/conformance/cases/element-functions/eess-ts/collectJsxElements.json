@@ -1,0 +1,66 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "collectJsxElements",
+ "projects": {
+  "5dd3067a4e0d566c": {
+   "kind": "morph",
+   "files": {
+    "/test.tsx": "\n        const x = <div><span>text</span></div>\n      "
+   },
+   "tsconfigPath": null,
+   "compilerOptions": {
+    "jsx": "react",
+    "strict": true
+   },
+   "memory": true
+  }
+ },
+ "cases": [
+  {
+   "key": "0b940a8fbc63",
+   "function": "collectJsxElements",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/jsx.test.ts",
+     "test": "JSX conditions > notExist > returns violations for each element in the set"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:models/arch-jsx-element",
+   "args": [
+    {
+     "$node": "SourceFile",
+     "file": "/test.tsx",
+     "start": 9,
+     "end": 54,
+     "line": 2
+    }
+   ],
+   "output": [
+    {
+     "$jsx": "JsxElement",
+     "file": "/test.tsx",
+     "start": 19,
+     "end": 47,
+     "line": 2,
+     "name": "div"
+    },
+    {
+     "$jsx": "JsxElement",
+     "file": "/test.tsx",
+     "start": 24,
+     "end": 41,
+     "line": 2,
+     "name": "span"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "morphProjects": [
+    "5dd3067a4e0d566c"
+   ]
+  }
+ ]
+}

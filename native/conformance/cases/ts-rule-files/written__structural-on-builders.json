@@ -1,0 +1,859 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "record/ts-rule-files-written.mjs",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "modules-notExist-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, modules, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"routes\", \"\"))\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /routes/ should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SourceFile\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"SourceFile should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: per-resource parsers (copy-paste pattern)\\n  > 2 | export function parseFooOrder(order: string | undefined) {\\n    3 |   const isDesc = order?.startsWith('-') ?? false\\n    4 |   const field = isDesc ? order!.slice(1) : order\\n    5 |   return { field: field ?? 'created_at', direction: isDesc ? 'desc' : 'asc' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "modules-notExist-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, modules, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "modules-beExported-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, modules, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"routes\", \"\"))\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /routes/ should be exported\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SourceFile\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"SourceFile is not exported\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: per-resource parsers (copy-paste pattern)\\n  > 2 | export function parseFooOrder(order: string | undefined) {\\n    3 |   const isDesc = order?.startsWith('-') ?? false\\n    4 |   const field = isDesc ? order!.slice(1) : order\\n    5 |   return { field: field ?? 'created_at', direction: isDesc ? 'desc' : 'asc' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "modules-beExported-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, modules, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should be exported\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should be exported\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "modules-conditionHaveNameMatching-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, modules, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"routes\", \"\"))\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /routes/ should have name matching /^x$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SourceFile\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"SourceFile does not have a name matching /^x$/\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: per-resource parsers (copy-paste pattern)\\n  > 2 | export function parseFooOrder(order: string | undefined) {\\n    3 |   const isDesc = order?.startsWith('-') ?? false\\n    4 |   const field = isDesc ? order!.slice(1) : order\\n    5 |   return { field: field ?? 'created_at', direction: isDesc ? 'desc' : 'asc' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "modules-conditionHaveNameMatching-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, modules, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should have name matching /^x$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should have name matching /^x$/\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "modules-conditionResideInFile-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, modules, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"routes\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /routes/ should reside in file matching '**/nowhere/*.ts'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SourceFile\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"SourceFile resides in '<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts' which does not match '**/nowhere/*.ts'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: per-resource parsers (copy-paste pattern)\\n  > 2 | export function parseFooOrder(order: string | undefined) {\\n    3 |   const isDesc = order?.startsWith('-') ?? false\\n    4 |   const field = isDesc ? order!.slice(1) : order\\n    5 |   return { field: field ?? 'created_at', direction: isDesc ? 'desc' : 'asc' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "modules-conditionResideInFile-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, modules, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "modules-conditionResideInFolder-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, modules, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"routes\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /routes/ should reside in folder matching '**/nowhere'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SourceFile\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/routes.ts\",\n      \"line\": 2,\n      \"kind\": \"violation\",\n      \"message\": \"SourceFile resides in folder '<EESS>/packages/ts/tests/fixtures/poc/src' which does not match '**/nowhere'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    1 | // BAD: per-resource parsers (copy-paste pattern)\\n  > 2 | export function parseFooOrder(order: string | undefined) {\\n    3 |   const isDesc = order?.startsWith('-') ?? false\\n    4 |   const field = isDesc ? order!.slice(1) : order\\n    5 |   return { field: field ?? 'created_at', direction: isDesc ? 'desc' : 'asc' }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "modules-conditionResideInFolder-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, modules, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should reside in folder matching '**/nowhere'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should reside in folder matching '**/nowhere'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "modules-conditionResideInFile-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, modules, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"routes\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile(\"**/routes.ts\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "modules-conditionResideInFolder-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, modules, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  modules(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"routes\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder(\"**/src\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-notExist-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^MutableClass$\", \"\"))\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^MutableClass$/ should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"MutableClass\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 101,\n      \"kind\": \"violation\",\n      \"message\": \"MutableClass should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"     98 |   readonly name: string = ''\\n     99 | }\\n    100 | \\n  > 101 | export class MutableClass {\\n    102 |   id: string = ''\\n    103 |   name: string = ''\\n    104 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-notExist-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-beExported-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^MutableClass$\", \"\"))\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-beExported-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should be exported\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should be exported\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-conditionHaveNameMatching-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^MutableClass$\", \"\"))\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^MutableClass$/ should have name matching /^x$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"MutableClass\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 101,\n      \"kind\": \"violation\",\n      \"message\": \"MutableClass does not have a name matching /^x$/\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"     98 |   readonly name: string = ''\\n     99 | }\\n    100 | \\n  > 101 | export class MutableClass {\\n    102 |   id: string = ''\\n    103 |   name: string = ''\\n    104 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-conditionHaveNameMatching-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should have name matching /^x$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should have name matching /^x$/\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-conditionResideInFile-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^MutableClass$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^MutableClass$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"MutableClass\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 101,\n      \"kind\": \"violation\",\n      \"message\": \"MutableClass resides in '<EESS>/packages/ts/tests/fixtures/poc/src/members.ts' which does not match '**/nowhere/*.ts'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"     98 |   readonly name: string = ''\\n     99 | }\\n    100 | \\n  > 101 | export class MutableClass {\\n    102 |   id: string = ''\\n    103 |   name: string = ''\\n    104 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-conditionResideInFile-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-conditionResideInFolder-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^MutableClass$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^MutableClass$/ should reside in folder matching '**/nowhere'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"MutableClass\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 101,\n      \"kind\": \"violation\",\n      \"message\": \"MutableClass resides in folder '<EESS>/packages/ts/tests/fixtures/poc/src' which does not match '**/nowhere'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"     98 |   readonly name: string = ''\\n     99 | }\\n    100 | \\n  > 101 | export class MutableClass {\\n    102 |   id: string = ''\\n    103 |   name: string = ''\\n    104 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-conditionResideInFolder-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should reside in folder matching '**/nowhere'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should reside in folder matching '**/nowhere'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-conditionResideInFile-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^MutableClass$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile(\"**/members.ts\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "classes-conditionResideInFolder-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, classes, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  classes(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^MutableClass$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder(\"**/src\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "types-notExist-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, types, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^SmallInterface$\", \"\"))\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^SmallInterface$/ should not exist\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SmallInterface\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 63,\n      \"kind\": \"violation\",\n      \"message\": \"SmallInterface should not exist\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    60 | \\n    61 | // --- Property count fixtures (plan 0030) ---\\n    62 | \\n  > 63 | export interface SmallInterface {\\n    64 |   a: string\\n    65 |   b: number\\n    66 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "types-notExist-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, types, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "types-beExported-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, types, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^SmallInterface$\", \"\"))\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "types-beExported-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, types, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should be exported\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should be exported\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "types-conditionHaveNameMatching-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, types, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^SmallInterface$\", \"\"))\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^SmallInterface$/ should have name matching /^x$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SmallInterface\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 63,\n      \"kind\": \"violation\",\n      \"message\": \"SmallInterface does not have a name matching /^x$/\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    60 | \\n    61 | // --- Property count fixtures (plan 0030) ---\\n    62 | \\n  > 63 | export interface SmallInterface {\\n    64 |   a: string\\n    65 |   b: number\\n    66 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "types-conditionHaveNameMatching-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, types, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should have name matching /^x$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should have name matching /^x$/\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "types-conditionResideInFile-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, types, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^SmallInterface$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^SmallInterface$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SmallInterface\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 63,\n      \"kind\": \"violation\",\n      \"message\": \"SmallInterface resides in '<EESS>/packages/ts/tests/fixtures/poc/src/members.ts' which does not match '**/nowhere/*.ts'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    60 | \\n    61 | // --- Property count fixtures (plan 0030) ---\\n    62 | \\n  > 63 | export interface SmallInterface {\\n    64 |   a: string\\n    65 |   b: number\\n    66 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "types-conditionResideInFile-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, types, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "types-conditionResideInFolder-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, types, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^SmallInterface$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^SmallInterface$/ should reside in folder matching '**/nowhere'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"SmallInterface\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/poc/src/members.ts\",\n      \"line\": 63,\n      \"kind\": \"violation\",\n      \"message\": \"SmallInterface resides in folder '<EESS>/packages/ts/tests/fixtures/poc/src' which does not match '**/nowhere'\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": \"    60 | \\n    61 | // --- Property count fixtures (plan 0030) ---\\n    62 | \\n  > 63 | export interface SmallInterface {\\n    64 |   a: string\\n    65 |   b: number\\n    66 | }\",\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "types-conditionResideInFolder-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, types, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should reside in folder matching '**/nowhere'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should reside in folder matching '**/nowhere'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "types-conditionResideInFile-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, types, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^SmallInterface$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile(\"**/members.ts\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "types-conditionResideInFolder-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, types, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  types(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^SmallInterface$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder(\"**/src\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-notExist-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^parseFooOrder$\", \"\"))\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-notExist-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-beExported-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^parseFooOrder$\", \"\"))\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-beExported-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should be exported\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should be exported\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-conditionHaveNameMatching-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^parseFooOrder$\", \"\"))\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-conditionHaveNameMatching-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should have name matching /^x$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should have name matching /^x$/\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-conditionResideInFile-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^parseFooOrder$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-conditionResideInFile-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-conditionResideInFolder-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^parseFooOrder$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-conditionResideInFolder-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should reside in folder matching '**/nowhere'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should reside in folder matching '**/nowhere'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 10 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-conditionResideInFile-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^parseFooOrder$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile(\"**/routes.ts\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "functions-conditionResideInFolder-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, functions, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  functions(project(\"<EESS>/packages/ts/tests/fixtures/poc/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^parseFooOrder$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder(\"**/src\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "calls-notExist-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^db\\\\.query$\", \"\"))\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "calls-notExist-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "calls-beExported-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^db\\\\.query$\", \"\"))\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "calls-beExported-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should be exported\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should be exported\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "calls-conditionHaveNameMatching-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^db\\\\.query$\", \"\"))\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "calls-conditionHaveNameMatching-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should have name matching /^x$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should have name matching /^x$/\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "calls-conditionResideInFile-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^db\\\\.query$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "calls-conditionResideInFile-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "calls-conditionResideInFolder-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^db\\\\.query$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "calls-conditionResideInFolder-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should reside in folder matching '**/nowhere'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should reside in folder matching '**/nowhere'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "calls-conditionResideInFile-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^db\\\\.query$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile(\"**/bare-calls.ts\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "calls-conditionResideInFolder-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^db\\\\.query$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder(\"**/src\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "jsxElements-notExist-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, jsxElements, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^img$\", \"\"))\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "jsxElements-notExist-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, jsxElements, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "jsxElements-beExported-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, jsxElements, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^img$\", \"\"))\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "jsxElements-beExported-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, jsxElements, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should be exported\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should be exported\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "jsxElements-conditionHaveNameMatching-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, jsxElements, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^img$\", \"\"))\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "jsxElements-conditionHaveNameMatching-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, jsxElements, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should have name matching /^x$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should have name matching /^x$/\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "jsxElements-conditionResideInFile-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, jsxElements, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^img$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "jsxElements-conditionResideInFile-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, jsxElements, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should reside in file matching '**/nowhere/*.ts'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "jsxElements-conditionResideInFolder-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, jsxElements, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^img$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "jsxElements-conditionResideInFolder-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, jsxElements, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"that have name matching /^noSuchElement$/ should reside in folder matching '**/nowhere'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"that have name matching /^noSuchElement$/ should reside in folder matching '**/nowhere'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 3 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "jsxElements-conditionResideInFile-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, jsxElements, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^img$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFile(\"**/Home.tsx\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "jsxElements-conditionResideInFolder-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, jsxElements, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  jsxElements(project(\"<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^img$\", \"\"))\n    .should()\n    .satisfy(conditionResideInFolder(\"**/pages\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "within-notExist-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, within, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^router\\\\.post$\", \"\"))).functions()\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "within-notExist-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, within, notExist } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))).functions()\n    .should()\n    .satisfy(notExist()),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "within-beExported-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, within, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^router\\\\.post$\", \"\"))).functions()\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "within-beExported-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, within, beExported } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))).functions()\n    .should()\n    .satisfy(beExported()),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should be exported\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"should be exported\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "within-conditionHaveNameMatching-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, within, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^router\\\\.post$\", \"\"))).functions()\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "within-conditionHaveNameMatching-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, within, conditionHaveNameMatching } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))).functions()\n    .should()\n    .satisfy(conditionHaveNameMatching(/^x$/)),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should have name matching /^x$/\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"should have name matching /^x$/\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "within-conditionResideInFile-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, within, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^router\\\\.post$\", \"\"))).functions()\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "within-conditionResideInFile-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, within, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))).functions()\n    .should()\n    .satisfy(conditionResideInFile('**/nowhere/*.ts')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should reside in file matching '**/nowhere/*.ts'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"should reside in file matching '**/nowhere/*.ts'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "within-conditionResideInFolder-over-one",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, within, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^router\\\\.post$\", \"\"))).functions()\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"eess-ts: rule file\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"case.rules.mjs\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule file could not be evaluated, so its rules enforced nothing in this run: node?.getKind is not a function.\",\n      \"because\": null,\n      \"suggestion\": \"Fix the error named above in this rule file. If it names a builder method — for example a crossProject() with the wrong number of .side(...) calls — the rule is misconfigured rather than violated, so the fix is in the rule file and not in the code it checks.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "within-conditionResideInFolder-over-none",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, within, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^noSuchElement$\", \"\"))).functions()\n    .should()\n    .satisfy(conditionResideInFolder('**/nowhere')),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 1,\n    \"errors\": 1,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"should reside in folder matching '**/nowhere'\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"should reside in folder matching '**/nowhere'\",\n      \"file\": \"<RULES>/case.rules.mjs\",\n      \"line\": 1,\n      \"kind\": \"configuration\",\n      \"message\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"because\": null,\n      \"suggestion\": \"This rule examined 0 subjects (the project loaded 7 files), so it enforces nothing as written today. Its own narrowing may have removed them — including any default it applies that you did not write. Either close the gap — widen the selector, or add the code it is waiting for — or declare the empty state with .expectEmpty() — a declaration is an assertion, not a silencer: it fails the day something does match. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires. If the rule genuinely has nothing to check, declare that instead — a declaration is an assertion that expires, where deleting the rule is not.\",\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "within-conditionResideInFile-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, within, conditionResideInFile } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^router\\\\.post$\", \"\"))).functions()\n    .should()\n    .satisfy(conditionResideInFile(\"**/nested-callbacks.ts\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "key": "within-conditionResideInFolder-over-one-inside",
+      "cwd": "<EESS>/packages/ts",
+      "rulesFile": "import { project, calls, within, conditionResideInFolder } from \"@nielspeter/eess-ts\"\n\nexport default [\n  within(calls(project(\"<EESS>/packages/ts/tests/fixtures/calls/tsconfig.json\")).that().haveNameMatching(new RegExp(\"^router\\\\.post$\", \"\"))).functions()\n    .should()\n    .satisfy(conditionResideInFolder(\"**/src\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

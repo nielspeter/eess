@@ -1,0 +1,2675 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/builders/jsx-rule-builder.test.ts",
+ "projects": {
+  "1182400f640b0678": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "const x = <Button>click</Button>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "612837328a8b3c9d": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "const x = <button>click</button>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "1b37240548a0bb80": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "\n          const x = <div>\n            <Button data-testid=\"btn\">click</Button>\n            <Input data-testid=\"inp\" />\n          </div>\n        "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "08d4bde7bb322d66": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "\n          const x = <div>\n            <Button data-testid=\"btn\">click</Button>\n            <Input />\n          </div>\n        "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f2ea89325c84286a": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "const x = <div><button>a</button><input /></div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "4a243f1d560fe6cc": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../components/App.tsx"
+    ]
+   },
+   "files": {
+    "/components/App.tsx": "\n          const x = <div>\n            <button onClick={() => {}}>click</button>\n            <span>text</span>\n          </div>\n        "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f01f3a939aa8dfc4": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "\n          const x = <div>\n            <button onClick={() => {}} aria-label=\"save\">Save</button>\n            <button onClick={() => {}}>Delete</button>\n          </div>\n        "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "f64af87d6525db05": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "\n          const x = <div>\n            <input type=\"submit\" data-testid=\"sub\" />\n            <input type=\"text\" />\n          </div>\n        "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "49eb1934e0d04482": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "const x = <div style={{color: 'red'}}>styled</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "64d6effa42fc3deb": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "const x = <div className=\"box\">clean</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "65e59b062c11f7aa": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "const x = <input type=\"submit\" />"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "5dd1ab07c727ba4e": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "const x = <div className=\"hidden-panel\">secret</div>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "4a535dbaf497244d": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../src/components/App.tsx",
+     "../src/pages/Home.tsx"
+    ]
+   },
+   "files": {
+    "/src/components/App.tsx": "const x = <button>click</button>",
+    "/src/pages/Home.tsx": "const x = <button>click</button>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "7d15649d7366729c": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../src/components/App.tsx",
+     "../src/lib/utils.tsx"
+    ]
+   },
+   "files": {
+    "/src/components/App.tsx": "const x = <button>click</button>",
+    "/src/lib/utils.tsx": "const x = <span>text</span>"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "d9dd39184abe266c": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "\n          const x = <div>\n            <Button>click</Button>\n            <span>text</span>\n          </div>\n        "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "942737d37b811f97": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.ts"
+    ]
+   },
+   "files": {
+    "/app.ts": "const x = 1"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "aadada0b57feceb2": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "\n          const x = true ? <button>yes</button> : <span>no</span>\n        "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  },
+  "1c0a6ded7560e8f2": {
+   "tsconfigPath": "/virtual/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "jsx": "react",
+     "strict": true
+    },
+    "files": [
+     "../app.tsx"
+    ]
+   },
+   "files": {
+    "/app.tsx": "\n          const App = () => <button>click</button>\n        "
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/virtual/tsconfig.json",
+    "options": {
+     "jsx": 2,
+     "strict": true
+    },
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "06565d79166a",
+   "tests": [
+    "JsxRuleBuilder > areHtmlElements + notExist (pass) > passes when no banned HTML elements exist"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "button"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1182400f640b0678",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "JsxRuleBuilder > areHtmlElements + notExist (pass) > passes when no banned HTML elements exist"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > areHtmlElements + notExist (pass) > passes when no banned HTML elements exist": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "482f808cbd64",
+   "tests": [
+    "JsxRuleBuilder > areHtmlElements + notExist (fail) > throws ArchRuleError when banned HTML elements exist",
+    "JsxRuleBuilder > .warn() > does not throw on violations"
+   ],
+   "terminals": [
+    "check",
+    "warn"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "button"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "612837328a8b3c9d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are <button> elements should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<button>",
+     "file": "/app.tsx",
+     "line": 1,
+     "kind": "violation",
+     "message": "<button> should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | const x = <button>click</button>",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements should not exist\n\n  <button> should not exist\n  ../../../../../../../../../app.tsx:1 — <button>\n\n  > 1 | const x = <button>click</button>\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements should not exist\n\n  <button> should not exist\n  ../../../../../../../../../app.tsx:1 — <button>\n\n  > 1 | const x = <button>click</button>\n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > areHtmlElements + notExist (fail) > throws ArchRuleError when banned HTML elements exist"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > areHtmlElements + notExist (fail) > throws ArchRuleError when banned HTML elements exist": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements should not exist\n\n  <button> should not exist\n  ../../../../../../../../../app.tsx:1 — <button>\n\n  > 1 | const x = <button>click</button>\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements should not exist\n\n  <button> should not exist\n  ../../../../../../../../../app.tsx:1 — <button>\n\n  > 1 | const x = <button>click</button>\n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > .warn() > does not throw on violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > .warn() > does not throw on violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "186a17393fd1",
+   "tests": [
+    "JsxRuleBuilder > areComponents + haveAttribute (pass) > passes when all components have the required attribute"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areComponents",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAttribute",
+      "args": [
+       "data-testid"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1b37240548a0bb80",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "JsxRuleBuilder > areComponents + haveAttribute (pass) > passes when all components have the required attribute"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > areComponents + haveAttribute (pass) > passes when all components have the required attribute": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3eefd2f5c196",
+   "tests": [
+    "JsxRuleBuilder > areComponents + haveAttribute (fail) > throws ArchRuleError when a component is missing the required attribute"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areComponents",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAttribute",
+      "args": [
+       "data-testid"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "08d4bde7bb322d66",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are component elements should have attribute \"data-testid\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<Input>",
+     "file": "/app.tsx",
+     "line": 4,
+     "kind": "violation",
+     "message": "<Input> is missing required attribute \"data-testid\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | \n    2 |           const x = <div>\n    3 |             <Button data-testid=\"btn\">click</Button>\n  > 4 |             <Input />\n    5 |           </div>\n    6 |         ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are component elements should have attribute \"data-testid\"\n\n  <Input> is missing required attribute \"data-testid\"\n  ../../../../../../../../../app.tsx:4 — <Input>\n\n    1 | \n    2 |           const x = <div>\n    3 |             <Button data-testid=\"btn\">click</Button>\n  > 4 |             <Input />\n    5 |           </div>\n    6 |         \n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are component elements should have attribute \"data-testid\"\n\n  <Input> is missing required attribute \"data-testid\"\n  ../../../../../../../../../app.tsx:4 — <Input>\n\n    1 | \n    2 |           const x = <div>\n    3 |             <Button data-testid=\"btn\">click</Button>\n  > 4 |             <Input />\n    5 |           </div>\n    6 |         \n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > areComponents + haveAttribute (fail) > throws ArchRuleError when a component is missing the required attribute"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > areComponents + haveAttribute (fail) > throws ArchRuleError when a component is missing the required attribute": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "115c23df424e",
+   "tests": [
+    "JsxRuleBuilder > .excluding() > excludes elements by tag name in violation"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "button",
+       "input"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "<button>"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f2ea89325c84286a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are <button>, <input> elements should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<input>",
+     "file": "/app.tsx",
+     "line": 1,
+     "kind": "violation",
+     "message": "<input> should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | const x = <div><button>a</button><input /></div>",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are <button>, <input> elements should not exist\n\n  <input> should not exist\n  ../../../../../../../../../app.tsx:1 — <input>\n\n  > 1 | const x = <div><button>a</button><input /></div>\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are <button>, <input> elements should not exist\n\n  <input> should not exist\n  ../../../../../../../../../app.tsx:1 — <input>\n\n  > 1 | const x = <div><button>a</button><input /></div>\n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > .excluding() > excludes elements by tag name in violation"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > .excluding() > excludes elements by tag name in violation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "309785db5bc2",
+   "tests": [
+    "JsxRuleBuilder > .excluding() > passes when all violations are excluded"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "button",
+       "input"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "<button>",
+       "<input>"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f2ea89325c84286a",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "JsxRuleBuilder > .excluding() > passes when all violations are excluded"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > .excluding() > passes when all violations are excluded": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c82394f0ec90",
+   "tests": [
+    "JsxRuleBuilder > .because() > includes reason in error message"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "button"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "because",
+      "args": [
+       "use design system components"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "612837328a8b3c9d",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are <button> elements should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<button>",
+     "file": "/app.tsx",
+     "line": 1,
+     "kind": "violation",
+     "message": "<button> should not exist",
+     "because": "use design system components",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | const x = <button>click</button>",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements should not exist\n\n  <button> should not exist\n  ../../../../../../../../../app.tsx:1 — <button>\n\n  > 1 | const x = <button>click</button>\n  Why: use design system components\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements should not exist\n\n  <button> should not exist\n  ../../../../../../../../../app.tsx:1 — <button>\n\n  > 1 | const x = <button>click</button>\n  Why: use design system components\n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > .because() > includes reason in error message"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > .because() > includes reason in error message": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "4da59c8bf702",
+   "tests": [
+    "JsxRuleBuilder > .and() combinator > combines predicates with and"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "button"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "withAttribute",
+      "args": [
+       "onClick"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4a243f1d560fe6cc",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are <button> elements and have attribute \"onClick\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<button>",
+     "file": "/components/App.tsx",
+     "line": 3,
+     "kind": "violation",
+     "message": "<button> should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | \n    2 |           const x = <div>\n  > 3 |             <button onClick={() => {}}>click</button>\n    4 |             <span>text</span>\n    5 |           </div>\n    6 |         ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements and have attribute \"onClick\" should not exist\n\n  <button> should not exist\n  ../../../../../../../../../components/App.tsx:3 — <button>\n\n    1 | \n    2 |           const x = <div>\n  > 3 |             <button onClick={() => {}}>click</button>\n    4 |             <span>text</span>\n    5 |           </div>\n    6 |         \n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements and have attribute \"onClick\" should not exist\n\n  <button> should not exist\n  ../../../../../../../../../components/App.tsx:3 — <button>\n\n    1 | \n    2 |           const x = <div>\n  > 3 |             <button onClick={() => {}}>click</button>\n    4 |             <span>text</span>\n    5 |           </div>\n    6 |         \n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > .and() combinator > combines predicates with and"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > .and() combinator > combines predicates with and": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "783067456d6d",
+   "tests": [
+    "JsxRuleBuilder > withAttribute predicate + haveAttribute condition > filters then asserts on different attributes"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withAttribute",
+      "args": [
+       "onClick"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAttribute",
+      "args": [
+       "aria-label"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f01f3a939aa8dfc4",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have attribute \"onClick\" should have attribute \"aria-label\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<button>",
+     "file": "/app.tsx",
+     "line": 4,
+     "kind": "violation",
+     "message": "<button> is missing required attribute \"aria-label\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | \n    2 |           const x = <div>\n    3 |             <button onClick={() => {}} aria-label=\"save\">Save</button>\n  > 4 |             <button onClick={() => {}}>Delete</button>\n    5 |           </div>\n    6 |         ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have attribute \"onClick\" should have attribute \"aria-label\"\n\n  <button> is missing required attribute \"aria-label\"\n  ../../../../../../../../../app.tsx:4 — <button>\n\n    1 | \n    2 |           const x = <div>\n    3 |             <button onClick={() => {}} aria-label=\"save\">Save</button>\n  > 4 |             <button onClick={() => {}}>Delete</button>\n    5 |           </div>\n    6 |         \n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have attribute \"onClick\" should have attribute \"aria-label\"\n\n  <button> is missing required attribute \"aria-label\"\n  ../../../../../../../../../app.tsx:4 — <button>\n\n    1 | \n    2 |           const x = <div>\n    3 |             <button onClick={() => {}} aria-label=\"save\">Save</button>\n  > 4 |             <button onClick={() => {}}>Delete</button>\n    5 |           </div>\n    6 |         \n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > withAttribute predicate + haveAttribute condition > filters then asserts on different attributes"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > withAttribute predicate + haveAttribute condition > filters then asserts on different attributes": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "eca548a82ec9",
+   "tests": [
+    "JsxRuleBuilder > withAttributeMatching predicate through builder > filters by attribute value then asserts"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withAttributeMatching",
+      "args": [
+       "type",
+       "submit"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAttribute",
+      "args": [
+       "data-testid"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "f64af87d6525db05",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "JsxRuleBuilder > withAttributeMatching predicate through builder > filters by attribute value then asserts"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > withAttributeMatching predicate through builder > filters by attribute value then asserts": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cc2b96e3beca",
+   "tests": [
+    "JsxRuleBuilder > notHaveAttribute condition through builder > throws when elements have the forbidden attribute"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAttribute",
+      "args": [
+       "style"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "49eb1934e0d04482",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not have attribute \"style\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<div>",
+     "file": "/app.tsx",
+     "line": 1,
+     "kind": "violation",
+     "message": "<div> should not have attribute \"style\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | const x = <div style={{color: 'red'}}>styled</div>",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should not have attribute \"style\"\n\n  <div> should not have attribute \"style\"\n  ../../../../../../../../../app.tsx:1 — <div>\n\n  > 1 | const x = <div style={{color: 'red'}}>styled</div>\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should not have attribute \"style\"\n\n  <div> should not have attribute \"style\"\n  ../../../../../../../../../app.tsx:1 — <div>\n\n  > 1 | const x = <div style={{color: 'red'}}>styled</div>\n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > notHaveAttribute condition through builder > throws when elements have the forbidden attribute"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > notHaveAttribute condition through builder > throws when elements have the forbidden attribute": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7e22917d97b6",
+   "tests": [
+    "JsxRuleBuilder > notHaveAttribute condition through builder > passes when no elements have the forbidden attribute"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAttribute",
+      "args": [
+       "style"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "64d6effa42fc3deb",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "JsxRuleBuilder > notHaveAttribute condition through builder > passes when no elements have the forbidden attribute"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > notHaveAttribute condition through builder > passes when no elements have the forbidden attribute": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "25589d0c0099",
+   "tests": [
+    "JsxRuleBuilder > haveAttributeMatching condition through builder > throws when attribute value does not match"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "input"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAttributeMatching",
+      "args": [
+       "type",
+       "text"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "65e59b062c11f7aa",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are <input> elements should have attribute \"type\" matching \"text\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<input>",
+     "file": "/app.tsx",
+     "line": 1,
+     "kind": "violation",
+     "message": "<input> attribute \"type\" value \"submit\" does not match \"text\"",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | const x = <input type=\"submit\" />",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are <input> elements should have attribute \"type\" matching \"text\"\n\n  <input> attribute \"type\" value \"submit\" does not match \"text\"\n  ../../../../../../../../../app.tsx:1 — <input>\n\n  > 1 | const x = <input type=\"submit\" />\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are <input> elements should have attribute \"type\" matching \"text\"\n\n  <input> attribute \"type\" value \"submit\" does not match \"text\"\n  ../../../../../../../../../app.tsx:1 — <input>\n\n  > 1 | const x = <input type=\"submit\" />\n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > haveAttributeMatching condition through builder > throws when attribute value does not match"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > haveAttributeMatching condition through builder > throws when attribute value does not match": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "83525459bcfd",
+   "tests": [
+    "JsxRuleBuilder > notHaveAttributeMatching condition through builder > throws when attribute value matches forbidden pattern"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveAttributeMatching",
+      "args": [
+       "className",
+       {
+        "regex": "hidden",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5dd1ab07c727ba4e",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not have attribute \"className\" matching /hidden/",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<div>",
+     "file": "/app.tsx",
+     "line": 1,
+     "kind": "violation",
+     "message": "<div> should not have attribute \"className\" matching /hidden/",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | const x = <div className=\"hidden-panel\">secret</div>",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should not have attribute \"className\" matching /hidden/\n\n  <div> should not have attribute \"className\" matching /hidden/\n  ../../../../../../../../../app.tsx:1 — <div>\n\n  > 1 | const x = <div className=\"hidden-panel\">secret</div>\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should not have attribute \"className\" matching /hidden/\n\n  <div> should not have attribute \"className\" matching /hidden/\n  ../../../../../../../../../app.tsx:1 — <div>\n\n  > 1 | const x = <div className=\"hidden-panel\">secret</div>\n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > notHaveAttributeMatching condition through builder > throws when attribute value matches forbidden pattern"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > notHaveAttributeMatching condition through builder > throws when attribute value matches forbidden pattern": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fe1827e8367c",
+   "tests": [
+    "JsxRuleBuilder > resideInFile scoping > limits rules to matching files"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "button"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/pages/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "4a535dbaf497244d",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are <button> elements and reside in file matching \"**/pages/**\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<button>",
+     "file": "/src/pages/Home.tsx",
+     "line": 1,
+     "kind": "violation",
+     "message": "<button> should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | const x = <button>click</button>",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements and reside in file matching \"**/pages/**\" should not exist\n\n  <button> should not exist\n  ../../../../../../../../../src/pages/Home.tsx:1 — <button>\n\n  > 1 | const x = <button>click</button>\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements and reside in file matching \"**/pages/**\" should not exist\n\n  <button> should not exist\n  ../../../../../../../../../src/pages/Home.tsx:1 — <button>\n\n  > 1 | const x = <button>click</button>\n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > resideInFile scoping > limits rules to matching files"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > resideInFile scoping > limits rules to matching files": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "c92ee5a0e6be",
+   "tests": [
+    "JsxRuleBuilder > resideInFolder scoping > limits rules to matching folders"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "button"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/components"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "7d15649d7366729c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are <button> elements and reside in folder matching \"**/components\" should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<button>",
+     "file": "/src/components/App.tsx",
+     "line": 1,
+     "kind": "violation",
+     "message": "<button> should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | const x = <button>click</button>",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements and reside in folder matching \"**/components\" should not exist\n\n  <button> should not exist\n  ../../../../../../../../../src/components/App.tsx:1 — <button>\n\n  > 1 | const x = <button>click</button>\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements and reside in folder matching \"**/components\" should not exist\n\n  <button> should not exist\n  ../../../../../../../../../src/components/App.tsx:1 — <button>\n\n  > 1 | const x = <button>click</button>\n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > resideInFolder scoping > limits rules to matching folders"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > resideInFolder scoping > limits rules to matching folders": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9ff6792d63f1",
+   "tests": [
+    "JsxRuleBuilder > not() combinator > negates a predicate"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "areComponents",
+              "from": "@nielspeter/eess-ts",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d9dd39184abe266c",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that not (are component elements) should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<div>",
+     "file": "/app.tsx",
+     "line": 2,
+     "kind": "violation",
+     "message": "<div> should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | \n  > 2 |           const x = <div>\n    3 |             <Button>click</Button>\n    4 |             <span>text</span>\n    5 |           </div>",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that not (are component elements) should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<span>",
+     "file": "/app.tsx",
+     "line": 4,
+     "kind": "violation",
+     "message": "<span> should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | \n    2 |           const x = <div>\n    3 |             <Button>click</Button>\n  > 4 |             <span>text</span>\n    5 |           </div>\n    6 |         ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that not (are component elements) should not exist\n\n  <div> should not exist\n  ../../../../../../../../../app.tsx:2 — <div>\n\n    1 | \n  > 2 |           const x = <div>\n    3 |             <Button>click</Button>\n    4 |             <span>text</span>\n    5 |           </div>\n\nArchitecture Violation [2 of 2]\n\n  Rule: that not (are component elements) should not exist\n\n  <span> should not exist\n  ../../../../../../../../../app.tsx:4 — <span>\n\n    1 | \n    2 |           const x = <div>\n    3 |             <Button>click</Button>\n  > 4 |             <span>text</span>\n    5 |           </div>\n    6 |         \n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that not (are component elements) should not exist\n\n  <div> should not exist\n  ../../../../../../../../../app.tsx:2 — <div>\n\n    1 | \n  > 2 |           const x = <div>\n    3 |             <Button>click</Button>\n    4 |             <span>text</span>\n    5 |           </div>\n\nArchitecture Violation [2 of 2]\n\n  Rule: that not (are component elements) should not exist\n\n  <span> should not exist\n  ../../../../../../../../../app.tsx:4 — <span>\n\n    1 | \n    2 |           const x = <div>\n    3 |             <Button>click</Button>\n  > 4 |             <span>text</span>\n    5 |           </div>\n    6 |         \n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > not() combinator > negates a predicate"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > not() combinator > negates a predicate": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bc9cd43d23e3",
+   "tests": [
+    "JsxRuleBuilder > empty project (zero .tsx files) > passes any rule"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "button"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "942737d37b811f97",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "JsxRuleBuilder > empty project (zero .tsx files) > passes any rule"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > empty project (zero .tsx files) > passes any rule": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "f55671cdba5a",
+   "tests": [
+    "JsxRuleBuilder > nested JSX in ternary/arrow returns > collects elements inside ternary expressions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "button"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "aadada0b57feceb2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are <button> elements should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<button>",
+     "file": "/app.tsx",
+     "line": 2,
+     "kind": "violation",
+     "message": "<button> should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | \n  > 2 |           const x = true ? <button>yes</button> : <span>no</span>\n    3 |         ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements should not exist\n\n  <button> should not exist\n  ../../../../../../../../../app.tsx:2 — <button>\n\n    1 | \n  > 2 |           const x = true ? <button>yes</button> : <span>no</span>\n    3 |         \n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements should not exist\n\n  <button> should not exist\n  ../../../../../../../../../app.tsx:2 — <button>\n\n    1 | \n  > 2 |           const x = true ? <button>yes</button> : <span>no</span>\n    3 |         \n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > nested JSX in ternary/arrow returns > collects elements inside ternary expressions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > nested JSX in ternary/arrow returns > collects elements inside ternary expressions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cc97d85003ef",
+   "tests": [
+    "JsxRuleBuilder > nested JSX in ternary/arrow returns > collects elements in arrow function returns"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/virtual/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areHtmlElements",
+      "args": [
+       "button"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1c0a6ded7560e8f2",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that are <button> elements should not exist",
+     "ruleId": null,
+     "severity": "error",
+     "element": "<button>",
+     "file": "/app.tsx",
+     "line": 2,
+     "kind": "violation",
+     "message": "<button> should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | \n  > 2 |           const App = () => <button>click</button>\n    3 |         ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements should not exist\n\n  <button> should not exist\n  ../../../../../../../../../app.tsx:2 — <button>\n\n    1 | \n  > 2 |           const App = () => <button>click</button>\n    3 |         \n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that are <button> elements should not exist\n\n  <button> should not exist\n  ../../../../../../../../../app.tsx:2 — <button>\n\n    1 | \n  > 2 |           const App = () => <button>click</button>\n    3 |         \n"
+     ],
+     "tests": [
+      "JsxRuleBuilder > nested JSX in ternary/arrow returns > collects elements in arrow function returns"
+     ],
+     "executions": 1,
+     "byTest": {
+      "JsxRuleBuilder > nested JSX in ternary/arrow returns > collects elements in arrow function returns": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "JsxRuleBuilder > .because() > includes reason in error message": [
+   "method ArchRuleError.toString"
+  ]
+ }
+}

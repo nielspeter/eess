@@ -1,0 +1,143 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "marksAssertsCardinality",
+ "module": "cardinality",
+ "cases": [
+  {
+   "key": "1a38bb2c1f07",
+   "function": "marksAssertsCardinality",
+   "module": "cardinality",
+   "tests": [
+    {
+     "file": "packages/core/tests/expect-non-empty-on-not-exist.test.ts",
+     "test": ".expectNonEmpty() on a notExist() rule can never pass (bug 0466) > an empty selection fails the declaration"
+    },
+    {
+     "file": "packages/core/tests/expect-non-empty-on-not-exist.test.ts",
+     "test": ".expectNonEmpty() on a notExist() rule can never pass (bug 0466) > a non-empty selection fails the condition"
+    },
+    {
+     "file": "packages/core/tests/expect-non-empty-on-not-exist.test.ts",
+     "test": ".expectNonEmpty() on a notExist() rule can never pass (bug 0466) > without the declaration, the empty selection passes"
+    },
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > VACUITY: the fixture really selects subjects"
+    },
+    {
+     "file": "packages/core/tests/assertion-less-rules.test.ts",
+     "test": "an assertion-less rule fails (bug 0155) > CONTROL: a rule that asserts something is unaffected"
+    },
+    {
+     "file": "packages/core/tests/contract/extension-surface.test.ts",
+     "test": "extension surface contract — a RuleBuilder<T, P> subclass (stranger dialect) > .that()/.should() chain + a custom predicate + a custom cardinality-exempt condition, end to end"
+    },
+    {
+     "file": "packages/core/tests/contract/extension-surface.test.ts",
+     "test": "extension surface contract — a RuleBuilder<T, P> subclass (stranger dialect) > a real, non-exempt violation still throws with the expected shape"
+    },
+    {
+     "file": "packages/core/tests/contract/extension-surface.test.ts",
+     "test": "extension surface contract — a RuleBuilder<T, P> subclass (stranger dialect) > named-selection reuse across two branches does not leak conditions (RuleBuilder side)"
+    }
+   ],
+   "calls": 8,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "description": "not exist",
+     "evaluate": {
+      "$notData": "function",
+      "source": "(elements, context) => elements.map((w) => ({\n\t\t\t\trule: context.rule,\n\t\t\t\telement: w.name,\n\t\t\t\tfile: \"\",\n\t\t\t\tline: 0,\n\t\t\t\tmessage: `${w.name} should not exist`\n\t\t\t}))"
+     }
+    }
+   ],
+   "output": {
+    "description": "not exist",
+    "evaluate": {
+     "$notData": "function",
+     "source": "(elements, context) => elements.map((w) => ({\n\t\t\t\trule: context.rule,\n\t\t\t\telement: w.name,\n\t\t\t\tfile: \"\",\n\t\t\t\tline: 0,\n\t\t\t\tmessage: `${w.name} should not exist`\n\t\t\t}))"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "63f887cba81c",
+   "function": "marksAssertsCardinality",
+   "module": "cardinality",
+   "tests": [
+    {
+     "file": "packages/core/tests/cardinality.test.ts",
+     "test": "marksAssertsCardinality freezes what it marks (bug 0462) > a marked function is frozen and assigning to it throws"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$notData": "function",
+     "source": "() => []"
+    }
+   ],
+   "output": {
+    "$notData": "function",
+    "source": "() => []"
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c8a099844667",
+   "function": "marksAssertsCardinality",
+   "module": "cardinality",
+   "tests": [
+    {
+     "file": "packages/core/tests/cardinality.test.ts",
+     "test": "marksAssertsCardinality freezes what it marks (bug 0462) > a marked object is frozen and assigning to it throws"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "description": "x",
+     "evaluate": {
+      "$notData": "function",
+      "source": "() => []"
+     }
+    }
+   ],
+   "output": {
+    "description": "x",
+    "evaluate": {
+     "$notData": "function",
+     "source": "() => []"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

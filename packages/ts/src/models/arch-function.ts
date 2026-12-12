@@ -1,27 +1,23 @@
 import { ArchConfigError } from '@nielspeter/eess'
-import {
-  type ClassDeclaration,
-  type ClassExpression,
-  type ModuleDeclaration,
-  type ConstructorDeclaration,
-  type FunctionDeclaration,
-  type GetAccessorDeclaration,
-  type PropertyDeclaration,
-  type SetAccessorDeclaration,
-  type VariableDeclaration,
-  type MethodDeclaration,
-  type ArrowFunction,
-  type FunctionExpression,
-  type SourceFile,
-  type ParameterDeclaration,
-  type Type,
-  type Node,
-  Node as NodeClass,
-  Scope,
-  SyntaxKind,
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
+import type {
+  ConstructorDeclaration,
+  FunctionDeclaration,
+  GetAccessorDeclaration,
+  SetAccessorDeclaration,
+  VariableDeclaration,
+  MethodDeclaration,
+  ArrowFunction,
+  FunctionExpression,
+  SourceFile,
+  ParameterDeclaration,
+  Type,
+  Node,
 } from 'ts-morph'
-import { collectObjectLiteralFunctions } from '../core/object-literal-functions.js'
-import { throughWrappers } from '../core/through-wrappers.js'
+import { loadedTsMorph } from '../ts-morph-lazy.js'
+import { askedOfFile, heldNodeAt } from '../native-call.js'
+import { list, num, rec, str } from '../native-read.js'
+import { nativeDecline } from '@nielspeter/eess/internal'
 
 /**
  * Unified representation of a TypeScript function.
@@ -29,7 +25,7 @@ import { throughWrappers } from '../core/through-wrappers.js'
  * Wraps every function `collectFunctions` collects: a FunctionDeclaration (`function foo() {}`), a
  * VariableDeclaration holding a function (`const foo = () => {}`), a class member — a method, the
  * constructor, an accessor or a property holding a function (bug 0315) — or, when asked, a function
- * value in an object literal. {@link functionKindOf} says which.
+ * value in an object literal. {@link FunctionKind} names which.
  *
  * Satisfies Named, Located, and Exportable interfaces from identity predicates.
  */
@@ -79,16 +75,66 @@ export interface ArchFunction {
 }
 
 /**
+ * What the engine answers of a function-like node the caller holds (`functionFactsOf`, finding
+ * 5630): `getName()`, `isExported()`, `isAsync()` and `getScope()` as the adapter wrapping it
+ * answers them, read off the engine's answer for its file (asked once per file and its text), the
+ * node found by its kind and span. A node the engine did not read is declined by name.
+ */
+interface FunctionFacts {
+  name: string | undefined
+  method: string | undefined
+  exported: boolean
+  async: boolean
+  scope: 'public' | 'protected' | 'private'
+}
+
+/** Each answer of `functionFactsOf`, by kind and span: read once per answer. */
+const functionFacts = new WeakMap<object, Map<string, FunctionFacts>>()
+
+function factsOf(node: Node, subject: string): FunctionFacts {
+  const sf = node.getSourceFile()
+  const found = askedOfFile(sf, 'functionFactsOf', '')
+  let at = typeof found === 'object' && found !== null ? functionFacts.get(found) : undefined
+  if (at === undefined) {
+    at = new Map<string, FunctionFacts>()
+    for (const v of list(found)) {
+      const e = rec(v)
+      const scope = e['scope'] === 'protected' || e['scope'] === 'private' ? e['scope'] : 'public'
+      at.set(`${String(e['kind'])}:${String(e['start'])}:${String(e['end'])}`, {
+        name: str(e['name']),
+        method: str(e['method']),
+        exported: e['exported'] === true,
+        async: e['async'] === true,
+        scope,
+      })
+    }
+    if (typeof found === 'object' && found !== null) functionFacts.set(found, at)
+  }
+  const key = `${node.getKindName()}:${String(node.getStart())}:${String(node.getEnd())}`
+  return (
+    at.get(key) ??
+    nativeDecline(
+      'eess-ts',
+      subject,
+      'rule-kind-not-ported',
+      `a ${node.getKindName()} the caller's file ${sf.getFilePath()} holds at ${String(node.getStart())} that the engine did not read`,
+    )
+  )
+}
+
+/** {@link factsOf}, asked the first time a member asks. */
+function factsWhenAsked(node: Node, subject: string): () => FunctionFacts {
+  let read: FunctionFacts | undefined
+  return () => (read ??= factsOf(node, subject))
+}
+
+/**
  * Wrap a callable node as an `ArchFunction`, taking its name from the caller.
  *
- * Four adapters wrote this object out by hand — `fromArrowExpression`,
- * `fromFunctionExpression` and `fromMethodDeclaration` in
- * `helpers/callback-extractor.ts`, plus the object-literal branch below —
- * which `no-copy-paste` reported at 100%. Every field but the name reads the
- * same way off any of the three node kinds, and `getName` is the caller's
- * because only the caller knows: a callback argument is anonymous, a function
- * expression may name itself, and an object-literal value is named by its
- * property-key path.
+ * `getName` is the caller's because only the caller knows: a callback argument is anonymous, a
+ * function expression may name itself, and an object-literal value is named by its property-key
+ * path (each the engine's reading, `extractCallbacks`, finding 5630). `isAsync()` is the engine's
+ * reading of the node (an accessor is never async).
  *
  * `isExported: false` and `getScope: 'public'` are facts about this shape
  * rather than defaults: none of these nodes is a declaration that `export` can
@@ -105,15 +151,12 @@ export function fromCallableNode(
     | SetAccessorDeclaration,
   getName: () => string | undefined,
 ): ArchFunction {
+  const facts = factsWhenAsked(node, 'extractCallbacks()')
   return {
     getName,
     getSourceFile: () => node.getSourceFile(),
     isExported: () => false,
-    // An accessor cannot be `async`, and ts-morph gives it no `isAsync` to ask (bug 0321).
-    isAsync: () =>
-      NodeClass.isGetAccessorDeclaration(node) || NodeClass.isSetAccessorDeclaration(node)
-        ? false
-        : node.isAsync(),
+    isAsync: () => facts().async,
     getParameters: () => node.getParameters(),
     getReturnType: () => node.getReturnType(),
     getBody: () => node.getBody(),
@@ -125,19 +168,36 @@ export function fromCallableNode(
 
 /**
  * Create an ArchFunction from a FunctionDeclaration.
+ *
+ * Its name, `isExported()` and `isAsync()` are the engine's reading (finding 5630).
+ *
+ * Its call is not recorded: an `ArchFunction` of a caller's node is never a plan's data (finding 5726).
  */
 export function fromFunctionDeclaration(decl: FunctionDeclaration): ArchFunction {
+  return ofDeclaration(decl, factsWhenAsked(decl, 'fromFunctionDeclaration()'), () => 'public')
+}
+
+/**
+ * The `ArchFunction` of a declaration that is its own function (a function's, a method's): its
+ * parameters, return type, body and line read off the node, its name, `isExported()` and
+ * `isAsync()` the engine's reading (`facts`), its scope `scope`'s.
+ */
+function ofDeclaration(
+  decl: FunctionDeclaration | MethodDeclaration,
+  facts: () => FunctionFacts,
+  scope: () => FunctionFacts['scope'],
+): ArchFunction {
   return {
-    getName: () => decl.getName(),
+    getName: () => facts().name,
     getSourceFile: () => decl.getSourceFile(),
-    isExported: () => decl.isExported(),
-    isAsync: () => decl.isAsync(),
+    isExported: () => facts().exported,
+    isAsync: () => facts().async,
     getParameters: () => decl.getParameters(),
     getReturnType: () => decl.getReturnType(),
     getBody: () => decl.getBody(),
     getNode: () => decl,
     getStartLineNumber: () => decl.getStartLineNumber(),
-    getScope: () => 'public',
+    getScope: scope,
   }
 }
 
@@ -147,6 +207,8 @@ export function fromFunctionDeclaration(decl: FunctionDeclaration): ArchFunction
  * (bug 0315).
  *
  * Precondition: caller must verify the initializer is one, with {@link functionValueOf}.
+ *
+ * Its call is not recorded: an `ArchFunction` of a caller's node is never a plan's data (finding 5726).
  */
 export function fromFunctionInitializerDeclaration(decl: VariableDeclaration): ArchFunction {
   const arrow = functionValueOf(decl.getInitializer())
@@ -155,16 +217,14 @@ export function fromFunctionInitializerDeclaration(decl: VariableDeclaration): A
       'fromFunctionInitializerDeclaration',
       'Expected an arrow function or function expression initializer',
     )
+  // Its name, `isExported()` (its statement's) and `isAsync()` (its function's) are the engine's
+  // reading (finding 5630).
+  const facts = factsWhenAsked(decl, 'fromFunctionInitializerDeclaration()')
   return {
-    getName: () => decl.getName(),
+    getName: () => facts().name,
     getSourceFile: () => decl.getSourceFile(),
-    isExported: () => {
-      // VariableDeclaration itself doesn't have isExported —
-      // check the parent VariableStatement.
-      const varStatement = decl.getVariableStatement()
-      return varStatement?.isExported() ?? false
-    },
-    isAsync: () => arrow.isAsync(),
+    isExported: () => facts().exported,
+    isAsync: () => facts().async,
     getParameters: () => arrow.getParameters(),
     getReturnType: () => arrow.getReturnType(),
     getBody: () => arrow.getBody(),
@@ -178,36 +238,15 @@ export function fromFunctionInitializerDeclaration(decl: VariableDeclaration): A
  * Create an ArchFunction from a class MethodDeclaration.
  *
  * Method name is prefixed with the class name for clarity in violation messages:
- * "Space.getWebhooks" instead of just "getWebhooks".
+ * "Space.getWebhooks" instead of just "getWebhooks". The class's name (its own, else the binding
+ * that holds it, else `<anonymous>`), `isExported()` (its class's), `isAsync()` and `getScope()`
+ * are the engine's reading (finding 5630).
+ *
+ * Its call is not recorded: an `ArchFunction` of a caller's node is never a plan's data (finding 5726).
  */
 export function fromMethodDeclaration(method: MethodDeclaration): ArchFunction {
-  const parent = method.getParent()
-  const className =
-    NodeClass.isClassDeclaration(parent) || NodeClass.isClassExpression(parent)
-      ? classNameOf(parent)
-      : '<anonymous>'
-  return {
-    getName: () => {
-      const methodName = method.getName()
-      return `${className}.${methodName}`
-    },
-    getSourceFile: () => method.getSourceFile(),
-    isExported: () => {
-      // A method is "exported" if its class is exported (ADR-005: use type guard)
-      const cls = method.getParent()
-      if (NodeClass.isClassDeclaration(cls)) {
-        return cls.isExported()
-      }
-      return false
-    },
-    isAsync: () => method.isAsync(),
-    getParameters: () => method.getParameters(),
-    getReturnType: () => method.getReturnType(),
-    getBody: () => method.getBody(),
-    getNode: () => method,
-    getStartLineNumber: () => method.getStartLineNumber(),
-    getScope: () => accessOf(method.getScope()),
-  }
+  const facts = factsWhenAsked(method, 'fromMethodDeclaration()')
+  return ofDeclaration(method, facts, () => facts().scope)
 }
 
 /**
@@ -218,107 +257,62 @@ export function fromMethodDeclaration(method: MethodDeclaration): ArchFunction {
  */
 export type FunctionKind = 'function' | 'method' | 'constructor' | 'getter' | 'setter' | 'property'
 
-/** The kind of function an `ArchFunction` is, read off the node it reports at. */
-export function functionKindOf(fn: ArchFunction): FunctionKind {
-  const node = fn.getNode()
-  if (NodeClass.isMethodDeclaration(node)) return 'method'
-  if (NodeClass.isConstructorDeclaration(node)) return 'constructor'
-  if (NodeClass.isGetAccessorDeclaration(node)) return 'getter'
-  if (NodeClass.isSetAccessorDeclaration(node)) return 'setter'
-  if (NodeClass.isPropertyDeclaration(node)) return 'property'
-  return 'function'
-}
-
-/** A member's access modifier as an `ArchFunction` reports it; no modifier is `'public'`. */
-function accessOf(scope: Scope): 'public' | 'protected' | 'private' {
-  if (scope === Scope.Protected) return 'protected'
-  if (scope === Scope.Private) return 'private'
-  return 'public'
-}
-
 /**
  * The function a node holds, read through the wrappers that leave it unchanged at run time —
  * parentheses, `as`, `<T>`, `satisfies` and `!` — or `undefined` when it holds something else.
- * A variable's initializer and a class property's value are read this way (bugs 0306, 0315).
+ * Which it is, is the engine's reading (`functionValuesOf`, finding 5320), asked once per file and
+ * its text; the caller's own node is handed back.
  */
-export function functionValueOf(
-  node: Node | undefined,
+function functionValueOf(node: Node | undefined): ArrowFunction | FunctionExpression | undefined {
+  if (node === undefined) return undefined
+  const sf = node.getSourceFile()
+  const text = sf.getFullText()
+  const kept = valueOfNode.get(node)
+  if (kept !== undefined && kept.text === text) return kept.value
+  const value = functionValueRead(node, sf)
+  valueOfNode.set(node, { text, value })
+  return value
+}
+
+/** Each node's function value, with the text of its file it was read from (finding 5320). */
+const valueOfNode = new WeakMap<
+  Node,
+  { text: string; value: ArrowFunction | FunctionExpression | undefined }
+>()
+
+/** {@link functionValueOf}, read off the engine's answer for the file. */
+function functionValueRead(
+  node: Node,
+  sf: SourceFile,
 ): ArrowFunction | FunctionExpression | undefined {
-  const current = throughWrappers(node)
-  return NodeClass.isArrowFunction(current) || NodeClass.isFunctionExpression(current)
-    ? current
+  const found = askedOfFile(sf, 'functionValuesOf', '')
+  let at = typeof found === 'object' && found !== null ? functionValues.get(found) : undefined
+  if (at === undefined) {
+    at = new Map<string, { kind: string; start: number; end: number }>()
+    for (const v of list(found)) {
+      const e = rec(v)
+      at.set(`${String(e['start'])}:${String(e['end'])}`, {
+        kind: str(e['kind']) ?? '',
+        start: num(e['fnStart']) ?? -1,
+        end: num(e['fnEnd']) ?? -1,
+      })
+    }
+    if (typeof found === 'object' && found !== null) functionValues.set(found, at)
+  }
+  const value = at.get(`${String(node.getStart())}:${String(node.getEnd())}`)
+  if (value === undefined) return undefined
+  const held = heldNodeAt(node, value.start, value.end, [value.kind])
+  return loadedTsMorph().Node.isArrowFunction(held) ||
+    loadedTsMorph().Node.isFunctionExpression(held)
+    ? held
     : undefined
 }
 
-/**
- * A class member that is a function but not a method, as an `ArchFunction` (bug 0315): the
- * constructor, an accessor, or a property whose value is a function. Named by its class, as a method
- * is; reported at the member, and read through `fn` — the member itself, or the property's function.
- */
-function fromClassMember(
-  cls: ClassDeclaration | ClassExpression,
-  member:
-    | ConstructorDeclaration
-    | GetAccessorDeclaration
-    | SetAccessorDeclaration
-    | PropertyDeclaration,
-  name: string,
-  fn:
-    | ConstructorDeclaration
-    | GetAccessorDeclaration
-    | SetAccessorDeclaration
-    | ArrowFunction
-    | FunctionExpression,
-): ArchFunction {
-  const className = classNameOf(cls)
-  return {
-    getName: () => `${className}.${name}`,
-    getSourceFile: () => member.getSourceFile(),
-    isExported: () => (NodeClass.isClassDeclaration(cls) ? cls.isExported() : false),
-    isAsync: () =>
-      NodeClass.isArrowFunction(fn) || NodeClass.isFunctionExpression(fn) ? fn.isAsync() : false,
-    getParameters: () => fn.getParameters(),
-    getReturnType: () => fn.getReturnType(),
-    getBody: () => fn.getBody(),
-    getNode: () => member,
-    getStartLineNumber: () => member.getStartLineNumber(),
-    getScope: () => accessOf(member.getScope()),
-  }
-}
-
-/**
- * The class's function members other than its methods. The constructor with a body, as
- * `Class.constructor` — ts-morph lists an overloaded constructor by its implementation alone, and an
- * ambient class's constructor has no body. Each accessor as `Class.get x` or `Class.set x`: a
- * getter and its setter share a name, and a metric's identity keys on the function's name. Each
- * property whose value is a function, as `Class.handler`.
- */
-/**
- * The name a class's members are reported under: the class's own, else the binding that holds it —
- * `const Expr = class { m() {} }` reports `Expr.m` — else `<anonymous>`, as a default-exported
- * class's members have read since bug 0315.
- */
-function classNameOf(cls: ClassDeclaration | ClassExpression): string {
-  return cls.getName() ?? owningBindingName(cls) ?? '<anonymous>'
-}
-
-function classMemberFunctions(cls: ClassDeclaration | ClassExpression): ArchFunction[] {
-  const members: ArchFunction[] = []
-  for (const ctor of cls.getConstructors()) {
-    if (ctor.getBody() !== undefined) members.push(fromClassMember(cls, ctor, 'constructor', ctor))
-  }
-  for (const getter of cls.getGetAccessors()) {
-    members.push(fromClassMember(cls, getter, `get ${getter.getName()}`, getter))
-  }
-  for (const setter of cls.getSetAccessors()) {
-    members.push(fromClassMember(cls, setter, `set ${setter.getName()}`, setter))
-  }
-  for (const property of cls.getProperties()) {
-    const value = functionValueOf(property.getInitializer())
-    if (value !== undefined) members.push(fromClassMember(cls, property, property.getName(), value))
-  }
-  return members
-}
+/** Each answer of `functionValuesOf`, by span: read once per answer. */
+const functionValues = new WeakMap<
+  object,
+  Map<string, { kind: string; start: number; end: number }>
+>()
 
 /**
  * Options for {@link collectFunctions} / the `functions()` entry point.
@@ -328,7 +322,6 @@ function classMemberFunctions(cls: ClassDeclaration | ClassExpression): ArchFunc
  * an object literal is opt-in (proposal 016), because collecting every inline callback would flood every
  * rule with subjects nobody named.
  */
-// eess-exclude eess/no-unused-exports: re-exported from `src/index.ts`; this gate does not count a barrel `export … from` re-export as usage — see work/bugs/0168
 export interface FunctionCollectionOptions {
   /**
    * Include class members (pattern 3): methods, the constructor, accessors and function-valued
@@ -366,238 +359,92 @@ export function collectFunctions(
   sourceFile: SourceFile,
   options?: FunctionCollectionOptions,
 ): ArchFunction[] {
-  const includeMethods = options?.includeMethods ?? true
-  const includeObjectLiteralFunctions = options?.includeObjectLiteralFunctions ?? false
-  const functions: ArchFunction[] = []
-
-  // Patterns 1 to 3 run over the file AND over every namespace body in it (bug 0321). A namespace
-  // is a scope that holds the same declarations a file does, and `getFunctions()`,
-  // `getVariableDeclarations()` and `getClasses()` answer only for the node they are asked. So
-  // `export namespace N { export function g() { eval('…') } }` — an ordinary function, in an
-  // ordinary place — reached no function rule at all, and the `recommended` floor with it.
-  //
-  // A namespace inside a FUNCTION is left out: everything in it is already part of that function's
-  // body, and collecting it again would report one `eval` twice.
-  collectFromScope(sourceFile, functions, includeMethods)
-  for (const namespace of namespaceScopes(sourceFile)) {
-    // Qualified by the namespace path — `N.Inner.m`, not `Inner.m`. Two namespaces in one file may
-    // hold a class of the same name, and an unqualified name would make the violation ambiguous,
-    // `.excluding()` hit both, and one accepted finding silently accept the other — bug 0010's
-    // collision, which the object-literal collection already prefixes against.
-    //
-    // The prefix does not remove every collision, and the new one is worth naming: in one file
-    // `class Expr { m() {} }`, `const Expr = class { m() {} }` and `namespace Expr { function m() {} }`
-    // all report as `Expr.m`. Name-based identity cannot tell them apart, here or on the
-    // object-literal path.
-    const prefix = namespacePathOf(namespace)
-    const collected: ArchFunction[] = []
-    collectFromScope(namespace, collected, includeMethods)
-    functions.push(...collected.map((fn) => qualifiedBy(prefix, fn)))
-  }
-
-  // Pattern 4: object-literal function property values (opt-in, proposal 016).
-  // Collect from top-level object literals only; the shared traversal recurses
-  // into nested ones, so each function is collected exactly once.
-  if (includeObjectLiteralFunctions) {
-    const roots = sourceFile
-      .getDescendantsOfKind(SyntaxKind.ObjectLiteralExpression)
-      .filter((objectLiteral) => !isNestedInObjectLiteral(objectLiteral))
-    for (const root of roots) {
-      // Prefix the binding that owns the literal, so two object literals in one
-      // file that share a key name (`routeA.handler` and `routeB.handler`) are
-      // distinguishable. Without it both are just `handler`: the rendered
-      // violation is ambiguous, `.excluding('handler')` hits both, and — since
-      // duplicate-pair identity is built from these names — accepting one
-      // finding silently accepts the other (bug 0010 collision, measured 3
-      // findings collapsing to 2 identities). The documented example
-      // (`routes["/x"].GET`) always implied this prefix; the code never added it.
-      const owner = owningBindingName(root)
-      for (const found of collectObjectLiteralFunctions(root, { includeAccessors: true })) {
-        const keyPath = owner === undefined ? found.keyPath : [owner, ...found.keyPath]
-        const fn = fromObjectLiteralFunction(found.node, keyPath)
-        if (fn) functions.push(fn)
+  return nativeCalled(
+    'collectFunctions',
+    '@nielspeter/eess-ts',
+    nativePassed([sourceFile, options]),
+    () => {
+      // Which functions, their names (a namespace's path, a class's or binding's, an object literal's
+      // key path), `isExported()`, `isAsync()` and `getScope()`: the engine's reading of the file
+      // (finding 5320); each node is the caller's own, found by its span.
+      const asked = {
+        includeMethods: Boolean(options?.includeMethods ?? true),
+        includeObjectLiteralFunctions: Boolean(options?.includeObjectLiteralFunctions ?? false),
       }
-    }
-  }
-
-  return functions
-}
-
-/**
- * Every namespace body in a file that holds code and is not inside a function, innermost ones
- * included — the scopes bug 0321 added beside the file itself.
- *
- * `ModuleDeclaration` is three declarations wearing one node kind: `namespace N {}`,
- * `declare module 'virtual:mod' {}` and `declare global {}`. Only the first holds code. Taking all
- * three collected subjects that DECLARE rather than run — `global.gf`, and `'virtual:mod'.mg`,
- * whose element name carries a quote and a colon — and an adopter rule about function names
- * reported them. An ambient `declare namespace` is the same: a description, not code.
- */
-function namespaceScopes(sourceFile: SourceFile): ModuleDeclaration[] {
-  if (sourceFile.isDeclarationFile()) return []
-  return (
-    sourceFile
-      .getDescendantsOfKind(SyntaxKind.ModuleDeclaration)
-      // AMBIENT is the whole test, and it is the only one that can fail. `declare global {}` and
-      // `declare module 'virtual:mod' {}` both carry the keyword, so both go; `namespace N {}` and the
-      // legacy `module N {}` both hold code, and both stay. Filtering by `ModuleDeclarationKind`
-      // instead dropped the legacy spelling — a false green measured while closing the ambient one —
-      // and the two extra filters that briefly guarded the other forms could not be made to fail, so
-      // they are not here.
-      .filter((namespace) => !namespace.hasDeclareKeyword())
-      .filter((namespace) => !isInsideAFunction(namespace))
+      const found = askedOfFile(
+        sourceFile,
+        'collectFunctions',
+        `${String(asked.includeMethods)}:${String(asked.includeObjectLiteralFunctions)}`,
+        [asked],
+      )
+      return list(found).map((f) => collectedFunction(sourceFile, rec(f)))
+    },
   )
 }
 
-/** The dotted path of a namespace, outermost first: `N` for `N`, `A.B` for `namespace A { namespace B {} }`. */
-function namespacePathOf(namespace: ModuleDeclaration): string {
-  const names: string[] = []
-  for (const node of [namespace, ...namespace.getAncestors()]) {
-    if (NodeClass.isModuleDeclaration(node)) names.unshift(node.getName())
-  }
-  return names.join('.')
+/** The kinds of node that carry a function's parameters, return type and body. */
+type FunctionLike =
+  | FunctionDeclaration
+  | MethodDeclaration
+  | ConstructorDeclaration
+  | GetAccessorDeclaration
+  | SetAccessorDeclaration
+  | ArrowFunction
+  | FunctionExpression
+
+function isFunctionLike(node: Node | undefined): node is FunctionLike {
+  return (
+    loadedTsMorph().Node.isFunctionDeclaration(node) ||
+    loadedTsMorph().Node.isMethodDeclaration(node) ||
+    loadedTsMorph().Node.isConstructorDeclaration(node) ||
+    loadedTsMorph().Node.isGetAccessorDeclaration(node) ||
+    loadedTsMorph().Node.isSetAccessorDeclaration(node) ||
+    loadedTsMorph().Node.isArrowFunction(node) ||
+    loadedTsMorph().Node.isFunctionExpression(node)
+  )
 }
 
-/** The same function, reported under a qualified name. */
-function qualifiedBy(prefix: string, fn: ArchFunction): ArchFunction {
-  return {
-    ...fn,
-    getName: () => {
-      const name = fn.getName()
-      return name === undefined ? undefined : `${prefix}.${name}`
-    },
-  }
-}
-
-/** Whether a node lies inside a function's body, where an enclosing function already reads it. */
-function isInsideAFunction(node: Node): boolean {
-  return node
-    .getAncestors()
-    .some(
-      (ancestor) =>
-        NodeClass.isFunctionDeclaration(ancestor) ||
-        NodeClass.isFunctionExpression(ancestor) ||
-        NodeClass.isArrowFunction(ancestor) ||
-        NodeClass.isMethodDeclaration(ancestor) ||
-        NodeClass.isConstructorDeclaration(ancestor) ||
-        NodeClass.isGetAccessorDeclaration(ancestor) ||
-        NodeClass.isSetAccessorDeclaration(ancestor),
+/** A function the engine collected: the node `getNode()` names and its function-like node. */
+function collectedFunction(sourceFile: SourceFile, f: Record<string, unknown>): ArchFunction {
+  const at = rec(f['at'])
+  const fnAt = rec(f['fn'])
+  const kinds = (v: unknown): string[] => list(v).filter((k): k is string => typeof k === 'string')
+  const lost = (what: string): never =>
+    nativeDecline(
+      'eess-ts',
+      'collectFunctions()',
+      'rule-kind-not-ported',
+      `${what} the engine collected that the caller's file ${sourceFile.getFilePath()} does not hold`,
     )
-}
-
-/** Patterns 1 to 3 over one scope — a file, or a namespace body in it (bug 0321). */
-function collectFromScope(
-  scope: SourceFile | ModuleDeclaration,
-  functions: ArchFunction[],
-  includeMethods: boolean,
-): void {
-  // Pattern 1: FunctionDeclarations
-  for (const fn of scope.getFunctions()) {
-    functions.push(fromFunctionDeclaration(fn))
+  const node =
+    heldNodeAt(sourceFile, num(at['start']) ?? -1, num(at['end']) ?? -1, kinds(at['kinds'])) ??
+    lost(`a function at ${String(at['start'])}`)
+  const like = kinds(fnAt['kinds'])
+  const body = fnAt['body']
+  let fn: Node | undefined
+  if (body === null || body === undefined) fn = like.includes(node.getKindName()) ? node : undefined
+  else {
+    const b = rec(body)
+    fn = heldNodeAt(sourceFile, num(b['start']) ?? -1, num(b['end']) ?? -1, [])?.getParent()
+    while (fn !== undefined && !like.includes(fn.getKindName())) fn = fn.getParent()
   }
-
-  // Pattern 2: const arrow functions
-  for (const varDecl of scope.getVariableDeclarations()) {
-    // ArrowFunction and FunctionExpression both. `const a = function () {}` is
-    // an ordinary shape and was collected by nothing — bug 0224 measured `eval`
-    // passing the `recommended` floor inside one, because the element never
-    // reached the rule at all. (Distinct from the concise-arrow half of that
-    // bug, which was a traversal gap, not a collection gap.)
-    // Read through parentheses, `as`, `<T>`, `satisfies` and `!` too: `const f = ((x) => …) as F` is
-    // the same function, and was collected by nothing (bug 0315).
-    if (functionValueOf(varDecl.getInitializer()) !== undefined) {
-      functions.push(fromFunctionInitializerDeclaration(varDecl))
-    }
-  }
-
-  // Pattern 3: class members — each class's methods, then its other function members, which no
-  // function rule read before bug 0315. A class EXPRESSION holds the same members as a
-  // declaration, so `const Expr = class { m() {…} }` is read too, its members named by the binding
-  // that holds it (bug 0321). One held by anything else — passed to a call, chosen by a
-  // conditional — stays out, with the inline functions bug 0315 left out on purpose.
-  if (includeMethods) {
-    const classExpressions = scope
-      .getVariableDeclarations()
-      .map((varDecl) => throughWrappers(varDecl.getInitializer()))
-      .filter((initializer) => NodeClass.isClassExpression(initializer))
-    for (const cls of [...scope.getClasses(), ...classExpressions]) {
-      for (const method of cls.getMethods()) {
-        functions.push(fromMethodDeclaration(method))
-      }
-      functions.push(...classMemberFunctions(cls))
-    }
+  const callable = isFunctionLike(fn)
+    ? fn
+    : lost(`the function-like node of a function at ${String(at['start'])}`)
+  const name = str(f['name'])
+  const exported = f['exported'] === true
+  const isAsync = f['async'] === true
+  const scope = f['scope'] === 'protected' || f['scope'] === 'private' ? f['scope'] : 'public'
+  return {
+    getName: () => name,
+    getSourceFile: () => node.getSourceFile(),
+    isExported: () => exported,
+    isAsync: () => isAsync,
+    getParameters: () => callable.getParameters(),
+    getReturnType: () => callable.getReturnType(),
+    getBody: () => callable.getBody(),
+    getNode: () => node,
+    getStartLineNumber: () => node.getStartLineNumber(),
+    getScope: () => scope,
   }
 }
-
-/**
- * The name of the binding an object literal is assigned to, if any.
- *
- * Only the immediate parent is considered: `const routes = {...}` and
- * `class C { routes = {...} }` name the literal, whereas a literal passed as a
- * call argument or returned from a factory genuinely has no binding, and
- * inventing one from a distant ancestor would be a guess.
- */
-function owningBindingName(objectLiteral: Node): string | undefined {
-  const parent = objectLiteral.getParent()
-  if (!parent) return undefined
-  if (NodeClass.isVariableDeclaration(parent) || NodeClass.isPropertyDeclaration(parent)) {
-    return parent.getName()
-  }
-  if (NodeClass.isPropertyAssignment(parent)) {
-    const nameNode = parent.getNameNode()
-    if (NodeClass.isStringLiteral(nameNode)) return nameNode.getLiteralValue()
-    if (!NodeClass.isComputedPropertyName(nameNode)) return nameNode.getText()
-  }
-  return undefined
-}
-
-/** True if `node` is nested inside another object literal (so a root walk covers it). */
-function isNestedInObjectLiteral(node: Node): boolean {
-  let current = node.getParent()
-  while (current) {
-    if (NodeClass.isObjectLiteralExpression(current)) return true
-    current = current.getParent()
-  }
-  return false
-}
-
-/**
- * Build an ArchFunction for an object-literal function value (arrow / function
- * expression / method shorthand), named by its qualified property-key path
- * (e.g. `routes["/x"].GET`) so violations identify the subject uniquely.
- */
-export function fromObjectLiteralFunction(
-  node: Node,
-  keyPath: readonly string[],
-): ArchFunction | undefined {
-  const name = qualifiedName(keyPath)
-  if (
-    NodeClass.isArrowFunction(node) ||
-    NodeClass.isFunctionExpression(node) ||
-    NodeClass.isMethodDeclaration(node) ||
-    // An object literal's accessors, the counterpart of the class accessors bug 0315 collected.
-    NodeClass.isGetAccessorDeclaration(node) ||
-    NodeClass.isSetAccessorDeclaration(node)
-  ) {
-    return fromCallableNode(node, () => name)
-  }
-  return undefined
-}
-
-/** Render a property-key path: `a.b`, bracketing non-identifier keys (`a["/x"].c`). */
-function qualifiedName(keyPath: readonly string[]): string {
-  if (keyPath.length === 0) return '<anonymous>'
-  return keyPath
-    .map((key, index) => {
-      const isIdentifier = /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key)
-      if (index === 0) return key
-      return isIdentifier ? `.${key}` : `[${JSON.stringify(key)}]`
-    })
-    .join('')
-}
-
-/**
- * @deprecated Use {@link fromFunctionInitializerDeclaration} — it handles
- * `function () {}` initializers as well as arrows (bug 0224).
- */
-export const fromArrowVariableDeclaration = fromFunctionInitializerDeclaration

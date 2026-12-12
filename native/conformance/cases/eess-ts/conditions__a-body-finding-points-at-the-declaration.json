@@ -1,0 +1,473 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/a-body-finding-points-at-the-declaration.test.ts",
+ "projects": {
+  "788f05d2e43d40c8": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/source.ts"
+    ]
+   },
+   "files": {
+    "/src/source.ts": "export class Service {\n  a = 1\n  method() {\n    return process.env.METHOD\n  }\n}\nexport function fn() {\n  const x = 1\n  return process.env.FN\n}\nexport const top = process.env.TOP\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "63d9bd9f5ce3",
+   "tests": [
+    "bug 0304: a body finding points at the declaration > KNOWN GAP — a class body finding is anchored at the class, while its message names the read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0304-class",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0304-class"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "788f05d2e43d40c8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0304-class",
+     "severity": "error",
+     "element": "Service",
+     "file": "/src/source.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "Service contains access to 'process.env' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "  > 1 | export class Service {\n    2 |   a = 1\n    3 |   method() {\n    4 |     return process.env.METHOD",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "class-body::/src/source.ts::Service.method::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0304: a body finding points at the declaration > KNOWN GAP — a class body finding is anchored at the class, while its message names the read"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0304: a body finding points at the declaration > KNOWN GAP — a class body finding is anchored at the class, while its message names the read": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "323b7e067749",
+   "tests": [
+    "bug 0304: a body finding points at the declaration > KNOWN GAP — a function body finding is anchored at the function, while its message names the read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0304-function",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^fn$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0304-function"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "788f05d2e43d40c8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^fn$/ should not contain access to 'process.env'",
+     "ruleId": "test/0304-function",
+     "severity": "error",
+     "element": "fn",
+     "file": "/src/source.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "fn contains access to 'process.env' at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::/src/source.ts::fn::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0304: a body finding points at the declaration > KNOWN GAP — a function body finding is anchored at the function, while its message names the read"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0304: a body finding points at the declaration > KNOWN GAP — a function body finding is anchored at the function, while its message names the read": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "975bbe3e1020",
+   "tests": [
+    "bug 0304: a body finding points at the declaration > CONTROL — a module finding is anchored at the read"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": "test/0304-module",
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoProcessEnv",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/0304-module"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "788f05d2e43d40c8",
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0304-module",
+     "severity": "error",
+     "element": "Service.method",
+     "file": "/src/source.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "Service.method contains access to 'process.env' at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0304-module",
+     "severity": "error",
+     "element": "fn",
+     "file": "/src/source.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "fn contains access to 'process.env' at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should not contain access to 'process.env'",
+     "ruleId": "test/0304-module",
+     "severity": "error",
+     "element": "source.ts",
+     "file": "/src/source.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "source.ts contains access to 'process.env' at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::/src/source.ts::Service.method::access to 'process.env'#1",
+    "module-body::/src/source.ts::fn::access to 'process.env'#1",
+    "module-body::/src/source.ts::PropertyAccessExpression::access to 'process.env'#1"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "bug 0304: a body finding points at the declaration > CONTROL — a module finding is anchored at the read"
+     ],
+     "executions": 1,
+     "byTest": {
+      "bug 0304: a body finding points at the declaration > CONTROL — a module finding is anchored at the read": 1
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1037 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "cases": {
+  "conditions__body-analysis#0aa12f7dd993": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "ProductService contains call to 'parseInt' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 |   async getTotal(): Promise<number> {\n     5 |     const result = { count: '42' }\n     6 |     // BAD: inline parseInt instead of this.normalizeCount()\n  >  7 |     return typeof result.count === 'string' ? parseInt(result.count, 10) : result.count\n     8 |   }\n     9 | \n    10 |   async findById(id: string) {",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.getTotal::call to 'parseInt'#1"
+    }
+   ]
+  },
+  "conditions__body-analysis#2de40086c8de": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 14,
+     "kind": "violation",
+     "message": "ProductService contains new 'Error' at line 14 — use new 'DomainError' instead",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    11 |     const result = this.db[id]\n    12 |     if (!result) {\n    13 |       // BAD: generic Error instead of DomainError\n  > 14 |       throw new Error(`Product '${id}' not found`)\n    15 |     }\n    16 |     return result\n    17 |   }",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.findById::new 'Error'#1"
+    },
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "ProductService does not contain new 'DomainError'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | import { BaseService } from './base-service.js'\n    2 | \n  > 3 | export class ProductService extends BaseService {\n    4 |   async getTotal(): Promise<number> {\n    5 |     const result = { count: '42' }\n    6 |     // BAD: inline parseInt instead of this.normalizeCount()",
+     "measured": null
+    }
+   ]
+  },
+  "conditions__body-analysis#5bf53fed8cd2": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 14,
+     "kind": "violation",
+     "message": "ProductService contains new 'Error' at line 14",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    11 |     const result = this.db[id]\n    12 |     if (!result) {\n    13 |       // BAD: generic Error instead of DomainError\n  > 14 |       throw new Error(`Product '${id}' not found`)\n    15 |     }\n    16 |     return result\n    17 |   }",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.findById::new 'Error'#1"
+    }
+   ]
+  },
+  "conditions__body-analysis#7c031c914200": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "EdgeCaseService contains call to 'parseInt' at line 19",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    16 | \n    17 |   // Nested — parseInt buried inside other calls\n    18 |   withNesting() {\n  > 19 |     return Math.max(0, parseInt(String(Math.random()), 10))\n    20 |   }\n    21 | \n    22 |   // Chained — method calls on returned objects",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withNesting::call to 'parseInt'#1"
+    },
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "EdgeCaseService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "EdgeCaseService contains call to 'parseInt' at line 29",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    26 | \n    27 |   // Multiple violations in one method\n    28 |   withMultiple() {\n  > 29 |     const count = parseInt('10', 10)\n    30 |     const search = new URLSearchParams()\n    31 |     search.append('count', String(count))\n    32 |     throw new Error('not implemented')",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withMultiple::call to 'parseInt'#1"
+    }
+   ]
+  },
+  "conditions__body-analysis#ec7a19433a68": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "ProductService",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "ProductService contains call to 'parseInt' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 |   async getTotal(): Promise<number> {\n     5 |     const result = { count: '42' }\n     6 |     // BAD: inline parseInt instead of this.normalizeCount()\n  >  7 |     return typeof result.count === 'string' ? parseInt(result.count, 10) : result.count\n     8 |   }\n     9 | \n    10 |   async findById(id: string) {",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.getTotal::call to 'parseInt'#1"
+    }
+   ]
+  },
+  "conditions__body-analysis-function#b3f4f9c2e7f8": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "ProductService.getTotal",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "ProductService.getTotal contains call to 'parseInt' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.getTotal::call to 'parseInt'#1"
+    }
+   ]
+  },
+  "conditions__body-analysis-function#bfd01326fec8": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "EdgeCaseService.withNesting",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "EdgeCaseService.withNesting contains call to 'parseInt' at line 19",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withNesting::call to 'parseInt'#1"
+    },
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "EdgeCaseService.withMultiple",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "EdgeCaseService.withMultiple contains call to 'parseInt' at line 29",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::<EESS>/packages/ts/tests/fixtures/poc/src/edge-cases.ts::EdgeCaseService.withMultiple::call to 'parseInt'#1"
+    }
+   ]
+  },
+  "conditions__body-analysis-function#c72486c980bf": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "ProductService.findById",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 14,
+     "kind": "violation",
+     "message": "ProductService.findById contains new 'Error' at line 14 — use new 'DomainError' instead",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts::ProductService.findById::new 'Error'#1"
+    },
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "ProductService.findById",
+     "file": "<EESS>/packages/ts/tests/fixtures/poc/src/bad-service.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "ProductService.findById does not contain new 'DomainError'",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null
+    }
+   ]
+  },
+  "conditions__stubs#08fea570d173": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "e",
+     "file": "/t.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "e contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::VariableStatement::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+    }
+   ]
+  },
+  "conditions__stubs#1ad578a3b442": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "o",
+     "file": "/t.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "o contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::o::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+    }
+   ]
+  },
+  "conditions__stubs#1c87f047306d": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "p",
+     "file": "/t.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "p contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::p::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+    }
+   ]
+  },
+  "conditions__stubs#382ca64f014f": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "a",
+     "file": "/t.ts",
+     "line": 2,
+     "kind": "violation",
+     "message": "a contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 2",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::a::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+    }
+   ]
+  },
+  "conditions__stubs#3e8b446b31fe": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "d",
+     "file": "/t.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "d contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::d::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+    }
+   ]
+  },
+  "conditions__stubs#408842002518": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "r3",
+     "file": "/t.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "r3 contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::r3::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+    }
+   ]
+  },
+  "conditions__stubs#55ec132a0284": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "g",
+     "file": "/t.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "g contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::g::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+    }
+   ]
+  },
+  "conditions__stubs#6304cff91273": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "f",
+     "file": "/t.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "f contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::VariableStatement::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+    }
+   ]
+  },
+  "conditions__stubs#6c7e09c8c5fe": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "q",
+     "file": "/t.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "q contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::q::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+    }
+   ]
+  },
+  "conditions__stubs#89f3670b604e": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "n",
+     "file": "/t.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "n contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::n::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+    },
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "n",
+     "file": "/t.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "n contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::n::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#2"
+    }
+   ]
+  },
+  "conditions__stubs#8cc6088641b9": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "c",
+     "file": "/t.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "c contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::c::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+    }
+   ]
+  },
+  "conditions__stubs#958e89a8e3ee": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "b",
+     "file": "/t.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "b contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 3",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::b::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+    }
+   ]
+  },
+  "conditions__stubs#a711e9977165": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "r",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "r2",
+     "file": "/t.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "r2 contains comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/ at line 1",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/t.ts::r2::comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/#1"
+    }
+   ]
+  },
+  "helpers__comment-matcher-reports-every-hit#0806f2a4d00c": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "outer",
+     "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "outer contains comment containing '@ts-ignore' at line 9",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts::outer::comment containing '@ts-ignore'#1"
+    },
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "outer",
+     "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "outer contains comment containing '@ts-ignore' at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts::outer::comment containing '@ts-ignore'#2"
+    }
+   ]
+  },
+  "rules__errors#605e6ad81e73": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "GenericErrorClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/error-class.ts",
+     "line": 13,
+     "kind": "violation",
+     "message": "GenericErrorClass contains new 'TypeError' at line 13",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    10 | \n    11 |   checkType(value: unknown): void {\n    12 |     if (typeof value !== 'string') {\n  > 13 |       throw new TypeError('Expected string')\n    14 |     }\n    15 |   }\n    16 | }",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/error-class.ts::GenericErrorClass.checkType::new 'TypeError'#1"
+    }
+   ]
+  },
+  "rules__errors#ea49b4c958fd": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "GenericErrorClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/error-class.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "GenericErrorClass contains new 'Error' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     4 | export class GenericErrorClass {\n     5 |   validate(value: unknown): void {\n     6 |     if (value === null) {\n  >  7 |       throw new Error('Value is null')\n     8 |     }\n     9 |   }\n    10 | ",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/error-class.ts::GenericErrorClass.validate::new 'Error'#1"
+    }
+   ]
+  },
+  "rules__security#28d033ba9656": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "NonLogConsoleClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts",
+     "line": 25,
+     "kind": "violation",
+     "message": "NonLogConsoleClass contains access matching /^console\\./ at line 25",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    22 |  */\n    23 | export class NonLogConsoleClass {\n    24 |   warn(message: string): void {\n  > 25 |     console.warn(message)\n    26 |   }\n    27 | \n    28 |   fail(message: string): void {",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts::NonLogConsoleClass.warn::access matching /^console\\./#1"
+    },
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "NonLogConsoleClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "NonLogConsoleClass contains access matching /^console\\./ at line 29",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    26 |   }\n    27 | \n    28 |   fail(message: string): void {\n  > 29 |     console.error(message)\n    30 |   }\n    31 | \n    32 |   /** An access that is never called — a call matcher cannot see this one. */",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts::NonLogConsoleClass.fail::access matching /^console\\./#1"
+    },
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "NonLogConsoleClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts",
+     "line": 34,
+     "kind": "violation",
+     "message": "NonLogConsoleClass contains access matching /^console\\./ at line 34",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    31 | \n    32 |   /** An access that is never called — a call matcher cannot see this one. */\n    33 |   tabulate(): unknown {\n  > 34 |     return console.table\n    35 |   }\n    36 | }\n    37 | ",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts::NonLogConsoleClass.tabulate::access matching /^console\\./#1"
+    }
+   ]
+  },
+  "rules__security#5822f643ada8": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "SecurityViolationClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+     "line": 20,
+     "kind": "violation",
+     "message": "SecurityViolationClass contains call to 'console.log' at line 20",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    17 |   }\n    18 | \n    19 |   debug(message: string): void {\n  > 20 |     console.log(message)\n    21 |   }\n    22 | }\n    23 | ",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts::SecurityViolationClass.debug::call to 'console.log'#1"
+    }
+   ]
+  },
+  "rules__security#83e3f6940fd5": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "SecurityViolationClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "SecurityViolationClass contains call to 'eval' at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 |  */\n     6 | export class SecurityViolationClass {\n     7 |   evaluate(code: string): unknown {\n  >  8 |     return eval(code)\n     9 |   }\n    10 | \n    11 |   createFunction(body: string): Function {",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts::SecurityViolationClass.evaluate::call to 'eval'#1"
+    }
+   ]
+  },
+  "rules__security#9c56fdd5fc9f": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "JsonRoundTripClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts",
+     "line": 44,
+     "kind": "violation",
+     "message": "JsonRoundTripClass contains call to 'JSON.parse' at line 44",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    41 |  */\n    42 | export class JsonRoundTripClass {\n    43 |   read(raw: string): unknown {\n  > 44 |     return JSON.parse(raw)\n    45 |   }\n    46 | \n    47 |   write(value: unknown): string {",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/console-json-class.ts::JsonRoundTripClass.read::call to 'JSON.parse'#1"
+    }
+   ]
+  },
+  "rules__security#bb1439e33518": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "SecurityViolationClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+     "line": 16,
+     "kind": "violation",
+     "message": "SecurityViolationClass contains access to 'process.env' at line 16",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    13 |   }\n    14 | \n    15 |   getConfig(key: string): string | undefined {\n  > 16 |     return process.env[key]\n    17 |   }\n    18 | \n    19 |   debug(message: string): void {",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts::SecurityViolationClass.getConfig::access to 'process.env'#1"
+    }
+   ]
+  },
+  "rules__security#f3a3beb26ed3": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "SecurityViolationClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "SecurityViolationClass contains Function constructor at line 12",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     9 |   }\n    10 | \n    11 |   createFunction(body: string): Function {\n  > 12 |     return new Function(body)\n    13 |   }\n    14 | \n    15 |   getConfig(key: string): string | undefined {",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/security-class.ts::SecurityViolationClass.createFunction::Function constructor#1"
+    }
+   ]
+  },
+  "rules__typescript#05e502bc5db0": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "WithSetterNonNull",
+     "file": "/test.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "WithSetterNonNull contains non-null assertion at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 |         export class WithSetterNonNull {\n    3 |           private _data?: { name: string }\n    4 |           set name(v: string) {\n  > 5 |             this._data!.name = v\n    6 |           }\n    7 |         }\n    8 |       ",
+     "measured": null,
+     "identity": "class-body::/test.ts::WithSetterNonNull.name::non-null assertion#1"
+    }
+   ]
+  },
+  "rules__typescript#13ea1deeafd7": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "NonNullClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/nonnull-class.ts",
+     "line": 8,
+     "kind": "violation",
+     "message": "NonNullClass contains non-null assertion at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     5 |   private items: Map<string, string> = new Map()\n     6 | \n     7 |   getItem(key: string): string {\n  >  8 |     return this.items.get(key)!\n     9 |   }\n    10 | \n    11 |   getLength(value: string | undefined): number {",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/nonnull-class.ts::NonNullClass.getItem::non-null assertion#1"
+    },
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "NonNullClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/nonnull-class.ts",
+     "line": 12,
+     "kind": "violation",
+     "message": "NonNullClass contains non-null assertion at line 12",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     9 |   }\n    10 | \n    11 |   getLength(value: string | undefined): number {\n  > 12 |     return value!.length\n    13 |   }\n    14 | }\n    15 | ",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/nonnull-class.ts::NonNullClass.getLength::non-null assertion#1"
+    }
+   ]
+  },
+  "rules__typescript#197fbd11bf2e": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "WithCtorAssertion",
+     "file": "/test.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "WithCtorAssertion contains type assertion at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 |         interface User { name: string }\n    3 |         export class WithCtorAssertion {\n    4 |           constructor(data: unknown) {\n  > 5 |             const user = data as User\n    6 |           }\n    7 |         }\n    8 |       ",
+     "measured": null,
+     "identity": "class-body::/test.ts::WithCtorAssertion.constructor::type assertion#1"
+    }
+   ]
+  },
+  "rules__typescript#71a3440b2b6e": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "WithGetterAssertion",
+     "file": "/test.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "WithGetterAssertion contains type assertion at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 |         export class WithGetterAssertion {\n    4 |           private data: unknown = {}\n    5 |           get user(): User {\n  > 6 |             return this.data as User\n    7 |           }\n    8 |         }\n    9 |       ",
+     "measured": null,
+     "identity": "class-body::/test.ts::WithGetterAssertion.user::type assertion#1"
+    }
+   ]
+  },
+  "rules__typescript#f122cef38187": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "AssertionClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/assertion-class.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "AssertionClass contains type assertion at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 |  */\n    4 | export class AssertionClass {\n    5 |   process(input: unknown): string {\n  > 6 |     const value = input as string\n    7 |     return value.toUpperCase()\n    8 |   }\n    9 | ",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/assertion-class.ts::AssertionClass.process::type assertion#1"
+    },
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "AssertionClass",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/assertion-class.ts",
+     "line": 11,
+     "kind": "violation",
+     "message": "AssertionClass contains type assertion at line 11",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     8 |   }\n     9 | \n    10 |   castNumber(input: unknown): number {\n  > 11 |     return input as number\n    12 |   }\n    13 | \n    14 |   safeConst(): readonly string[] {",
+     "measured": null,
+     "identity": "class-body::<EESS>/packages/ts/tests/fixtures/rules/src/assertion-class.ts::AssertionClass.castNumber::type assertion#1"
+    }
+   ]
+  },
+  "rules__typescript-function-module#3cadb9d1cfe8": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "loadUser",
+     "file": "/test.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "loadUser contains type assertion at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/test.ts::loadUser::type assertion#1"
+    }
+   ]
+  },
+  "rules__typescript-function-module#3ea62e0decba": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "loadUser",
+     "file": "/test.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "loadUser contains type assertion at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/test.ts::loadUser::type assertion#1"
+    }
+   ]
+  },
+  "rules__typescript-function-module#b7a228e9e59f": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "loadUser",
+     "file": "/test.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "loadUser contains type assertion at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/test.ts::loadUser::type assertion#1"
+    },
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "loadUser",
+     "file": "/test.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "loadUser contains type assertion at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/test.ts::loadUser::type assertion#2"
+    }
+   ]
+  },
+  "rules__typescript-function-module#ea8378bbcf94": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a class or function body finding (notContain, useInsteadOf, the no-* body conditions) is anchored at the offending match's line, the line its message names; stock 8595143 anchors it at the class's or function's own line (its code frame with it). Every other field the same",
+   "answer": [
+    {
+     "rule": "test rule",
+     "ruleId": null,
+     "relatedFiles": null,
+     "element": "loadUser",
+     "file": "/test.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "loadUser contains type assertion at line 4",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "identity": "function-body::/test.ts::loadUser::type assertion#1"
+    }
+   ]
+  }
+ }
+}

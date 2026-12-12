@@ -1,0 +1,13 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "cases": {
+  "matchesPath #26": {
+   "record": "finding 6075",
+   "cause": "intended, fixed in the native release (finding 6138): a leading `!` negates a path glob over every name of the path (absolute, from the project root, from the repository root), not each name alone; `!**/alpha/**` leaves out `packages/alpha/src/api/handler.ts`, which stock kept because its name from the tsconfig's folder (`src/api`) misses `alpha`",
+   "answer": {
+    "output": false,
+    "stderr": ""
+   }
+  }
+ }
+}

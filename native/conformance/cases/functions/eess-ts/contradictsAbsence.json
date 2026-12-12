@@ -1,0 +1,110 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "contradictsAbsence",
+ "modules": [
+  "core/disk-set"
+ ],
+ "cases": [
+  {
+   "key": "5a7c16167589",
+   "function": "contradictsAbsence",
+   "module": "core/disk-set",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/an-absence-claim-is-contradicted-only-on-disk.test.ts",
+     "test": "an absence claim is contradicted only by TypeScript on disk > answers for every classification, and only one of them reports"
+    },
+    {
+     "file": "packages/ts/tests/core/an-absence-claim-is-contradicted-only-on-disk.test.ts",
+     "test": "an absence claim is contradicted only by TypeScript on disk > exactly one classification contradicts an absence claim"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "absent"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "87fb4086ebbf",
+   "function": "contradictsAbsence",
+   "module": "core/disk-set",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/an-absence-claim-is-contradicted-only-on-disk.test.ts",
+     "test": "an absence claim is contradicted only by TypeScript on disk > answers for every classification, and only one of them reports"
+    },
+    {
+     "file": "packages/ts/tests/core/an-absence-claim-is-contradicted-only-on-disk.test.ts",
+     "test": "an absence claim is contradicted only by TypeScript on disk > exactly one classification contradicts an absence claim"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "holds-typescript"
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9209a8ee5bb9",
+   "function": "contradictsAbsence",
+   "module": "core/disk-set",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/an-absence-claim-is-contradicted-only-on-disk.test.ts",
+     "test": "an absence claim is contradicted only by TypeScript on disk > answers for every classification, and only one of them reports"
+    },
+    {
+     "file": "packages/ts/tests/core/an-absence-claim-is-contradicted-only-on-disk.test.ts",
+     "test": "an absence claim is contradicted only by TypeScript on disk > exactly one classification contradicts an absence claim"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "not-determined"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c809e3a19e4b",
+   "function": "contradictsAbsence",
+   "module": "core/disk-set",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/an-absence-claim-is-contradicted-only-on-disk.test.ts",
+     "test": "an absence claim is contradicted only by TypeScript on disk > answers for every classification, and only one of them reports"
+    },
+    {
+     "file": "packages/ts/tests/core/an-absence-claim-is-contradicted-only-on-disk.test.ts",
+     "test": "an absence claim is contradicted only by TypeScript on disk > exactly one classification contradicts an absence claim"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "no-typescript"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

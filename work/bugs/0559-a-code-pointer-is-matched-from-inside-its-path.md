@@ -15,7 +15,7 @@
 
 `pointers()` finds a `path.ext:line` pointer with a pattern whose path class admits ASCII letters,
 digits and `_ . / [ ] -` only, with nothing marking where a path starts
-(`packages/md/src/model/pointers.ts:27`):
+(`packages/md/src/model/pointers.ts` line 27 at 8595143):
 
 ```ts
 String.raw`([A-Za-z0-9_./\[\]-]+\.(?:${CODE_EXT})):(\d+)(?:-(\d+))?`
@@ -41,7 +41,7 @@ Four ways it goes wrong:
 1. **Skipped.** When the character sits right before the extension, nothing matches, and the stale
    pointer is green.
 2. **Checked against another file.** Resolution is by suffix by default
-   (`packages/md/src/conditions/pointer-resolve.ts:13`), so a truncated path can resolve. Measured:
+   (`packages/md/src/conditions/pointer-resolve.ts:4`), so a truncated path can resolve. Measured:
    with `src/über.ts` (2 lines) and `lib/ber.ts` (200 lines), the stale pointer to line 99 of
    `src/über.ts` gives `examined 1 · violations 0`: it is checked against `lib/ber.ts`, and passes.
 3. **Reported against the wrong path.** Otherwise a truncated pointer is reported broken against a
@@ -82,7 +82,12 @@ Four stale pointers: one is reported for what it is, two against the wrong path,
 
 ## Root cause
 
-The path class in `POINTER_RE` (`packages/md/src/model/pointers.ts:27`) is narrower than the
+At the native cutover the pointer matching is in eess-md-native
+(`crates/eess-md-native/src/pointers.rs`, the pointer regex about lines 43 and 483, and
+`src/pointers/cli.rs` about line 127), which keeps stock 8595143's reading; `model/pointers.ts` and
+`conditions/pointer-resolve.ts` are thin calls into it. The fix goes there.
+
+The path class in `POINTER_RE` (`packages/md/src/model/pointers.ts` line 27 at 8595143) is narrower than the
 characters paths hold, and nothing checks that a match starts where the path starts, so a match can
 begin in the middle of a name.
 

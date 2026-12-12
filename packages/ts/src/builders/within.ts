@@ -1,4 +1,5 @@
 import type { CallRuleBuilder } from './call-rule-builder.js'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
 import { ScopedFunctionRuleBuilder } from './scoped-function-rule-builder.js'
 
 /**
@@ -40,9 +41,11 @@ export interface ScopedContext {
  * ```
  */
 export function within(selection: CallRuleBuilder): ScopedContext {
-  return {
-    functions(): ScopedFunctionRuleBuilder {
-      return new ScopedFunctionRuleBuilder(selection)
-    },
-  }
+  return nativeCalled('within', '@nielspeter/eess-ts', nativePassed([selection]), () => {
+    return {
+      functions(): ScopedFunctionRuleBuilder {
+        return new ScopedFunctionRuleBuilder(selection)
+      },
+    }
+  })
 }

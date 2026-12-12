@@ -1,0 +1,312 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/presets/agent-guardrails.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "9aef2b4bb3c0",
+   "function": "isDescribable",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > returns one severity-carrying builder per enabled rule"
+    },
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > empty / omitted noInlineLogic generates no inline-logic rules specifically"
+    },
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > generates a distinct rule id per noInlineLogic entry"
+    }
+   ],
+   "calls": 5,
+   "from": "@nielspeter/eess",
+   "module": "core:rule-description",
+   "args": [
+    {
+     "opaque": "a ModuleRuleBuilder built outside the recorder"
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "notData": [
+    "a ModuleRuleBuilder built outside the recorder"
+   ]
+  },
+  {
+   "key": "16a70fd661a7",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > returns one severity-carrying builder per enabled rule"
+    },
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > generates a distinct rule id per noInlineLogic entry"
+    }
+   ],
+   "calls": 2,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "ModuleRuleBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "that reside in file matching \"**/mistakes.ts\" should not contain call to 'parseInt'",
+    "id": "preset/agent/no-inline-logic/parseInt",
+    "because": "an inline parseInt call is logic that belongs behind a named helper",
+    "suggestion": "extract the parseInt call into a named helper function",
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT call parseInt inline — extract it behind a named helper"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "ModuleRuleBuilder"
+   ]
+  },
+  {
+   "key": "964a1bd8c847",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > returns one severity-carrying builder per enabled rule"
+    },
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > empty / omitted noInlineLogic generates no inline-logic rules specifically"
+    }
+   ],
+   "calls": 2,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "ModuleRuleBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "that reside in file matching \"**/mistakes.ts\" should not contain new 'Error'",
+    "id": "preset/agent/no-generic-errors",
+    "because": "a generic Error loses the type/context callers need to handle it",
+    "suggestion": "throw a domain-specific error (NotFoundError, ValidationError, …)",
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT throw new Error() — throw a domain-specific error class"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "ModuleRuleBuilder"
+   ]
+  },
+  {
+   "key": "1192ef921fd1",
+   "function": "isDescribable",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > returns one severity-carrying builder per enabled rule"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess",
+   "module": "core:rule-description",
+   "args": [
+    {
+     "opaque": "a FunctionRuleBuilder built outside the recorder"
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "notData": [
+    "a FunctionRuleBuilder built outside the recorder"
+   ]
+  },
+  {
+   "key": "8eb5fe08a0e7",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > returns one severity-carrying builder per enabled rule"
+    }
+   ],
+   "calls": 1,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "FunctionRuleBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "that reside in file matching \"**/mistakes.ts\" should not contain comment matching /(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\\b|(?:^|\\n)[ \\t]*(?:\\/\\/+|\\/\\*+|\\*+)?[ \\t]*(?:[Nn][Oo][Tt]\\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\\s+[Ss][Oo][Oo][Nn])\\b/",
+    "id": "preset/agent/no-stubs",
+    "because": "stub comments (TODO/FIXME/\"not implemented\") ship unfinished work",
+    "suggestion": "implement the body or remove the stub before committing",
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT leave stub comments (TODO/FIXME/\"not implemented\") in a function body"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "FunctionRuleBuilder"
+   ]
+  },
+  {
+   "key": "6423063a02bd",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > returns one severity-carrying builder per enabled rule"
+    }
+   ],
+   "calls": 1,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "FunctionRuleBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "that reside in file matching \"**/mistakes.ts\" should not have an empty body",
+    "id": "preset/agent/no-empty-bodies",
+    "because": "an empty function body is almost always an unfinished stub",
+    "suggestion": "implement the body — every function must have at least one statement",
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT leave a function body empty"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "FunctionRuleBuilder"
+   ]
+  },
+  {
+   "key": "2c4e05d060da",
+   "function": "isDescribable",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > returns one severity-carrying builder per enabled rule"
+    }
+   ],
+   "calls": 1,
+   "from": "@nielspeter/eess",
+   "module": "core:rule-description",
+   "args": [
+    {
+     "opaque": "a DuplicateBodiesBuilder built outside the recorder"
+    }
+   ],
+   "output": true,
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "notData": [
+    "a DuplicateBodiesBuilder built outside the recorder"
+   ]
+  },
+  {
+   "key": "5086a40c04d3",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > returns one severity-carrying builder per enabled rule"
+    }
+   ],
+   "calls": 1,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "DuplicateBodiesBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "preset/agent/no-copy-paste",
+    "id": "preset/agent/no-copy-paste",
+    "because": "near-identical bodies are copy-paste instead of reuse",
+    "suggestion": "extract the shared logic into one function",
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT duplicate a function body — extract the shared logic"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "DuplicateBodiesBuilder"
+   ]
+  },
+  {
+   "key": "de8afafafa66",
+   "function": "describeRule",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/agent-guardrails.test.ts",
+     "test": "agentGuardrails preset > generates a distinct rule id per noInlineLogic entry"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "(built outside the recorder)",
+      "opaque": "ModuleRuleBuilder"
+     }
+    ]
+   },
+   "args": [],
+   "output": {
+    "rule": "that reside in file matching \"**/mistakes.ts\" should not contain call to 'eval'",
+    "id": "preset/agent/no-inline-logic/eval",
+    "because": "an inline eval call is logic that belongs behind a named helper",
+    "suggestion": "extract the eval call into a named helper function",
+    "docs": {
+     "$undefined": true
+    },
+    "imperative": "Do NOT call eval inline — extract it behind a named helper"
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [],
+   "unrecorded": [
+    "ModuleRuleBuilder"
+   ]
+  }
+ ]
+}

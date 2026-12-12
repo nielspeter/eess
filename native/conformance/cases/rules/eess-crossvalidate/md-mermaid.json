@@ -1,0 +1,1621 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "crossvalidate",
+ "testFile": "packages/crossvalidate/tests/md-mermaid.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "5fda9e414d26",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > passes when every class in an embedded diagram exists in code"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "2c177bfe4b04",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > fails when an embedded diagram names a class missing from code, pointing at the md file"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-bad.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/embedded-diagram",
+        "element": "GhostClass",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/docs/embedded-bad.md",
+        "line": 3,
+        "message": "diagram class (in docs/embedded-bad.md) \"GhostClass\" has no matching TS class",
+        "codeFrame": {
+         "$undefined": true
+        }
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  diagram class (in docs/embedded-bad.md) \"GhostClass\" has no matching TS class\n  tests/fixtures/calc/docs/embedded-bad.md:3 — GhostClass\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  diagram class (in docs/embedded-bad.md) \"GhostClass\" has no matching TS class\n  tests/fixtures/calc/docs/embedded-bad.md:3 — GhostClass\n"
+   ]
+  },
+  {
+   "key": "c98ad1ad7e0b",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > completeness: 'both' passes when the embedded diagram and code fully agree"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-complete.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "completeness": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "efc86466fa73",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > completeness: 'both' fails when code has a class missing from the embedded diagram"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "completeness": "both"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/embedded-diagram",
+        "element": "ModuloOperation",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/src/modulo.ts",
+        "line": 1,
+        "message": "TS class \"ModuloOperation\" has no matching diagram class (in docs/embedded-good.md)",
+        "codeFrame": {
+         "$undefined": true
+        }
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  TS class \"ModuloOperation\" has no matching diagram class (in docs/embedded-good.md)\n  tests/fixtures/calc/src/modulo.ts:1 — ModuloOperation\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  TS class \"ModuloOperation\" has no matching diagram class (in docs/embedded-good.md)\n  tests/fixtures/calc/src/modulo.ts:1 — ModuloOperation\n"
+   ]
+  },
+  {
+   "key": "97d1e04a4146",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > left-to-right only: ignores extra code classes embedded-good.md doesn't name"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "completeness": "left-to-right"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "90e48e9a4a22",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > skips a non-classDiagram mermaid fence instead of crashing on it"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-mixed.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "1482958d0ed1",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > still checks the classDiagram that sits beside a skipped sequenceDiagram"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-mixed-bad.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/embedded-diagram",
+        "element": "GhostClass",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/docs/embedded-mixed-bad.md",
+        "line": 10,
+        "message": "diagram class (in docs/embedded-mixed-bad.md) \"GhostClass\" has no matching TS class",
+        "codeFrame": {
+         "$undefined": true
+        }
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  diagram class (in docs/embedded-mixed-bad.md) \"GhostClass\" has no matching TS class\n  tests/fixtures/calc/docs/embedded-mixed-bad.md:10 — GhostClass\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  diagram class (in docs/embedded-mixed-bad.md) \"GhostClass\" has no matching TS class\n  tests/fixtures/calc/docs/embedded-mixed-bad.md:10 — GhostClass\n"
+   ]
+  },
+  {
+   "key": "de31ad2a1e34",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > reports an unparseable classDiagram against the markdown file"
+    },
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > attributes an unparseable diagram: ruleId, line, because and suggestion"
+    }
+   ],
+   "executions": 2,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-malformed.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "embedded diagrams should parse as Mermaid",
+        "ruleId": "crossval/embedded-diagram",
+        "element": "docs/embedded-malformed.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/docs/embedded-malformed.md",
+        "line": 5,
+        "message": "embedded classDiagram does not parse with eess-mermaid's class-diagram grammar: parser: Expecting token of type '}' but found `(`. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.",
+        "because": "A diagram that cannot be parsed cannot be compared against code, so it silently stops constraining it.",
+        "suggestion": "Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (ignore it in the corpus you pass to embeddedDiagramsMatchCode), so the document's other diagrams are still checked; put it back once the construct is modelled."
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — embedded diagrams should parse as Mermaid\n\n  embedded classDiagram does not parse with eess-mermaid's class-diagram grammar: parser: Expecting token of type '}' but found `(`. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.\n  tests/fixtures/calc/docs/embedded-malformed.md:5 — docs/embedded-malformed.md\n  Why: A diagram that cannot be parsed cannot be compared against code, so it silently stops constraining it.\n  Fix: Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (ignore it in the corpus you pass to embeddedDiagramsMatchCode), so the document's other diagrams are still checked; put it back once the construct is modelled.\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — embedded diagrams should parse as Mermaid\n\n  embedded classDiagram does not parse with eess-mermaid's class-diagram grammar: parser: Expecting token of type '}' but found `(`. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.\n  tests/fixtures/calc/docs/embedded-malformed.md:5 — docs/embedded-malformed.md\n  Why: A diagram that cannot be parsed cannot be compared against code, so it silently stops constraining it.\n  Fix: Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (ignore it in the corpus you pass to embeddedDiagramsMatchCode), so the document's other diagrams are still checked; put it back once the construct is modelled.\n"
+   ]
+  },
+  {
+   "key": "3a6e865a6f52",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > examines a class diagram behind a %%{init}%% directive (bug 0209 review)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-directive-bad.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/embedded-diagram",
+        "element": "GhostClass",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/docs/embedded-directive-bad.md",
+        "line": 5,
+        "message": "diagram class (in docs/embedded-directive-bad.md) \"GhostClass\" has no matching TS class",
+        "codeFrame": {
+         "$undefined": true
+        }
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  diagram class (in docs/embedded-directive-bad.md) \"GhostClass\" has no matching TS class\n  tests/fixtures/calc/docs/embedded-directive-bad.md:5 — GhostClass\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  diagram class (in docs/embedded-directive-bad.md) \"GhostClass\" has no matching TS class\n  tests/fixtures/calc/docs/embedded-directive-bad.md:5 — GhostClass\n"
+   ]
+  },
+  {
+   "key": "75946ec6b6ee",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > passes a valid class diagram behind a leading %% comment"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-directive-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "2ba799a42cad",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > passes a valid class diagram behind a leading %% comment"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramStats",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramStats",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-directive-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "documents": 1,
+    "diagrams": 1,
+    "skipped": 0
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "99a0a77fa94c",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > skips a FOREIGN fence that carries a %%{init}%% directive"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramStats",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramStats",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-themed-foreign.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "documents": 1,
+    "diagrams": 1,
+    "skipped": 1
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "4494deff6725",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — embedded ```mermaid in markdown > skips a FOREIGN fence that carries a %%{init}%% directive"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-themed-foreign.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "cac5796e63e2",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — a diagram nested in a list item or blockquote (bug 0290) > reports a missing class in a diagram inside a list item, at its fence line"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-list-bad.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/embedded-diagram",
+        "element": "GhostClass",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/docs/embedded-list-bad.md",
+        "line": 5,
+        "message": "diagram class (in docs/embedded-list-bad.md) \"GhostClass\" has no matching TS class",
+        "codeFrame": {
+         "$undefined": true
+        }
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  diagram class (in docs/embedded-list-bad.md) \"GhostClass\" has no matching TS class\n  tests/fixtures/calc/docs/embedded-list-bad.md:5 — GhostClass\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  diagram class (in docs/embedded-list-bad.md) \"GhostClass\" has no matching TS class\n  tests/fixtures/calc/docs/embedded-list-bad.md:5 — GhostClass\n"
+   ]
+  },
+  {
+   "key": "bbc732cb7352",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — a diagram nested in a list item or blockquote (bug 0290) > reports a missing class in a diagram inside a blockquote, at its fence line"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-quote-bad.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/embedded-diagram",
+        "element": "GhostClass",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/docs/embedded-quote-bad.md",
+        "line": 3,
+        "message": "diagram class (in docs/embedded-quote-bad.md) \"GhostClass\" has no matching TS class",
+        "codeFrame": {
+         "$undefined": true
+        }
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  diagram class (in docs/embedded-quote-bad.md) \"GhostClass\" has no matching TS class\n  tests/fixtures/calc/docs/embedded-quote-bad.md:3 — GhostClass\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  diagram class (in docs/embedded-quote-bad.md) \"GhostClass\" has no matching TS class\n  tests/fixtures/calc/docs/embedded-quote-bad.md:3 — GhostClass\n"
+   ]
+  },
+  {
+   "key": "c1e36dedd489",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — a diagram nested in a list item or blockquote (bug 0290) > adds no finding for a valid nested diagram"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-list-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "e86487629253",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — a diagram nested in a list item or blockquote (bug 0290) > does not call valid Mermaid it cannot read a syntax error (bug 0409)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-grammar-gap.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "embedded diagrams should parse as Mermaid",
+        "ruleId": "crossval/embedded-diagram",
+        "element": "docs/embedded-grammar-gap.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/docs/embedded-grammar-gap.md",
+        "line": 3,
+        "message": "embedded classDiagram does not parse with eess-mermaid's class-diagram grammar: parser: Expecting: one of these possible Token sequences. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.",
+        "because": "A diagram that cannot be parsed cannot be compared against code, so it silently stops constraining it.",
+        "suggestion": "Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (ignore it in the corpus you pass to embeddedDiagramsMatchCode), so the document's other diagrams are still checked; put it back once the construct is modelled."
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — embedded diagrams should parse as Mermaid\n\n  embedded classDiagram does not parse with eess-mermaid's class-diagram grammar: parser: Expecting: one of these possible Token sequences. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.\n  tests/fixtures/calc/docs/embedded-grammar-gap.md:3 — docs/embedded-grammar-gap.md\n  Why: A diagram that cannot be parsed cannot be compared against code, so it silently stops constraining it.\n  Fix: Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (ignore it in the corpus you pass to embeddedDiagramsMatchCode), so the document's other diagrams are still checked; put it back once the construct is modelled.\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — embedded diagrams should parse as Mermaid\n\n  embedded classDiagram does not parse with eess-mermaid's class-diagram grammar: parser: Expecting: one of these possible Token sequences. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.\n  tests/fixtures/calc/docs/embedded-grammar-gap.md:3 — docs/embedded-grammar-gap.md\n  Why: A diagram that cannot be parsed cannot be compared against code, so it silently stops constraining it.\n  Fix: Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (ignore it in the corpus you pass to embeddedDiagramsMatchCode), so the document's other diagrams are still checked; put it back once the construct is modelled.\n"
+   ]
+  },
+  {
+   "key": "d4a823059521",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — a diagram nested in a list item or blockquote (bug 0290) > still reports a fence both parsers reject (bug 0409)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-both-reject.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "embedded diagrams should parse as Mermaid",
+        "ruleId": "crossval/embedded-diagram",
+        "element": "docs/embedded-both-reject.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/docs/embedded-both-reject.md",
+        "line": 3,
+        "message": "embedded classDiagram does not parse with eess-mermaid's class-diagram grammar: lexer:2:19 unexpected character: ->;<- at offset: 31, skipped 1 characters. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.",
+        "because": "A diagram that cannot be parsed cannot be compared against code, so it silently stops constraining it.",
+        "suggestion": "Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (ignore it in the corpus you pass to embeddedDiagramsMatchCode), so the document's other diagrams are still checked; put it back once the construct is modelled."
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — embedded diagrams should parse as Mermaid\n\n  embedded classDiagram does not parse with eess-mermaid's class-diagram grammar: lexer:2:19 unexpected character: ->;<- at offset: 31, skipped 1 characters. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.\n  tests/fixtures/calc/docs/embedded-both-reject.md:3 — docs/embedded-both-reject.md\n  Why: A diagram that cannot be parsed cannot be compared against code, so it silently stops constraining it.\n  Fix: Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (ignore it in the corpus you pass to embeddedDiagramsMatchCode), so the document's other diagrams are still checked; put it back once the construct is modelled.\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — embedded diagrams should parse as Mermaid\n\n  embedded classDiagram does not parse with eess-mermaid's class-diagram grammar: lexer:2:19 unexpected character: ->;<- at offset: 31, skipped 1 characters. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.\n  tests/fixtures/calc/docs/embedded-both-reject.md:3 — docs/embedded-both-reject.md\n  Why: A diagram that cannot be parsed cannot be compared against code, so it silently stops constraining it.\n  Fix: Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (ignore it in the corpus you pass to embeddedDiagramsMatchCode), so the document's other diagrams are still checked; put it back once the construct is modelled.\n"
+   ]
+  },
+  {
+   "key": "f41188657050",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — a diagram nested in a list item or blockquote (bug 0290) > gives classDiagram-v2, a known gap, its concrete fix (bug 0409)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-classdiagram-v2.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "embedded diagrams should parse as Mermaid",
+        "ruleId": "crossval/embedded-diagram",
+        "element": "docs/embedded-classdiagram-v2.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/docs/embedded-classdiagram-v2.md",
+        "line": 3,
+        "message": "embedded classDiagram-v2 does not parse with eess-mermaid's class-diagram grammar: parser: Expecting token of type 'EOF' but found `-`. This is legal Mermaid that eess-mermaid does not model yet, not a syntax error in your document.",
+        "because": "A diagram that cannot be parsed cannot be compared against code, so it silently stops constraining it.",
+        "suggestion": "Change the header to `classDiagram`: it is the same language, and eess-mermaid reads it."
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — embedded diagrams should parse as Mermaid\n\n  embedded classDiagram-v2 does not parse with eess-mermaid's class-diagram grammar: parser: Expecting token of type 'EOF' but found `-`. This is legal Mermaid that eess-mermaid does not model yet, not a syntax error in your document.\n  tests/fixtures/calc/docs/embedded-classdiagram-v2.md:3 — docs/embedded-classdiagram-v2.md\n  Why: A diagram that cannot be parsed cannot be compared against code, so it silently stops constraining it.\n  Fix: Change the header to `classDiagram`: it is the same language, and eess-mermaid reads it.\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — embedded diagrams should parse as Mermaid\n\n  embedded classDiagram-v2 does not parse with eess-mermaid's class-diagram grammar: parser: Expecting token of type 'EOF' but found `-`. This is legal Mermaid that eess-mermaid does not model yet, not a syntax error in your document.\n  tests/fixtures/calc/docs/embedded-classdiagram-v2.md:3 — docs/embedded-classdiagram-v2.md\n  Why: A diagram that cannot be parsed cannot be compared against code, so it silently stops constraining it.\n  Fix: Change the header to `classDiagram`: it is the same language, and eess-mermaid reads it.\n"
+   ]
+  },
+  {
+   "key": "ef1e937b0d59",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — a diagram nested in a list item or blockquote (bug 0290) > reads a ```Mermaid fence like a ```mermaid one (bug 0423)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-capitalised.md",
+             "docs/embedded-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "correspondence",
+        "ruleId": "crossval/embedded-diagram",
+        "element": "GhostClassInACapitalisedFence",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/calc/docs/embedded-capitalised.md",
+        "line": 3,
+        "message": "diagram class (in docs/embedded-capitalised.md) \"GhostClassInACapitalisedFence\" has no matching TS class",
+        "codeFrame": {
+         "$undefined": true
+        }
+       }
+      ],
+      "props": {
+       "examined": 2
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  diagram class (in docs/embedded-capitalised.md) \"GhostClassInACapitalisedFence\" has no matching TS class\n  tests/fixtures/calc/docs/embedded-capitalised.md:3 — GhostClassInACapitalisedFence\n",
+   "stdoutWrites": [],
+   "stderrWrites": [
+    "Architecture Violation [1 of 1]\n\n  Rule: crossval/embedded-diagram — correspondence\n\n  diagram class (in docs/embedded-capitalised.md) \"GhostClassInACapitalisedFence\" has no matching TS class\n  tests/fixtures/calc/docs/embedded-capitalised.md:3 — GhostClassInACapitalisedFence\n"
+   ]
+  },
+  {
+   "key": "e09838be4046",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid.test.ts",
+     "test": "embeddedDiagramsMatchCode() — a diagram nested in a list item or blockquote (bug 0290) > reads a ```Mermaid fence like a ```mermaid one (bug 0423)"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramStats",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramStats",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpus",
+          "from": "md:corpus",
+          "args": [
+           {
+            "roots": [
+             "docs/embedded-capitalised.md",
+             "docs/embedded-good.md"
+            ],
+            "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/calc"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "documents": 2,
+    "diagrams": 2,
+    "skipped": 0
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  }
+ ]
+}

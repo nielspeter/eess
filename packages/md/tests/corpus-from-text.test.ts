@@ -54,6 +54,7 @@ const TREES: readonly Tree[] = [
     cwd: join(FIXTURES, 'corpus'),
     roots: ['**/*.md'],
     ignore: ['docs/sanctioned-pointer.md'],
+    frozen: ['**/completed/**'], // its history; nothing is frozen unless named (bug 0497)
   },
   // As `resolve-link.test.ts` loads it.
   {
@@ -193,7 +194,7 @@ describe('corpusFromText resolves as corpus() does (plan 0455)', () => {
     expect(frozen.map((s) => s.tree)).not.toEqual([])
     const boxes = seen.filter((s) => s.disk.boxes.length > 0 && s.text.boxes.length > 0)
     expect(boxes.map((s) => s.tree)).not.toEqual([])
-    // Frozen documents exist on both sides, so `frozen`'s default is compared, not assumed.
+    // Frozen documents exist on both sides, so the `frozen` globs are compared, not assumed.
     const frozenDocs = seen.filter(
       (s) =>
         s.disk.documents.some((d) => d.includes('",true,"')) &&

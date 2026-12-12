@@ -1,0 +1,30 @@
+[package]
+name = "eess-mermaid-native"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The Mermaid dialect of eess (@nielspeter/eess-mermaid), native: class and ER diagrams, their rules and CLI."
+
+[lib]
+name = "eess_mermaid_native"
+path = "src/lib.rs"
+
+[[bin]]
+name = "eess-mermaid-native"
+path = "src/main.rs"
+
+[features]
+# The engine mutants of eess's non-vacuity rows over the line map (`src/mutants.rs`, findings 4813
+# and 4850): never on in a library or command line that ships; `check:nonvacuity` builds a library
+# of its own with them.
+nonvacuity-mutants = []
+
+[dependencies]
+eess-kernel-native = { workspace = true }
+regress = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

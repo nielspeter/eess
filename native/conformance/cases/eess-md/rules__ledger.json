@@ -1,0 +1,2649 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/rules/ledger.test.ts",
+ "corpora": {
+  "b5cb5277f3aad704": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "red-silent-open-box.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "red-silent-open-box.md",
+     "frozen": false,
+     "sha1": "309587d71efb8b5eb6caa2197c1a401ca90293eb"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "04d913e657ccb6a1": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "green-reconciled.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "green-reconciled.md",
+     "frozen": false,
+     "sha1": "01f3fa7ea4f1f5e0de1be17da14c01f5147ec8c8"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "d4bf492fcdc2809c": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "red-deferred-none-lie.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "red-deferred-none-lie.md",
+     "frozen": false,
+     "sha1": "bcfca0ff754625b9ea312d5cb4c60f3beee28662"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "68d451a46147cc92": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "guard-blockquote.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "guard-blockquote.md",
+     "frozen": false,
+     "sha1": "4b67f78f57767ae13c11b2565fbbd3d8429b1f9d"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "9944633eb46fd295": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "guard-code-fence.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "guard-code-fence.md",
+     "frozen": false,
+     "sha1": "db3bda3be404c70d479a58c2ed850e7a7d177a09"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "dcd1a61c2cd23b8f": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "red-fence-above-box.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "red-fence-above-box.md",
+     "frozen": false,
+     "sha1": "536d6d4dd54a939a098d1442dcf86e73b8ad46f9"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "011806d9236c75c6": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "completed/red-draft-in-done.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "completed/red-draft-in-done.md",
+     "frozen": true,
+     "sha1": "9b310dff5282d6979be1387b2f9113f2133d59fe"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "307aac5dcf726b7b": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "red-unknown-state.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "red-unknown-state.md",
+     "frozen": false,
+     "sha1": "a7a683723c115020223f5069029f3e0b2bd87199"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "61d2b74ac671a8b0": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "red-bug-orphaned-close.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "red-bug-orphaned-close.md",
+     "frozen": false,
+     "sha1": "5f0eb4af36e5afb2365df916383dd27f91ff6dd6"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "2186e97abce227a4": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "fixed/green-bug-closed.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "fixed/green-bug-closed.md",
+     "frozen": false,
+     "sha1": "be6c91d805ee3cd6b667d7c3236a3763568d9dbc"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "d5561ae015438786": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "completed/red-state-under-status.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "completed/red-state-under-status.md",
+     "frozen": true,
+     "sha1": "f909c0c695c8e3261d61072a39b393419e491a3b"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "36aa49af94371feb": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "green-state-mentioned-later.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/ledger"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/ledger",
+   "documents": [
+    {
+     "relPath": "green-state-mentioned-later.md",
+     "frozen": false,
+     "sha1": "99c60334b65137920a008f3f1ecf89530ff98e49"
+    }
+   ],
+   "fileIndexSize": 13
+  },
+  "d291bbc3191e9dce": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-ZnjpAX"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-ZnjpAX",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State:** Done\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "01c24bb180f0430c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-jOkiyA"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-jOkiyA",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n**State: Done**\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "7c6eaa2df0ae1ff3": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-3DTASq"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-3DTASq",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State:** Done.\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "d5bf2d9a700f5f3e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-Xs6sG2"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-Xs6sG2",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State:** **Done**\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "42ceac121c19e1c0": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-WQZ8mX"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-WQZ8mX",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State**: Done\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "3b81827e866a0780": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-wUq4df"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-wUq4df",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State:** done\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "07375b3c3a44780c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-26Zid3"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-26Zid3",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State:** Done, shipped\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "b6cd0e58b06633ef": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-1blpjV"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-1blpjV",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State:** Done—fixed in PR #45\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "370febd31b42c793": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-OgDMRr"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-OgDMRr",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State:** ✅ Done\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "94f2edca3f9b0a06": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-LbyMVC"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-LbyMVC",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State:** Won’t-do\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "37ba00e4c562db62": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-ZoC8Ue"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-ZoC8Ue",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\nStateless rendering is the default here.\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "f3f6397420d2cfd7": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-UqIvEd"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-UqIvEd",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- State machine transitions are documented in adr/012\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "4c0f7fe8a33d77de": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-A683SV"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-A683SV",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **Statement:** Done\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "cf555dce32c79728": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-iNyLJK"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-iNyLJK",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State:** In progress\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "68e15b7c2493a8e6": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-QGdaMk"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-QGdaMk",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State:** In limbo\n\n## Verification\n\n- [x] ok\n\nDeferred: none.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "54031e5323525f51": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-GmsPSK"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-GmsPSK",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State:** Draft\n\n## Verification\n\n- [ ] not disposed\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "0d7978be023bfa4d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-LXhIDs"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-LXhIDs",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\n## Status\n\n- **State:** Draft\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "78af41988b64b236": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-VEMwea"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-VEMwea",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# T\n\nNo state here.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "6b7614f3da8015f0": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-wrc3lW"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-wrc3lW",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# Board\n\nNothing here yet.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "40f4a85afb2cec64": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-buAqxj"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-buAqxj",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# Board\n\nNothing here yet.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  },
+  "e93fcbcbd6b42ba2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "*.md"
+      ],
+      "cwd": "/tmp/ledger-sYm2lZ"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-sYm2lZ",
+   "documents": [
+    {
+     "relPath": "0001-plan.md",
+     "frozen": false
+    },
+    {
+     "relPath": "ROADMAP.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "0001-plan.md": "# Plan\n\n**State:** Draft\n",
+    "ROADMAP.md": "# Board\n"
+   },
+   "fileIndex": [
+    "0001-plan.md",
+    "ROADMAP.md"
+   ]
+  },
+  "9cb807117a796ef9": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "doc.md"
+      ],
+      "cwd": "/tmp/ledger-6I1IbD"
+     }
+    ]
+   },
+   "root": "/tmp/ledger-6I1IbD",
+   "documents": [
+    {
+     "relPath": "doc.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "doc.md": "# Bug\n\n## Status\n\n- **State:** Fixed\n\nNothing else here.\n"
+   },
+   "fileIndex": [
+    "doc.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "b6bcae730bca",
+   "tests": [
+    "honestyAtClose — ledger reconciliation (closeInPlace to isolate from placement) > flags a silent open box in a done-item (red)"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "b5cb5277f3aad704"
+       },
+       {
+        "closeInPlace": true
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b5cb5277f3aad704"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "red-silent-open-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger/red-silent-open-box.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  },
+  {
+   "key": "44aa84b0ab8d",
+   "tests": [
+    "honestyAtClose — ledger reconciliation (closeInPlace to isolate from placement) > passes a done-item whose every open box is disposed (green)",
+    "honestyAtClose — state↔folder placement > flags a Done item not in a done-folder (orphaned close) — unless closeInPlace"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 2,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "04d913e657ccb6a1"
+       },
+       {
+        "closeInPlace": true
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "04d913e657ccb6a1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 6,
+   "innerTerminals": 3
+  },
+  {
+   "key": "aed69beb5730",
+   "tests": [
+    "honestyAtClose — ledger reconciliation (closeInPlace to isolate from placement) > flags a `Deferred: none` summary contradicted by a deferred box (red)"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "d4bf492fcdc2809c"
+       },
+       {
+        "closeInPlace": true
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d4bf492fcdc2809c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/deferred-none-lie",
+     "ruleId": null,
+     "severity": null,
+     "element": "red-deferred-none-lie.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger/red-deferred-none-lie.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "'deferred: none' contradicts a box disposed as deferred→<home>",
+     "because": "the out-loud summary must reconcile with the box states, not override them",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  },
+  {
+   "key": "3b0f4c1976b8",
+   "tests": [
+    "honestyAtClose — ledger reconciliation (closeInPlace to isolate from placement) > does not trip on boxes quoted inside a blockquote (guard)"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "68d451a46147cc92"
+       },
+       {
+        "closeInPlace": true
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "68d451a46147cc92"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "832d5b863c94",
+   "tests": [
+    "honestyAtClose — ledger reconciliation (closeInPlace to isolate from placement) > does not trip on a `- [ ]` inside a code fence (guard)"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "9944633eb46fd295"
+       },
+       {
+        "closeInPlace": true
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9944633eb46fd295"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "6682bded0a5d",
+   "tests": [
+    "honestyAtClose — ledger reconciliation (closeInPlace to isolate from placement) > a real open box after a code fence still fails (fence does not mask it)"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "dcd1a61c2cd23b8f"
+       },
+       {
+        "closeInPlace": true
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "dcd1a61c2cd23b8f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/silent-open-box",
+     "ruleId": null,
+     "severity": null,
+     "element": "red-fence-above-box.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger/red-fence-above-box.md",
+     "line": 14,
+     "kind": "violation",
+     "message": "unchecked box with no disposition (done-otherwise / deferred→<home> / dropped-on-purpose / validation-owed)",
+     "because": "silence is not 'nothing deferred' — a done-item with a silently-open box has lost scope",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  },
+  {
+   "key": "bcb20ad99192",
+   "tests": [
+    "honestyAtClose — state↔folder placement > flags a Draft item stranded in a done-folder",
+    "honestyAtClose — the State line sits under ## Status, as every record writes it > still reads a State token written in the preamble"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 2,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "011806d9236c75c6"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "011806d9236c75c6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "completed/red-draft-in-done.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger/completed/red-draft-in-done.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Draft but filed in a done-folder — move it back to the active lane or close it out.",
+     "because": "a done-folder item marked as not-done is a silent placement corruption",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  },
+  {
+   "key": "aa8efd4f3d29",
+   "tests": [
+    "honestyAtClose — state↔folder placement > flags a Done item not in a done-folder (orphaned close) — unless closeInPlace"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "04d913e657ccb6a1"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "04d913e657ccb6a1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "green-reconciled.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger/green-reconciled.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  },
+  {
+   "key": "ad546dec1ab4",
+   "tests": [
+    "honestyAtClose — an unreadable State token is a finding, not silence > flags a State token outside the vocabulary instead of skipping the document"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "307aac5dcf726b7b"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "307aac5dcf726b7b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/unknown-state",
+     "ruleId": null,
+     "severity": null,
+     "element": "red-unknown-state.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger/red-unknown-state.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: IMPLEMENTED is not a state this corpus declares — expected one of Draft, Ready, Open, Done, Won't-do. An unreadable state cannot be checked against its folder, so it is reported rather than skipped.",
+     "because": "a state nobody can read is a check that silently stops running",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  },
+  {
+   "key": "de83db5354cc",
+   "tests": [
+    "honestyAtClose — an unreadable State token is a finding, not silence > accepts a token the caller declares — the vocabulary is the caller-s"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "307aac5dcf726b7b"
+       },
+       {
+        "states": [
+         "Draft",
+         "Ready",
+         "IMPLEMENTED"
+        ],
+        "terminalStates": [
+         "IMPLEMENTED"
+        ],
+        "closeInPlace": true
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "307aac5dcf726b7b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "840161fe006b",
+   "tests": [
+    "honestyAtClose — an unreadable State token is a finding, not silence > reports a bug-lane orphaned close once the bug vocabulary is declared"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "61d2b74ac671a8b0"
+       },
+       {
+        "states": [
+         "Draft",
+         "Ready",
+         "Fixed",
+         "Rejected",
+         "Parked"
+        ],
+        "terminalStates": [
+         "Fixed",
+         "Rejected"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "61d2b74ac671a8b0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "red-bug-orphaned-close.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger/red-bug-orphaned-close.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Fixed but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  },
+  {
+   "key": "1196cbb9fd65",
+   "tests": [
+    "honestyAtClose — an unreadable State token is a finding, not silence > passes a bug closed into fixed/ with the same vocabulary"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "2186e97abce227a4"
+       },
+       {
+        "states": [
+         "Draft",
+         "Ready",
+         "Fixed",
+         "Rejected",
+         "Parked"
+        ],
+        "terminalStates": [
+         "Fixed",
+         "Rejected"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "2186e97abce227a4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "91e14dafb3a5",
+   "tests": [
+    "honestyAtClose — an unreadable State token is a finding, not silence > says nothing about a document with no State line at all"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "68d451a46147cc92"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "68d451a46147cc92"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "guard-blockquote.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger/guard-blockquote.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "State: Done but not in a done-folder — the move-to-done was never made (orphaned close).",
+     "because": "a done item left in an active lane is an orphaned post-merge move",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  },
+  {
+   "key": "21feef63d71d",
+   "tests": [
+    "honestyAtClose — the State line sits under ## Status, as every record writes it > reads a State token below the first heading, not only in the preamble"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "d5561ae015438786"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d5561ae015438786"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-folder-mismatch",
+     "ruleId": null,
+     "severity": null,
+     "element": "completed/red-state-under-status.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger/completed/red-state-under-status.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "State: Draft but filed in a done-folder — move it back to the active lane or close it out.",
+     "because": "a done-folder item marked as not-done is a silent placement corruption",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  },
+  {
+   "key": "361e2959bc1f",
+   "tests": [
+    "honestyAtClose — the State line sits under ## Status, as every record writes it > does not read a State line from a later section"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "36aa49af94371feb"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "36aa49af94371feb"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/no-readable-state",
+     "ruleId": null,
+     "severity": null,
+     "element": "green-state-mentioned-later.md",
+     "file": "<EESS>/packages/md/tests/fixtures/ledger/green-state-mentioned-later.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "none of the 1 documents this call examined has a `State:` line in its header, so no state was read and the state/folder check ran on none of them",
+     "because": "a call whose state is never read passes the placement check with nothing checked",
+     "suggestion": "If these documents are not records (drafts, extractions), narrow the corpus passed to this call to the folders that hold records, or pass `ignore`. If they are records, pass the label they write their state under (labels read now: `State:`). A heading such as `## Status: Done` is read under the labels in force; if your records use one, pass that label.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": null,
+   "threw": "ArchRuleError: Architecture violation (1 found)",
+   "innerTerminals": 3
+  },
+  {
+   "key": "611b5351be7a",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > reads - **State:** Done as a declared state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "d291bbc3191e9dce"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d291bbc3191e9dce"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "d10c74f5bd10",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > reads **State: Done** as a declared state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "01c24bb180f0430c"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "01c24bb180f0430c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/no-readable-state",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md",
+     "file": "/tmp/ledger-jOkiyA/doc.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "none of the 1 documents this call examined has a `State:` line in its header, so no state was read and the state/folder check ran on none of them",
+     "because": "a call whose state is never read passes the placement check with nothing checked",
+     "suggestion": "If these documents are not records (drafts, extractions), narrow the corpus passed to this call to the folders that hold records, or pass `ignore`. If they are records, pass the label they write their state under (labels read now: `State:`). A heading such as `## Status: Done` is read under the labels in force; if your records use one, pass that label.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "2228284a1c3c",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > reads - **State:** Done. as a declared state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "7c6eaa2df0ae1ff3"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7c6eaa2df0ae1ff3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "665edb9f0f55",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > reads - **State:** **Done** as a declared state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "d5bf2d9a700f5f3e"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d5bf2d9a700f5f3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "a6c196757cc0",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > reads - **State**: Done as a declared state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "42ceac121c19e1c0"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "42ceac121c19e1c0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "02f1033761e5",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > reads - **State:** done as a declared state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "3b81827e866a0780"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3b81827e866a0780"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "92fca3fb48f4",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > reads - **State:** Done, shipped as a declared state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "07375b3c3a44780c"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "07375b3c3a44780c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "cf8d48cd36a3",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > reads - **State:** Done—fixed in PR #45 as a declared state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "b6cd0e58b06633ef"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b6cd0e58b06633ef"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "5ba1a9e4229d",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > reads - **State:** ✅ Done as a declared state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "370febd31b42c793"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "370febd31b42c793"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "2cf1475c1b3b",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > reads - **State:** Won’t-do as a declared state"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "94f2edca3f9b0a06"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "94f2edca3f9b0a06"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "85f24000652c",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > does not read Stateless rendering is the default here. as a state declaration at all"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "37ba00e4c562db62"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "37ba00e4c562db62"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/no-readable-state",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md",
+     "file": "/tmp/ledger-ZoC8Ue/doc.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "none of the 1 documents this call examined has a `State:` line in its header, so no state was read and the state/folder check ran on none of them",
+     "because": "a call whose state is never read passes the placement check with nothing checked",
+     "suggestion": "If these documents are not records (drafts, extractions), narrow the corpus passed to this call to the folders that hold records, or pass `ignore`. If they are records, pass the label they write their state under (labels read now: `State:`). A heading such as `## Status: Done` is read under the labels in force; if your records use one, pass that label.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "2511f4b53192",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > does not read - State machine transitions are documented in adr/012 as a state declaration at all"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "f3f6397420d2cfd7"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "f3f6397420d2cfd7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/no-readable-state",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md",
+     "file": "/tmp/ledger-UqIvEd/doc.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "none of the 1 documents this call examined has a `State:` line in its header, so no state was read and the state/folder check ran on none of them",
+     "because": "a call whose state is never read passes the placement check with nothing checked",
+     "suggestion": "If these documents are not records (drafts, extractions), narrow the corpus passed to this call to the folders that hold records, or pass `ignore`. If they are records, pass the label they write their state under (labels read now: `State:`). A heading such as `## Status: Done` is read under the labels in force; if your records use one, pass that label.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "1cc53a2c95b3",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > does not read - **Statement:** Done as a state declaration at all"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "4c0f7fe8a33d77de"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "4c0f7fe8a33d77de"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/state-under-another-label",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md",
+     "file": "/tmp/ledger-A683SV/doc.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "this record has no `State:` line, and its header's `Statement:` holds Done, a state from the vocabulary — so no state is read and its folder is not checked",
+     "because": "a record whose state is never read passes the state/folder check with nothing checked",
+     "suggestion": "If `Statement:` is this record's state, pass aliases: ['Statement'] (or label: 'Statement'). If it is not, add a `State:` line, or list this document in boardFiles if it is not a record.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "424d5c112892",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > supports a multi-word vocabulary, which (\\S+) could not express"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "cf555dce32c79728"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return",
+        "states": [
+         "In progress",
+         "In review"
+        ],
+        "terminalStates": [
+         "Shipped"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cf555dce32c79728"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "12ee31419de0",
+   "tests": [
+    "honestyAtClose — the State value is read, not grabbed > supports a multi-word vocabulary, which (\\S+) could not express"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "68e15b7c2493a8e6"
+       },
+       {
+        "closeInPlace": true,
+        "report": "return",
+        "states": [
+         "In progress",
+         "In review"
+        ],
+        "terminalStates": [
+         "Shipped"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "68e15b7c2493a8e6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "ledger/unknown-state",
+     "ruleId": null,
+     "severity": null,
+     "element": "doc.md",
+     "file": "/tmp/ledger-QGdaMk/doc.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "State: In limbo is not a state this corpus declares — expected one of In progress, In review, Shipped. An unreadable state cannot be checked against its folder, so it is reported rather than skipped.",
+     "because": "a state nobody can read is a check that silently stops running",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "6c205c062a0e",
+   "tests": [
+    "honestyAtClose — an empty vocabulary is a real config, not a caller error > never marks a document done when terminalStates is empty"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "54031e5323525f51"
+       },
+       {
+        "states": [
+         "Draft"
+        ],
+        "terminalStates": [],
+        "closeInPlace": true,
+        "doneFolders": [],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "54031e5323525f51"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "4bc5946390df",
+   "tests": [
+    "honestyAtClose — an empty vocabulary is a real config, not a caller error > ledgerStats reports a State:-shaped line as unreadable, not readable, when states is empty"
+   ],
+   "terminals": [
+    "ledgerStats"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "0d7978be023bfa4d"
+       },
+       {
+        "states": [],
+        "terminalStates": []
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0d7978be023bfa4d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "output": {
+    "scanned": 1,
+    "withReadableState": 0,
+    "unreadableState": 1,
+    "doneItems": 0
+   },
+   "innerTerminals": 0
+  },
+  {
+   "key": "47db8c07f84c",
+   "tests": [
+    "honestyAtClose — an empty vocabulary is a real config, not a caller error > an empty vocabulary still reports nothing for a document with no State line at all"
+   ],
+   "terminals": [
+    "ledgerStats"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "ledgerStats",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "78af41988b64b236"
+       },
+       {
+        "states": [],
+        "terminalStates": []
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "78af41988b64b236"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "output": {
+    "scanned": 1,
+    "withReadableState": 0,
+    "unreadableState": 0,
+    "doneItems": 0
+   },
+   "innerTerminals": 0
+  },
+  {
+   "key": "076231db30f9",
+   "tests": [
+    "honestyAtClose — headerViolations: a dead selector is reported, not silently passed > reports a configuration finding by default when boardFiles absorb every document"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "6b7614f3da8015f0"
+       },
+       {
+        "boardFiles": [
+         "doc.md"
+        ],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6b7614f3da8015f0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that is not a board file should have a readable State: line that matches its folder",
+     "ruleId": null,
+     "severity": null,
+     "element": "that is not a board file should have a readable State: line that matches its folder",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "innerTerminals": 3
+  },
+  {
+   "key": "0c2656f00018",
+   "tests": [
+    "honestyAtClose — headerViolations: a dead selector is reported, not silently passed > expectEmptyHeaders suppresses it for a legitimately fresh corpus"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "40f4a85afb2cec64"
+       },
+       {
+        "boardFiles": [
+         "doc.md"
+        ],
+        "expectEmptyHeaders": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "40f4a85afb2cec64"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "innerTerminals": 3
+  },
+  {
+   "key": "d534c5e59661",
+   "tests": [
+    "honestyAtClose — headerViolations: a dead selector is reported, not silently passed > expectEmptyHeaders expires the day a real document appears"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "e93fcbcbd6b42ba2"
+       },
+       {
+        "boardFiles": [
+         "ROADMAP.md"
+        ],
+        "expectEmptyHeaders": true,
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e93fcbcbd6b42ba2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that is not a board file should have a readable State: line that matches its folder",
+     "ruleId": null,
+     "severity": null,
+     "element": "that is not a board file should have a readable State: line that matches its folder",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule declared .expectEmpty() but examined 1 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+     "because": null,
+     "suggestion": "this rule declared .expectEmpty() but examined 1 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "innerTerminals": 3
+  },
+  {
+   "key": "9e5c249a6530",
+   "tests": [
+    "honestyAtClose — a done item with nothing outstanding is not a dead selector > a done item with no boxes at all produces no finding"
+   ],
+   "terminals": [
+    "honestyAtClose"
+   ],
+   "executions": 1,
+   "kind": "preset",
+   "id": null,
+   "builder": null,
+   "plan": {
+    "chain": [
+     {
+      "name": "honestyAtClose",
+      "from": "@nielspeter/eess-md/rules/ledger",
+      "args": [
+       {
+        "corpus": "9cb807117a796ef9"
+       },
+       {
+        "states": [
+         "Draft",
+         "Fixed"
+        ],
+        "terminalStates": [
+         "Fixed"
+        ],
+        "closeInPlace": true,
+        "doneFolders": [],
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9cb807117a796ef9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1,
+   "innerTerminals": 3
+  }
+ ]
+}

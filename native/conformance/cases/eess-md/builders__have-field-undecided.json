@@ -1,0 +1,1258 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/builders/have-field-undecided.test.ts",
+ "corpora": {
+  "cfba18129cdf19e3": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-ti7Dta",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-ti7Dta",
+   "documents": [
+    {
+     "relPath": "README.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/conflict.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/live.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/tilde.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "README.md": "# R\n\n**Status:** a\n**Status:** b\n",
+    "bugs/conflict.md": "# C\n\n**Status:** done\n**Status:** open\n\n- [ ] one\n- [ ] two\n- [ ] three\n",
+    "bugs/done.md": "# D\n\n**Status:** done\n\n- [ ] left open\n",
+    "bugs/live.md": "# L\n\n**Status:** open\n\n- [ ] live box\n",
+    "bugs/tilde.md": "# T\n\n**Status:** done\n**Status:** open\n\n- [~] only an unread box\n"
+   },
+   "fileIndex": [
+    "README.md",
+    "bugs/conflict.md",
+    "bugs/done.md",
+    "bugs/live.md",
+    "bugs/tilde.md"
+   ]
+  },
+  "9b0f8b958b060fb5": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Ea2Z96",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Ea2Z96",
+   "documents": [
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "b.md": "# B\n\nStatus: open\n\n**Status:** done\n"
+   },
+   "fileIndex": [
+    "b.md"
+   ]
+  },
+  "af0a73f7ec86267a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-5ybLPL",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-5ybLPL",
+   "documents": [
+    {
+     "relPath": "bugs/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/a.md": "# A\n\n**Status:** wontfix\n\n## Status: open\n"
+   },
+   "fileIndex": [
+    "bugs/a.md"
+   ]
+  },
+  "f03f90f2f0045e0c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-mbGtq6",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-mbGtq6",
+   "documents": [
+    {
+     "relPath": "bugs/x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/x.md": "# X\n\n## Status: done\n"
+   },
+   "fileIndex": [
+    "bugs/x.md"
+   ]
+  },
+  "70cf20fde3395a26": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-tKXYjU",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-tKXYjU",
+   "documents": [
+    {
+     "relPath": "bugs/x.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/x.md": "# X\n\n**Status:** done\n**Status:** open\n\n## Priority: high\n"
+   },
+   "fileIndex": [
+    "bugs/x.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "f6d9429bb819",
+   "tests": [
+    "predicateHaveField, haveField as a predicate (ADR-021) > block 12: done documents hold no open box; each unreadable Status reported once"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cfba18129cdf19e3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveField",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "label": "Status",
+                "forms": [
+                 "bold"
+                ],
+                "oneOf": {
+                 "regex": "^done$",
+                 "flags": ""
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "cfba18129cdf19e3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have a Status field matching /^done$/ and are open should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/done.md:5",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/done.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "bugs/done.md:5 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are in documents that have a Status field matching /^done$/ and are open should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/conflict.md:3,4",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/conflict.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'done', line 4 'open'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are in documents that have a Status field matching /^done$/ and are open should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/tilde.md:3,4",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/tilde.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'done', line 4 'open'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "bugs/tilde.md [~]",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/tilde.md",
+     "line": 6,
+     "kind": "configuration",
+     "message": "`[~]` is not a box mark this rule was told about (1 box, line 6), so it is neither open nor done and no rule can judge it.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '~': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "a76541f329c1",
+   "tests": [
+    "predicateHaveField, haveField as a predicate (ADR-021) > under not(), an undecided document is reported once and none of its boxes is asserted"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cfba18129cdf19e3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "inDocuments",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "predicateHaveField",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   {
+                    "label": "Status",
+                    "forms": [
+                     "bold"
+                    ],
+                    "oneOf": {
+                     "regex": "^done$",
+                     "flags": ""
+                    }
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "cfba18129cdf19e3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that not (are in documents that have a Status field matching /^done$/) should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/live.md:5",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/live.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "bugs/live.md:5 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that not (are in documents that have a Status field matching /^done$/) should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/conflict.md:3,4",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/conflict.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'done', line 4 'open'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that not (are in documents that have a Status field matching /^done$/) should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/tilde.md:3,4",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/tilde.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'done', line 4 'open'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/undeclared-box-mark",
+     "ruleId": "md/undeclared-box-mark",
+     "severity": null,
+     "element": "bugs/tilde.md [~]",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/tilde.md",
+     "line": 6,
+     "kind": "configuration",
+     "message": "`[~]` is not a box mark this rule was told about (1 box, line 6), so it is neither open nor done and no rule can judge it.",
+     "because": null,
+     "suggestion": "Declare the state it means in the rule's `marks`, passed to taskItems() or honestyAtClose(): { '~': 'open' } if the work is not finished (in a closed record an open box then needs a disposition), 'done' only if it is, or 'unjudged' only if it never blocks a close in any record: it then leaves every close rule for good, so never for unfinished work. Or rewrite each box as `[ ]`, or `[x]` if done. If it is not a box, write the bracket escaped (`\\[`) or in inline code.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "8a98fcc7cf35",
+   "tests": [
+    "predicateHaveField, haveField as a predicate (ADR-021) > a document another input decides is not reported"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cfba18129cdf19e3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "and",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "data": {
+             "description": "in bugs"
+            },
+            "sources": {
+             "test": "(d) => d.relPath.startsWith(\"bugs/\")"
+            }
+           },
+           {
+            "chain": [
+             {
+              "name": "predicateHaveField",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "label": "Status",
+                "forms": [
+                 "bold"
+                ],
+                "oneOf": {
+                 "regex": "^done$",
+                 "flags": ""
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "cfba18129cdf19e3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that in bugs and have a Status field matching /^done$/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/done.md",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/done.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "bugs/done.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that in bugs and have a Status field matching /^done$/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/conflict.md:3,4",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/conflict.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'done', line 4 'open'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that in bugs and have a Status field matching /^done$/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/tilde.md:3,4",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/tilde.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'done', line 4 'open'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "8e693e54721e",
+   "tests": [
+    "predicateHaveField, haveField as a predicate (ADR-021) > a hand wrapper around test() refuses, naming the cause"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cfba18129cdf19e3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "wrapped"
+        },
+        "sources": {
+         "test": "(d) => done.test(d)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "cfba18129cdf19e3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": null,
+   "examined": null,
+   "threw": "predicateHaveField cannot judge README.md:3,4: Status is given twice (line 3 'a', line 4 'b'); keep one. Apply it through a rule, which reports this, or forward its undecided() with its test() (ADR-021)."
+  },
+  {
+   "key": "dc90e44863dd",
+   "tests": [
+    "predicateHaveField, haveField as a predicate (ADR-021) > .excluding() naming the cause does not hide it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "cfba18129cdf19e3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "predicateHaveField",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "label": "Status",
+            "forms": [
+             "bold"
+            ],
+            "oneOf": {
+             "regex": "^done$",
+             "flags": ""
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "bugs/conflict.md:3,4"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "cfba18129cdf19e3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a Status field matching /^done$/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/done.md",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/done.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "bugs/done.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have a Status field matching /^done$/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "README.md:3,4",
+     "file": "/tmp/eess-md-tree-ti7Dta/README.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'a', line 4 'b'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have a Status field matching /^done$/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/conflict.md:3,4",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/conflict.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'done', line 4 'open'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that have a Status field matching /^done$/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/tilde.md:3,4",
+     "file": "/tmp/eess-md-tree-ti7Dta/bugs/tilde.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'done', line 4 'open'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "5a25f1761e66",
+   "tests": [
+    "predicateHaveField, haveField as a predicate (ADR-021) > a document whose value resolves beside disagreeing prose is decided, and selected"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9b0f8b958b060fb5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "predicateHaveField",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "label": "Status",
+            "forms": [
+             "bold",
+             "plain"
+            ],
+            "oneOf": {
+             "regex": "^done$",
+             "flags": ""
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9b0f8b958b060fb5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that have a Status field matching /^done$/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "b.md",
+     "file": "/tmp/eess-md-tree-Ea2Z96/b.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "b.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "8b7c4f3eba95",
+   "tests": [
+    "predicateHaveField, haveField as a predicate (ADR-021) > a resolved value outside oneOf is decided false, even beside a label in another form"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "af0a73f7ec86267a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "predicateHaveField",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "label": "Status",
+            "forms": [
+             "bold"
+            ],
+            "oneOf": {
+             "regex": "^done$",
+             "flags": ""
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "af0a73f7ec86267a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "fb722196dde4",
+   "tests": [
+    "predicateHaveField, haveField as a predicate (ADR-021) > fields() reports a cause once when it says what the unread-label finding says"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "f03f90f2f0045e0c"
+       },
+       {
+        "label": "Status",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveField",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "label": "Status",
+                "forms": [
+                 "bold"
+                ],
+                "oneOf": {
+                 "regex": "^done$",
+                 "flags": ""
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "f03f90f2f0045e0c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have a Status field matching /^done$/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/x.md:3",
+     "file": "/tmp/eess-md-tree-mbGtq6/bugs/x.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "found `## Status: done` at line 3, in a form this rule does not read (heading); add 'heading' to forms, or rewrite the line",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(have a Status field matching /^done$/) matched none of the corpus's 1 documents (1 could not be judged) — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "26c9fc9aeb1e",
+   "tests": [
+    "predicateHaveField, haveField as a predicate (ADR-021) > fields() over an undecided document reports the cause and keeps its own findings"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "fields",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "70cf20fde3395a26"
+       },
+       {
+        "label": "Priority",
+        "forms": [
+         "bold"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveField",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "label": "Status",
+                "forms": [
+                 "bold"
+                ],
+                "oneOf": {
+                 "regex": "^done$",
+                 "flags": ""
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "70cf20fde3395a26"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have a Status field matching /^done$/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/x.md:3,4",
+     "file": "/tmp/eess-md-tree-tKXYjU/bugs/x.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "Status is given twice (line 3 'done', line 4 'open'); keep one",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are in documents that have a Status field matching /^done$/ should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/x.md:6",
+     "file": "/tmp/eess-md-tree-tKXYjU/bugs/x.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "found `## Priority: high` at line 6, in a form this rule does not read (heading); add 'heading' to forms, or rewrite the line",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(have a Status field matching /^done$/) matched none of the corpus's 1 documents (1 could not be judged) — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  }
+ ]
+}

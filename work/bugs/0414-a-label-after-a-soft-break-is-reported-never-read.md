@@ -5,7 +5,7 @@
 - **State:** Draft — reproduced 2026-10-14 against eess-md 0.9.0's build on `main` at `f099539`. The
   fix direction is decided (below), and it can be overruled. No red test yet.
 - **Severity:** Medium — a false red on a common shape (`BUGS.md`'s Medium row), and two readers of
-  one grammar that disagree on position. `packages/md/src/model/label.ts:1-10` promises only that a
+  one grammar that disagree on position. `packages/md/src/model/label.ts` lines 1-10 at 8595143 promises only that a
   spelling cannot be a label to one reader and a misspelling to another; it never promised the
   readers agree on _where_ in a paragraph a label sits. They do not: the ledger reads a label at the
   start of any source line, while `links().areLabelled()` reads one only at the start of a block. It
@@ -34,7 +34,7 @@ The consumer reports meeting it on 7 records and every fixture record, and fixed
 the blank line.
 
 The ledger reads the same position without complaint. `findState` splits a document's prose into
-source lines (`packages/md/src/rules/ledger.ts:223`) and tests each one with the same
+source lines (`packages/md/src/rules/ledger.ts` line 223 at 8595143) and tests each one with the same
 `labelPattern('State')` (`:151`). So `**Owner:** x` followed by `**State:** Done` on the next line,
 in one paragraph, is a state to `honestyAtClose`. The same line is "not at the start of a paragraph"
 to `areLabelled('State')`.
@@ -57,12 +57,17 @@ r // one finding at a.md:4, "not at the start of a paragraph or list item"
 
 ## Root cause
 
+At the native cutover blocks and labels are eess-md-native's (crates/eess-md-native/src/links.rs
+`block_of`, about line 683, and the unread-label collection about lines 865-876; link_rule.rs, about
+line 923); packages/md/src/model/label.ts, builders/declaration-findings.ts are gone and
+model/links.ts, rules/ledger.ts are calls into it. The decided sibling-block fix goes there.
+
 A link's block is its enclosing paragraph or list item. The block's label text is that block's
-**first source line** (`blockOf`, `packages/md/src/model/links.ts:131-136`). A soft break does not end
+**first source line** (`blockOf`, `packages/md/src/model/links.ts` lines 131-136 at 8595143). A soft break does not end
 a paragraph in CommonMark, so `**Related to:**` on the paragraph's second line is never the start of
 a block. The syntax-tree scan finds the label-shaped `strong` that is not its paragraph's first
-child, and records it as unread by position (`packages/md/src/model/links.ts:179`). The finding is then raised at
-`packages/md/src/builders/declaration-findings.ts:130-140`.
+child, and records it as unread by position (`packages/md/src/model/links.ts` line 179 at 8595143). The finding is then raised at
+`packages/md/src/builders/declaration-findings.ts` lines 130-140 at 8595143.
 
 [Plan 0405](../plans/completed/0405-md-select-the-links-a-block-declares.md) chose the first line on purpose: "The label is read from the block's first source line"
 (`work/plans/completed/0405-md-select-the-links-a-block-declares.md`, its Design), and
@@ -80,7 +85,7 @@ first version of this decision; what they found is folded in below.
 - **The rule.** A **wrapped** label (`**Label:**`, `**Label**:`, `__Label__:`) that opens a source
   line after a soft break starts a block of its own, a **sibling** of the line-1 block in `blockPath`,
   not nested under it. It runs to the next such line or the end of the paragraph.
-  - Sibling, because nesting would make the `taken` scan (`declaration-findings.ts:110-125`) report
+  - Sibling, because nesting would make the `taken` scan (`declaration-findings.ts` lines 110-125 at 8595143) report
     `**Supersedes:**` "inside the Related to declaration", a false red on the very header this fixes.
   - The blank-line form, which the consumer already uses, is two sibling paragraphs. The fix makes
     the soft-break form read the same way.
@@ -93,7 +98,7 @@ first version of this decision; what they found is folded in below.
 - **The new block keeps every finding a block start has.** Today a near miss, an empty declaration
   or a reference link at this position is still reported, through the position finding. The fix
   suppresses that finding, so these must come from the scans over `blocks`: near miss
-  (`declaration-findings.ts:76-85`), empty and stands-alone (`:133-149`), and reference links. The
+  (`declaration-findings.ts` lines 76-85 at 8595143), empty and stands-alone (`:133-149`), and reference links. The
   split must therefore register the block where those scans read it. Re-filing the link's
   `blockPath` alone would make `**Related To:** [b]` on line 2 silent, a false green. This is the
   fix's break class, and a sabotage row pins it.

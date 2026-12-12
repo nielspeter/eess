@@ -1,0 +1,38 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "haveAttribute",
+ "modules": [
+  "conditions/jsx"
+ ],
+ "cases": [
+  {
+   "key": "0bf8d9902998",
+   "function": "haveAttribute",
+   "module": "conditions/jsx",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > leaves conditions that take a name rather than a path undeclared"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "key"
+   ],
+   "output": {
+    "$members": {
+     "description": "have attribute \"key\"",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

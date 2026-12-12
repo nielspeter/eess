@@ -1,0 +1,270 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "anyCase",
+ "modules": [
+  "helpers/matchers"
+ ],
+ "cases": [
+  {
+   "key": "0305fd7fc2a8",
+   "function": "anyCase",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > a+b round-trips in every casing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "a+b"
+   ],
+   "output": "[Aa]\\+[Bb]",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0313db101a2e",
+   "function": "anyCase",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > e|f round-trips in every casing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "e|f"
+   ],
+   "output": "[Ee]\\|[Ff]",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1f8a9c1c96b2",
+   "function": "anyCase",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > c[d] round-trips in every casing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "c[d]"
+   ],
+   "output": "[Cc]\\[[Dd]\\]",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4eacf2bef090",
+   "function": "anyCase",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > wip. round-trips in every casing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "wip."
+   ],
+   "output": "[Ww][Ii][Pp]\\.",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "516c86ebf72f",
+   "function": "anyCase",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > coming round-trips in every casing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "coming"
+   ],
+   "output": "[Cc][Oo][Mm][Ii][Nn][Gg]",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "62847cbd8cd0",
+   "function": "anyCase",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > todo(x) round-trips in every casing"
+    },
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > a metacharacter is matched LITERALLY, not interpreted"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "todo(x)"
+   ],
+   "output": "[Tt][Oo][Dd][Oo]\\([Xx]\\)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6e6ca98516b9",
+   "function": "anyCase",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > ß round-trips in every casing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "ß"
+   ],
+   "output": "(?:SS|ß)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "82770230450c",
+   "function": "anyCase",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > ﬁ round-trips in every casing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "ﬁ"
+   ],
+   "output": "(?:FI|ﬁ)",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a43ff41d5e42",
+   "function": "anyCase",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > implemented round-trips in every casing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "implemented"
+   ],
+   "output": "[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bd52cbdb2087",
+   "function": "anyCase",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > straße round-trips in every casing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "straße"
+   ],
+   "output": "[Ss][Tt][Rr][Aa](?:SS|ß)[Ee]",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cf4c1799202c",
+   "function": "anyCase",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > not round-trips in every casing"
+    },
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > and does NOT match a different word — the discrimination"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "not"
+   ],
+   "output": "[Nn][Oo][Tt]",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d5dc7708d152",
+   "function": "anyCase",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/pattern-change-moves-baselines.test.ts",
+     "test": "anyCase builds a pattern that matches the word it was built from > soon round-trips in every casing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "soon"
+   ],
+   "output": "[Ss][Oo][Oo][Nn]",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

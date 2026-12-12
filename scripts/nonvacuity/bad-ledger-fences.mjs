@@ -11,10 +11,14 @@
  *
  * - `0010-state-in-code.md` has its only State line indented four spaces, a code block by CommonMark. It
  *   must report `ledger/state-in-code` — before, the regex read it; after the fix, nothing would.
+ * - `0011-state-outside-header.md` has its only State line in its second section, outside the header the
+ *   gate reads. It must report `ledger/state-outside-header` (bug 0120) — before, no state was read and
+ *   nothing was said.
  *
  * `0009-plain-fence.md` is the clean direction: a plain fenced example and every box done.
  *
- * One route per run: the first argument, `fenced-example`, `unterminated-fence` or `state-in-code`, names it, so each
+ * One route per run: the first argument, `fenced-example`, `unterminated-fence`, `state-in-code` or
+ * `state-outside-header`, names it, so each
  * registry row goes red for its own route alone.
  *
  * Exit codes (consumed by scripts/check-nonvacuity.mjs):
@@ -31,6 +35,7 @@ const ROUTES = {
   'fenced-example': ['0007-fenced-example', 'ledger/silent-open-box'],
   'unterminated-fence': ['0008-unclosed-fence', 'ledger/unterminated-fence'],
   'state-in-code': ['0010-state-in-code', 'ledger/state-in-code'],
+  'state-outside-header': ['0011-state-outside-header', 'ledger/state-outside-header'],
 }
 if (!(ROUTE in ROUTES)) {
   console.error(`bad-ledger-fences: name a route — ${Object.keys(ROUTES).join(', ')}, not ${String(ROUTE)}`)
@@ -46,8 +51,8 @@ try {
 }
 
 const docs = c.documents().length
-if (docs !== 4) {
-  console.error(`bad-ledger-fences: the corpus loaded ${docs} document(s), expected 4 — check ${ROOT}`)
+if (docs !== 5) {
+  console.error(`bad-ledger-fences: the corpus loaded ${docs} document(s), expected 5 — check ${ROOT}`)
   process.exit(2)
 }
 
@@ -80,7 +85,7 @@ if (!reported) {
   process.exit(0)
 }
 
-console.error(`bad-ledger-fences: route ${ROUTE} reported across 4 documents`)
+console.error(`bad-ledger-fences: route ${ROUTE} reported across 5 documents`)
 console.error(
   ROUTE === 'fenced-example'
     ? '  x fenced-example: silent box reported under an example of a State line'

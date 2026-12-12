@@ -51,6 +51,22 @@ class RunScheduler {
   <<kernel>>
 }
 
+class NativeSignalError {
+  <<kernel>>
+}
+
+class NativeFaultError {
+  <<kernel>>
+}
+
+class NativeNodeError {
+  <<kernel>>
+}
+
+class NativeHostError {
+  <<kernel>>
+}
+
 TerminalBuilder <|-- CorrespondenceBuilder
 RuleBuilder ..> ArchRuleError : throws
 TerminalBuilder ..> ArchRuleError : throws

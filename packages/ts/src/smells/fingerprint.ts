@@ -1,111 +1,43 @@
-import { SyntaxKind, type Node, Node as NodeClass } from 'ts-morph'
-
-// Deliberately not exhaustive over every text-bearing kind — `TemplateHead`/
-// `TemplateMiddle`/`TemplateTail` (interpolated templates), `BigIntLiteral` and
-// `RegularExpressionLiteral` are omitted. Every omission UNDERcounts vocabulary,
-// which only makes the floor (plan 0103) more conservative — fewer pairs
-// compared, never a false positive from a body that reads as emptier than it
-// is. Widen this set if a real interpolated-template-heavy corpus needs it.
-const TEXT_KINDS = new Set<SyntaxKind>([
-  SyntaxKind.Identifier,
-  SyntaxKind.PrivateIdentifier,
-  SyntaxKind.StringLiteral,
-  SyntaxKind.NoSubstitutionTemplateLiteral,
-  SyntaxKind.NumericLiteral,
-])
+import type { Node, SyntaxKind } from 'ts-morph'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
+import { nativeTsCall, nativeTsNumber, nodeArg } from '../native-call.js'
 
 /**
- * Structural fingerprint of a function body.
- * Captures the shape (node kinds, call targets) while ignoring
- * identifiers, literals, and whitespace.
+ * A function body's shape, as the duplicate-bodies smell compares bodies: each descendant's kind,
+ * the text of each identifier and literal, and the calls it makes. Built and compared by the
+ * engine (`eess_ts_native::called`, finding 5209).
  */
 export interface Fingerprint {
-  /** Ordered sequence of syntax node kinds in the body */
   readonly kinds: readonly SyntaxKind[]
-  /**
-   * Ordered, index-parallel to {@link kinds}: the node's text where it carries
-   * one, `undefined` otherwise.
-   *
-   * `computeSimilarity` does not read this and must not — ignoring identifiers
-   * is what makes the score a type-2 clone score. It exists so a caller can ask
-   * the SEPARATE question, of a pair already reported, "at the positions these
-   * two bodies align, do they say the same words?" — which is what tells a
-   * reader whether one call target varies or nine property names do. See
-   * `variation.ts`.
-   */
   readonly texts: readonly (string | undefined)[]
-  /** Normalized call targets (e.g. ['parseInt', 'this.extractCount']) */
   readonly calls: readonly string[]
-  /** Total AST node count (for line-count filtering) */
   readonly nodeCount: number
-  /**
-   * Count of DISTINCT identifier/literal texts in the body — the vocabulary
-   * a body actually carries, as opposed to its punctuation/keyword shape.
-   * Plan 0103's floor reads this; `computeSimilarity()` does not — see that
-   * function's own docs for why.
-   */
   readonly distinctVocabulary: number
 }
 
-/**
- * Build a structural fingerprint from a function body AST node.
- * Walks all descendants, records their SyntaxKind in order,
- * and extracts call expression targets.
- */
+/** The fingerprint of `body` (`body.getDescendants()`, as the engine walks it). */
 export function buildFingerprint(body: Node): Fingerprint {
-  const kinds: SyntaxKind[] = []
-  const texts: (string | undefined)[] = []
-  const calls: string[] = []
-  const distinct = new Set<string>()
-
-  for (const node of body.getDescendants()) {
-    const kind = node.getKind()
-    kinds.push(kind)
-    if (NodeClass.isCallExpression(node)) {
-      calls.push(node.getExpression().getText().replace(/\?\./g, '.'))
+  return nativeCalled('buildFingerprint', '@nielspeter/eess-ts', nativePassed([body]), () => {
+    const v: unknown = nativeTsCall('buildFingerprint', [nodeArg(body)])
+    const field = (k: string): unknown[] => {
+      const f: unknown = typeof v === 'object' && v !== null ? Reflect.get(v, k) : undefined
+      return Array.isArray(f) ? f : []
     }
-    if (TEXT_KINDS.has(kind)) {
-      const text = node.getText()
-      texts.push(text)
-      distinct.add(text)
-    } else {
-      texts.push(undefined)
+    const count = (k: string): number =>
+      Number(typeof v === 'object' && v !== null ? Reflect.get(v, k) : 0)
+    return {
+      kinds: field('kinds').map((k): SyntaxKind => Number(k)),
+      texts: field('texts').map((t) => (typeof t === 'string' ? t : undefined)),
+      calls: field('calls').map(String),
+      nodeCount: count('nodeCount'),
+      distinctVocabulary: count('distinctVocabulary'),
     }
-  }
-
-  return { kinds, texts, calls, nodeCount: kinds.length, distinctVocabulary: distinct.size }
+  })
 }
 
-/**
- * Compute similarity between two fingerprints.
- * Uses longest common subsequence on the kinds array,
- * normalized to [0, 1].
- */
+/** How alike two fingerprints are: the longest common run of kinds over the longer one, 0 to 1. */
 export function computeSimilarity(a: Fingerprint, b: Fingerprint): number {
-  if (a.kinds.length === 0 && b.kinds.length === 0) return 1.0
-  if (a.kinds.length === 0 || b.kinds.length === 0) return 0.0
-
-  const lcs = lcsLength(a.kinds, b.kinds)
-  return lcs / Math.max(a.kinds.length, b.kinds.length)
-}
-
-/** Standard LCS length computation (space-optimized two-row DP). */
-function lcsLength(a: readonly number[], b: readonly number[]): number {
-  const m = a.length
-  const n = b.length
-  let prev = new Array<number>(n + 1).fill(0)
-  let curr = new Array<number>(n + 1).fill(0)
-
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      const prevDiag = prev[j - 1] ?? 0
-      const prevAbove = prev[j] ?? 0
-      const currLeft = curr[j - 1] ?? 0
-      curr[j] = a[i - 1] === b[j - 1] ? prevDiag + 1 : Math.max(prevAbove, currLeft)
-    }
-    ;[prev, curr] = [curr, prev]
-    curr.fill(0)
-  }
-
-  return prev[n] ?? 0
+  return nativeCalled('computeSimilarity', '@nielspeter/eess-ts', nativePassed([a, b]), () => {
+    return nativeTsNumber('computeSimilarity', [a, b])
+  })
 }

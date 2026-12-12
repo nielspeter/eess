@@ -1,0 +1,502 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "checkAll",
+ "modules": [
+  "core/check-all"
+ ],
+ "cases": [
+  {
+   "key": "1efa34285fec",
+   "function": "checkAll",
+   "module": "core/check-all",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/check-all.test.ts",
+     "test": "checkAll > the evidence gate (plan 0263 Phase 2) > throws on an empty rule array, naming a remedy reachable at this door"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    []
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "emitter/pass-without-evidence",
+       "ruleId": "emitter/pass-without-evidence",
+       "element": "emitter/pass-without-evidence",
+       "file": "",
+       "line": 0,
+       "message": "checkAll() was called with no rules, so this run examined nothing and cannot report a pass. Pass the rules you meant to check. If the array is computed — a preset in `report: 'builders'` mode, say — the emptiness is upstream, and the preset is where it has to be declared or fixed; there is no declaration form at this door.",
+       "suggestion": "Pass the rules you meant to check. If the array is computed and legitimately empty, declare that where it is built — skipping the checkAll() call instead removes the check rather than satisfying it. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1f76c62b5ede",
+   "function": "checkAll",
+   "module": "core/check-all",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/check-all.test.ts",
+     "test": "checkAll > the evidence gate (plan 0263 Phase 2) > reds a member that ran and examined nothing"
+    },
+    {
+     "file": "packages/ts/tests/core/check-all.test.ts",
+     "test": "checkAll > the evidence gate (plan 0263 Phase 2) > names the cause, rather than throwing for some other reason"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)([], { examined: 0 })"
+      }
+     }
+    ]
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "emitter/pass-without-evidence",
+       "ruleId": "emitter/pass-without-evidence",
+       "element": "emitter/pass-without-evidence",
+       "file": "",
+       "line": 0,
+       "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+       "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: emitter/pass-without-evidence\n\n  this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.\n  Fix: this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "263ee1156c2c",
+   "function": "checkAll",
+   "module": "core/check-all",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/check-all.test.ts",
+     "test": "checkAll > filters known violations through a baseline before deciding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)(violations, { examined: Math.max(violations.length, 1) })"
+      }
+     }
+    ],
+    {
+     "baseline": {
+      "filterNew": {
+       "$notData": "function",
+       "source": "(_) => []"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "27f9e8cab824",
+   "function": "checkAll",
+   "module": "core/check-all",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/check-all.test.ts",
+     "test": "checkAll > throws ONE aggregated error carrying every error-severity violation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)(violations, { examined: Math.max(violations.length, 1) })"
+      }
+     },
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)(violations, { examined: Math.max(violations.length, 1) })"
+      }
+     }
+    ]
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (2 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "r",
+       "element": "e",
+       "file": "/f.ts",
+       "line": 1,
+       "message": "m",
+       "ruleId": "a",
+       "severity": "error"
+      },
+      {
+       "rule": "r",
+       "element": "e",
+       "file": "/f.ts",
+       "line": 1,
+       "message": "m",
+       "ruleId": "b",
+       "severity": "error"
+      }
+     ]
+    }
+   },
+   "stderr": "Architecture Violation [1 of 2]\n\n  Rule: a — r\n\n  m\n  ../../../../../../../../../f.ts:1 — e\n\nArchitecture Violation [2 of 2]\n\n  Rule: b — r\n\n  m\n  ../../../../../../../../../f.ts:1 — e\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4d8e20095619",
+   "function": "checkAll",
+   "module": "core/check-all",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/check-all.test.ts",
+     "test": "checkAll > the evidence gate (plan 0263 Phase 2) > throws on an empty rule array, naming a remedy reachable at this door"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)([], { examined: 4 })"
+      }
+     }
+    ]
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5e20a8e3c8d6",
+   "function": "checkAll",
+   "module": "core/check-all",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/check-all.test.ts",
+     "test": "checkAll > the evidence gate (plan 0263 Phase 2) > reds ONE dead member among healthy ones, rather than absorbing it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)(violations, { examined: Math.max(violations.length, 1) })"
+      }
+     },
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)(violations, { examined: Math.max(violations.length, 1) })"
+      }
+     },
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)([], { examined: 0 })"
+      }
+     }
+    ]
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "emitter/pass-without-evidence",
+       "ruleId": "emitter/pass-without-evidence",
+       "element": "emitter/pass-without-evidence",
+       "file": "",
+       "line": 0,
+       "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+       "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ]
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: emitter/pass-without-evidence\n\n  this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.\n  Fix: this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c8f0d302aeca",
+   "function": "checkAll",
+   "module": "core/check-all",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/check-all.test.ts",
+     "test": "checkAll > the evidence gate (plan 0263 Phase 2) > CONTROL — a declared-empty member stays green"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)([], {\n\t\t\t\texamined: 0,\n\t\t\t\tdeclaredEmpty: true\n\t\t\t})"
+      }
+     }
+    ]
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e241a7e5a84b",
+   "function": "checkAll",
+   "module": "core/check-all",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/check-all.test.ts",
+     "test": "checkAll > does not throw when every rule passes"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)(violations, { examined: Math.max(violations.length, 1) })"
+      }
+     },
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)(violations, { examined: Math.max(violations.length, 1) })"
+      }
+     }
+    ]
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e505cd77e06e",
+   "function": "checkAll",
+   "module": "core/check-all",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/check-all.test.ts",
+     "test": "checkAll > treats an un-stamped violation as error (default)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)(violations, { examined: Math.max(violations.length, 1) })"
+      }
+     }
+    ]
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": [
+      {
+       "rule": "r",
+       "element": "e",
+       "file": "/f.ts",
+       "line": 1,
+       "message": "m",
+       "ruleId": "a",
+       "severity": {
+        "$undefined": true
+       }
+      }
+     ]
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: a — r\n\n  m\n  ../../../../../../../../../f.ts:1 — e\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f7a9701feb26",
+   "function": "checkAll",
+   "module": "core/check-all",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/check-all.test.ts",
+     "test": "checkAll > does not throw when only warn-severity violations are present"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)(violations, { examined: Math.max(violations.length, 1) })"
+      }
+     }
+    ]
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: a — r\n\n  m\n  ../../../../../../../../../f.ts:1 — e\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f8546948e1c1",
+   "function": "checkAll",
+   "module": "core/check-all",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/check-all.test.ts",
+     "test": "checkAll > filters to changed files through a diff before deciding"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "violations": {
+       "$notData": "function",
+       "source": "() => (0,__vite_ssr_import_5__.collectResult)(violations, { examined: Math.max(violations.length, 1) })"
+      }
+     }
+    ],
+    {
+     "diff": {
+      "filterToChanged": {
+       "$notData": "function",
+       "source": "(_) => []"
+      }
+     }
+    }
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "stderr": "[eess] Diff-aware mode suppressed 1 finding outside the changed files. Those findings are real and still present — this run did not check them. Re-run without diff-aware mode to see every finding.\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

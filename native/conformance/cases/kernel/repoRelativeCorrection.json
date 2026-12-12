@@ -1,0 +1,116 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "repoRelativeCorrection",
+ "module": "glob-syntax",
+ "cases": [
+  {
+   "key": "5e5fbfb5e8cb",
+   "function": "repoRelativeCorrection",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative /guides/** is anchored"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "/guides/**",
+    "anchored"
+   ],
+   "output": "guides/**",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7cb2c6822c89",
+   "function": "repoRelativeCorrection",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative ../guides/** is parent-segment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "../guides/**",
+    "parent-segment"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "81210272c46e",
+   "function": "repoRelativeCorrection",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative guides/../guides/** is parent-segment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "guides/../guides/**",
+    "parent-segment"
+   ],
+   "output": {
+    "$undefined": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d3c8c00e68e5",
+   "function": "repoRelativeCorrection",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative guides/./x/** is dot-segment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "guides/./x/**",
+    "dot-segment"
+   ],
+   "output": "guides/x/**",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d79f25e3aa3b",
+   "function": "repoRelativeCorrection",
+   "module": "glob-syntax",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-syntax.test.ts",
+     "test": "globTextFault, repo-relative (plan 0456) > repo-relative **/./guides/** is dot-segment"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "**/./guides/**",
+    "dot-segment"
+   ],
+   "output": "**/guides/**",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

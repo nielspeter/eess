@@ -1,0 +1,2786 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/conditions/appear-in-the-cited-file.test.ts",
+ "corpora": {
+  "dccfa689a3ca36f4": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `pathSuffixIndex` (`src/index.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/5ae2f9892e2d3d3d",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3c3c7bf96a6d5e59": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `a.b.cee` (`src/index.ts:2`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f7c858bec142d9e4",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "9e12af05da9cba45": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `renamedAway` (`src/index.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d0c493fd421a983d",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "55c2591dca7a023c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `pathSuffix` (`src/index.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ee291dd9f3e9b5c0",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b76e8ae0cdc12fb1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `oldName` (`src/notes.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/223b4354b0395760",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "7dd2ecb14e9011de": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `config.ts` (`src/notes.ts:2`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/d9c35dfe783761e1",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "6b43ef057ee6feb1": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `pathSuffixIndex` (`src/gone.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/1e9a3b9f275863ff",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "94d05a1e41a8564f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `u` (`util.ts:1`) and `uu` (`util.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/bc51ea83d17c9d92",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a5bb4befa10e58d7": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `uu` (`util.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/efc1628f8892db72",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "371cf6dd0f0d58e3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `foo.` (`src/index.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/2ae4b2e054227f9f",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "5811b92dad45a925": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `x` (`src/index.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4ca3226772117f00",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b6a1e6da9590665f": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nA literal \\`pathSuffixIndex\\` (`src/index.ts:1`) here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/9b2f04086222c68c",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1e02bf58999c62dd": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `pathSuffixIndex` (\\`src/index.ts:1\\`) here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/45ccbc22f2b1bc80",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "c0baeb0f53143573": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee (`src/index.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f78f92959500cd6e",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "6856e83bb2f7ec7e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `a.1ab` (`src/index.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3c5483aa99b184f1",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "5bd08ab6db9d5196": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `ab-cd` (`src/index.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/8f100e2903c8d3e9",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "0cc8f7f4e88335dd": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `a.b.gone` (`src/index.ts:2`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f7a75e2d6878db49",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "d24758203dab6e5e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\n<!-- eess-exclude docs/names: cited on purpose -->\nSee `renamedAway` (`src/index.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/0fc2e5ec2b43bba5",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "522e434d5a06011c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\n<!-- eess-exclude docs/names: cited on purpose -->\nSee `pathSuffixIndex` (`src/gone.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4465ace171c51905",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "007b7a57da843688": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\n<!-- eess-exclude docs/names: cited on purpose -->\nA literal \\`pathSuffixIndex\\` (`src/index.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a88176996ef98c01",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "674f711bfef76f98": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\n<!-- eess-exclude docs/names: cited on purpose -->\nSee `uu` (`util.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7b27e79ad1b95a71",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "0d6ea031e94f52b8": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\n<!-- eess-exclude docs/names: cited on purpose -->\nSee `x` (`src/index.ts:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a4e878015780ad76",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "08a553bc600567d7": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n![see pathSuffixIndex](./i.png \"see pathSuffixIndex\")\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/ec8fea933fb52fe2",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "76d0882cc5d9ebe8": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nA literal \\`alpha\\` stands alone.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c1aa59709c8f6de4",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "21be2bc2ea2058f5": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `oneGone` (`src/index.ts:1`) and `twoGone` (`src/index.ts:2`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/1ea2dfc96ea56fff",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "677bd40f20fb54c0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nNo reference here.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/38e993641fbd79dd",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a1fb2780912870b5": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee `nowhereAtAll` (`docs/a.md:1`).\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f256297e8dd73ea4",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "e6c05f0803b957fc": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "src/index.ts": "export function pathSuffixIndex() {}\nexport const a = { b: { cee: 1 } }\n",
+      "src/notes.ts": "// keepsake: oldName lives on in this comment\nimport x from \"./x.ts\"\n",
+      "src/one/util.ts": "export const u = 1\n",
+      "src/two/util.ts": "export const u = 2\n",
+      "docs/a.md": "# A\n\nSee [`pathSuffixIndex` (`src/index.ts:1`)][r].\n\n[r]: ./r.md\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/52f50bc9d75ab6a5",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "7e6538de6a8c",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > holds when the cited file holds the name as a whole token"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "dccfa689a3ca36f4"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "dccfa689a3ca36f4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "51c8d5823bb3",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a dotted name holds when its last segment is in the file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3c3c7bf96a6d5e59"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3c3c7bf96a6d5e59"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "75f89240f0a4",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a name the file does not hold is red, with four remedies",
+    "plan 0648: appearInTheCitedFile > a finding it cannot judge fails .warn(); a plain miss does not"
+   ],
+   "terminals": [
+    "violations",
+    "warn"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9e12af05da9cba45"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9e12af05da9cba45"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `renamedAway` `src/index.ts`",
+     "file": "/__eess_text_corpus__/d0c493fd421a983d/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`renamedAway` is not in src/index.ts, as code or as text",
+     "because": null,
+     "suggestion": "If it was renamed, write its new name. If it moved, cite the file it moved to. If this name belongs to another pointer in the sentence, reword so each name sits beside its own. If the sentence cites old code on purpose, waive it here with <!-- eess-exclude <rule id>: <reason> -->.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `renamedAway` (`src/index.ts:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "bf1c7e25ea25",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a whole-token match: a prefix of a name in the file does not hold"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "55c2591dca7a023c"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "55c2591dca7a023c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `pathSuffix` `src/index.ts`",
+     "file": "/__eess_text_corpus__/ee291dd9f3e9b5c0/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`pathSuffix` is not in src/index.ts, as code or as text",
+     "because": null,
+     "suggestion": "If it was renamed, write its new name. If it moved, cite the file it moved to. If this name belongs to another pointer in the sentence, reword so each name sits beside its own. If the sentence cites old code on purpose, waive it here with <!-- eess-exclude <rule id>: <reason> -->.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `pathSuffix` (`src/index.ts:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "82c11fa6f733",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > the stated limit: a name left only in a comment holds"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b76e8ae0cdc12fb1"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b76e8ae0cdc12fb1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "dbba873600a1",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > the stated limit: a file name read as a name is judged by its last segment"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7dd2ecb14e9011de"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "7dd2ecb14e9011de"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "ccb0d1bde7d9",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a path the corpus does not hold is red, and suppressible"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6b43ef057ee6feb1"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6b43ef057ee6feb1"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `pathSuffixIndex` `src/gone.ts`",
+     "file": "/__eess_text_corpus__/1e9a3b9f275863ff/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`pathSuffixIndex`: \"src/gone.ts\" does not exist in this corpus, so `pathSuffixIndex` cannot appear in it",
+     "because": null,
+     "suggestion": "Cite the file's path as it is in the corpus. A pointers().resolve() rule over the same corpus, if you run one, reports this pointer too, under its own id; its waivers do not cover this rule.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `pathSuffixIndex` (`src/gone.ts:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "fd538e696ec9",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > an ambiguous path cannot be judged, and the finding cannot be waived"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "94d05a1e41a8564f"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "94d05a1e41a8564f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `u` `util.ts`",
+     "file": "/__eess_text_corpus__/bc51ea83d17c9d92/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`u` is not a name this rule can look for",
+     "because": null,
+     "suggestion": "Write the identifier itself: two or more letters, digits, `_` or `$`, not starting with a digit.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `u` (`util.ts:1`) and `uu` (`util.ts:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `uu` `util.ts`",
+     "file": "/__eess_text_corpus__/bc51ea83d17c9d92/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`uu`: \"util.ts\" matches 2 files (src/one/util.ts, src/two/util.ts), so this rule cannot judge which file is cited",
+     "because": null,
+     "suggestion": "Write enough of the path to name one file.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `u` (`util.ts:1`) and `uu` (`util.ts:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "654f1834b11b",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > an ambiguous path cannot be judged, and the finding cannot be waived"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a5bb4befa10e58d7"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a5bb4befa10e58d7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `uu` `util.ts`",
+     "file": "/__eess_text_corpus__/efc1628f8892db72/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`uu`: \"util.ts\" matches 2 files (src/one/util.ts, src/two/util.ts), so this rule cannot judge which file is cited",
+     "because": null,
+     "suggestion": "Write enough of the path to name one file.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `uu` (`util.ts:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "d6dea760ad80",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a name this rule cannot look for is a finding, never a pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "371cf6dd0f0d58e3"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "371cf6dd0f0d58e3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `foo.` `src/index.ts`",
+     "file": "/__eess_text_corpus__/2ae4b2e054227f9f/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`foo.` is not a name this rule can look for (it judges the last segment, \"\")",
+     "because": null,
+     "suggestion": "Write the identifier itself: two or more letters, digits, `_` or `$`, not starting with a digit.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `foo.` (`src/index.ts:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "ac0c748a6bde",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a name this rule cannot look for is a finding, never a pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5811b92dad45a925"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5811b92dad45a925"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `x` `src/index.ts`",
+     "file": "/__eess_text_corpus__/4ca3226772117f00/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`x` is not a name this rule can look for",
+     "because": null,
+     "suggestion": "Write the identifier itself: two or more letters, digits, `_` or `$`, not starting with a digit.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `x` (`src/index.ts:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "7a29d58ed6be",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a name forged from escaped backticks is not judged",
+    "plan 0648: appearInTheCitedFile > a finding it cannot judge fails .warn(); a plain miss does not"
+   ],
+   "terminals": [
+    "violations",
+    "warn"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b6a1e6da9590665f"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b6a1e6da9590665f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `pathSuffixIndex` `src/index.ts`",
+     "file": "/__eess_text_corpus__/9b2f04086222c68c/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"`pathSuffixIndex` (`src/index.ts:1`\": the name is not inside one code span, so this rule cannot judge it as code",
+     "because": null,
+     "suggestion": "Write the name and the path each in its own code span, as `name` (`path`).",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | A literal \\`pathSuffixIndex\\` (`src/index.ts:1`) here.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "ff73c27e932e",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a path forged from escaped backticks is not judged either"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1e02bf58999c62dd"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1e02bf58999c62dd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `pathSuffixIndex` `src/index.ts`",
+     "file": "/__eess_text_corpus__/45ccbc22f2b1bc80/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"`pathSuffixIndex` (`src/index.ts:1`\": the path is not inside one code span, so this rule cannot judge it as code",
+     "because": null,
+     "suggestion": "Write the name and the path each in its own code span, as `name` (`path`).",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `pathSuffixIndex` (\\`src/index.ts:1\\`) here.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "2339a4eff203",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a name group that did not capture is reported, naming the group"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c0baeb0f53143573"
+       },
+       {
+        "pattern": {
+         "regex": "(?:`(?<name>\\w+)`)? ?\\(`(?<path>[\\w./]+):\\d+`\\)",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c0baeb0f53143573"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `` `src/index.ts`",
+     "file": "/__eess_text_corpus__/f78f92959500cd6e/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\" (`src/index.ts:1`)\": the pattern's \"name\" group did not capture here, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Make the \"name\" group required in the pattern, so every match captures it.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See (`src/index.ts:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "9932576bf6f0",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > the judged name must be a whole identifier: no leading digit, no stray character"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6856e83bb2f7ec7e"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6856e83bb2f7ec7e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `a.1ab` `src/index.ts`",
+     "file": "/__eess_text_corpus__/3c5483aa99b184f1/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`a.1ab` is not a name this rule can look for (it judges the last segment, \"1ab\")",
+     "because": null,
+     "suggestion": "Write the identifier itself: two or more letters, digits, `_` or `$`, not starting with a digit.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `a.1ab` (`src/index.ts:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "679d29f43bb4",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > the judged name must be a whole identifier: no leading digit, no stray character"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5bd08ab6db9d5196"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[\\w-]+)`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./]+):\\d+`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5bd08ab6db9d5196"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `ab-cd` `src/index.ts`",
+     "file": "/__eess_text_corpus__/8f100e2903c8d3e9/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`ab-cd` is not a name this rule can look for",
+     "because": null,
+     "suggestion": "Write the identifier itself: two or more letters, digits, `_` or `$`, not starting with a digit.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `ab-cd` (`src/index.ts:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "3ab4ed9fdbc9",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a dotted miss says which segment was judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0cc8f7f4e88335dd"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "0cc8f7f4e88335dd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `a.b.gone` `src/index.ts`",
+     "file": "/__eess_text_corpus__/f7a75e2d6878db49/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`gone` is not in src/index.ts, as code or as text (judged as the last segment of `a.b.gone`)",
+     "because": null,
+     "suggestion": "If it was renamed, write its new name. If it moved, cite the file it moved to. If this name belongs to another pointer in the sentence, reword so each name sits beside its own. If the sentence cites old code on purpose, waive it here with <!-- eess-exclude <rule id>: <reason> -->.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `a.b.gone` (`src/index.ts:2`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "5f2c2ca1e0fb",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > the remedy's waiver names the rule's own id"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "docs/names",
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9e12af05da9cba45"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "docs/names"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "9e12af05da9cba45"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": "docs/names",
+     "severity": null,
+     "element": "docs/a.md → `renamedAway` `src/index.ts`",
+     "file": "/__eess_text_corpus__/d0c493fd421a983d/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`renamedAway` is not in src/index.ts, as code or as text",
+     "because": null,
+     "suggestion": "If it was renamed, write its new name. If it moved, cite the file it moved to. If this name belongs to another pointer in the sentence, reword so each name sits beside its own. If the sentence cites old code on purpose, waive it here with <!-- eess-exclude docs/names: <reason> -->.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `renamedAway` (`src/index.ts:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "40f232701f30",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a waiver drops a plain miss and a broken path, and none of what it cannot judge"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "docs/names",
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d24758203dab6e5e"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "docs/names"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d24758203dab6e5e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "cf5498b36d65",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a waiver drops a plain miss and a broken path, and none of what it cannot judge"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "docs/names",
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "522e434d5a06011c"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "docs/names"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "522e434d5a06011c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "6791bd1ac4e0",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a waiver drops a plain miss and a broken path, and none of what it cannot judge"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "docs/names",
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "007b7a57da843688"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "docs/names"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "007b7a57da843688"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": "docs/names",
+     "severity": null,
+     "element": "docs/a.md → `pathSuffixIndex` `src/index.ts`",
+     "file": "/__eess_text_corpus__/a88176996ef98c01/docs/a.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "\"`pathSuffixIndex` (`src/index.ts:1`\": the name is not inside one code span, so this rule cannot judge it as code",
+     "because": null,
+     "suggestion": "Write the name and the path each in its own code span, as `name` (`path`).",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n    3 | <!-- eess-exclude docs/names: cited on purpose -->\n  > 4 | A literal \\`pathSuffixIndex\\` (`src/index.ts:1`).\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1f370db0e109",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a waiver drops a plain miss and a broken path, and none of what it cannot judge"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "docs/names",
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "674f711bfef76f98"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "docs/names"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "674f711bfef76f98"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": "docs/names",
+     "severity": null,
+     "element": "docs/a.md → `uu` `util.ts`",
+     "file": "/__eess_text_corpus__/7b27e79ad1b95a71/docs/a.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "`uu`: \"util.ts\" matches 2 files (src/one/util.ts, src/two/util.ts), so this rule cannot judge which file is cited",
+     "because": null,
+     "suggestion": "Write enough of the path to name one file.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n    3 | <!-- eess-exclude docs/names: cited on purpose -->\n  > 4 | See `uu` (`util.ts:1`).\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "f992c2b16818",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a waiver drops a plain miss and a broken path, and none of what it cannot judge"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "docs/names",
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0d6ea031e94f52b8"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "docs/names"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0d6ea031e94f52b8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": "docs/names",
+     "severity": null,
+     "element": "docs/a.md → `x` `src/index.ts`",
+     "file": "/__eess_text_corpus__/a4e878015780ad76/docs/a.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "`x` is not a name this rule can look for",
+     "because": null,
+     "suggestion": "Write the identifier itself: two or more letters, digits, `_` or `$`, not starting with a digit.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n    3 | <!-- eess-exclude docs/names: cited on purpose -->\n  > 4 | See `x` (`src/index.ts:1`).\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "ad8569398d58",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > an image's unread remedies name no link"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "08a553bc600567d7"
+       },
+       {
+        "pattern": {
+         "regex": "pathSuffixIndex",
+         "flags": "g"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "08a553bc600567d7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/ec8fea933fb52fe2/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"pathSuffixIndex\" sits in an image's alt text, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Take the text out of the alt text; if it names something, name it beside the image.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/ec8fea933fb52fe2/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"pathSuffixIndex\" sits in an image's title, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Take the text out of the image's title; if it names something, name it beside the image.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "bf92f6053b21",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a group that did not capture is reported first, alone"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "76d0882cc5d9ebe8"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>\\w+)`(?: \\(`(?<path>[\\w./]+):\\d+`\\))?",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "76d0882cc5d9ebe8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `alpha` ``",
+     "file": "/__eess_text_corpus__/c1aa59709c8f6de4/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"`alpha`\": the pattern's \"path\" group did not capture here, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Make the \"path\" group required in the pattern, so every match captures it.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | A literal \\`alpha\\` stands alone.\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "71ab7514ff13",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > two red references on one line are two findings, each naming its own reference"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "21be2bc2ea2058f5"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "21be2bc2ea2058f5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `oneGone` `src/index.ts`",
+     "file": "/__eess_text_corpus__/1ea2dfc96ea56fff/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`oneGone` is not in src/index.ts, as code or as text",
+     "because": null,
+     "suggestion": "If it was renamed, write its new name. If it moved, cite the file it moved to. If this name belongs to another pointer in the sentence, reword so each name sits beside its own. If the sentence cites old code on purpose, waive it here with <!-- eess-exclude <rule id>: <reason> -->.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `oneGone` (`src/index.ts:1`) and `twoGone` (`src/index.ts:2`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `twoGone` `src/index.ts`",
+     "file": "/__eess_text_corpus__/1ea2dfc96ea56fff/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`twoGone` is not in src/index.ts, as code or as text",
+     "because": null,
+     "suggestion": "If it was renamed, write its new name. If it moved, cite the file it moved to. If this name belongs to another pointer in the sentence, reword so each name sits beside its own. If the sentence cites old code on purpose, waive it here with <!-- eess-exclude <rule id>: <reason> -->.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `oneGone` (`src/index.ts:1`) and `twoGone` (`src/index.ts:2`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "d12a6b5aab28",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > lists a pattern's groups with its flags, so a pattern that needs v compiles"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "dccfa689a3ca36f4"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[\\p{L}--\\p{Lu}][\\w$]*)`(?<gap>[^`\\n]{0,12})`(?<path>[\\w.\\/]+):\\d+`",
+         "flags": "gv"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "dccfa689a3ca36f4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "c94aa372bd39",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > lists a pattern's groups with its flags, so a pattern that needs v compiles"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "9e12af05da9cba45"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[\\p{L}--\\p{Lu}][\\w$]*)`(?<gap>[^`\\n]{0,12})`(?<path>[\\w.\\/]+):\\d+`",
+         "flags": "gv"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "9e12af05da9cba45"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `renamedAway` `src/index.ts`",
+     "file": "/__eess_text_corpus__/d0c493fd421a983d/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "`renamedAway` is not in src/index.ts, as code or as text",
+     "because": null,
+     "suggestion": "If it was renamed, write its new name. If it moved, cite the file it moved to. If this name belongs to another pointer in the sentence, reword so each name sits beside its own. If the sentence cites old code on purpose, waive it here with <!-- eess-exclude <rule id>: <reason> -->.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `renamedAway` (`src/index.ts:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "639bbe39afa9",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > zero examined is a finding unless declared"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "677bd40f20fb54c0"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "677bd40f20fb54c0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "should name code that appears in the cited file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "checkThrew": "ArchRuleError"
+  },
+  {
+   "key": "e8ab9db5b522",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > zero examined is a finding unless declared"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "677bd40f20fb54c0"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "677bd40f20fb54c0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true
+  },
+  {
+   "key": "1b8488acb158",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > a reference that cites the document it sits in is not judged, never a pass"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a1fb2780912870b5"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a1fb2780912870b5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "should name code that appears in the cited file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → `nowhereAtAll` `docs/a.md`",
+     "file": "/__eess_text_corpus__/f256297e8dd73ea4/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "`nowhereAtAll`: \"docs/a.md\" is the document this reference sits in, whose own text holds the name, so this rule cannot judge it",
+     "because": null,
+     "suggestion": "Cite the code the sentence means, not the document itself.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See `nowhereAtAll` (`docs/a.md:1`).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "665c93d1ea21",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > the unread wording names no condition: a reference-style link cannot be judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e6c05f0803b957fc"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "appearInTheCitedFile",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e6c05f0803b957fc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/52f50bc9d75ab6a5/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"`pathSuffixIndex` (`src/index.ts:1`\" sits in a reference-style link's text, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the link inline, `[text](url)`: a reference-style link's target is a definition elsewhere, which this rule does not read.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "34f9827e48d3",
+   "tests": [
+    "plan 0648: appearInTheCitedFile > the unread wording names no condition: a reference-style link cannot be judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "MentionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "mentions",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e6c05f0803b957fc"
+       },
+       {
+        "pattern": {
+         "regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+         "flags": "g"
+        },
+        "keepBackticks": true
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinked",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e6c05f0803b957fc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/unread-mention",
+     "ruleId": "md/unread-mention",
+     "severity": null,
+     "element": "docs/a.md:3",
+     "file": "/__eess_text_corpus__/52f50bc9d75ab6a5/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "\"`pathSuffixIndex` (`src/index.ts:1`\" sits in a reference-style link's text, which this rule does not read, so this rule cannot judge it. It is why this rule examined nothing.",
+     "because": null,
+     "suggestion": "Write the link inline, `[text](url)`: a reference-style link's target is a definition elsewhere, which this rule does not read.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  }
+ ]
+}

@@ -154,82 +154,6 @@ describe('tsconfig: the toolchain ADR-001 pins', () => {
   })
 })
 
-describe('smells: the detectors the floor lives by', () => {
-  /**
-   * RE-ENABLED — plan 0103 fixed the detector.
-   *
-   * See [ts-archunit bug 0076](https://github.com/nielspeter/ts-archunit/blob/main/bugs/fixed/0076-duplicate-body-similarity-erases-identifiers-so-every-wither-pairs.md).
-   * `Fingerprint.kinds` was a sequence of `SyntaxKind` numbers and
-   * `computeSimilarity` LCS over it, so identifiers never reached the
-   * comparison — three bodies differing only in one assigned field's name
-   * were reported as **100% similar**, and every ADR-003 wither in this
-   * codebase paired with every other: 484 findings on `src/`, almost all
-   * false. Plan 0103 adds `minDistinctVocabulary()`, a pairwise floor on
-   * distinct identifier/literal text, gating the comparison before
-   * `computeSimilarity()` is even called.
-   *
-   * This does NOT assert `.toEqual([])` — Phase 0's own triage measured that
-   * a well-chosen floor does not drive false positives to zero (a second,
-   * narrower false-positive class survives, filed separately once this
-   * shipped), and pinning a count ceiling is exactly ADR-009 rule 5's
-   * anti-pattern: a ceiling reads as coverage while a real regression can
-   * still hide under it. Named, specific pairs instead — the motivating
-   * false positive must be gone, the motivating genuine duplicate must
-   * remain — matched on `identity`, which is deterministic and qualified by
-   * path (`buildViolations()`'s own doc comment warns against matching the
-   * message: the similarity percentage in it drifts as either body edits).
-   */
-  it('duplicate bodies: the wither triple no longer pairs, and the real duplicate still does', () => {
-    const rule = smells.duplicateBodies(p).inFolder('**/src/**').ignoreTests()
-    expect(rule.examinedUnits()).toBeGreaterThan(0)
-
-    const identities = rule.violations().map((v) => v.identity ?? '')
-
-    // Positive control, checked FIRST: the three wither methods must still be
-    // in the examined corpus at all (via a zero-floor pass), or a rename of any
-    // of them would make every negative assertion below vacuously true — found
-    // by review: the qualified identity is `#ClassName.methodName`, not
-    // `#methodName`, so `#ignoreTests` (bare) never matches anything and the
-    // negatives passed for the wrong reason until this was corrected.
-    const allIdentities = rule
-      .minDistinctVocabulary(0)
-      .violations()
-      .map((v) => v.identity ?? '')
-    const witherNames = [
-      '#SmellBuilder.ignoreTests',
-      '#SmellBuilder.groupByFolder',
-      '#CrossProjectBuilder.beComplete',
-    ]
-    for (const name of witherNames) {
-      expect(
-        allIdentities.some((id) => id.includes(name)),
-        `${name} must still exist in the examined corpus (control for the negatives below)`,
-      ).toBe(true)
-    }
-
-    // The motivating false positive — bug 0076's full three-way tie, not just
-    // one edge of it. If the mechanism works it kills all three simultaneously
-    // (a per-function property, applied symmetrically), so asserting only one
-    // pair would pass even if a second edge of the same triangle regressed.
-    const pairs: [string, string][] = [
-      ['#SmellBuilder.ignoreTests', '#SmellBuilder.groupByFolder'],
-      ['#SmellBuilder.ignoreTests', '#CrossProjectBuilder.beComplete'],
-      ['#SmellBuilder.groupByFolder', '#CrossProjectBuilder.beComplete'],
-    ]
-    for (const [a, b] of pairs) {
-      const stillPairs = identities.some((id) => id.includes(a) && id.includes(b))
-      expect(stillPairs, `${a} / ${b} must no longer pair`).toBe(false)
-    }
-
-    // The motivating genuine duplicate — must survive. Both are top-level
-    // functions (no owning class), so the qualified identity is the bare name.
-    const realDuplicate = identities.some(
-      (id) => id.includes('#classContain') && id.includes('#functionContain'),
-    )
-    expect(realDuplicate).toBe(true)
-  })
-})
-
 describe('correspondence: the surfaces that must stay in step', () => {
   it('every builder in src/builders has a test file naming it', () => {
     // Keyed on the base name, NOT on a `-rule-builder` suffix: `correspondence`
@@ -375,45 +299,6 @@ describe('inconsistentSiblings: the second detector the floor gates', () => {
     // computed from editsToMajority alone, before nonMatching === 0 enters.
     expect(rule.inertAdvice()).toBe('')
   })
-
-  it('plan 0102: the poisoned row, re-measured — bug 0077(A) liquidated', () => {
-    // Bug 0077(A) and this plan's Problem section both measured this exact
-    // rule with a bare `call('copy')`, which never matches `this.copy()` — see
-    // the corrected numbers in both documents. `call('this.copy')` is what
-    // actually reaches the AST match: 13 files examined, 4 hold the pattern,
-    // no folder within one edit of a 60% majority (3 > 1) — genuinely inert,
-    // not a dead-pattern false negative.
-    //
-    // The denominator moved from 11 as `correspondence-findings.ts` and
-    // `slice-discovery-message.ts` were split out of their builders. Verified
-    // rather than bumped: neither new file holds `this.copy`, so the numerator is
-    // unchanged at 4 and the rule is inert for exactly the reason stated above.
-    //
-    // **Say the direction out loud: this made the detector weaker.** 4/11 -> 4/13
-    // moves the showcase FURTHER from its 60% majority, so the restructuring cost
-    // this rule real sensitivity. No verdict changed — it was inert before and is
-    // inert now — and `INERT_FINDING_EMIT` is false, so `check()` stays green and
-    // nothing in the build sees the drift. That is precisely why it is pinned by
-    // value here: the number is the only thing that would notice.
-    const rule = smells
-      .inconsistentSiblings(p)
-      .inFolder('**/src/builders/**')
-      .forPattern(call('this.copy'))
-    expect(rule.examinedUnits()).toBe(13)
-    expect(rule.violations()).toHaveLength(0)
-    built(rule)
-    // N-phase: INERT_FINDING_EMIT is false, so check() still passes today —
-    // this is what lets N ship without breaking an adopter's green build.
-    // `.check()` directly: it was never gate()'s job to guard THIS call
-    // (gate()'s risk was `.warn()` at a call site, and `.check()` always
-    // hardcoded 'error' regardless of gate() either way).
-    expect(() => rule.check()).not.toThrow()
-    // The diagnose-first preview carries the real numbers regardless of the
-    // gate — this is the liquidation: a showcase rule this repo ships, pinned
-    // as inert rather than reported as coverage.
-    expect(rule.inertAdvice()).toContain('examined 13 sibling files')
-    expect(rule.inertAdvice()).toContain('only 4 of them')
-  })
 })
 
 /**
@@ -520,19 +405,6 @@ describe('presets: the surface an adopter actually installs', () => {
 // one screen do not need it.
 
 describe('the rules in this file can all enforce something', () => {
-  it('diagnoses every rule, and finds exactly the one poisoned row — plan 0102', () => {
-    // Identities, never a count — ADR-009 rule 4. Not `toEqual([])`: this file
-    // deliberately gates one rule known to be inert (the `call('this.copy')`
-    // row above, bug 0077(A)'s exact case) — a green `diagnose(BUILT)` here
-    // would be the vacuous pass this plan exists to remove. `'inert'`, not
-    // `'zero-subjects'`: examinedUnits() is 11, not 0.
-    const findings = diagnose(BUILT).map(
-      (f) =>
-        `${f.kind}: ${f.rule}${f.glob === undefined ? '' : ` [${f.position ?? '?'} ${f.glob}]`}`,
-    )
-    expect(findings).toEqual(["inert: Sibling files should consistently use call to 'this.copy'"])
-  })
-
   it('would report a fault if one were introduced', () => {
     // `toEqual([])` above is exactly what a `diagnose()` that had stopped
     // working would also produce, so without this control that zero is evidence

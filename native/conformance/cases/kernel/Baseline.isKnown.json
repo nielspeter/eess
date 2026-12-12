@@ -1,0 +1,1214 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "Baseline.isKnown",
+ "module": "Baseline",
+ "cases": [
+  {
+   "key": "046445e63a25",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-compat.test.ts",
+     "test": "the recorded root keeps generate and load in agreement (review C2) > an explicit root still overrides the recorded one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "classes should not contain call to parseInt",
+     "element": "OrderService.total",
+     "file": "/tmp/archunit-compat-dJ2A5m/a.ts",
+     "line": 12,
+     "message": "reads /tmp/archunit-compat-dJ2A5m/a.ts"
+    }
+   ],
+   "output": true,
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-compat-dJ2A5m/baseline.json"
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-dJ2A5m/.git",
+      "exists": true
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-dJ2A5m/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-compat-dJ2A5m/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:25.413Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not contain call to parseInt\",\n      \"file\": \"a.ts\",\n      \"line\": 12,\n      \"hash\": \"b6d371d628e682bf\",\n      \"subject\": \"9296d7634eef3b22\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1389bf6b7e98",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-compat.test.ts",
+     "test": "the recorded root keeps generate and load in agreement (review C2) > an explicit root still overrides the recorded one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "classes should not contain call to parseInt",
+     "element": "OrderService.total",
+     "file": "/tmp/archunit-compat-dJ2A5m/a.ts",
+     "line": 12,
+     "message": "OrderService.total contains call to parseInt"
+    }
+   ],
+   "output": true,
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-compat-dJ2A5m/baseline.json",
+     {
+      "root": "/tmp/archunit-compat-sexXxY"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-dJ2A5m/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-compat-dJ2A5m/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:25.412Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not contain call to parseInt\",\n      \"file\": \"a.ts\",\n      \"line\": 12,\n      \"hash\": \"6c8b8fce0b031ad1\",\n      \"subject\": \"9cc85d1ce08105bd\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3fd68a9b4485",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "withBaseline > loads hashes and isKnown works"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "contains call to parseInt",
+     "element": "ProductService"
+    }
+   ],
+   "output": true,
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/ts-archunit-baseline-ENll9t/baseline.json"
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-ENll9t/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-ENll9t/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-ENll9t/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-ENll9t/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-ENll9t/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-ENll9t/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-ENll9t/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-ENll9t/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/ts-archunit-baseline-ENll9t/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:17.919Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"should not contain call to parseInt\",\n      \"file\": \"/project/src/services/product.ts\",\n      \"line\": 42,\n      \"hash\": \"f37602ef4b2c076a\",\n      \"subject\": \"3e5bbeb4c20a1503\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "915c22f49965",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "withBaseline > returns empty baseline for missing file"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "contains call to parseInt",
+     "element": "ProductService"
+    }
+   ],
+   "output": false,
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/nonexistent/path/baseline.json"
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/path/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/path/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/path/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/path/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/path/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/path/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/path/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nonexistent/path/baseline.json",
+      "exists": false
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bb625876dd5b",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-compat.test.ts",
+     "test": "the recorded root keeps generate and load in agreement (review C2) > an explicit root still overrides the recorded one"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "classes should not contain call to parseInt",
+     "element": "OrderService.total",
+     "file": "/tmp/archunit-compat-dJ2A5m/a.ts",
+     "line": 12,
+     "message": "reads /tmp/archunit-compat-dJ2A5m/a.ts"
+    }
+   ],
+   "output": false,
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-compat-dJ2A5m/baseline.json",
+     {
+      "root": "/tmp/archunit-compat-sexXxY"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-dJ2A5m/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-compat-dJ2A5m/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:25.413Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not contain call to parseInt\",\n      \"file\": \"a.ts\",\n      \"line\": 12,\n      \"hash\": \"b6d371d628e682bf\",\n      \"subject\": \"9296d7634eef3b22\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bc6d1dd1cc10",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-compat.test.ts",
+     "test": "a v1 baseline that still matches must not be failed (review C1) > stays green when its entries match, despite the older format"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "rule": "classes should not contain call to parseInt",
+     "element": "OrderService.total",
+     "file": "/anywhere/src/order.ts",
+     "line": 12,
+     "message": "OrderService.total contains call to parseInt"
+    }
+   ],
+   "output": true,
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-compat-Vuhkdq/baseline.json"
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-Vuhkdq/.git",
+      "exists": true
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-Vuhkdq/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-compat-Vuhkdq/baseline.json",
+      "text": "{\"generatedAt\":\"2026-01-01T00:00:00.000Z\",\"count\":1,\"violations\":[{\"rule\":\"classes should not contain call to parseInt\",\"file\":\"src/order.ts\",\"line\":12,\"hash\":\"6c8b8fce0b031ad1\"}]}"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0c02636f06a8",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > an entry written before units were stamped is compared only for a unit whose meaning never changed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order",
+     "file": "/tmp/eess-5209-baseline-units-ctXgZF/src/order.ts",
+     "line": 12,
+     "message": "Order spans 200 lines",
+     "measured": 200,
+     "measuredUnit": "code-lines"
+    }
+   ],
+   "output": false,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "94dee53394cb6f1e",
+       "519ee2ffd2f9559e"
+      ]
+     },
+     "/tmp/eess-5209-baseline-units-ctXgZF",
+     "/tmp/eess-5209-baseline-units-ctXgZF",
+     {
+      "$map": [
+       [
+        "94dee53394cb6f1e",
+        {
+         "value": 12,
+         "unit": {
+          "$undefined": true
+         }
+        }
+       ],
+       [
+        "519ee2ffd2f9559e",
+        {
+         "value": 200,
+         "unit": {
+          "$undefined": true
+         }
+        }
+       ]
+      ]
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "39ea908bfa4a",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline over a folder with no repository is rooted at the nearest package"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order.total",
+     "file": "/tmp/eess-5209-baseline-package-o7dFu8/src/order.ts",
+     "line": 12,
+     "message": "Order.total calls parseInt"
+    }
+   ],
+   "output": true,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "4f01d57483308763"
+      ]
+     },
+     "/tmp/eess-5209-baseline-package-o7dFu8/out",
+     "/tmp/eess-5209-baseline-package-o7dFu8",
+     {
+      "$map": []
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "49aaa5b260fa",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline written and read back knows its findings, by identity and by measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order.total",
+     "file": "/tmp/eess-5209-baseline-3Gzk2g/src/order.ts",
+     "line": 12,
+     "message": "Order.total calls parseInt"
+    }
+   ],
+   "output": true,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "4f01d57483308763",
+       "67176dee76a19f49",
+       "94dee53394cb6f1e"
+      ]
+     },
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     {
+      "$map": [
+       [
+        "94dee53394cb6f1e",
+        {
+         "value": 12,
+         "unit": "methods"
+        }
+       ]
+      ]
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "78112ca6f768",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline written and read back knows its findings, by identity and by measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order",
+     "file": "/tmp/eess-5209-baseline-3Gzk2g/src/order.ts",
+     "line": 12,
+     "message": "Order has 12 methods",
+     "measured": 11,
+     "measuredUnit": "methods"
+    }
+   ],
+   "output": true,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "4f01d57483308763",
+       "67176dee76a19f49",
+       "94dee53394cb6f1e"
+      ]
+     },
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     {
+      "$map": [
+       [
+        "94dee53394cb6f1e",
+        {
+         "value": 12,
+         "unit": "methods"
+        }
+       ]
+      ]
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a77ab8040bea",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline written and read back knows its findings, by identity and by measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order",
+     "file": "/tmp/eess-5209-baseline-3Gzk2g/src/order.ts",
+     "line": 12,
+     "message": "Order has 12 methods",
+     "measured": 12,
+     "measuredUnit": "code-lines"
+    }
+   ],
+   "output": false,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "4f01d57483308763",
+       "67176dee76a19f49",
+       "94dee53394cb6f1e"
+      ]
+     },
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     {
+      "$map": [
+       [
+        "94dee53394cb6f1e",
+        {
+         "value": 12,
+         "unit": "methods"
+        }
+       ]
+      ]
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a7acfe597186",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline written and read back knows its findings, by identity and by measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "src/**",
+     "file": "",
+     "line": 0,
+     "message": "the selector matched nothing",
+     "bypassFilters": true
+    }
+   ],
+   "output": false,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "4f01d57483308763",
+       "67176dee76a19f49",
+       "94dee53394cb6f1e"
+      ]
+     },
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     {
+      "$map": [
+       [
+        "94dee53394cb6f1e",
+        {
+         "value": 12,
+         "unit": "methods"
+        }
+       ]
+      ]
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d5aedb82db56",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline written and read back knows its findings, by identity and by measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Invoice",
+     "file": "/tmp/eess-5209-baseline-3Gzk2g/src/order.ts",
+     "line": 12,
+     "message": "Order.total calls parseInt"
+    }
+   ],
+   "output": false,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "4f01d57483308763",
+       "67176dee76a19f49",
+       "94dee53394cb6f1e"
+      ]
+     },
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     {
+      "$map": [
+       [
+        "94dee53394cb6f1e",
+        {
+         "value": 12,
+         "unit": "methods"
+        }
+       ]
+      ]
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e2f7e211e8be",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > an entry written before units were stamped is compared only for a unit whose meaning never changed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order",
+     "file": "/tmp/eess-5209-baseline-units-ctXgZF/src/order.ts",
+     "line": 12,
+     "message": "Order has 12 methods",
+     "measured": 12,
+     "measuredUnit": "methods"
+    }
+   ],
+   "output": true,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "94dee53394cb6f1e",
+       "519ee2ffd2f9559e"
+      ]
+     },
+     "/tmp/eess-5209-baseline-units-ctXgZF",
+     "/tmp/eess-5209-baseline-units-ctXgZF",
+     {
+      "$map": [
+       [
+        "94dee53394cb6f1e",
+        {
+         "value": 12,
+         "unit": {
+          "$undefined": true
+         }
+        }
+       ],
+       [
+        "519ee2ffd2f9559e",
+        {
+         "value": 200,
+         "unit": {
+          "$undefined": true
+         }
+        }
+       ]
+      ]
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e90089d366e5",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline written and read back knows its findings, by identity and by measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order",
+     "file": "/tmp/eess-5209-baseline-3Gzk2g/src/order.ts",
+     "line": 12,
+     "message": "Order has 12 methods",
+     "measured": 13,
+     "measuredUnit": "methods"
+    }
+   ],
+   "output": false,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "4f01d57483308763",
+       "67176dee76a19f49",
+       "94dee53394cb6f1e"
+      ]
+     },
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     {
+      "$map": [
+       [
+        "94dee53394cb6f1e",
+        {
+         "value": 12,
+         "unit": "methods"
+        }
+       ]
+      ]
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f5447a431fce",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline written and read back knows its findings, by identity and by measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Cart",
+     "file": "/tmp/eess-5209-baseline-3Gzk2g/src/order.ts",
+     "line": 12,
+     "message": "reads /tmp/eess-5209-baseline-3Gzk2g/src/cart.ts",
+     "identity": "/tmp/eess-5209-baseline-3Gzk2g/src/cart.ts::parseInt"
+    }
+   ],
+   "output": true,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "4f01d57483308763",
+       "67176dee76a19f49",
+       "94dee53394cb6f1e"
+      ]
+     },
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     {
+      "$map": [
+       [
+        "94dee53394cb6f1e",
+        {
+         "value": 12,
+         "unit": "methods"
+        }
+       ]
+      ]
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "20e89aac8ea9",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file JSON.parse reads and serde_json could not hold (finding 5341) > half of a surrogate pair alone in a field no reader reads"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order.total",
+     "file": "/tmp/eess-5209-baseline-lone-AAVuWd/src/order.ts",
+     "line": 12,
+     "message": "Order.total calls parseInt"
+    }
+   ],
+   "output": true,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "4f01d57483308763"
+      ]
+     },
+     "/tmp/eess-5209-baseline-lone-AAVuWd",
+     "/tmp/eess-5209-baseline-lone-AAVuWd",
+     {
+      "$map": []
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5d45f10d3fa5",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file JSON.parse reads and serde_json could not hold (finding 5341) > a measurement past f64 accepts every measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order",
+     "file": "/tmp/eess-5209-baseline-infinite-9Fw40W/src/order.ts",
+     "line": 12,
+     "message": "Order has 12 methods",
+     "measured": 1e+300,
+     "measuredUnit": "methods"
+    }
+   ],
+   "output": true,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "94dee53394cb6f1e"
+      ]
+     },
+     "/tmp/eess-5209-baseline-infinite-9Fw40W",
+     "/tmp/eess-5209-baseline-infinite-9Fw40W",
+     {
+      "$map": [
+       [
+        "94dee53394cb6f1e",
+        {
+         "value": {
+          "$number": "Infinity"
+         },
+         "unit": "methods"
+        }
+       ]
+      ]
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "97180b188818",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file JSON.parse reads and serde_json could not hold (finding 5341) > nesting deeper than 128"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order.total",
+     "file": "/tmp/eess-5209-baseline-deep-eKgb8A/src/order.ts",
+     "line": 12,
+     "message": "Order.total calls parseInt"
+    }
+   ],
+   "output": true,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "4f01d57483308763"
+      ]
+     },
+     "/tmp/eess-5209-baseline-deep-eKgb8A",
+     "/tmp/eess-5209-baseline-deep-eKgb8A",
+     {
+      "$map": []
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "eeb0983a8be8",
+   "function": "Baseline.isKnown",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "withBaseline of a file JSON.parse reads and serde_json could not hold (finding 5341) > a number past f64 in a field no reader reads"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order.total",
+     "file": "/tmp/eess-5209-baseline-huge-lgdzTr/src/order.ts",
+     "line": 12,
+     "message": "Order.total calls parseInt"
+    }
+   ],
+   "output": true,
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "4f01d57483308763"
+      ]
+     },
+     "/tmp/eess-5209-baseline-huge-lgdzTr",
+     "/tmp/eess-5209-baseline-huge-lgdzTr",
+     {
+      "$map": []
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

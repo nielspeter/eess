@@ -10,7 +10,7 @@
 ## Symptom
 
 `diagram()` decides "is this a path or a diagram body?" by **content sniffing**
-(`packages/mermaid/src/core/diagram.ts:8`):
+(`packages/mermaid/src/core/diagram.ts` line 8 at 8595143):
 
 ```ts
 if (!HEADER_PATTERN.test(input) && existsSync(input)) {
@@ -45,6 +45,11 @@ consumer running eess over a corpus they do not fully control, the read path is 
 `/etc/hosts` is measured, not illustrative — and a fragment surfaces in CI logs.
 
 ## Root cause
+
+At the native cutover an md-mermaid fence no longer reads a file: native parses the fence text
+(eess-rust finding 6080). What is left is diagram() called directly: eess-mermaid-native's
+src/rules.rs (load_diagram_in, about line 47) still tells a path from diagram text by sniffing, as
+stock does; the API split the record proposes goes there and in packages/mermaid's builder.
 
 One function serves two callers with incompatible contracts. `diagram(path)` for a
 standalone `.mmd` file is a loader; `diagram(source)` for a lifted fence is a parser.
@@ -84,7 +89,7 @@ consumes it** in one delivery.
 > leaving this record and 0213 specifying contradicting signatures for one published
 > export — the exact defect the paragraph above warns about.
 
-**Release.** `diagram()` is public API of `@nielspeter/eess-mermaid` (`packages/mermaid/src/index.ts:18`)
+**Release.** `diagram()` is public API of `@nielspeter/eess-mermaid` (`packages/mermaid/src/index.ts:20`)
 and its only README example is the path form. Narrowing it is a break: a `minor` on 0.x
 carrying a `**Breaking …**` marker and a migration line. Naming `@nielspeter/eess-crossvalidate` in the same changeset is **optional**, not required:
 it consumes `diagram()` but declares `@nielspeter/eess-mermaid` under `peerDependencies`, and

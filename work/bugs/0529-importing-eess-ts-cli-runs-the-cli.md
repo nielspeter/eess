@@ -18,7 +18,7 @@ every published subpath from the six release tarballs: it was the only empty ent
 ## Root cause
 
 The `./cli` export (`packages/ts/package.json:11`) points at `dist/cli/bin.js`, the bin script, whose
-body is `void run(process.argv.slice(2))` (`packages/ts/src/cli/bin.ts:4`). The importable module,
+body is `void run(process.argv.slice(2))` (`packages/ts/src/cli/bin.ts` line 4 at 8595143 (the file has changed since)). The importable module,
 `dist/cli/index.js`, is not what the subpath names.
 
 ## Fix

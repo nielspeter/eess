@@ -1,0 +1,1391 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-crossvalidate",
+ "function": "tableErAgree",
+ "modules": [
+  "md-mermaid-er"
+ ],
+ "cases": [
+  {
+   "key": "01237da6fa17",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — md↔mermaid-er > flags a diagram that does not declare the document entity (red)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-missing-entity.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-missing-entity.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-missing-entity.md",
+        "line": 9,
+        "message": "erDiagram does not declare entity 'JobSchedule'",
+        "because": "the diagram and the document must describe the same entity"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  erDiagram does not declare entity 'JobSchedule'\n  tests/fixtures/table-er/bad-missing-entity.md:9 — bad-missing-entity.md\n  Why: the diagram and the document must describe the same entity\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "012a67544603",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — md↔mermaid-er > flags an attribute in a diagram nested in a blockquote (bug 0290)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-quoted-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-quoted-extra-attribute.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-quoted-extra-attribute.md",
+        "line": 12,
+        "message": "erDiagram attribute 'quotedGhost' of 'JobSchedule' is not a row of the property table",
+        "because": "a diagram attribute the table does not carry is drift between two views of one entity"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  erDiagram attribute 'quotedGhost' of 'JobSchedule' is not a row of the property table\n  tests/fixtures/table-er/bad-quoted-extra-attribute.md:12 — bad-quoted-extra-attribute.md\n  Why: a diagram attribute the table does not carry is drift between two views of one entity\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "228727cf8c82",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — md↔mermaid-er > skips documents without an erDiagram block"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "no-diagram.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     },
+     "expectEmpty": true
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2c8c97583f86",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > selects an erDiagram behind a %%{init}%% directive and compares it (bug 0210)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-themed-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-themed-extra-attribute.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-themed-extra-attribute.md",
+        "line": 9,
+        "message": "erDiagram attribute 'themedGhost' of 'JobSchedule' is not a row of the property table",
+        "because": "a diagram attribute the table does not carry is drift between two views of one entity"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  erDiagram attribute 'themedGhost' of 'JobSchedule' is not a row of the property table\n  tests/fixtures/table-er/bad-themed-extra-attribute.md:9 — bad-themed-extra-attribute.md\n  Why: a diagram attribute the table does not carry is drift between two views of one entity\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "2dfc799f9986",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — md↔mermaid-er > ignores type agreement when no type column is mapped"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-type-mismatch.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3fda2bbdc39b",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > still reads an untagged erDiagram"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-untagged-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-untagged-extra-attribute.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-untagged-extra-attribute.md",
+        "line": 9,
+        "message": "erDiagram attribute 'untaggedGhost' of 'JobSchedule' is not a row of the property table",
+        "because": "a diagram attribute the table does not carry is drift between two views of one entity"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  erDiagram attribute 'untaggedGhost' of 'JobSchedule' is not a row of the property table\n  tests/fixtures/table-er/bad-untagged-extra-attribute.md:9 — bad-untagged-extra-attribute.md\n  Why: a diagram attribute the table does not carry is drift between two views of one entity\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "481f9c0d793b",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — md↔mermaid-er > passes when the diagram attributes ⊆ the property table (green)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "good-entity.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "output": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "52423e296de3",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > skips a non-ER fence without skipping the document it sits in"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-beside-a-sequence.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-beside-a-sequence.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-beside-a-sequence.md",
+        "line": 14,
+        "message": "erDiagram attribute 'besideGhost' of 'JobSchedule' is not a row of the property table",
+        "because": "a diagram attribute the table does not carry is drift between two views of one entity"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  erDiagram attribute 'besideGhost' of 'JobSchedule' is not a row of the property table\n  tests/fixtures/table-er/bad-beside-a-sequence.md:14 — bad-beside-a-sequence.md\n  Why: a diagram attribute the table does not carry is drift between two views of one entity\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "759c112fe3ef",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > reports an erDiagram whose kind shares its directive line as a grammar gap (bug 0429)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-init-kind-same-line-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-init-kind-same-line-extra-attribute.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-init-kind-same-line-extra-attribute.md",
+        "line": 9,
+        "message": "erDiagram does not parse with eess-mermaid's ER grammar: parser: Expecting token of type 'erDiagram' but found `JobSchedule`. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.",
+        "because": "A diagram eess-mermaid cannot read cannot be compared with its property table.",
+        "suggestion": "Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (with tableErAgree's `docs` glob), so the document's other diagrams are still checked; put it back once the construct is modelled."
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  erDiagram does not parse with eess-mermaid's ER grammar: parser: Expecting token of type 'erDiagram' but found `JobSchedule`. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.\n  tests/fixtures/table-er/bad-init-kind-same-line-extra-attribute.md:9 — bad-init-kind-same-line-extra-attribute.md\n  Why: A diagram eess-mermaid cannot read cannot be compared with its property table.\n  Fix: Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (with tableErAgree's `docs` glob), so the document's other diagrams are still checked; put it back once the construct is modelled.\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "80ef941c03b9",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — md↔mermaid-er > flags an attribute in a diagram nested in a list item (bug 0290)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-nested-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-nested-extra-attribute.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-nested-extra-attribute.md",
+        "line": 14,
+        "message": "erDiagram attribute 'ghostColumn' of 'JobSchedule' is not a row of the property table",
+        "because": "a diagram attribute the table does not carry is drift between two views of one entity"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  erDiagram attribute 'ghostColumn' of 'JobSchedule' is not a row of the property table\n  tests/fixtures/table-er/bad-nested-extra-attribute.md:14 — bad-nested-extra-attribute.md\n  Why: a diagram attribute the table does not carry is drift between two views of one entity\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "8684e6c064b9",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/an-input-side-loaded-nothing.test.ts",
+     "test": "the other doors over an input that loaded nothing (bug 0642) > tableErAgree over an empty corpus, under expectEmpty, reports it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/empty-project",
+        "roots": [
+         "**/*.md"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "Name",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "() => undefined"
+     },
+     "report": "return",
+     "expectEmpty": true
+    }
+   ],
+   "output": {
+    "$array": [
+     {
+      "rule": "emitter/source-empty",
+      "ruleId": "emitter/source-empty",
+      "element": "emitter/source-empty",
+      "file": "",
+      "line": 0,
+      "message": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration.",
+      "suggestion": "this verdict reports success over a source that loaded zero units before any selection ran — an empty project, an unreadable config, or a glob resolving to nothing. This outranks any declaration: declaring the emptiness cannot make an absent source into evidence. Fix the source configuration — the project, the tsconfig, or the glob — not the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true
+     }
+    ],
+    "props": {
+     "examined": 0,
+     "sourceEmpty": true,
+     "declaredEmpty": true
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "99b11d807544",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > reads a ```Mermaid erDiagram like a ```mermaid one (bug 0424)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-capitalised-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-capitalised-extra-attribute.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-capitalised-extra-attribute.md",
+        "line": 9,
+        "message": "erDiagram attribute 'capitalisedGhost' of 'JobSchedule' is not a row of the property table",
+        "because": "a diagram attribute the table does not carry is drift between two views of one entity"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  erDiagram attribute 'capitalisedGhost' of 'JobSchedule' is not a row of the property table\n  tests/fixtures/table-er/bad-capitalised-extra-attribute.md:9 — bad-capitalised-extra-attribute.md\n  Why: a diagram attribute the table does not carry is drift between two views of one entity\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a703cc848fbd",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > selects an erDiagram behind --- frontmatter, so it is no longer skipped (bug 0210)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-frontmatter-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-frontmatter-extra-attribute.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-frontmatter-extra-attribute.md",
+        "line": 9,
+        "message": "erDiagram does not parse with eess-mermaid's ER grammar: lexer:1:1 unexpected character: ->-<- at offset: 0, skipped 3 characters. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.",
+        "because": "A diagram eess-mermaid cannot read cannot be compared with its property table.",
+        "suggestion": "Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (with tableErAgree's `docs` glob), so the document's other diagrams are still checked; put it back once the construct is modelled."
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  erDiagram does not parse with eess-mermaid's ER grammar: lexer:1:1 unexpected character: ->-<- at offset: 0, skipped 3 characters. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.\n  tests/fixtures/table-er/bad-frontmatter-extra-attribute.md:9 — bad-frontmatter-extra-attribute.md\n  Why: A diagram eess-mermaid cannot read cannot be compared with its property table.\n  Fix: Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (with tableErAgree's `docs` glob), so the document's other diagrams are still checked; put it back once the construct is modelled.\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "aea7841dec99",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > flags an unparseable erDiagram as a violation instead of crashing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-unparseable.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-unparseable.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-unparseable.md",
+        "line": 9,
+        "message": "erDiagram does not parse with eess-mermaid's ER grammar: lexer:2:19 unexpected character: ->-<- at offset: 28, skipped 2 characters. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.",
+        "because": "A diagram eess-mermaid cannot read cannot be compared with its property table.",
+        "suggestion": "Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (with tableErAgree's `docs` glob), so the document's other diagrams are still checked; put it back once the construct is modelled."
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  erDiagram does not parse with eess-mermaid's ER grammar: lexer:2:19 unexpected character: ->-<- at offset: 28, skipped 2 characters. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.\n  tests/fixtures/table-er/bad-unparseable.md:9 — bad-unparseable.md\n  Why: A diagram eess-mermaid cannot read cannot be compared with its property table.\n  Fix: Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (with tableErAgree's `docs` glob), so the document's other diagrams are still checked; put it back once the construct is modelled.\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bbed354306c0",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — md↔mermaid-er > flags a type disagreement when a type column is mapped (red)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-type-mismatch.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-type-mismatch.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-type-mismatch.md",
+        "line": 9,
+        "message": "type of 'id' disagrees: table says 'String', erDiagram says 'UUID'",
+        "because": "the two representations must state the same type"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  type of 'id' disagrees: table says 'String', erDiagram says 'UUID'\n  tests/fixtures/table-er/bad-type-mismatch.md:9 — bad-type-mismatch.md\n  Why: the two representations must state the same type\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c375c3c4e72f",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > selects an erDiagram behind a directive closed mid-line and compares it (bug 0429)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-init-mid-line-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-init-mid-line-extra-attribute.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-init-mid-line-extra-attribute.md",
+        "line": 9,
+        "message": "erDiagram attribute 'midLineGhost' of 'JobSchedule' is not a row of the property table",
+        "because": "a diagram attribute the table does not carry is drift between two views of one entity"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  erDiagram attribute 'midLineGhost' of 'JobSchedule' is not a row of the property table\n  tests/fixtures/table-er/bad-init-mid-line-extra-attribute.md:9 — bad-init-mid-line-extra-attribute.md\n  Why: a diagram attribute the table does not carry is drift between two views of one entity\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d6f34d81c893",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — non-standard syntax > selects an erDiagram behind a multi-line %%{init}%% block, so it is no longer skipped"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-multiline-init-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-multiline-init-extra-attribute.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-multiline-init-extra-attribute.md",
+        "line": 9,
+        "message": "erDiagram does not parse with eess-mermaid's ER grammar: parser: Expecting token of type 'erDiagram' but found `\"theme\"`. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.",
+        "because": "A diagram eess-mermaid cannot read cannot be compared with its property table.",
+        "suggestion": "Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (with tableErAgree's `docs` glob), so the document's other diagrams are still checked; put it back once the construct is modelled."
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  erDiagram does not parse with eess-mermaid's ER grammar: parser: Expecting token of type 'erDiagram' but found `\"theme\"`. This is either a syntax error in the document or valid Mermaid that eess-mermaid does not model yet; eess cannot tell which without Mermaid's own parser.\n  tests/fixtures/table-er/bad-multiline-init-extra-attribute.md:9 — bad-multiline-init-extra-attribute.md\n  Why: A diagram eess-mermaid cannot read cannot be compared with its property table.\n  Fix: Check this fence in the Mermaid Live Editor (https://mermaid.live); in Node, mermaid.parse needs a DOM such as jsdom and fails without one. If Mermaid reports a parse error, fix the syntax. If Mermaid accepts it, keep the fence and report the construct at https://github.com/nielspeter/eess/issues; this finding stays until eess-mermaid models it, and no eess-exclude comment silences it yet. To be green meanwhile, move only this fence into a document of its own and leave that document out (with tableErAgree's `docs` glob), so the document's other diagrams are still checked; put it back once the construct is modelled.\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ecf7270ae228",
+   "function": "tableErAgree",
+   "module": "md-mermaid-er",
+   "package": "crossvalidate",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-er.test.ts",
+     "test": "tableErAgree() — md↔mermaid-er > flags a diagram attribute the table does not carry (red)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/crossvalidate",
+   "input": [
+    {
+     "$made": {
+      "function": "corpus",
+      "module": "md:corpus",
+      "input": [
+       {
+        "roots": [
+         "bad-extra-attribute.md"
+        ],
+        "cwd": "<EESS>/packages/crossvalidate/tests/fixtures/table-er"
+       }
+      ]
+     }
+    },
+    {
+     "table": {
+      "section": {
+       "$regex": "Properties",
+       "flags": ""
+      },
+      "name": {
+       "$regex": "^Property$",
+       "flags": ""
+      },
+      "type": {
+       "$regex": "^Type$",
+       "flags": ""
+      }
+     },
+     "entity": {
+      "$notData": "function",
+      "source": "(doc) => {\n\tconst m = /^# Entity: (.+)$/m.exec(doc.text);\n\treturn m?.[1] === undefined ? undefined : m[1].replace(/\\s+/g, \"\");\n}"
+     }
+    }
+   ],
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "entity property tables and their erDiagram should agree",
+        "ruleId": "crossval/table-er-agree",
+        "element": "bad-extra-attribute.md",
+        "file": "<EESS>/packages/crossvalidate/tests/fixtures/table-er/bad-extra-attribute.md",
+        "line": 9,
+        "message": "erDiagram attribute 'phantomField' of 'JobSchedule' is not a row of the property table",
+        "because": "a diagram attribute the table does not carry is drift between two views of one entity"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: crossval/table-er-agree — entity property tables and their erDiagram should agree\n\n  erDiagram attribute 'phantomField' of 'JobSchedule' is not a row of the property table\n  tests/fixtures/table-er/bad-extra-attribute.md:9 — bad-extra-attribute.md\n  Why: a diagram attribute the table does not carry is drift between two views of one entity\n",
+   "inputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,744 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/smell-rules.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "dc3a7f14b232",
+   "tests": [
+    "smells — full fluent chain > duplicateBodies() > detects duplicate function bodies",
+    "smells — full fluent chain > duplicateBodies() > .warn() does not throw"
+   ],
+   "terminals": [
+    "check",
+    "warn"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.7
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       5
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts#parseWebhookOrder::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts#parseContentTypeOrder"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8)\n\n  parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n  tests/fixtures/smells/duplicate-bodies/file-a.ts:7 — parseWebhookOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8)\n\n  parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n  tests/fixtures/smells/duplicate-bodies/file-a.ts:7 — parseWebhookOrder\n"
+     ],
+     "tests": [
+      "smells — full fluent chain > duplicateBodies() > detects duplicate function bodies"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells — full fluent chain > duplicateBodies() > detects duplicate function bodies": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8)\n\n  parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n  tests/fixtures/smells/duplicate-bodies/file-a.ts:7 — parseWebhookOrder\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8)\n\n  parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n  tests/fixtures/smells/duplicate-bodies/file-a.ts:7 — parseWebhookOrder\n"
+     ],
+     "tests": [
+      "smells — full fluent chain > duplicateBodies() > .warn() does not throw"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells — full fluent chain > duplicateBodies() > .warn() does not throw": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fc7433e88782",
+   "tests": [
+    "smells — full fluent chain > duplicateBodies() > high similarity threshold finds nothing"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       1
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       5
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 3,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells — full fluent chain > duplicateBodies() > high similarity threshold finds nothing"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells — full fluent chain > duplicateBodies() > high similarity threshold finds nothing": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cb4dda6bcef7",
+   "tests": [
+    "smells — full fluent chain > duplicateBodies() > .because() is accepted in the chain"
+   ],
+   "terminals": [
+    "warn"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.7
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       5
+      ]
+     },
+     {
+      "name": "because",
+      "args": [
+       "copy-pasted parsers should be consolidated"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "parseWebhookOrder",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more",
+     "because": "copy-pasted parsers should be consolidated",
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts"
+     ]
+    }
+   ],
+   "examined": 3,
+   "identities": [
+    "duplicate-pair::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts#parseWebhookOrder::<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts#parseContentTypeOrder"
+   ],
+   "runs": [
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8)\n\n  parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n  tests/fixtures/smells/duplicate-bodies/file-a.ts:7 — parseWebhookOrder\n  Why: copy-pasted parsers should be consolidated\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: No duplicate function bodies in all files (similarity >= 0.7, minLines >= 5, minDistinctVocabulary >= 8)\n\n  parseWebhookOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-a.ts:7) is 93% similar to parseContentTypeOrder (<EESS>/packages/ts/tests/fixtures/smells/duplicate-bodies/file-b.ts:5) — 5 varying axes: data -> payload, amount -> total, currency -> cur, +2 more\n  tests/fixtures/smells/duplicate-bodies/file-a.ts:7 — parseWebhookOrder\n  Why: copy-pasted parsers should be consolidated\n"
+     ],
+     "tests": [
+      "smells — full fluent chain > duplicateBodies() > .because() is accepted in the chain"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells — full fluent chain > duplicateBodies() > .because() is accepted in the chain": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5db4dd5b6a8d",
+   "tests": [
+    "smells — full fluent chain > inconsistentSiblings() > detects siblings that lack the majority pattern",
+    "smells — full fluent chain > inconsistentSiblings() > .warn() does not throw"
+   ],
+   "terminals": [
+    "check",
+    "warn"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "this.extractCount"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "archive-repo.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "Sibling files should consistently use call to 'this.extractCount'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "legacy-repo.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 15,
+   "identities": [
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts::call to 'this.extractCount'",
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts::call to 'this.extractCount'"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n"
+     ],
+     "tests": [
+      "smells — full fluent chain > inconsistentSiblings() > detects siblings that lack the majority pattern"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells — full fluent chain > inconsistentSiblings() > detects siblings that lack the majority pattern": 1
+     }
+    },
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but archive-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/archive-repo.ts:1 — archive-repo.ts\n\nArchitecture Violation [2 of 2]\n\n  Rule: Sibling files should consistently use call to 'this.extractCount'\n\n  3 of 5 files in <EESS>/packages/ts/tests/fixtures/smells/inconsistent-siblings/repositories use call to 'this.extractCount', but legacy-repo.ts does not\n  tests/fixtures/smells/inconsistent-siblings/repositories/legacy-repo.ts:1 — legacy-repo.ts\n"
+     ],
+     "tests": [
+      "smells — full fluent chain > inconsistentSiblings() > .warn() does not throw"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells — full fluent chain > inconsistentSiblings() > .warn() does not throw": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7e4f4f9702a7",
+   "tests": [
+    "smells see object-literal functions > duplicateBodies reports duplicated handler-map entries",
+    "smells see object-literal functions > does not report the handler that is genuinely different"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "withMinSimilarity",
+      "args": [
+       0.9
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       4
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/tsconfig.json"
+     ],
+     "sourceFiles": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.9, minLines >= 4, minDistinctVocabulary >= 8)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "routes.createUser",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/handlers.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "routes.createUser (<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/handlers.ts:6) is up to 100% similar to 2 other bodies: routes.createTeam (<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/handlers.ts:14), routes.createGroup (<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/handlers.ts:22) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "duplicate-cluster::<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/handlers.ts#routes.createGroup::<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/handlers.ts#routes.createTeam::<EESS>/packages/ts/tests/fixtures/smells/object-literal-duplicates/handlers.ts#routes.createUser"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells see object-literal functions > duplicateBodies reports duplicated handler-map entries",
+      "smells see object-literal functions > does not report the handler that is genuinely different"
+     ],
+     "executions": 2,
+     "byTest": {
+      "smells see object-literal functions > duplicateBodies reports duplicated handler-map entries": 1,
+      "smells see object-literal functions > does not report the handler that is genuinely different": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "eacba6ab2b55",
+   "tests": [
+    "smells see object-literal functions > inconsistentSiblings sees the pattern inside object-literal handlers"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "InconsistentSiblingsBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "inconsistentSiblings",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/smells/object-literal-siblings/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "forPattern",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "validateInput"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       3
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/smells/object-literal-siblings/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "Sibling files should consistently use call to 'validateInput'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "legacy.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/smells/object-literal-siblings/handlers/legacy.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "3 of 4 files in <EESS>/packages/ts/tests/fixtures/smells/object-literal-siblings/handlers use call to 'validateInput', but legacy.ts does not",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "identities": [
+    "inconsistent-sibling::<EESS>/packages/ts/tests/fixtures/smells/object-literal-siblings/handlers/legacy.ts::call to 'validateInput'"
+   ],
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "identity",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "smells see object-literal functions > inconsistentSiblings sees the pattern inside object-literal handlers"
+     ],
+     "executions": 1,
+     "byTest": {
+      "smells see object-literal functions > inconsistentSiblings sees the pattern inside object-literal handlers": 1
+     }
+    }
+   ]
+  }
+ ]
+}

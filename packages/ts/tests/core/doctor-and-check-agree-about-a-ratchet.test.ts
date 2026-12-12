@@ -24,7 +24,6 @@ import { project } from '../../src/core/project.js'
 import { modules } from '../../src/builders/module-rule-builder.js'
 import { notExist } from '../../src/conditions/structural.js'
 import { diagnose } from '../../src/core/diagnose.js'
-import { CARDINALITY_REMEDY } from '../../src/core/glob-diagnosis.js'
 import type { ArchProject } from '../../src/core/project.js'
 
 let base: string
@@ -80,14 +79,6 @@ const LIVE = '**/apps/api/src/**'
 const TYPO = './src/**'
 /** Exists on disk, outside the project, holds no TypeScript. The ratchet is holding. */
 const NO_TYPESCRIPT = '**/apps/assets/**'
-/**
- * The THIRD way into the cardinality branch, and the one the first fix reached by
- * accident: a `parent-dir` glob naming a FILE that is in the project. `resideInFolder`
- * reads the directory portion, so it can never match — and before the remedy was derived
- * from the diagnosis this route was told to "widen the tsconfig include", which is
- * impossible for a file the project already loaded.
- */
-const FILE_NOT_FOLDER = '**/apps/api/src/a**'
 
 /** The same repo, with `apps/legacy` inside the tsconfig — route 2's stated fix, applied. */
 let widened: ArchProject
@@ -237,32 +228,6 @@ describe('bug 0357: doctor and check agree about a cardinality rule', () => {
       .violations()[0]
     for (const v of [cardinality, positive])
       expect(v?.message).toContain('can never match anything in any project')
-  })
-
-  it('the third admission route is not offered the tsconfig either', () => {
-    // A `parent-dir` glob naming a file already IN the project. The disk cannot be the
-    // lever — the file is loaded — so `Fix:` must not send the author to their include.
-    const v = modules(p)
-      .that()
-      .resideInFolder(FILE_NOT_FOLDER)
-      .should()
-      .satisfy(notExist())
-      .rule({ id: 'test/0357' })
-      .violations()[0]
-    // The route's own remedy, from the TABLE rather than a quoted phrase. This asserted
-    // `toContain('Correct the selector')` until bug 0372 reworded `names-a-file` to defer to the
-    // cause's two options — and broke here, in a file the reword's author did not re-run. A
-    // phrase quoted from a table entry is a copy of it, and copies drift.
-    expect(v?.suggestion).toContain(CARDINALITY_REMEDY['names-a-file'])
-    expect(v?.suggestion).not.toContain('tsconfig')
-    expect(v?.suggestion).not.toContain('remove the rule')
-    // The input that separates the scope guard from a constant, and the only one that
-    // does: this glob is broken HERE and would be fine in a project where `src/a` is a
-    // directory. Test review measured the previous guard surviving all 3,893 tests in the
-    // package because no fixture reached this route — an unfalsifiable guard making a
-    // confidently-wrong universal claim.
-    expect(v?.message).toContain('can never match anything in this project')
-    expect(v?.message).not.toContain('in any project')
   })
 
   it('the Fix line names the edit, not just the direction', () => {

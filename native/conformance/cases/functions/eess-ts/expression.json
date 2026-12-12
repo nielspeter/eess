@@ -1,0 +1,174 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "expression",
+ "modules": [
+  "helpers/matchers"
+ ],
+ "cases": [
+  {
+   "key": "2fa1ac00de0e",
+   "function": "expression",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > expression() ancestor deduplication (plan 0037) > preserves sibling matches on the same line"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$regex": "foo|bar",
+     "flags": ""
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "expression matching /foo|bar/",
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7e885c8d62d9",
+   "function": "expression",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > expression() ancestor deduplication (plan 0037) > produces one match for reply.code(400).send({}), not multiple ancestors"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$regex": "reply\\.code\\(400\\)",
+     "flags": ""
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "expression matching /reply\\.code\\(400\\)/",
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "88d209fcff7e",
+   "function": "expression",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/comment-matcher-reports-every-hit.test.ts",
+     "test": "the comment matcher reports every hit, once, at the right line (bug 0034) > CONTROL: presence of matchedTriviaPositions is what marks a trivia matcher"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$regex": "x",
+     "flags": ""
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "expression matching /x/",
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b16cfe4de72b",
+   "function": "expression",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-extended.test.ts",
+     "test": "expression() with real ts-morph nodes > has no syntaxKinds for regex"
+    },
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > expression() > has meaningful description for regex"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$regex": "eval",
+     "flags": ""
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "expression matching /eval/",
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d9fcf3e82bc6",
+   "function": "expression",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-extended.test.ts",
+     "test": "expression() with real ts-morph nodes > has no syntaxKinds for string"
+    },
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > expression() > has no syntaxKinds (walks all nodes)"
+    },
+    {
+     "file": "packages/ts/tests/helpers/matchers.test.ts",
+     "test": "ExpressionMatcher helpers > expression() > has meaningful description for string"
+    }
+   ],
+   "calls": 3,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "eval"
+   ],
+   "output": {
+    "$members": {
+     "description": "expression containing 'eval'",
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

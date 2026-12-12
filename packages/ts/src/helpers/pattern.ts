@@ -1,4 +1,5 @@
 import type { TypeMatcher } from '../helpers/type-matchers.js'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
 
 /**
  * A shape constraint for a single property in a return type.
@@ -38,8 +39,10 @@ export function definePattern(
   name: string,
   options: { returnShape: Record<string, PropertyConstraint> },
 ): ArchPattern {
-  return {
-    name,
-    returnShape: options.returnShape,
-  }
+  return nativeCalled('definePattern', '@nielspeter/eess-ts', nativePassed([name, options]), () => {
+    return {
+      name,
+      returnShape: options.returnShape,
+    }
+  })
 }

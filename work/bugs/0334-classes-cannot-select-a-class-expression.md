@@ -25,8 +25,14 @@ Measured on PR #148's build, `classes().should().satisfy(noEval())` over a file 
 
 ## Root cause
 
+At the native cutover classes() is collected by eess-ts-native's reader, which tracks class
+declarations only (crates/eess-ts-native/src/reader.rs `visit_class`, about line 1804: `tracked =
+... && declaration`), while the function side names a class expression's members (functions.rs,
+about line 699). The host type ClassRuleBuilder (packages/ts/src/builders/class-rule-builder.ts,
+about line 70) still takes ClassDeclaration, so the fix touches both, after the naming ruling.
+
 `ClassRuleBuilder` is `RuleBuilder<ClassDeclaration>`
-(`packages/ts/src/builders/class-rule-builder.ts:78`), and every predicate, condition and the body
+(`packages/ts/src/builders/class-rule-builder.ts` line 78 at 8595143), and every predicate, condition and the body
 search below it take a `ClassDeclaration`. A `ClassExpression` is a different ts-morph type with the
 same members, so admitting one means widening that type through the builder rather than changing
 what the collection returns.

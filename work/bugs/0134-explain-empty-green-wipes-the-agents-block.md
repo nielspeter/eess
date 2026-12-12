@@ -10,7 +10,7 @@
   in a recipe this repo publishes, in the step whose stated selling point is that
   those instructions "cannot drift from what CI enforces"
   (`docs/agent-integration.md:82-84`). It is the `explain` half of the same
-  honesty gap as [0130](./0130-cli-summary-counts-the-invocation.md): a command
+  honesty gap as [0130](./fixed/0130-cli-summary-counts-the-invocation.md): a command
   reporting a shape that examined nothing as if it had examined something.
 - **Origin:** self-found · enforcement review of
   [proposal 004](../proposals/promoted/004-corpus-content-explain.md), which proposed
@@ -19,7 +19,7 @@
 
 ## Symptom
 
-`packages/ts/src/cli/commands/explain.ts:69-73`, when zero rule descriptions load:
+`packages/ts/src/cli/commands/explain.ts` lines 69-73 at 8595143, when zero rule descriptions load:
 
 ```ts
 if (descriptions.length === 0) {
@@ -79,6 +79,13 @@ runs, and the populated block is replaced by the empty one.
 
 ## Root cause
 
+At the native cutover explain output is written by eess-ts-native
+(`crates/eess-ts-native/src/hosted.rs` `explain_agent`, about line 76, which on zero descriptions
+writes a valid `_No rules found._` block; `explain_markdown` about line 34);
+`packages/ts/src/cli/commands/explain.ts` and eess-mermaid's explain only hand descriptions over
+(`nativeCommandEnded`). The fix goes in hosted.rs; `packages/ts/tests/cli/explain-command.test.ts`
+still pins today's answer.
+
 Two halves, and both must move.
 
 1. **`explain` treats "zero rules" as a representable output rather than a
@@ -94,7 +101,7 @@ Two halves, and both must move.
    returns the same exit code either way.
 
 The two dialects also disagree about the empty case, so there is no single
-contract to appeal to. `packages/mermaid/src/cli/commands/explain.ts:36-41` has
+contract to appeal to. `packages/mermaid/src/cli/commands/explain.ts` lines 36-41 at 8595143 has
 **no** empty branch at all: `formatMarkdown([])` emits a table header with zero
 rows, and the JSON path (`:32`) emits `{"rules": []}`. Both exit 0.
 
@@ -163,6 +170,6 @@ Deferred:
 
 - **The examined-unit denominator for `explain`** (how many elements the rules
   would examine, not how many builders loaded) → same seam as
-  [0130](./0130-cli-summary-counts-the-invocation.md) fix (2) and
+  [0130](./fixed/0130-cli-summary-counts-the-invocation.md) fix (2) and
   [0088](../plans/completed/0088-fold-ts-archunit-into-eess.md) Phase 3/4. This record
   closes on the empty-rules case, which is decidable at the CLI layer today.

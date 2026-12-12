@@ -1,0 +1,833 @@
+{
+ "schema": "eess-elements/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/bare-package-imports.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "914f31ba50d0",
+   "tests": [
+    "bug 0014 — bare package specifiers > notImportFrom — a ban > fires on a bare name for an INSTALLED package"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notImportFrom",
+      "from": "internal:conditions/dependency.ts",
+      "args": [
+       "picomatch"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+      "start": 577,
+      "end": 656,
+      "line": 10
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "installed-package.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+      "line": 10,
+      "kind": "violation",
+      "message": "installed-package.ts imports \"picomatch\" which matches forbidden [picomatch]",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "10c7cfe93580",
+   "tests": [
+    "bug 0014 — bare package specifiers > notImportFrom — a ban > still fires on a bare name for an uninstalled package"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notImportFrom",
+      "from": "internal:conditions/dependency.ts",
+      "args": [
+       "no-such-package-xyz"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/missing-package.ts",
+      "start": 320,
+      "end": 401,
+      "line": 5
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "missing-package.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/missing-package.ts",
+      "line": 5,
+      "kind": "violation",
+      "message": "missing-package.ts imports \"no-such-package-xyz\" which matches forbidden [no-such-package-xyz]",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "b31a6121e7c9",
+   "tests": [
+    "bug 0014 — bare package specifiers > notImportFrom — a ban > still fires on a path glob against the resolved path"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notImportFrom",
+      "from": "internal:conditions/dependency.ts",
+      "args": [
+       "**/picomatch/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+      "start": 577,
+      "end": 656,
+      "line": 10
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "installed-package.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+      "line": 10,
+      "kind": "violation",
+      "message": "installed-package.ts imports \"<EESS>/node_modules/@types/picomatch/index.d.ts\" which matches forbidden [**/picomatch/**]",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "659b57535f51",
+   "tests": [
+    "bug 0014 — bare package specifiers > notImportFrom — a ban > does not match a RELATIVE specifier as a raw string"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notImportFrom",
+      "from": "internal:conditions/dependency.ts",
+      "args": [
+       "../services/*"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/app/consumer.ts",
+      "start": 325,
+      "end": 402,
+      "line": 6
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "36c49d224aed",
+   "tests": [
+    "bug 0014 — bare package specifiers > notImportFrom — a ban > still matches a relative import by its resolved path"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "notImportFrom",
+      "from": "internal:conditions/dependency.ts",
+      "args": [
+       "**/services/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/app/consumer.ts",
+      "start": 325,
+      "end": 402,
+      "line": 6
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "consumer.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/app/consumer.ts",
+      "line": 6,
+      "kind": "violation",
+      "message": "consumer.ts imports \"<EESS>/packages/ts/tests/fixtures/bare-imports/src/services/helper.ts\" which matches forbidden [**/services/**]",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "02ae086f95b9",
+   "tests": [
+    "bug 0014 — bare package specifiers > the PREDICATES, not just the conditions > importFrom selects a module importing an installed package by bare name"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "importFrom",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "picomatch"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+      "start": 577,
+      "end": 656,
+      "line": 10
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "4ac3d94711f2",
+   "tests": [
+    "bug 0014 — bare package specifiers > the PREDICATES, not just the conditions > importFrom selects a module importing an installed package by bare name"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "notImportFrom",
+      "from": "internal:predicates/module.ts",
+      "args": [
+       "picomatch"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+      "start": 577,
+      "end": 656,
+      "line": 10
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "5b14b3062c3d",
+   "tests": [
+    "bug 0014 — bare package specifiers > the PREDICATES, not just the conditions > and still selects on a path glob"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "importFrom",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/picomatch/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+      "start": 577,
+      "end": 656,
+      "line": 10
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "key": "506b324c9211",
+   "tests": [
+    "bug 0014 — bare package specifiers > the PREDICATES, not just the conditions > does not select a relative specifier by its raw string"
+   ],
+   "executions": 1,
+   "method": "test",
+   "plan": {
+    "chain": [
+     {
+      "name": "importFrom",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "../services/*"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/app/consumer.ts",
+      "start": 325,
+      "end": 402,
+      "line": 6
+     },
+     "project": 0
+    }
+   ],
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "key": "002229123c92",
+   "tests": [
+    "bug 0014 — bare package specifiers > onlyHaveTypeImportsFrom > matches a bare name for an installed package"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "onlyHaveTypeImportsFrom",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "picomatch"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+      "start": 577,
+      "end": 656,
+      "line": 10
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "installed-package.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+      "line": 10,
+      "kind": "violation",
+      "message": "installed-package.ts has a value import from \"picomatch\" which should be a type-only import",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "8f5c289242ce",
+   "tests": [
+    "bug 0014 — bare package specifiers > the allowlist family flips the other way, deliberately > onlyImportFrom accepts a bare name that it used to reject"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "onlyImportFrom",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "picomatch"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+      "start": 577,
+      "end": 656,
+      "line": 10
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  },
+  {
+   "key": "526d87dcba86",
+   "tests": [
+    "bug 0014 — bare package specifiers > the allowlist family flips the other way, deliberately > onlyImportFrom still rejects a package outside the allowlist"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "onlyImportFrom",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "**/services/**"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+      "start": 577,
+      "end": 656,
+      "line": 10
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": [
+     {
+      "rule": "test rule",
+      "ruleId": null,
+      "element": "installed-package.ts",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+      "line": 10,
+      "kind": "violation",
+      "message": "installed-package.ts imports \"<EESS>/node_modules/@types/picomatch/index.d.ts\" which does not match any of [**/services/**]",
+      "because": null,
+      "suggestion": null,
+      "docs": null,
+      "codeFrame": null,
+      "measured": null,
+      "relatedFiles": null
+     }
+    ]
+   }
+  },
+  {
+   "key": "4701f6e46920",
+   "tests": [
+    "bug 0014 — bare package specifiers > the allowlist family flips the other way, deliberately > dependOn is satisfied by a bare name"
+   ],
+   "executions": 1,
+   "method": "evaluate",
+   "plan": {
+    "chain": [
+     {
+      "name": "dependOn",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "picomatch"
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "node": {
+      "kind": "SourceFile",
+      "file": "<EESS>/packages/ts/tests/fixtures/bare-imports/src/installed-package.ts",
+      "start": 577,
+      "end": 656,
+      "line": 10
+     },
+     "project": 0
+    }
+   ],
+   "context": {
+    "rule": "test rule"
+   },
+   "recipeProjects": [],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4,
+     "load": {
+      "name": "project",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+      ]
+     }
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "answer": {
+    "violations": []
+   }
+  }
+ ]
+}

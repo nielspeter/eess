@@ -53,7 +53,12 @@ them it is stale. Their first conclusion was that eess was wrong.
 
 ## Root cause
 
-`packages/ts/src/core/execute-rule.ts:212-217` composes the message from `pattern`
+At the native cutover the unused-exclusion warning is printed by eess-kernel-native
+(crates/eess-kernel-native/src/filters.rs `exclude`, about line 464) with the pattern and rule id
+only, as stock 8595143's execute-rule.ts did; packages/ts/src/core/execute-rule.ts no longer
+composes it. The fix adds the project to the rule context the host passes and to that line.
+
+`packages/ts/src/core/execute-rule.ts` lines 212-217 at 8595143 composes the message from `pattern`
 and `ctx.metadata?.id`. Neither is an identity when one id is built several times
 over different projects — which is the documented way to scope a rule per package,
 and what `workspace()` versus per-package `project()` handles exist for.
@@ -80,7 +85,7 @@ rule's project — so this is about what to print and how much.
   forbids: a message whose remedy ("it may be stale after a rename") is wrong for
   the reader's situation.
 
-**Not in scope: the warning's own severity.** `ts/src/core/execute-rule.ts:224-343` already
+**Not in scope: the warning's own severity.** `ts/src/core/execute-rule.ts` lines 224-343 at 8595143 already
 records that this advisory-versus-finding asymmetry is real and deliberately left
 alone; this record is about attribution only, and re-litigating the other would
 bundle two decisions into one change.
@@ -99,7 +104,7 @@ preset's options.
 - [0298](./0298-an-exclusion-that-absorbs-several-subjects-says-nothing.md) — the
   other end of the same surface: an exclusion that silences MORE than the author
   intended says nothing at all, where this one says something unattributable.
-- [0233](./0233-an-exclusion-that-suppresses-every-violation-is-silent.md) — the same
+- [0233](./fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md) — the same
   family again, and the reason this one is only Medium: an exclusion that silences
   everything is the fail-OPEN direction, while this warning is fail-closed noise.
 
@@ -107,7 +112,7 @@ preset's options.
 
 - [x] the reporter's isolation: one warning from the instance without the file, zero
       from the instance with it, and the rule reds when the exclusion is removed.
-- [x] the mechanism confirmed against `ts/src/core/execute-rule.ts:212-217` — the message is
+- [x] the mechanism confirmed against `ts/src/core/execute-rule.ts` lines 212-217 at 8595143 — the message is
       composed from the pattern and the rule id, and neither distinguishes instances.
 - [ ] a ruling on what the line should name
 - [ ] a red-first test: two instances of one id over two projects, asserting the two

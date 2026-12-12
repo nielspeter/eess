@@ -1,0 +1,154 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "crossvalidate",
+ "testFile": "packages/crossvalidate/tests/md-mermaid-text-corpus-waiver.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "adcef3b1c177",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-text-corpus-waiver.test.ts",
+     "test": "a correspondence over a text corpus honours a waiver (ADR-024) > CONTROL: without a directive, the class missing from code is reported, and the rule examined it"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpusFromText",
+          "from": "md:corpus",
+          "args": [
+           {
+            "docs/arch.md": "# Architecture\n\nPlain text.\n```mermaid\nclassDiagram\nclass Calculator\nclass GhostClass\n```\n"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [
+     {
+      "rule": "correspondence",
+      "ruleId": "crossval/embedded-diagram",
+      "element": "GhostClass",
+      "file": "/__eess_text_corpus__/54b07030a62accef/docs/arch.md",
+      "line": 4,
+      "message": "diagram class (in docs/arch.md) \"GhostClass\" has no matching TS class",
+      "codeFrame": {
+       "$undefined": true
+      }
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  },
+  {
+   "key": "52fc653ae7d6",
+   "tests": [
+    {
+     "file": "packages/crossvalidate/tests/md-mermaid-text-corpus-waiver.test.ts",
+     "test": "a correspondence over a text corpus honours a waiver (ADR-024) > with the directive in the registered text, the finding is waived"
+    }
+   ],
+   "executions": 1,
+   "kind": "call",
+   "function": "embeddedDiagramsMatchCode",
+   "plan": {
+    "chain": [
+     {
+      "name": "embeddedDiagramsMatchCode",
+      "from": "crossvalidate:md-mermaid",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "corpusFromText",
+          "from": "md:corpus",
+          "args": [
+           {
+            "docs/arch.md": "# Architecture\n\n<!-- eess-exclude crossval/embedded-diagram: the class lands in a later step -->\n```mermaid\nclassDiagram\nclass Calculator\nclass GhostClass\n```\n"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "ts:core/project",
+          "args": [
+           "<EESS>/packages/crossvalidate/tests/fixtures/calc/tsconfig.json"
+          ]
+         }
+        ]
+       },
+       {
+        "report": "return"
+       }
+      ]
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/crossvalidate",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "returned": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "stdout": "",
+   "stderr": "",
+   "stdoutWrites": [],
+   "stderrWrites": []
+  }
+ ]
+}

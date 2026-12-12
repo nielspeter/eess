@@ -1,0 +1,544 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "replay/md-host-cases.mjs": {
+  "eess-md.json#corpus-loads-roots-frozen-by-default": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): `corpus({ roots: ['docs/**'] })` names no `frozen`, so the native release freezes none of its five documents, where stock 8595143 froze `docs/archived/d.md` and `docs/completed/c.md` by its default globs; the file index and the documents are the same",
+   "answer": {
+    "value": {
+     "root": "<TMP>",
+     "fileIndex": [
+      "README.md",
+      "docs/a.md",
+      "docs/archived/d.md",
+      "docs/b.md",
+      "docs/completed/c.md",
+      "docs/wont-do/e.md",
+      "lane/.gitkeep",
+      "notes/n.txt",
+      "site/x.md",
+      "src/x.ts"
+     ],
+     "documents": [
+      [
+       "docs/a.md",
+       false,
+       "<TMP>/docs/a.md"
+      ],
+      [
+       "docs/archived/d.md",
+       false,
+       "<TMP>/docs/archived/d.md"
+      ],
+      [
+       "docs/b.md",
+       false,
+       "<TMP>/docs/b.md"
+      ],
+      [
+       "docs/completed/c.md",
+       false,
+       "<TMP>/docs/completed/c.md"
+      ],
+      [
+       "docs/wont-do/e.md",
+       false,
+       "<TMP>/docs/wont-do/e.md"
+      ]
+     ]
+    }
+   }
+  },
+  "eess-md.json#corpus-root-matching-only-code-is-not-refused": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0478): of the roots `src/**` and `docs/*.md`, `src/**` matches files (`src/x.ts`) but no Markdown document beside a root that loads, so the native release refuses the call by name (`corpus root 'src/**' matches files but no Markdown document`; `expectEmptyRoots` keeps it), where stock 8595143 loaded `docs/a.md` and `docs/b.md`",
+   "answer": {
+    "threw": {
+     "name": "ArchConfigError",
+     "subject": "corpus",
+     "message": "corpus root 'src/**' matches files but no Markdown document — so every rule over this corpus would judge less than you named. Correct the glob, remove the root, or name it in expectEmptyRoots if it is empty on purpose.",
+     "string": "ArchConfigError: corpus root 'src/**' matches files but no Markdown document — so every rule over this corpus would judge less than you named. Correct the glob, remove the root, or name it in expectEmptyRoots if it is empty on purpose."
+    }
+   }
+  },
+  "eess-md.json#corpus-expect-empty-root-empty-lane": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): `corpus({ roots: ['docs/**', 'lane/**'], expectEmptyRoots: ['lane/**'] })` names no `frozen`, so the native release freezes none of its five documents, where stock 8595143 froze `docs/archived/d.md` and `docs/completed/c.md` by its default globs; the file index and the documents are the same",
+   "answer": {
+    "value": {
+     "root": "<TMP>",
+     "fileIndex": [
+      "README.md",
+      "docs/a.md",
+      "docs/archived/d.md",
+      "docs/b.md",
+      "docs/completed/c.md",
+      "docs/wont-do/e.md",
+      "lane/.gitkeep",
+      "notes/n.txt",
+      "site/x.md",
+      "src/x.ts"
+     ],
+     "documents": [
+      [
+       "docs/a.md",
+       false,
+       "<TMP>/docs/a.md"
+      ],
+      [
+       "docs/archived/d.md",
+       false,
+       "<TMP>/docs/archived/d.md"
+      ],
+      [
+       "docs/b.md",
+       false,
+       "<TMP>/docs/b.md"
+      ],
+      [
+       "docs/completed/c.md",
+       false,
+       "<TMP>/docs/completed/c.md"
+      ],
+      [
+       "docs/wont-do/e.md",
+       false,
+       "<TMP>/docs/wont-do/e.md"
+      ]
+     ]
+    }
+   }
+  },
+  "eess-md.json#corpusFromText-loads-by-default": {
+   "record": "finding 6089",
+   "cause": "intended (finding 6089, eess bug 0497): `corpusFromText(texts)` names no `frozen`, so the native release does not freeze `docs/archived/b.md`, where stock 8595143 froze it by its default globs; the file index and the other three documents are the same",
+   "answer": {
+    "value": {
+     "root": "/__eess_text_corpus__/91b2599a29e7b44e",
+     "fileIndex": [
+      "docs/a.md",
+      "docs/archived/b.md",
+      "docs/c.ts",
+      "notes/n.md",
+      "z.md"
+     ],
+     "documents": [
+      [
+       "docs/a.md",
+       false,
+       "/__eess_text_corpus__/91b2599a29e7b44e/docs/a.md"
+      ],
+      [
+       "docs/archived/b.md",
+       false,
+       "/__eess_text_corpus__/91b2599a29e7b44e/docs/archived/b.md"
+      ],
+      [
+       "notes/n.md",
+       false,
+       "/__eess_text_corpus__/91b2599a29e7b44e/notes/n.md"
+      ],
+      [
+       "z.md",
+       false,
+       "/__eess_text_corpus__/91b2599a29e7b44e/z.md"
+      ]
+     ]
+    }
+   }
+  },
+  "eess-md.json#corpusFromText-brace-stars-after-globstar-root": {
+   "record": "finding 6075",
+   "cause": "finding 6075: intended, fixed in the native release (the owner's decision on the copied stock bugs; finding 4955): the root `docs/**/{*,x}.md` reads as the globs it expands to, so its star is guarded against a dot file as `docs/**/*.md`'s is, and `docs/.h.md` is not a document of the corpus; stock 8595143's picomatch gives a star that opens a brace option no dot-file guard and loads it. The other two documents are the same",
+   "answer": {
+    "value": {
+     "root": "/__eess_text_corpus__/25b91283b4ab94f6",
+     "fileIndex": [
+      "a/b/x.md",
+      "a/y.md",
+      "c/.h.md",
+      "c/y.md",
+      "docs/.h.md",
+      "docs/a.md",
+      "docs/sub/b.md",
+      "z.md"
+     ],
+     "documents": [
+      [
+       "docs/a.md",
+       false,
+       "/__eess_text_corpus__/25b91283b4ab94f6/docs/a.md"
+      ],
+      [
+       "docs/sub/b.md",
+       false,
+       "/__eess_text_corpus__/25b91283b4ab94f6/docs/sub/b.md"
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "replay/ts-host-cases.mjs": {
+  "eess-ts.json#functionNotContain-of-a-comment-on-the-functions-selected": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a function body finding is anchored at the offending match's line, the line its message names, where stock 8595143 anchors it at the function's line; every other field the same",
+   "answer": {
+    "value": [
+     {
+      "rule": "test rule",
+      "element": "outer",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 9,
+      "message": "outer contains comment containing '@ts-ignore' at line 9",
+      "identity": "function-body::<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts::outer::comment containing '@ts-ignore'#1"
+     },
+     {
+      "rule": "test rule",
+      "element": "outer",
+      "file": "<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts",
+      "line": 11,
+      "message": "outer contains comment containing '@ts-ignore' at line 11",
+      "identity": "function-body::<EESS>/packages/ts/tests/fixtures/comments/src/directives.ts::outer::comment containing '@ts-ignore'#2"
+     }
+    ],
+    "stderr": ""
+   }
+  },
+  "eess-ts.json#graphql-tokens-inside-rules": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0304, tier 1 of finding 6076): a resolver function's body finding (resolveFieldReturning) is anchored at the offending match's line, the line its message names, where stock 8595143 anchors it at the function's line; every other field the same",
+   "answer": {
+    "queries": {
+     "value": {
+      "violations": [
+       {
+        "rule": "schema that are queries should accept args \"skip\", \"limit\"",
+        "element": "Query.user",
+        "file": "schema.graphql",
+        "line": 1,
+        "message": "Field \"Query.user\" is missing argument \"skip\"",
+        "severity": "error"
+       },
+       {
+        "rule": "schema that are queries should accept args \"skip\", \"limit\"",
+        "element": "Query.user",
+        "file": "schema.graphql",
+        "line": 1,
+        "message": "Field \"Query.user\" is missing argument \"limit\"",
+        "severity": "error"
+       },
+       {
+        "rule": "schema that are queries should accept args \"skip\", \"limit\"",
+        "element": "Query.posts",
+        "file": "schema.graphql",
+        "line": 1,
+        "message": "Field \"Query.posts\" is missing argument \"skip\"",
+        "severity": "error"
+       },
+       {
+        "rule": "schema that are queries should accept args \"skip\", \"limit\"",
+        "element": "Query.posts",
+        "file": "schema.graphql",
+        "line": 1,
+        "message": "Field \"Query.posts\" is missing argument \"limit\"",
+        "severity": "error"
+       }
+      ],
+      "examined": 3
+     },
+     "stderr": ""
+    },
+    "mutations": {
+     "value": {
+      "violations": [],
+      "examined": 1
+     },
+     "stderr": ""
+    },
+    "typesNamedText": {
+     "value": {
+      "violations": [
+       {
+        "rule": "schema that types named \"User\" should have fields \"id\", \"email\"",
+        "element": "User",
+        "file": "schema.graphql",
+        "line": 1,
+        "message": "Type \"User\" is missing field \"email\"",
+        "severity": "error"
+       }
+      ],
+      "examined": 1
+     },
+     "stderr": ""
+    },
+    "typesNamedRegex": {
+     "value": {
+      "violations": [
+       {
+        "rule": "schema that types named /Collection$/ should have fields \"total\", \"skip\"",
+        "element": "UserCollection",
+        "file": "schema.graphql",
+        "line": 1,
+        "message": "Type \"UserCollection\" is missing field \"skip\"",
+        "severity": "error"
+       }
+      ],
+      "examined": 1
+     },
+     "stderr": ""
+    },
+    "returnListOf": {
+     "value": {
+      "violations": [
+       {
+        "rule": "schema that return list of \"User\" should have matching resolver",
+        "element": "UserCollection.items",
+        "file": "schema.graphql",
+        "line": 1,
+        "message": "Field \"UserCollection.items\" has no matching resolver",
+        "severity": "error"
+       }
+      ],
+      "examined": 2
+     },
+     "stderr": ""
+    },
+    "returnListOfRegex": {
+     "value": {
+      "violations": [
+       {
+        "rule": "schema that return list of /^Po/ should accept args \"first\"",
+        "element": "Query.posts",
+        "file": "schema.graphql",
+        "line": 1,
+        "message": "Field \"Query.posts\" is missing argument \"first\"",
+        "severity": "error"
+       },
+       {
+        "rule": "schema that return list of /^Po/ should accept args \"first\"",
+        "element": "User.posts",
+        "file": "schema.graphql",
+        "line": 1,
+        "message": "Field \"User.posts\" is missing argument \"first\"",
+        "severity": "error"
+       }
+      ],
+      "examined": 2
+     },
+     "stderr": ""
+    },
+    "haveMatchingResolver": {
+     "value": {
+      "violations": [
+       {
+        "rule": "schema that are queries should have matching resolver",
+        "element": "Query.user",
+        "file": "schema.graphql",
+        "line": 1,
+        "message": "Field \"Query.user\" has no matching resolver",
+        "severity": "error"
+       },
+       {
+        "rule": "schema that are queries should have matching resolver",
+        "element": "Query.posts",
+        "file": "schema.graphql",
+        "line": 1,
+        "message": "Field \"Query.posts\" has no matching resolver",
+        "severity": "error"
+       }
+      ],
+      "examined": 3
+     },
+     "stderr": ""
+    },
+    "resolveFieldReturning": {
+     "value": {
+      "violations": [
+       {
+        "rule": "resolvers that resolve field returning /User/ should contain call to 'loader.load'",
+        "element": "findUserById",
+        "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+        "line": 16,
+        "message": "findUserById does not contain call to 'loader.load'",
+        "severity": "error"
+       },
+       {
+        "rule": "resolvers that resolve field returning /User/ should contain call to 'loader.load'",
+        "element": "resolvePostAuthor",
+        "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/post.resolver.ts",
+        "line": 29,
+        "message": "resolvePostAuthor does not contain call to 'loader.load'",
+        "severity": "error"
+       }
+      ],
+      "examined": 4
+     },
+     "stderr": ""
+    },
+    "resolveFieldReturningText": {
+     "value": {
+      "violations": [
+       {
+        "rule": "resolvers that resolve field returning \"Promise\" should not contain call to 'loader.load'",
+        "element": "users",
+        "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/user.resolver.ts",
+        "line": 16,
+        "message": "users contains call to 'loader.load' at line 16",
+        "severity": "error"
+       },
+       {
+        "rule": "resolvers that resolve field returning \"Promise\" should not contain call to 'loader.load'",
+        "element": "user",
+        "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/user.resolver.ts",
+        "line": 20,
+        "message": "user contains call to 'loader.load' at line 20",
+        "severity": "error"
+       },
+       {
+        "rule": "resolvers that resolve field returning \"Promise\" should not contain call to 'loader.load'",
+        "element": "resolveUserPosts",
+        "file": "<EESS>/packages/ts/tests/fixtures/graphql/src/user.resolver.ts",
+        "line": 24,
+        "message": "resolveUserPosts contains call to 'loader.load' at line 24",
+        "severity": "error"
+       }
+      ],
+      "examined": 9
+     },
+     "stderr": ""
+    },
+    "refusedLoad": {
+     "stderr": "",
+     "threw": {
+      "name": "Error",
+      "message": "Unknown type \"Nope\"."
+     }
+    },
+    "refusedSyntaxLoad": {
+     "stderr": "",
+     "threw": {
+      "name": "GraphQLError",
+      "message": "Syntax Error: Expected Name, found <EOF>."
+     }
+    },
+    "refusedRule": {
+     "stderr": "",
+     "threw": {
+      "name": "Error",
+      "message": "Unknown type \"Nope\"."
+     }
+    },
+    "refusedSyntaxRule": {
+     "stderr": "",
+     "threw": {
+      "name": "GraphQLError",
+      "message": "Syntax Error: Expected Name, found <EOF>."
+     }
+    }
+   }
+  },
+  "eess-ts.json#a-project-built-by-hand-answers-a-package-s-own-name-through-the-cache": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (finding 5745): /w/z/ is a \"type\": \"module\" package under nodenext, so its import of the outer package's own name is read in ES module mode, under import, as TypeScript's own program reads it: x-esm.ts, where stock 8595143 reads it as CommonJS (x-cjs.ts)",
+   "answer": {
+    "value": [
+     {
+      "file": "/w/a/main.ts",
+      "line": 1,
+      "message": "main.ts dynamically imports \"/w/lib/x-esm.ts\" which matches forbidden [/w/lib/**]"
+     },
+     {
+      "file": "/w/z/main.ts",
+      "line": 1,
+      "message": "main.ts dynamically imports \"/w/lib/x-esm.ts\" which matches forbidden [/w/lib/**]"
+     },
+     {
+      "file": "/w/z/main.ts",
+      "line": 2,
+      "message": "main.ts imports \"/w/lib/x-esm.ts\" which matches forbidden [/w/lib/**]"
+     }
+    ],
+    "stderr": ""
+   }
+  },
+  "eess-ts.json#a-project-built-by-hand-credits-namespace-members-by-pattern-key-and-alias": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module is used where another file imports, re-exports or reads its name, and unused otherwise, where stock 8595143 judges it by the references of the target module's first token",
+   "answer": {
+    "value": [
+     {
+      "file": "/w/src/main.ts",
+      "line": 3,
+      "message": "main.ts exports \"t\" which is not referenced by any other file"
+     },
+     {
+      "file": "/w/src/main.ts",
+      "line": 6,
+      "message": "main.ts exports \"v\" which is not referenced by any other file"
+     },
+     {
+      "file": "/w/src/main.ts",
+      "line": 8,
+      "message": "main.ts exports \"q\" which is not referenced by any other file"
+     },
+     {
+      "file": "/w/src/x.ts",
+      "line": 1,
+      "message": "x.ts exports \"a\" which is not referenced by any other file"
+     },
+     {
+      "file": "/w/src/x.ts",
+      "line": 2,
+      "message": "x.ts exports \"b\" which is not referenced by any other file"
+     }
+    ],
+    "stderr": ""
+   }
+  },
+  "eess-ts.json#a-project-built-by-hand-judges-an-export-of-a-whole-module-as-stock-does": {
+   "record": "finding 6086",
+   "cause": "finding 6086: intended, fixed in the native release (eess bug 0671, finding 0005): an export of a whole module is used where another file imports, re-exports or reads its name, and unused otherwise, where stock 8595143 judges it by the references of the target module's first token",
+   "answer": {
+    "value": [
+     {
+      "file": "/w/src/k.ts",
+      "line": 1,
+      "message": "k.ts exports \"k\" which is not referenced by any other file"
+     },
+     {
+      "file": "/w/src/main.ts",
+      "line": 2,
+      "message": "main.ts exports \"ns\" which is not referenced by any other file"
+     },
+     {
+      "file": "/w/src/main.ts",
+      "line": 3,
+      "message": "main.ts exports \"N\" which is not referenced by any other file"
+     },
+     {
+      "file": "/w/src/main.ts",
+      "line": 4,
+      "message": "main.ts exports \"K\" which is not referenced by any other file"
+     },
+     {
+      "file": "/w/src/main.ts",
+      "line": 5,
+      "message": "main.ts exports \"q\" which is not referenced by any other file"
+     },
+     {
+      "file": "/w/src/user.ts",
+      "line": 5,
+      "message": "user.ts exports \"u\" which is not referenced by any other file"
+     },
+     {
+      "file": "/w/src/y.ts",
+      "line": 2,
+      "message": "y.ts exports \"q\" which is not referenced by any other file"
+     }
+    ],
+    "stderr": ""
+   }
+  }
+ }
+}

@@ -1,0 +1,2136 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "Baseline.filterNew",
+ "module": "Baseline",
+ "cases": [
+  {
+   "key": "01377e95cd70",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "bypassFilters meta-findings (plan 0067) > never baselines away a bypassFilters finding, even when its hash is known (ADR-008)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "should not contain call to parseInt",
+      "file": "/project/src/services/product.ts",
+      "line": 42,
+      "message": "empty selector",
+      "element": "selector"
+     }
+    ]
+   ],
+   "output": [],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/ts-archunit-baseline-QmhZvy/baseline.json"
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:17.931Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"should not contain call to parseInt\",\n      \"file\": \"/project/src/services/product.ts\",\n      \"line\": 42,\n      \"hash\": \"f508096c06a372bd\",\n      \"subject\": \"d55174070e8d1e29\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "14a4c301593c",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "a metric whose unit changed cannot be compared against an old ceiling > is cleared by the remedy it names — regenerating stamps the unit"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "have no more than 300 lines",
+      "element": "TerminalBuilder",
+      "file": "/tmp/eess-baseline-unit-aL3gRL/src/terminal-builder.ts",
+      "line": 1,
+      "message": "TerminalBuilder has 372 lines (max: 300)",
+      "identity": "/tmp/eess-baseline-unit-aL3gRL/src/terminal-builder.ts::TerminalBuilder::lines",
+      "measured": 372,
+      "measuredUnit": "code-lines"
+     }
+    ]
+   ],
+   "output": [],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/eess-baseline-unit-aL3gRL/regenerated.json",
+     {
+      "root": "/tmp/eess-baseline-unit-aL3gRL"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/eess-baseline-unit-aL3gRL/regenerated.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/eess-baseline-unit-aL3gRL/regenerated.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:17.944Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"have no more than 300 lines\",\n      \"file\": \"src/terminal-builder.ts\",\n      \"line\": 1,\n      \"hash\": \"eb6df9d3b08cc875\",\n      \"subject\": \"bd7e5640fadea5d5\",\n      \"measured\": 372,\n      \"measuredUnit\": \"code-lines\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "16eb9715272c",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "Baseline > filterNew removes known violations"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "should not contain call to parseInt",
+      "file": "/project/src/services/product.ts",
+      "line": 42,
+      "message": "contains call to parseInt",
+      "element": "Known1"
+     },
+     {
+      "rule": "should not contain call to parseInt",
+      "file": "/project/src/services/product.ts",
+      "line": 42,
+      "message": "contains call to parseInt",
+      "element": "Known2"
+     },
+     {
+      "rule": "should not contain call to parseInt",
+      "file": "/project/src/services/product.ts",
+      "line": 42,
+      "message": "contains call to parseInt",
+      "element": "Unknown1"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "contains call to parseInt",
+     "element": "Unknown1"
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/ts-archunit-baseline-tUa6GZ/baseline.json"
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-tUa6GZ/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-tUa6GZ/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-tUa6GZ/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-tUa6GZ/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-tUa6GZ/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-tUa6GZ/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-tUa6GZ/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-tUa6GZ/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/ts-archunit-baseline-tUa6GZ/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:17.926Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 2,\n  \"violations\": [\n    {\n      \"rule\": \"should not contain call to parseInt\",\n      \"file\": \"/project/src/services/product.ts\",\n      \"line\": 42,\n      \"hash\": \"383dbe16eb97d5e5\",\n      \"subject\": \"3bfd7aa24108448f\"\n    },\n    {\n      \"rule\": \"should not contain call to parseInt\",\n      \"file\": \"/project/src/services/product.ts\",\n      \"line\": 42,\n      \"hash\": \"bd2db3df802fc58b\",\n      \"subject\": \"ab1deb860abe4973\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1882e1cfb1d7",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-compat.test.ts",
+     "test": "a v1 baseline that still matches must not be failed (review C1) > stays green when its entries match, despite the older format"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "classes should not contain call to parseInt",
+      "element": "OrderService.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "OrderService.total contains call to parseInt"
+     }
+    ]
+   ],
+   "output": [],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-compat-Vuhkdq/baseline.json"
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-Vuhkdq/.git",
+      "exists": true
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-Vuhkdq/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-compat-Vuhkdq/baseline.json",
+      "text": "{\"generatedAt\":\"2026-01-01T00:00:00.000Z\",\"count\":1,\"violations\":[{\"rule\":\"classes should not contain call to parseInt\",\"file\":\"src/order.ts\",\"line\":12,\"hash\":\"6c8b8fce0b031ad1\"}]}"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "1d0305ea0e81",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-description-change.test.ts",
+     "test": "a baseline entry that stops matching because the violation was FIXED > is silent when EVERY violation was fixed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    []
+   ],
+   "output": [],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-descchange-y3el9y/baseline.json",
+     {
+      "root": "/tmp/archunit-descchange-y3el9y"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-descchange-y3el9y/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-descchange-y3el9y/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:26.475Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"that extend BaseService should not contain call to parseInt\",\n      \"file\": \"/anywhere/src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"eabc3f0fe46daa08\",\n      \"subject\": \"c766ed36436af1cd\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "206c2deae163",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-description-change.test.ts",
+     "test": "a baseline entry that stops matching because the violation was FIXED > is silent — this is what success looks like"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "that extend BaseService should not contain call to parseInt",
+      "element": "A.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "A.total contains call to parseInt"
+     }
+    ]
+   ],
+   "output": [],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-descchange-3NABx3/baseline.json",
+     {
+      "root": "/tmp/archunit-descchange-3NABx3"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-descchange-3NABx3/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-descchange-3NABx3/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:26.465Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 2,\n  \"violations\": [\n    {\n      \"rule\": \"that extend BaseService should not contain call to parseInt\",\n      \"file\": \"/anywhere/src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"eabc3f0fe46daa08\",\n      \"subject\": \"c766ed36436af1cd\"\n    },\n    {\n      \"rule\": \"that extend BaseService should not contain call to parseInt\",\n      \"file\": \"/anywhere/src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"2db7331bee163fad\",\n      \"subject\": \"22b6656acf9814e1\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "3f6f0bae6b49",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-description-change.test.ts",
+     "test": "the diagnosis degrades honestly rather than guessing > does not fire for a genuinely new violation of an unchanged rule"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "that extend BaseService should not contain call to parseInt",
+      "element": "A.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "A.total contains call to parseInt"
+     },
+     {
+      "rule": "that extend BaseService should not contain call to parseInt",
+      "element": "BRAND_NEW.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "BRAND_NEW.total contains call to parseInt"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "that extend BaseService should not contain call to parseInt",
+     "element": "BRAND_NEW.total",
+     "file": "/anywhere/src/order.ts",
+     "line": 12,
+     "message": "BRAND_NEW.total contains call to parseInt"
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-descchange-i78xx9/baseline.json",
+     {
+      "root": "/tmp/archunit-descchange-i78xx9"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-descchange-i78xx9/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-descchange-i78xx9/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:26.495Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"that extend BaseService should not contain call to parseInt\",\n      \"file\": \"/anywhere/src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"eabc3f0fe46daa08\",\n      \"subject\": \"c766ed36436af1cd\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "481951c2894a",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-compat.test.ts",
+     "test": "the recorded root keeps generate and load in agreement (review C2) > matches even when the loading machine would discover a different root"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "no direct db access",
+      "element": "handler",
+      "file": "/tmp/archunit-compat-wp34da/packages/api/src/handler.ts",
+      "line": 3,
+      "message": "handler reads /tmp/archunit-compat-wp34da/packages/api/src/handler.ts directly"
+     }
+    ]
+   ],
+   "output": [],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-compat-wp34da/packages/api/baseline.json"
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/api/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/api/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/api/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/api/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/api/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/api/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/api/package.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/api/package.json",
+      "text": "{\"name\":\"api\"}"
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/api/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-compat-wp34da/packages/api/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:25.410Z\",\n  \"hashVersion\": 5,\n  \"root\": \"../..\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"no direct db access\",\n      \"file\": \"packages/api/src/handler.ts\",\n      \"line\": 3,\n      \"hash\": \"4577ee78d472333a\",\n      \"subject\": \"77adb3c19b42280b\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "4ce30780ce10",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "Baseline > filterNew returns all when baseline is empty"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "should not contain call to parseInt",
+      "file": "/project/src/services/product.ts",
+      "line": 42,
+      "message": "contains call to parseInt",
+      "element": "A"
+     },
+     {
+      "rule": "should not contain call to parseInt",
+      "file": "/project/src/services/product.ts",
+      "line": 42,
+      "message": "contains call to parseInt",
+      "element": "B"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "contains call to parseInt",
+     "element": "A"
+    },
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "contains call to parseInt",
+     "element": "B"
+    }
+   ],
+   "receiver": {
+    "unknown": "Baseline"
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "537d9cdbdfe5",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-compat.test.ts",
+     "test": "a v1 baseline that still matches must not be failed (review C1) > fails, and says so accurately, when the entries match nothing"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "classes should not contain call to parseInt",
+      "element": "OrderService.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "OrderService.total contains call to parseInt"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "eess-ts: baseline",
+     "element": "baseline",
+     "file": "",
+     "line": 0,
+     "message": "Baseline at /tmp/archunit-compat-mAmqB6/baseline.json matched 0 of its 2 entries against 1 finding(s) in this run, so every one of them is being reported as new. It was written in identity format v1 and this version reads v5, which is the likely cause.",
+     "because": "A baseline that matches nothing is indistinguishable from a mass regression, and silently reporting the whole set as new hides which of the two happened (bug 0010).",
+     "suggestion": "Regenerate it: `npx eess-ts baseline <your-rule-files> --output /tmp/archunit-compat-mAmqB6/baseline.json` (rule files are implied if an eess-ts config lists them). Review the diff first — entries that vanish were never matching here.",
+     "bypassFilters": true
+    },
+    {
+     "rule": "classes should not contain call to parseInt",
+     "element": "OrderService.total",
+     "file": "/anywhere/src/order.ts",
+     "line": 12,
+     "message": "OrderService.total contains call to parseInt"
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-compat-mAmqB6/baseline.json"
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-mAmqB6/.git",
+      "exists": true
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-mAmqB6/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-compat-mAmqB6/baseline.json",
+      "text": "{\"generatedAt\":\"2026-01-01T00:00:00.000Z\",\"count\":2,\"violations\":[{\"rule\":\"r\",\"file\":\"a.ts\",\"line\":1,\"hash\":\"deadbeefdeadbeef\"},{\"rule\":\"r\",\"file\":\"b.ts\",\"line\":2,\"hash\":\"cafebabecafebabe\"}]}"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "7f365b9cc062",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "a metric whose unit changed cannot be compared against an old ceiling > says WHY, so it does not read as fresh rot in the code"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "have no more than 300 lines",
+      "element": "TerminalBuilder",
+      "file": "/tmp/eess-baseline-unit-pCtVf4/src/terminal-builder.ts",
+      "line": 1,
+      "message": "TerminalBuilder has 372 lines (max: 300)",
+      "identity": "/tmp/eess-baseline-unit-pCtVf4/src/terminal-builder.ts::TerminalBuilder::lines",
+      "measured": 372,
+      "measuredUnit": "code-lines"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "eess-ts: baseline",
+     "element": "baseline",
+     "file": "",
+     "line": 0,
+     "message": "Baseline at /tmp/eess-baseline-unit-pCtVf4/arch-baseline.json accepted 1 metric finding under a measurement this version no longer produces, so it is being reported rather than silently re-accepted. This is not new rot in your code — the metric changed what it counts:\n  (unrecorded) -> code-lines:\n    TerminalBuilder (accepted 1218, now 372)",
+     "because": "An accepted ceiling is a number in a unit. Comparing this run against a ceiling recorded in a different unit does not measure a regression — it moves the bar, and the build stays green while the code gets worse.",
+     "suggestion": "Check that each element above is genuinely acceptable at its NEW number, then regenerate: `npx eess-ts baseline <your-rule-files> --output /tmp/eess-baseline-unit-pCtVf4/arch-baseline.json`. Re-accepting without reading it re-baselines whatever drift the old unit was hiding.",
+     "bypassFilters": true
+    },
+    {
+     "rule": "have no more than 300 lines",
+     "element": "TerminalBuilder",
+     "file": "/tmp/eess-baseline-unit-pCtVf4/src/terminal-builder.ts",
+     "line": 1,
+     "message": "TerminalBuilder has 372 lines (max: 300)",
+     "identity": "/tmp/eess-baseline-unit-pCtVf4/src/terminal-builder.ts::TerminalBuilder::lines",
+     "measured": 372,
+     "measuredUnit": "code-lines"
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/eess-baseline-unit-pCtVf4/arch-baseline.json",
+     {
+      "root": "/tmp/eess-baseline-unit-pCtVf4"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/eess-baseline-unit-pCtVf4/arch-baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/eess-baseline-unit-pCtVf4/arch-baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:17.941Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"have no more than 300 lines\",\n      \"file\": \"src/terminal-builder.ts\",\n      \"line\": 1,\n      \"hash\": \"eb6df9d3b08cc875\",\n      \"measured\": 1218\n    }\n  ]\n}"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "92fb30ebd353",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "a metric whose unit changed cannot be compared against an old ceiling > is cleared by the remedy it names — regenerating stamps the unit"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "have no more than 300 lines",
+      "element": "TerminalBuilder",
+      "file": "/tmp/eess-baseline-unit-aL3gRL/src/terminal-builder.ts",
+      "line": 1,
+      "message": "TerminalBuilder has 372 lines (max: 300)",
+      "identity": "/tmp/eess-baseline-unit-aL3gRL/src/terminal-builder.ts::TerminalBuilder::lines",
+      "measured": 372,
+      "measuredUnit": "code-lines"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "eess-ts: baseline",
+     "element": "baseline",
+     "file": "",
+     "line": 0,
+     "message": "Baseline at /tmp/eess-baseline-unit-aL3gRL/arch-baseline.json accepted 1 metric finding under a measurement this version no longer produces, so it is being reported rather than silently re-accepted. This is not new rot in your code — the metric changed what it counts:\n  (unrecorded) -> code-lines:\n    TerminalBuilder (accepted 1218, now 372)",
+     "because": "An accepted ceiling is a number in a unit. Comparing this run against a ceiling recorded in a different unit does not measure a regression — it moves the bar, and the build stays green while the code gets worse.",
+     "suggestion": "Check that each element above is genuinely acceptable at its NEW number, then regenerate: `npx eess-ts baseline <your-rule-files> --output /tmp/eess-baseline-unit-aL3gRL/arch-baseline.json`. Re-accepting without reading it re-baselines whatever drift the old unit was hiding.",
+     "bypassFilters": true
+    },
+    {
+     "rule": "have no more than 300 lines",
+     "element": "TerminalBuilder",
+     "file": "/tmp/eess-baseline-unit-aL3gRL/src/terminal-builder.ts",
+     "line": 1,
+     "message": "TerminalBuilder has 372 lines (max: 300)",
+     "identity": "/tmp/eess-baseline-unit-aL3gRL/src/terminal-builder.ts::TerminalBuilder::lines",
+     "measured": 372,
+     "measuredUnit": "code-lines"
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/eess-baseline-unit-aL3gRL/arch-baseline.json",
+     {
+      "root": "/tmp/eess-baseline-unit-aL3gRL"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/eess-baseline-unit-aL3gRL/arch-baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/eess-baseline-unit-aL3gRL/arch-baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:17.942Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"have no more than 300 lines\",\n      \"file\": \"src/terminal-builder.ts\",\n      \"line\": 1,\n      \"hash\": \"eb6df9d3b08cc875\",\n      \"measured\": 1218\n    }\n  ]\n}"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ad3ae9f59f0a",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-compat.test.ts",
+     "test": "a v1 baseline that still matches must not be failed (review C1) > a same-version baseline that matches nothing keeps the root explanation"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "classes should not contain call to parseInt",
+      "element": "OrderService.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "OrderService.total contains call to parseInt"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "eess-ts: baseline",
+     "element": "baseline",
+     "file": "",
+     "line": 0,
+     "message": "Baseline at /tmp/archunit-compat-NcohVZ/baseline.json matched 0 of its 1 entry against 1 finding(s) in this run, so every one of them is being reported as new. The identity format is unchanged, so one of its INPUTS moved.\n  This code cannot tell which. In order of likelihood:\n    1. you upgraded, and a shipped rule description or default pattern changed —\n       check the CHANGELOG entry for the version you moved to, which says so when\n       it happens. If this is it, regenerating is correct and expected.\n    2. you upgraded, and a metric changed WHAT IT COUNTS (bug 0171). Those entries\n       normally still match and report themselves — but a rule edited in the same\n       release moves the identity too, and then they land here instead.\n    3. the baseline was generated against a different repository root — see the\n       `root` option on withBaseline()/generateBaseline().\n    4. the rules themselves were edited.",
+     "because": "A baseline that matches nothing is indistinguishable from a mass regression, and silently reporting the whole set as new hides which of the two happened (bug 0010).",
+     "suggestion": "Regenerate it: `npx eess-ts baseline <your-rule-files> --output /tmp/archunit-compat-NcohVZ/baseline.json` (rule files are implied if an eess-ts config lists them). Review the diff first — entries that vanish were never matching here.",
+     "bypassFilters": true
+    },
+    {
+     "rule": "classes should not contain call to parseInt",
+     "element": "OrderService.total",
+     "file": "/anywhere/src/order.ts",
+     "line": 12,
+     "message": "OrderService.total contains call to parseInt"
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-compat-NcohVZ/baseline.json"
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-NcohVZ/.git",
+      "exists": true
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-NcohVZ/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-compat-NcohVZ/baseline.json",
+      "text": "{\"generatedAt\":\"2026-07-28T00:00:00.000Z\",\"hashVersion\":5,\"count\":1,\"violations\":[{\"rule\":\"r\",\"file\":\"a.ts\",\"line\":1,\"hash\":\"deadbeefdeadbeef\"}]}"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b168d2970c6c",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-compat.test.ts",
+     "test": "a v1 baseline that still matches must not be failed (review C1) > the declared version is what the current constant writes, so v2 files still match"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "classes should not contain call to parseInt",
+      "element": "OrderService.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "OrderService.total contains call to parseInt"
+     }
+    ]
+   ],
+   "output": [],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-compat-zGDYg0/baseline.json",
+     {
+      "root": "/tmp/archunit-compat-zGDYg0"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-zGDYg0/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-compat-zGDYg0/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:25.404Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"classes should not contain call to parseInt\",\n      \"file\": \"/anywhere/src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"6c8b8fce0b031ad1\",\n      \"subject\": \"9cc85d1ce08105bd\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "bd4d7a1a1a25",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "bypassFilters meta-findings (plan 0067) > never baselines away a bypassFilters finding, even when its hash is known (ADR-008)"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "should not contain call to parseInt",
+      "file": "/project/src/services/product.ts",
+      "line": 42,
+      "message": "empty selector",
+      "element": "selector",
+      "bypassFilters": true
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "should not contain call to parseInt",
+     "file": "/project/src/services/product.ts",
+     "line": 42,
+     "message": "empty selector",
+     "element": "selector",
+     "bypassFilters": true
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/ts-archunit-baseline-QmhZvy/baseline.json"
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/.git",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/pnpm-workspace.yaml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/pnpm-workspace.yml",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/lerna.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/rush.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/nx.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/package.json",
+      "exists": false
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/ts-archunit-baseline-QmhZvy/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:17.931Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"should not contain call to parseInt\",\n      \"file\": \"/project/src/services/product.ts\",\n      \"line\": 42,\n      \"hash\": \"f508096c06a372bd\",\n      \"subject\": \"d55174070e8d1e29\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cb077b63cf18",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "a metric whose unit changed cannot be compared against an old ceiling > stops suppressing when the stored measurement predates unit stamping"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "have no more than 300 lines",
+      "element": "TerminalBuilder",
+      "file": "/tmp/eess-baseline-unit-7HRqvf/src/terminal-builder.ts",
+      "line": 1,
+      "message": "TerminalBuilder has 372 lines (max: 300)",
+      "identity": "/tmp/eess-baseline-unit-7HRqvf/src/terminal-builder.ts::TerminalBuilder::lines",
+      "measured": 372,
+      "measuredUnit": "code-lines"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "eess-ts: baseline",
+     "element": "baseline",
+     "file": "",
+     "line": 0,
+     "message": "Baseline at /tmp/eess-baseline-unit-7HRqvf/arch-baseline.json accepted 1 metric finding under a measurement this version no longer produces, so it is being reported rather than silently re-accepted. This is not new rot in your code — the metric changed what it counts:\n  (unrecorded) -> code-lines:\n    TerminalBuilder (accepted 1218, now 372)",
+     "because": "An accepted ceiling is a number in a unit. Comparing this run against a ceiling recorded in a different unit does not measure a regression — it moves the bar, and the build stays green while the code gets worse.",
+     "suggestion": "Check that each element above is genuinely acceptable at its NEW number, then regenerate: `npx eess-ts baseline <your-rule-files> --output /tmp/eess-baseline-unit-7HRqvf/arch-baseline.json`. Re-accepting without reading it re-baselines whatever drift the old unit was hiding.",
+     "bypassFilters": true
+    },
+    {
+     "rule": "have no more than 300 lines",
+     "element": "TerminalBuilder",
+     "file": "/tmp/eess-baseline-unit-7HRqvf/src/terminal-builder.ts",
+     "line": 1,
+     "message": "TerminalBuilder has 372 lines (max: 300)",
+     "identity": "/tmp/eess-baseline-unit-7HRqvf/src/terminal-builder.ts::TerminalBuilder::lines",
+     "measured": 372,
+     "measuredUnit": "code-lines"
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/eess-baseline-unit-7HRqvf/arch-baseline.json",
+     {
+      "root": "/tmp/eess-baseline-unit-7HRqvf"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/eess-baseline-unit-7HRqvf/arch-baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/eess-baseline-unit-7HRqvf/arch-baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:17.937Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"have no more than 300 lines\",\n      \"file\": \"src/terminal-builder.ts\",\n      \"line\": 1,\n      \"hash\": \"eb6df9d3b08cc875\",\n      \"measured\": 1218\n    }\n  ]\n}"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "d65e1a0fe1af",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "a metric whose unit changed cannot be compared against an old ceiling > ratchets normally once both sides carry the same unit"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "have no more than 300 lines",
+      "element": "TerminalBuilder",
+      "file": "/tmp/eess-baseline-unit-25tVtY/src/terminal-builder.ts",
+      "line": 1,
+      "message": "TerminalBuilder has 372 lines (max: 300)",
+      "identity": "/tmp/eess-baseline-unit-25tVtY/src/terminal-builder.ts::TerminalBuilder::lines",
+      "measured": 372,
+      "measuredUnit": "code-lines"
+     }
+    ]
+   ],
+   "output": [],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/eess-baseline-unit-25tVtY/stamped.json",
+     {
+      "root": "/tmp/eess-baseline-unit-25tVtY"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/eess-baseline-unit-25tVtY/stamped.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/eess-baseline-unit-25tVtY/stamped.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:17.947Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"have no more than 300 lines\",\n      \"file\": \"src/terminal-builder.ts\",\n      \"line\": 1,\n      \"hash\": \"eb6df9d3b08cc875\",\n      \"measured\": 400,\n      \"measuredUnit\": \"code-lines\"\n    }\n  ]\n}"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e0a14c925e00",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-description-change.test.ts",
+     "test": "a baseline entry that stops matching because the RULE was edited > distinguishes an edited rule from a fixed violation in the same run"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "that extend BaseService should not contain call to parseInt and be exported",
+      "element": "A.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "A.total contains call to parseInt"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "eess-ts: baseline",
+     "element": "baseline",
+     "file": "",
+     "line": 0,
+     "message": "Baseline at /tmp/archunit-descchange-yidx7v/baseline.json no longer matches 1 rule whose description changed, so already-accepted violations of it are being reported as new. This is not new rot in your code — the rule was edited, or its conditions accumulated (v0.23.0):\n  was: that extend BaseService should not contain call to parseInt\n  now: that extend BaseService should not contain call to parseInt and be exported",
+     "because": "A violation's identity includes the rule description, so editing a rule re-reports every violation it had already accepted — indistinguishable from a regression unless it is named.",
+     "suggestion": "Regenerate the baseline: `npx eess-ts baseline <your-rule-files> --output /tmp/archunit-descchange-yidx7v/baseline.json`. Review the diff: the entries that vanish are the ones listed above, and their replacements should be the same violations under the new description.",
+     "bypassFilters": true
+    },
+    {
+     "rule": "that extend BaseService should not contain call to parseInt and be exported",
+     "element": "A.total",
+     "file": "/anywhere/src/order.ts",
+     "line": 12,
+     "message": "A.total contains call to parseInt"
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-descchange-yidx7v/baseline.json",
+     {
+      "root": "/tmp/archunit-descchange-yidx7v"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-descchange-yidx7v/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-descchange-yidx7v/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:26.485Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 2,\n  \"violations\": [\n    {\n      \"rule\": \"that extend BaseService should not contain call to parseInt\",\n      \"file\": \"/anywhere/src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"eabc3f0fe46daa08\",\n      \"subject\": \"c766ed36436af1cd\"\n    },\n    {\n      \"rule\": \"that reside in src/http should not import from src/domain\",\n      \"file\": \"/anywhere/src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"7401f9699ec580f7\",\n      \"subject\": \"1a80ef74a09350ab\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e1ddc4112e62",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "a metric whose unit changed cannot be compared against an old ceiling > still compares a metric whose meaning never changed"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "have no more than 300 lines",
+      "element": "TerminalBuilder",
+      "file": "/tmp/eess-baseline-unit-D2C3iW/src/terminal-builder.ts",
+      "line": 1,
+      "message": "TerminalBuilder has 5 lines (max: 300)",
+      "identity": "/tmp/eess-baseline-unit-D2C3iW/src/terminal-builder.ts::TerminalBuilder::complexity",
+      "measured": 5,
+      "measuredUnit": "complexity"
+     }
+    ]
+   ],
+   "output": [],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/eess-baseline-unit-D2C3iW/arch-baseline.json",
+     {
+      "root": "/tmp/eess-baseline-unit-D2C3iW"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/eess-baseline-unit-D2C3iW/arch-baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/eess-baseline-unit-D2C3iW/arch-baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:17.945Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"have no more than 300 lines\",\n      \"file\": \"src/terminal-builder.ts\",\n      \"line\": 1,\n      \"hash\": \"603bdb73fd02786d\",\n      \"measured\": 10\n    }\n  ]\n}"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e9981d7277c9",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-description-change.test.ts",
+     "test": "a baseline entry that stops matching because the RULE was edited > says so, names both spellings, and tells the reader to regenerate"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "that extend BaseService should not contain call to parseInt and be exported",
+      "element": "A.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "A.total contains call to parseInt"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "eess-ts: baseline",
+     "element": "baseline",
+     "file": "",
+     "line": 0,
+     "message": "Baseline at /tmp/archunit-descchange-PyAbM5/baseline.json no longer matches 1 rule whose description changed, so already-accepted violations of it are being reported as new. This is not new rot in your code — the rule was edited, or its conditions accumulated (v0.23.0):\n  was: that extend BaseService should not contain call to parseInt\n  now: that extend BaseService should not contain call to parseInt and be exported",
+     "because": "A violation's identity includes the rule description, so editing a rule re-reports every violation it had already accepted — indistinguishable from a regression unless it is named.",
+     "suggestion": "Regenerate the baseline: `npx eess-ts baseline <your-rule-files> --output /tmp/archunit-descchange-PyAbM5/baseline.json`. Review the diff: the entries that vanish are the ones listed above, and their replacements should be the same violations under the new description.",
+     "bypassFilters": true
+    },
+    {
+     "rule": "that extend BaseService should not contain call to parseInt and be exported",
+     "element": "A.total",
+     "file": "/anywhere/src/order.ts",
+     "line": 12,
+     "message": "A.total contains call to parseInt"
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-descchange-PyAbM5/baseline.json",
+     {
+      "root": "/tmp/archunit-descchange-PyAbM5"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-descchange-PyAbM5/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-descchange-PyAbM5/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:26.479Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"that extend BaseService should not contain call to parseInt\",\n      \"file\": \"/anywhere/src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"eabc3f0fe46daa08\",\n      \"subject\": \"c766ed36436af1cd\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ea466c728ee2",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-compat.test.ts",
+     "test": "a v1 baseline that still matches must not be failed (review C1) > says nothing when the run produced nothing to match"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    []
+   ],
+   "output": [],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-compat-S4AkER/baseline.json"
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-S4AkER/.git",
+      "exists": true
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-S4AkER/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-compat-S4AkER/baseline.json",
+      "text": "{\"generatedAt\":\"2026-01-01T00:00:00.000Z\",\"count\":1,\"violations\":[{\"rule\":\"r\",\"file\":\"a.ts\",\"line\":1,\"hash\":\"deadbeefdeadbeef\"}]}"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ed0a05896209",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline.test.ts",
+     "test": "a metric whose unit changed cannot be compared against an old ceiling > ratchets normally once both sides carry the same unit"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "have no more than 300 lines",
+      "element": "TerminalBuilder",
+      "file": "/tmp/eess-baseline-unit-25tVtY/src/terminal-builder.ts",
+      "line": 1,
+      "message": "TerminalBuilder has 420 lines (max: 300)",
+      "identity": "/tmp/eess-baseline-unit-25tVtY/src/terminal-builder.ts::TerminalBuilder::lines",
+      "measured": 420,
+      "measuredUnit": "code-lines"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "have no more than 300 lines",
+     "element": "TerminalBuilder",
+     "file": "/tmp/eess-baseline-unit-25tVtY/src/terminal-builder.ts",
+     "line": 1,
+     "message": "TerminalBuilder has 420 lines (max: 300)",
+     "identity": "/tmp/eess-baseline-unit-25tVtY/src/terminal-builder.ts::TerminalBuilder::lines",
+     "measured": 420,
+     "measuredUnit": "code-lines"
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/eess-baseline-unit-25tVtY/stamped.json",
+     {
+      "root": "/tmp/eess-baseline-unit-25tVtY"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/eess-baseline-unit-25tVtY/stamped.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/eess-baseline-unit-25tVtY/stamped.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:17.947Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 1,\n  \"violations\": [\n    {\n      \"rule\": \"have no more than 300 lines\",\n      \"file\": \"src/terminal-builder.ts\",\n      \"line\": 1,\n      \"hash\": \"eb6df9d3b08cc875\",\n      \"measured\": 400,\n      \"measuredUnit\": \"code-lines\"\n    }\n  ]\n}"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f27a5aff24d4",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-compat.test.ts",
+     "test": "a v1 baseline that still matches must not be failed (review C1) > tells the reader to upgrade, not regenerate, when the file is newer"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "classes should not contain call to parseInt",
+      "element": "OrderService.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "OrderService.total contains call to parseInt"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "eess-ts: baseline",
+     "element": "baseline",
+     "file": "",
+     "line": 0,
+     "message": "Baseline at /tmp/archunit-compat-L1Q0DE/baseline.json matched 0 of its 1 entry against 1 finding(s) in this run, so every one of them is being reported as new. It was written in identity format v99, which is newer than this version reads (v5) — upgrade eess-ts rather than regenerating.",
+     "because": "A baseline that matches nothing is indistinguishable from a mass regression, and silently reporting the whole set as new hides which of the two happened (bug 0010).",
+     "suggestion": "Upgrade eess-ts to a version that reads this format.",
+     "bypassFilters": true
+    },
+    {
+     "rule": "classes should not contain call to parseInt",
+     "element": "OrderService.total",
+     "file": "/anywhere/src/order.ts",
+     "line": 12,
+     "message": "OrderService.total contains call to parseInt"
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-compat-L1Q0DE/baseline.json"
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-L1Q0DE/.git",
+      "exists": true
+     },
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-compat-L1Q0DE/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-compat-L1Q0DE/baseline.json",
+      "text": "{\"generatedAt\":\"2026-01-01T00:00:00.000Z\",\"hashVersion\":99,\"count\":1,\"violations\":[{\"rule\":\"r\",\"file\":\"a.ts\",\"line\":1,\"hash\":\"deadbeefdeadbeef\"}]}"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f7d830ad02d6",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-description-change.test.ts",
+     "test": "a baseline entry that stops matching because the RULE was edited > names an edited rule once, however many violations it has"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "that extend BaseService should not contain call to parseInt and be exported",
+      "element": "A.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "A.total contains call to parseInt"
+     },
+     {
+      "rule": "that extend BaseService should not contain call to parseInt and be exported",
+      "element": "B.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "B.total contains call to parseInt"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "eess-ts: baseline",
+     "element": "baseline",
+     "file": "",
+     "line": 0,
+     "message": "Baseline at /tmp/archunit-descchange-HhOfV5/baseline.json no longer matches 1 rule whose description changed, so already-accepted violations of it are being reported as new. This is not new rot in your code — the rule was edited, or its conditions accumulated (v0.23.0):\n  was: that extend BaseService should not contain call to parseInt\n  now: that extend BaseService should not contain call to parseInt and be exported",
+     "because": "A violation's identity includes the rule description, so editing a rule re-reports every violation it had already accepted — indistinguishable from a regression unless it is named.",
+     "suggestion": "Regenerate the baseline: `npx eess-ts baseline <your-rule-files> --output /tmp/archunit-descchange-HhOfV5/baseline.json`. Review the diff: the entries that vanish are the ones listed above, and their replacements should be the same violations under the new description.",
+     "bypassFilters": true
+    },
+    {
+     "rule": "that extend BaseService should not contain call to parseInt and be exported",
+     "element": "A.total",
+     "file": "/anywhere/src/order.ts",
+     "line": 12,
+     "message": "A.total contains call to parseInt"
+    },
+    {
+     "rule": "that extend BaseService should not contain call to parseInt and be exported",
+     "element": "B.total",
+     "file": "/anywhere/src/order.ts",
+     "line": 12,
+     "message": "B.total contains call to parseInt"
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-descchange-HhOfV5/baseline.json",
+     {
+      "root": "/tmp/archunit-descchange-HhOfV5"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-descchange-HhOfV5/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-descchange-HhOfV5/baseline.json",
+      "text": "{\n  \"generatedAt\": \"2026-11-29T21:06:26.482Z\",\n  \"hashVersion\": 5,\n  \"root\": \".\",\n  \"count\": 2,\n  \"violations\": [\n    {\n      \"rule\": \"that extend BaseService should not contain call to parseInt\",\n      \"file\": \"/anywhere/src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"eabc3f0fe46daa08\",\n      \"subject\": \"c766ed36436af1cd\"\n    },\n    {\n      \"rule\": \"that extend BaseService should not contain call to parseInt\",\n      \"file\": \"/anywhere/src/order.ts\",\n      \"line\": 12,\n      \"hash\": \"2db7331bee163fad\",\n      \"subject\": \"22b6656acf9814e1\"\n    }\n  ]\n}\n"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fca19f74adfb",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/baseline-description-change.test.ts",
+     "test": "the diagnosis degrades honestly rather than guessing > is silent for a baseline written before subjects were recorded"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    [
+     {
+      "rule": "that extend BaseService should not contain call to parseInt and be exported",
+      "element": "A.total",
+      "file": "/anywhere/src/order.ts",
+      "line": 12,
+      "message": "A.total contains call to parseInt"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "eess-ts: baseline",
+     "element": "baseline",
+     "file": "",
+     "line": 0,
+     "message": "Baseline at /tmp/archunit-descchange-AIUooH/baseline.json matched 0 of its 1 entry against 1 finding(s) in this run, so every one of them is being reported as new. It was written in identity format v2 and this version reads v5, which is the likely cause.",
+     "because": "A baseline that matches nothing is indistinguishable from a mass regression, and silently reporting the whole set as new hides which of the two happened (bug 0010).",
+     "suggestion": "Regenerate it: `npx eess-ts baseline <your-rule-files> --output /tmp/archunit-descchange-AIUooH/baseline.json` (rule files are implied if an eess-ts config lists them). Review the diff first — entries that vanish were never matching here.",
+     "bypassFilters": true
+    },
+    {
+     "rule": "that extend BaseService should not contain call to parseInt and be exported",
+     "element": "A.total",
+     "file": "/anywhere/src/order.ts",
+     "line": 12,
+     "message": "A.total contains call to parseInt"
+    }
+   ],
+   "receiver": {
+    "function": "withBaseline",
+    "input": [
+     "/tmp/archunit-descchange-AIUooH/baseline.json",
+     {
+      "root": "/tmp/archunit-descchange-AIUooH"
+     }
+    ],
+    "reads": [
+     {
+      "op": "existsSync",
+      "path": "/tmp/archunit-descchange-AIUooH/baseline.json",
+      "exists": true
+     },
+     {
+      "op": "readFileSync",
+      "path": "/tmp/archunit-descchange-AIUooH/baseline.json",
+      "text": "{\"generatedAt\":\"2026-07-28T00:00:00.000Z\",\"hashVersion\":2,\"count\":1,\"violations\":[{\"rule\":\"that extend BaseService should not contain call to parseInt\",\"file\":\"src/order.ts\",\"line\":12,\"hash\":\"deadbeefdeadbeef\"}]}"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b7529042a427",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline that is missing or not a baseline is empty"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Order.total",
+      "file": "/tmp/eess-5209-baseline-missing-Tq1n8C/src/order.ts",
+      "line": 12,
+      "message": "Order.total calls parseInt"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Order.total",
+     "file": "/tmp/eess-5209-baseline-missing-Tq1n8C/src/order.ts",
+     "line": 12,
+     "message": "Order.total calls parseInt"
+    }
+   ],
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": []
+     },
+     "/tmp/eess-5209-baseline-missing-Tq1n8C",
+     "/tmp/eess-5209-baseline-missing-Tq1n8C"
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ea27807d4b52",
+   "function": "Baseline.filterNew",
+   "module": "Baseline",
+   "tests": [
+    {
+     "file": "../proto/conformance/trace/scenarios/kernel-reading.test.ts",
+     "test": "the kernel baseline (withBaseline, generateBaseline, Baseline) > a baseline written and read back knows its findings, by identity and by measurement"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Order.total",
+      "file": "/tmp/eess-5209-baseline-3Gzk2g/src/order.ts",
+      "line": 12,
+      "message": "Order.total calls parseInt"
+     },
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Invoice",
+      "file": "/tmp/eess-5209-baseline-3Gzk2g/src/order.ts",
+      "line": 12,
+      "message": "Order.total calls parseInt"
+     },
+     {
+      "rule": "classes should not call parseInt",
+      "element": "src/**",
+      "file": "",
+      "line": 0,
+      "message": "the selector matched nothing",
+      "bypassFilters": true
+     },
+     {
+      "rule": "classes should not call parseInt",
+      "element": "Order",
+      "file": "/tmp/eess-5209-baseline-3Gzk2g/src/order.ts",
+      "line": 12,
+      "message": "Order has 12 methods",
+      "measured": 12,
+      "measuredUnit": "methods"
+     }
+    ]
+   ],
+   "output": [
+    {
+     "rule": "classes should not call parseInt",
+     "element": "Invoice",
+     "file": "/tmp/eess-5209-baseline-3Gzk2g/src/order.ts",
+     "line": 12,
+     "message": "Order.total calls parseInt"
+    },
+    {
+     "rule": "classes should not call parseInt",
+     "element": "src/**",
+     "file": "",
+     "line": 0,
+     "message": "the selector matched nothing",
+     "bypassFilters": true
+    }
+   ],
+   "receiver": {
+    "new": "Baseline",
+    "input": [
+     {
+      "$set": [
+       "4f01d57483308763",
+       "67176dee76a19f49",
+       "94dee53394cb6f1e"
+      ]
+     },
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     "/tmp/eess-5209-baseline-3Gzk2g",
+     {
+      "$map": [
+       [
+        "94dee53394cb6f1e",
+        {
+         "value": 12,
+         "unit": "methods"
+        }
+       ]
+      ]
+     }
+    ],
+    "nested": true
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

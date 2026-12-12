@@ -1,0 +1,603 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/links-html-evidence.test.ts",
+ "corpora": {
+  "322574a20641b81a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n## B\n\n[ok](./a.md)\n",
+      "docs/a.md": "# A\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/510ded4e1afbc150",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  },
+  "59227e6b687090e9": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n## A\n\nsee <a href=./a.md title=a/b>x</a>\n\n[ok](./t.md)\n",
+      "docs/t.md": "# T\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/07a25a9d01f53c2f",
+   "documents": [
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/t.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b4a0a6c90a55a825": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/p.md": "# R\n\n## A\n\nsee <a href=./a.md title=a/b>x</a>\n\n## B\n\n[ok](./a.md)\n",
+      "docs/a.md": "# A\n\n[p](./p.md)\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/7fd86f08167043fa",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/p.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "7e7e0d76f73f",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-html-evidence.test.ts",
+     "test": "sections().haveLink() after .that(): a section whose only link is unread is undecided > test() refuses an undecided section, for a caller that skips undecided()"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sectionsHolding",
+      "from": "internal:md/src/predicates/section.ts",
+      "args": [
+       {
+        "kind": "link"
+       }
+      ]
+     },
+     {
+      "name": "test",
+      "args": [
+       {
+        "name": "A",
+        "depth": 2,
+        "line": 3,
+        "doc": {
+         "file": "/__eess_text_corpus__/7fd86f08167043fa/docs/p.md",
+         "relPath": "docs/p.md",
+         "frozen": false,
+         "text": "# R\n\n## A\n\nsee <a href=./a.md title=a/b>x</a>\n\n## B\n\n[ok](./a.md)\n",
+         "sections": [
+          {
+           "name": "R",
+           "depth": 1,
+           "line": 1
+          },
+          {
+           "name": "A",
+           "depth": 2,
+           "line": 3
+          },
+          {
+           "name": "B",
+           "depth": 2,
+           "line": 7
+          }
+         ],
+         "tables": [],
+         "codeBlocks": [],
+         "root": {
+          "type": "root",
+          "children": [
+           {
+            "type": "heading",
+            "depth": 1,
+            "children": [
+             {
+              "type": "text",
+              "value": "R",
+              "position": {
+               "start": {
+                "line": 1,
+                "column": 3,
+                "offset": 2
+               },
+               "end": {
+                "line": 1,
+                "column": 4,
+                "offset": 3
+               }
+              }
+             }
+            ],
+            "position": {
+             "start": {
+              "line": 1,
+              "column": 1,
+              "offset": 0
+             },
+             "end": {
+              "line": 1,
+              "column": 4,
+              "offset": 3
+             }
+            }
+           },
+           {
+            "type": "heading",
+            "depth": 2,
+            "children": [
+             {
+              "type": "text",
+              "value": "A",
+              "position": {
+               "start": {
+                "line": 3,
+                "column": 4,
+                "offset": 8
+               },
+               "end": {
+                "line": 3,
+                "column": 5,
+                "offset": 9
+               }
+              }
+             }
+            ],
+            "position": {
+             "start": {
+              "line": 3,
+              "column": 1,
+              "offset": 5
+             },
+             "end": {
+              "line": 3,
+              "column": 5,
+              "offset": 9
+             }
+            }
+           },
+           {
+            "type": "paragraph",
+            "children": [
+             {
+              "type": "text",
+              "value": "see <a href=./a.md title=a/b>x",
+              "position": {
+               "start": {
+                "line": 5,
+                "column": 1,
+                "offset": 11
+               },
+               "end": {
+                "line": 5,
+                "column": 31,
+                "offset": 41
+               }
+              }
+             },
+             {
+              "type": "html",
+              "value": "</a>",
+              "position": {
+               "start": {
+                "line": 5,
+                "column": 31,
+                "offset": 41
+               },
+               "end": {
+                "line": 5,
+                "column": 35,
+                "offset": 45
+               }
+              }
+             }
+            ],
+            "position": {
+             "start": {
+              "line": 5,
+              "column": 1,
+              "offset": 11
+             },
+             "end": {
+              "line": 5,
+              "column": 35,
+              "offset": 45
+             }
+            }
+           },
+           {
+            "type": "heading",
+            "depth": 2,
+            "children": [
+             {
+              "type": "text",
+              "value": "B",
+              "position": {
+               "start": {
+                "line": 7,
+                "column": 4,
+                "offset": 50
+               },
+               "end": {
+                "line": 7,
+                "column": 5,
+                "offset": 51
+               }
+              }
+             }
+            ],
+            "position": {
+             "start": {
+              "line": 7,
+              "column": 1,
+              "offset": 47
+             },
+             "end": {
+              "line": 7,
+              "column": 5,
+              "offset": 51
+             }
+            }
+           },
+           {
+            "type": "paragraph",
+            "children": [
+             {
+              "type": "link",
+              "title": null,
+              "url": "./a.md",
+              "children": [
+               {
+                "type": "text",
+                "value": "ok",
+                "position": {
+                 "start": {
+                  "line": 9,
+                  "column": 2,
+                  "offset": 54
+                 },
+                 "end": {
+                  "line": 9,
+                  "column": 4,
+                  "offset": 56
+                 }
+                }
+               }
+              ],
+              "position": {
+               "start": {
+                "line": 9,
+                "column": 1,
+                "offset": 53
+               },
+               "end": {
+                "line": 9,
+                "column": 13,
+                "offset": 65
+               }
+              }
+             }
+            ],
+            "position": {
+             "start": {
+              "line": 9,
+              "column": 1,
+              "offset": 53
+             },
+             "end": {
+              "line": 9,
+              "column": 13,
+              "offset": 65
+             }
+            }
+           }
+          ],
+          "position": {
+           "start": {
+            "line": 1,
+            "column": 1,
+            "offset": 0
+           },
+           "end": {
+            "line": 10,
+            "column": 1,
+            "offset": 66
+           }
+          }
+         }
+        },
+        "sectionPath": [
+         "R"
+        ],
+        "endLine": 6
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "Object",
+   "threw": "ArchConfigError: haveLink cannot judge section \"A\": an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether its section holds a link cannot be judged. Quote `href`'s and `title`'s values: write each in double quotes.. Apply it",
+   "corpora": [],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "360be69ade44",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-html-evidence.test.ts",
+     "test": "sections().haveLink() after .that(): a section whose only link is unread is undecided > a section holding a read link and an unread one is selected, not undecided"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "59227e6b687090e9"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(x) => ({ name: x.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "R",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/p.md",
+       "file": "/__eess_text_corpus__/07a25a9d01f53c2f/docs/p.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 7
+     },
+     {
+      "name": "A",
+      "depth": 2,
+      "line": 3,
+      "doc": {
+       "$document": "docs/p.md",
+       "file": "/__eess_text_corpus__/07a25a9d01f53c2f/docs/p.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "R"
+      ],
+      "endLine": 7
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "59227e6b687090e9"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "a01c87b6a6f9",
+   "function": "(throws)",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-html-evidence.test.ts",
+     "test": "sections().haveLink() after .that(): a section whose only link is unread is undecided > select() refuses, naming the site; a corpus with no unread link selects as before"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b4a0a6c90a55a825"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     },
+     {
+      "name": "select",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "identify"
+        ],
+        "data": {
+         "label": "s"
+        },
+        "sources": {
+         "identify": "(s) => ({ name: s.name })"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "builder": "SectionRuleBuilder",
+   "threw": "ArchConfigError: select() cannot answer: a predicate cannot judge a subject, and select() hands back no findings to report it. docs/p.md:5: an HTML link here cannot be read: the Markdown parser reads its tag as text, because `href`'s and `title`'s unquoted values hold a \"/\", so whether its section holds a link canno",
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "b4a0a6c90a55a825"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "9d784910dd0e",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-html-evidence.test.ts",
+     "test": "sections().haveLink() after .that(): a section whose only link is unread is undecided > select() refuses, naming the site; a corpus with no unread link selects as before"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "322574a20641b81a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveLink",
+      "args": []
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "R",
+      "depth": 1,
+      "line": 1,
+      "doc": {
+       "$document": "docs/p.md",
+       "file": "/__eess_text_corpus__/510ded4e1afbc150/docs/p.md",
+       "frozen": false
+      },
+      "sectionPath": [],
+      "endLine": 5
+     },
+     {
+      "name": "B",
+      "depth": 2,
+      "line": 3,
+      "doc": {
+       "$document": "docs/p.md",
+       "file": "/__eess_text_corpus__/510ded4e1afbc150/docs/p.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "R"
+      ],
+      "endLine": 5
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "322574a20641b81a"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

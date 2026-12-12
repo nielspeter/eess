@@ -1,6 +1,7 @@
+export * from '../native-glue.js'
+import { recordedCondition } from '../core/recorded.js'
 import type { SourceFile } from 'ts-morph'
 import type { Condition } from '@nielspeter/eess'
-import { onlyImportFrom, notImportFrom, onlyHaveTypeImportsFrom } from '../conditions/dependency.js'
 
 /**
  * Module must only import from allowed paths.
@@ -12,8 +13,8 @@ import { onlyImportFrom, notImportFrom, onlyHaveTypeImportsFrom } from '../condi
  *   .should().satisfy(onlyDependOn('** /domain/** ', '** /shared/** '))
  *   .check()
  */
-export function onlyDependOn(...globs: string[]): Condition<SourceFile> {
-  return onlyImportFrom(...globs)
+export function onlyDependOn(..._globs: string[]): Condition<SourceFile> {
+  return recordedCondition('onlyDependOn', '@nielspeter/eess-ts/rules/dependencies', _globs)
 }
 
 /**
@@ -24,8 +25,8 @@ export function onlyDependOn(...globs: string[]): Condition<SourceFile> {
  *   .should().satisfy(mustNotDependOn('** /infrastructure/** '))
  *   .check()
  */
-export function mustNotDependOn(...globs: string[]): Condition<SourceFile> {
-  return notImportFrom(...globs)
+export function mustNotDependOn(..._globs: string[]): Condition<SourceFile> {
+  return recordedCondition('mustNotDependOn', '@nielspeter/eess-ts/rules/dependencies', _globs)
 }
 
 /**
@@ -36,6 +37,6 @@ export function mustNotDependOn(...globs: string[]): Condition<SourceFile> {
  *   .should().satisfy(typeOnlyFrom('** /domain/** '))
  *   .check()
  */
-export function typeOnlyFrom(...globs: string[]): Condition<SourceFile> {
-  return onlyHaveTypeImportsFrom(...globs)
+export function typeOnlyFrom(..._globs: string[]): Condition<SourceFile> {
+  return recordedCondition('typeOnlyFrom', '@nielspeter/eess-ts/rules/dependencies', _globs)
 }

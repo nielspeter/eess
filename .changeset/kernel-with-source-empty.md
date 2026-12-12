@@ -1,6 +1,6 @@
 ---
-'@nielspeter/eess': minor
-'@nielspeter/eess-crossvalidate': patch
+'@nielspeter/eess': major
+'@nielspeter/eess-crossvalidate': major
 ---
 
 `withSourceEmpty(loadedNothing, receipt)` on `@nielspeter/eess/internal` (plan 0652): the one owner of

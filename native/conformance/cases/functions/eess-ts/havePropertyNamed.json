@@ -1,0 +1,64 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "havePropertyNamed",
+ "modules": [
+  "conditions/members"
+ ],
+ "cases": [
+  {
+   "key": "ce67958d62d4",
+   "function": "havePropertyNamed",
+   "module": "conditions/members",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/members.test.ts",
+     "test": "havePropertyNamed > throws on zero arguments"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "threw": {
+    "$error": "ArchConfigError",
+    "message": "havePropertyNamed() requires at least one property name",
+    "props": {
+     "name": "ArchConfigError",
+     "subject": "havePropertyNamed"
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "deba80df921b",
+   "function": "havePropertyNamed",
+   "module": "conditions/members",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/condition-glob-declaration.test.ts",
+     "test": "conditions declare their globs > leaves conditions that take a name rather than a path undeclared"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "id"
+   ],
+   "output": {
+    "$members": {
+     "description": "have properties named \"id\"",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

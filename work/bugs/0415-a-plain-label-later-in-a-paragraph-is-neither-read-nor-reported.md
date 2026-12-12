@@ -44,8 +44,12 @@ r.length // 0
 
 ## Root cause
 
+At the native cutover unread labels are collected from strong nodes only by eess-md-native
+(crates/eess-md-native/src/links.rs, about lines 865-876); packages/md/src/model/links.ts (69 lines)
+no longer walks them. The fix (report or document) goes there and in docs/markdown.md.
+
 The scan that reports a label "where no block starts" walks the syntax tree for label-shaped
-`strong` nodes (`packages/md/src/model/links.ts:99`, `:176`). A plain `Label:` is text, not a
+`strong` nodes (`packages/md/src/model/links.ts` line 99 at 8595143, `:176`). A plain `Label:` is text, not a
 `strong` node, so the scan never sees it. The docs bullet at `docs/markdown.md:249` does not
 distinguish the forms. It already names one plain-form blind spot, the near miss ("the one
 misspelling the rule does not catch"), but not this one.

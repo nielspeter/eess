@@ -1,0 +1,2334 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/core/rule-builder-exclusions.test.ts",
+ "projects": {
+  "5f08b29e5f2ae498": {
+   "tsconfigPath": "/stub/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./a.ts",
+     "./b.ts"
+    ]
+   },
+   "files": {
+    "/stub/a.ts": "export const a = 1\n",
+    "/stub/b.ts": "export const b = 2\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/stub/tsconfig.json",
+    "options": {},
+    "disk": false,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "7bd0caaa7cbb",
+   "tests": [
+    ".excluding() > suppresses violations matching exact element name",
+    ".excluding() > does not suppress non-matching violations",
+    ".excluding() > works with baseline — exclusions applied before baseline filter"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "UserService"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "/project/src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "violated: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "FooHelper",
+     "file": "/project/src/helpers/foo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "violated: FooHelper",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BarHelper",
+     "file": "/project/src/helpers/bar.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "violated: BarHelper",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 3]\n\n  Rule: should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n\nArchitecture Violation [2 of 3]\n\n  Rule: should always fails with \"violated\"\n\n  violated: FooHelper\n  ../../../../../../../../../project/src/helpers/foo.ts:1 — FooHelper\n\nArchitecture Violation [3 of 3]\n\n  Rule: should always fails with \"violated\"\n\n  violated: BarHelper\n  ../../../../../../../../../project/src/helpers/bar.ts:10 — BarHelper\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 3]\n\n  Rule: should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n\nArchitecture Violation [2 of 3]\n\n  Rule: should always fails with \"violated\"\n\n  violated: FooHelper\n  ../../../../../../../../../project/src/helpers/foo.ts:1 — FooHelper\n\nArchitecture Violation [3 of 3]\n\n  Rule: should always fails with \"violated\"\n\n  violated: BarHelper\n  ../../../../../../../../../project/src/helpers/bar.ts:10 — BarHelper\n"
+     ],
+     "tests": [
+      ".excluding() > suppresses violations matching exact element name",
+      ".excluding() > does not suppress non-matching violations"
+     ],
+     "executions": 2,
+     "byTest": {
+      ".excluding() > suppresses violations matching exact element name": 1,
+      ".excluding() > does not suppress non-matching violations": 1
+     }
+    },
+    {
+     "terminal": "check",
+     "args": [
+      {
+       "baseline": {
+        "opaque": "instance of Baseline"
+       }
+      }
+     ],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: FooHelper\n  ../../../../../../../../../project/src/helpers/foo.ts:1 — FooHelper\n\nArchitecture Violation [2 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: BarHelper\n  ../../../../../../../../../project/src/helpers/bar.ts:10 — BarHelper\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: FooHelper\n  ../../../../../../../../../project/src/helpers/foo.ts:1 — FooHelper\n\nArchitecture Violation [2 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: BarHelper\n  ../../../../../../../../../project/src/helpers/bar.ts:10 — BarHelper\n"
+     ],
+     "tests": [
+      ".excluding() > works with baseline — exclusions applied before baseline filter"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > works with baseline — exclusions applied before baseline filter": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e42eaca5d262",
+   "tests": [
+    ".excluding() > suppresses violations matching regex pattern"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": "Helper$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "/project/src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violated: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "/project/src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "violated: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      ".excluding() > suppresses violations matching regex pattern"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > suppresses violations matching regex pattern": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "54aff906b8de",
+   "tests": [
+    ".excluding() > supports multiple exclusion patterns"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "UserService",
+       {
+        "regex": "Helper$",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "/project/src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "violated: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      ".excluding() > supports multiple exclusion patterns"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > supports multiple exclusion patterns": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "fab1de03978b",
+   "tests": [
+    ".excluding() > warns about unused exclusions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "NonExistent"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "/project/src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violated: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "/project/src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "violated: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "FooHelper",
+     "file": "/project/src/helpers/foo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "violated: FooHelper",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "BarHelper",
+     "file": "/project/src/helpers/bar.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "violated: BarHelper",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] Unused exclusion 'NonExistent' in rule 'unnamed'. It matched zero violations — it may be stale after a rename.\nArchitecture Violation [1 of 4]\n\n  Rule: should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 4]\n\n  Rule: should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n\nArchitecture Violation [3 of 4]\n\n  Rule: should always fails with \"violated\"\n\n  violated: FooHelper\n  ../../../../../../../../../project/src/helpers/foo.ts:1 — FooHelper\n\nArchitecture Violation [4 of 4]\n\n  Rule: should always fails with \"violated\"\n\n  violated: BarHelper\n  ../../../../../../../../../project/src/helpers/bar.ts:10 — BarHelper\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] Unused exclusion 'NonExistent' in rule 'unnamed'. It matched zero violations — it may be stale after a rename.\n",
+      "Architecture Violation [1 of 4]\n\n  Rule: should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 4]\n\n  Rule: should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n\nArchitecture Violation [3 of 4]\n\n  Rule: should always fails with \"violated\"\n\n  violated: FooHelper\n  ../../../../../../../../../project/src/helpers/foo.ts:1 — FooHelper\n\nArchitecture Violation [4 of 4]\n\n  Rule: should always fails with \"violated\"\n\n  violated: BarHelper\n  ../../../../../../../../../project/src/helpers/bar.ts:10 — BarHelper\n"
+     ],
+     "tests": [
+      ".excluding() > warns about unused exclusions"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > warns about unused exclusions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2072b90daae8",
+   "tests": [
+    ".excluding() > works with .check() — excluded violations do not throw"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "UserService",
+       "OrderService",
+       "FooHelper",
+       "BarHelper"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      ".excluding() > works with .check() — excluded violations do not throw"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > works with .check() — excluded violations do not throw": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "9275d738289e",
+   "tests": [
+    ".excluding() > works with .warn() — excluded violations not logged"
+   ],
+   "terminals": [
+    "warn"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "UserService",
+       "FooHelper",
+       "BarHelper"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "/project/src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "violated: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "runs": [
+    {
+     "terminal": "warn",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      ".excluding() > works with .warn() — excluded violations not logged"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > works with .warn() — excluded violations not logged": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3c85cdfe6812",
+   "tests": [
+    ".excluding() > preserved across named selections (fork)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "UserService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /Service$/ should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "/project/src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "violated: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      ".excluding() > preserved across named selections (fork)"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > preserved across named selections (fork)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b27a5446013a",
+   "tests": [
+    ".excluding() > preserved across named selections (fork)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "UserService"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "OrderService"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      ".excluding() > preserved across named selections (fork)"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > preserved across named selections (fork)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b93adbac7b8e",
+   "tests": [
+    ".excluding() > not leaked BACK from a fork onto the shared selection"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "UserService"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /Service$/ should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "/project/src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "violated: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      ".excluding() > not leaked BACK from a fork onto the shared selection"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > not leaked BACK from a fork onto the shared selection": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5a61e10656b5",
+   "tests": [
+    ".excluding() > not leaked BACK from a fork onto the shared selection"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /Service$/ should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "/project/src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violated: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that name matches /Service$/ should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "/project/src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "violated: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      ".excluding() > not leaked BACK from a fork onto the shared selection"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > not leaked BACK from a fork onto the shared selection": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "7354f35af7e2",
+   "tests": [
+    ".excluding() > silent() exclusion suppresses unused-exclusion warning through builder chain"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "test/silent-rule",
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "silent",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "SilentPattern",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       },
+       "LoudPattern"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/silent-rule"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": "test/silent-rule",
+     "severity": "error",
+     "element": "UserService",
+     "file": "/project/src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violated: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": "test/silent-rule",
+     "severity": "error",
+     "element": "OrderService",
+     "file": "/project/src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "violated: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": "test/silent-rule",
+     "severity": "error",
+     "element": "FooHelper",
+     "file": "/project/src/helpers/foo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "violated: FooHelper",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": "test/silent-rule",
+     "severity": "error",
+     "element": "BarHelper",
+     "file": "/project/src/helpers/bar.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "violated: BarHelper",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] Unused exclusion 'LoudPattern' in rule 'test/silent-rule'. It matched zero violations — it may be stale after a rename.\nArchitecture Violation [1 of 4]\n\n  Rule: test/silent-rule — should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 4]\n\n  Rule: test/silent-rule — should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n\nArchitecture Violation [3 of 4]\n\n  Rule: test/silent-rule — should always fails with \"violated\"\n\n  violated: FooHelper\n  ../../../../../../../../../project/src/helpers/foo.ts:1 — FooHelper\n\nArchitecture Violation [4 of 4]\n\n  Rule: test/silent-rule — should always fails with \"violated\"\n\n  violated: BarHelper\n  ../../../../../../../../../project/src/helpers/bar.ts:10 — BarHelper\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] Unused exclusion 'LoudPattern' in rule 'test/silent-rule'. It matched zero violations — it may be stale after a rename.\n",
+      "Architecture Violation [1 of 4]\n\n  Rule: test/silent-rule — should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 4]\n\n  Rule: test/silent-rule — should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n\nArchitecture Violation [3 of 4]\n\n  Rule: test/silent-rule — should always fails with \"violated\"\n\n  violated: FooHelper\n  ../../../../../../../../../project/src/helpers/foo.ts:1 — FooHelper\n\nArchitecture Violation [4 of 4]\n\n  Rule: test/silent-rule — should always fails with \"violated\"\n\n  violated: BarHelper\n  ../../../../../../../../../project/src/helpers/bar.ts:10 — BarHelper\n"
+     ],
+     "tests": [
+      ".excluding() > silent() exclusion suppresses unused-exclusion warning through builder chain"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > silent() exclusion suppresses unused-exclusion warning through builder chain": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b3d8ceaaad9b",
+   "tests": [
+    ".excluding() > silent() exclusion still filters violations when matched"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "silent",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "Helper$",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "/project/src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violated: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "/project/src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "violated: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      ".excluding() > silent() exclusion still filters violations when matched"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > silent() exclusion still filters violations when matched": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "72742fdfe3b4",
+   "tests": [
+    ".excluding() > silent() exclusion preserved across fork"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "withPredicate",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "description": "name matches /Service$/",
+        "sources": {
+         "test": "(el) => pattern.test(el.name)"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "silent",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "regex": "NonExistent",
+            "flags": ""
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that name matches /Service$/ should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "UserService",
+     "file": "/project/src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violated: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that name matches /Service$/ should always fails with \"violated\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "OrderService",
+     "file": "/project/src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "violated: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 2]\n\n  Rule: that name matches /Service$/ should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n"
+     ],
+     "tests": [
+      ".excluding() > silent() exclusion preserved across fork"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > silent() exclusion preserved across fork": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cda3a4403db3",
+   "tests": [
+    ".excluding() > unused exclusion warning includes the rule ID"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "test/my-rule",
+   "builder": "TestRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "handWritten": [
+    {
+     "class": "TestRuleBuilder",
+     "extends": "RuleBuilder",
+     "defines": [
+      "getElements",
+      "withCondition",
+      "withPredicate"
+     ]
+    }
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "new TestRuleBuilder",
+      "handWritten": {
+       "class": "TestRuleBuilder",
+       "extends": "RuleBuilder",
+       "defines": [
+        "getElements",
+        "withCondition",
+        "withPredicate"
+       ]
+      }
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "withCondition",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "description": "always fails with \"violated\"",
+        "sources": {
+         "evaluate": "(elements, context) => elements.map((el) => ({\n\t\t\trule: context.rule,\n\t\t\truleId: context.ruleId,\n\t\t\telement: el.name,\n\t\t\tfile: el.file,\n\t\t\tline: el.line,\n\t\t\tmessage: `${msg}: ${el.name}`,\n\t\t\tbecause: context.because\n\t\t}))"
+        }
+       }
+      ]
+     },
+     {
+      "name": "excluding",
+      "args": [
+       "NonExistent"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/my-rule"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5f08b29e5f2ae498",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": "test/my-rule",
+     "severity": "error",
+     "element": "UserService",
+     "file": "/project/src/services/user.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "violated: UserService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": "test/my-rule",
+     "severity": "error",
+     "element": "OrderService",
+     "file": "/project/src/services/order.ts",
+     "line": 3,
+     "kind": "violation",
+     "message": "violated: OrderService",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": "test/my-rule",
+     "severity": "error",
+     "element": "FooHelper",
+     "file": "/project/src/helpers/foo.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "violated: FooHelper",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "should always fails with \"violated\"",
+     "ruleId": "test/my-rule",
+     "severity": "error",
+     "element": "BarHelper",
+     "file": "/project/src/helpers/bar.ts",
+     "line": 10,
+     "kind": "violation",
+     "message": "violated: BarHelper",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 4,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] Unused exclusion 'NonExistent' in rule 'test/my-rule'. It matched zero violations — it may be stale after a rename.\nArchitecture Violation [1 of 4]\n\n  Rule: test/my-rule — should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 4]\n\n  Rule: test/my-rule — should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n\nArchitecture Violation [3 of 4]\n\n  Rule: test/my-rule — should always fails with \"violated\"\n\n  violated: FooHelper\n  ../../../../../../../../../project/src/helpers/foo.ts:1 — FooHelper\n\nArchitecture Violation [4 of 4]\n\n  Rule: test/my-rule — should always fails with \"violated\"\n\n  violated: BarHelper\n  ../../../../../../../../../project/src/helpers/bar.ts:10 — BarHelper\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] Unused exclusion 'NonExistent' in rule 'test/my-rule'. It matched zero violations — it may be stale after a rename.\n",
+      "Architecture Violation [1 of 4]\n\n  Rule: test/my-rule — should always fails with \"violated\"\n\n  violated: UserService\n  ../../../../../../../../../project/src/services/user.ts:5 — UserService\n\nArchitecture Violation [2 of 4]\n\n  Rule: test/my-rule — should always fails with \"violated\"\n\n  violated: OrderService\n  ../../../../../../../../../project/src/services/order.ts:3 — OrderService\n\nArchitecture Violation [3 of 4]\n\n  Rule: test/my-rule — should always fails with \"violated\"\n\n  violated: FooHelper\n  ../../../../../../../../../project/src/helpers/foo.ts:1 — FooHelper\n\nArchitecture Violation [4 of 4]\n\n  Rule: test/my-rule — should always fails with \"violated\"\n\n  violated: BarHelper\n  ../../../../../../../../../project/src/helpers/bar.ts:10 — BarHelper\n"
+     ],
+     "tests": [
+      ".excluding() > unused exclusion warning includes the rule ID"
+     ],
+     "executions": 1,
+     "byTest": {
+      ".excluding() > unused exclusion warning includes the rule ID": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  ".excluding() > works with baseline — exclusions applied before baseline filter": [
+   "fn ts:helpers/baseline.ts#hashViolation"
+  ]
+ }
+}

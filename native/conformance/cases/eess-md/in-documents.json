@@ -1,0 +1,5220 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/in-documents.test.ts",
+ "corpora": {
+  "647d1c74cfc07d3e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-207BZL",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-207BZL",
+   "documents": [
+    {
+     "relPath": "plain.md",
+     "frozen": false
+    },
+    {
+     "relPath": "with.md",
+     "frozen": false
+    },
+    {
+     "relPath": "without.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "plain.md": "# Plain\n\nNothing here.\n",
+    "with.md": "# with\n\n## Verification\n\nSee [the other page](without.md).\n\nRead `without.md:1` first.\n\n- [ ] open in with\n\nOwner: Platform\n\n| Package | Status |\n| ------- | ------ |\n| with | live |\n\n```mermaid\ngraph TD\n```\n",
+    "without.md": "# without\n\nSee [the other page](with.md).\n\nRead `with.md:1` first.\n\n- [ ] open in without\n\nOwner: Platform\n\n| Package | Status |\n| ------- | ------ |\n| without | live |\n\n```mermaid\ngraph TD\n```\n"
+   },
+   "fileIndex": [
+    "plain.md",
+    "with.md",
+    "without.md"
+   ]
+  },
+  "ca656999286f5dc9": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-ub4xm3",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-ub4xm3",
+   "documents": [
+    {
+     "relPath": "with.md",
+     "frozen": false
+    },
+    {
+     "relPath": "without.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "with.md": "# W\n\n## Verification\n\n- [x] done\n",
+    "without.md": "# O\n\n- [ ] open\n"
+   },
+   "fileIndex": [
+    "with.md",
+    "without.md"
+   ]
+  },
+  "857e5684766f7496": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-4tEhmW",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-4tEhmW",
+   "documents": [
+    {
+     "relPath": "with.md",
+     "frozen": false
+    },
+    {
+     "relPath": "without.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "with.md": "# W\n\n## Verification\n\n- [x] done\n",
+    "without.md": "# O\n\n- [ ] open\n"
+   },
+   "fileIndex": [
+    "with.md",
+    "without.md"
+   ]
+  },
+  "207e2d6d4b6ff0aa": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-dXUlEN",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-dXUlEN",
+   "documents": [
+    {
+     "relPath": "both.md",
+     "frozen": false
+    },
+    {
+     "relPath": "first.md",
+     "frozen": false
+    },
+    {
+     "relPath": "second.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "both.md": "# B\n\n## Verification\n\n## Notes\n\n- [x] done\n",
+    "first.md": "# F\n\n## Verification\n\n- [ ] open\n",
+    "second.md": "# S\n\n## Notes\n\n- [ ] open\n"
+   },
+   "fileIndex": [
+    "both.md",
+    "first.md",
+    "second.md"
+   ]
+  },
+  "0f61017e2dd4824a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-2GvZAA",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-2GvZAA",
+   "documents": [
+    {
+     "relPath": "first.md",
+     "frozen": false
+    },
+    {
+     "relPath": "second.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "first.md": "# F\n\n## Verification\n\n- [ ] open\n",
+    "second.md": "# S\n\n## Notes\n\n- [ ] open\n"
+   },
+   "fileIndex": [
+    "first.md",
+    "second.md"
+   ]
+  },
+  "d4264077fb90248c": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-N65VBW",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-N65VBW",
+   "documents": [
+    {
+     "relPath": "with.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "with.md": "# W\n\n## Verification\n\n- [x] done\n"
+   },
+   "fileIndex": [
+    "with.md"
+   ]
+  },
+  "5e04683d5dfab05b": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-w3md0q",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-w3md0q",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n- [ ] open\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "6cfbcebfbc587dd7": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-gMjKCh",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-gMjKCh",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n## Verificaton\n\n- [ ] open\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "4f9b66daf2846f45": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-99MBiB",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-99MBiB",
+   "documents": [
+    {
+     "relPath": "bugs/conflict.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/open.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/conflict.md": "# C\n\n**Status:** done\n**Status:** open\n",
+    "bugs/open.md": "# O\n\n**Status:** open\n\nSee [c](conflict.md).\n"
+   },
+   "fileIndex": [
+    "bugs/conflict.md",
+    "bugs/open.md"
+   ]
+  },
+  "1041041e72ff9e99": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-eXyjBO",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-eXyjBO",
+   "documents": [
+    {
+     "relPath": "bugs/conflict.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/done.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/open.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/conflict.md": "# C\n\n**Status:** done\n**Status:** open\n",
+    "bugs/done.md": "# D\n\n**Status:** done\n",
+    "bugs/open.md": "# O\n\n**Status:** open\n\nSee [c](conflict.md).\n"
+   },
+   "fileIndex": [
+    "bugs/conflict.md",
+    "bugs/done.md",
+    "bugs/open.md"
+   ]
+  },
+  "e7ad32067c473c8a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-1ZSVOR",
+      "roots": [
+       "nothing/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-1ZSVOR",
+   "documents": [],
+   "files": {
+    "a.md": "# A\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "3ae1fffe726ca8af": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-Y59Bic",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": [
+       "archive/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-Y59Bic",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "archive/old.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n## Checks\n\n- [x] done\n",
+    "archive/old.md": "# Old\n\n## Verification\n\n- [ ] old\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "archive/old.md"
+   ]
+  },
+  "146be87348893c78": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-qeEFYX",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": [
+       "archive/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-qeEFYX",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "archive/old.md",
+     "frozen": true
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n## Verification\n\n- [x] done\n",
+    "archive/old.md": "# Old\n\n## Verification\n\n- [ ] old\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "archive/old.md"
+   ]
+  },
+  "1406fd6e11fc1117": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-GLXGje",
+      "roots": [
+       "nothing/**"
+      ],
+      "frozen": [
+       "archive/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-GLXGje",
+   "documents": [],
+   "files": {
+    "a.md": "# A\n\n## Checks\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "708d6003586bd20f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-vUoFtm",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": [
+       "archive/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-vUoFtm",
+   "documents": [
+    {
+     "relPath": "archive/old.md",
+     "frozen": true
+    },
+    {
+     "relPath": "live.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "archive/old.md": "# Old\n\n- [ ] old\n",
+    "live.md": "# Live\n\n- [ ] new\n"
+   },
+   "fileIndex": [
+    "archive/old.md",
+    "live.md"
+   ]
+  },
+  "e1a4121ca3b99415": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-u0A7OR",
+      "roots": [
+       "**/*.md"
+      ],
+      "frozen": []
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-u0A7OR",
+   "documents": [
+    {
+     "relPath": "completed/old.md",
+     "frozen": false
+    },
+    {
+     "relPath": "live.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "completed/old.md": "# Old\n",
+    "live.md": "# Live\n"
+   },
+   "fileIndex": [
+    "completed/old.md",
+    "live.md"
+   ]
+  },
+  "1882e7524c6d8cc2": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-u0A7OR",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-u0A7OR",
+   "documents": [
+    {
+     "relPath": "completed/old.md",
+     "frozen": true
+    },
+    {
+     "relPath": "live.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "completed/old.md": "# Old\n",
+    "live.md": "# Live\n"
+   },
+   "fileIndex": [
+    "completed/old.md",
+    "live.md"
+   ]
+  },
+  "37761a351ac89e5a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-mAk3cI",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-mAk3cI",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n- [ ] 1\n- [ ] 2\n- [ ] 3\n- [ ] 4\n- [ ] 5\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "17a8980b6cb899d8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-u8W4Cg",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-u8W4Cg",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A MARK\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "87371d9045a238bc": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-vD7Tra",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-vD7Tra",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n- [ ] box\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "b8d3f22113420a6d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-4JBrUe",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-4JBrUe",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# A\n\n## Verification\n\n- [ ] 1\n- [ ] 2\n- [ ] 3\n"
+   },
+   "fileIndex": [
+    "a.md"
+   ]
+  },
+  "a158cf4619778053": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-PoQFSL",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-PoQFSL",
+   "documents": [
+    {
+     "relPath": "bugs/conflict.md",
+     "frozen": false
+    },
+    {
+     "relPath": "bugs/done.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "bugs/conflict.md": "# C\n\n**Status:** done\n**Status:** open\n\n- [ ] one\n- [ ] two\n",
+    "bugs/done.md": "# D\n\n**Status:** done\n\n- [ ] left open\n"
+   },
+   "fileIndex": [
+    "bugs/conflict.md",
+    "bugs/done.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "c59da097b4e8",
+   "tests": [
+    "inDocuments: the scope > the scoped rule is green where the unscoped one is red"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "with.md:9",
+     "file": "/tmp/eess-md-tree-207BZL/with.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "with.md:9 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are open should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "without.md:7",
+     "file": "/tmp/eess-md-tree-207BZL/without.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "without.md:7 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "2aafbb709701",
+   "tests": [
+    "inDocuments: the scope > the scoped rule is green where the unscoped one is red"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verification"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open and are in documents that have section \"Verification\" should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "with.md:9",
+     "file": "/tmp/eess-md-tree-207BZL/with.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "with.md:9 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "98673bb83717",
+   "tests": [
+    "inDocuments: the scope > a dead content scope under notExist() is green (ADR-010 §3, ADR-018 C3)"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verificaton"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "8185d083e29c",
+   "tests": [
+    "inDocuments: the scope > a folder scope under notExist() is judged by the selector check through the lift"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "/work/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder /work/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder /work/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"/work/**\") is broken: a leading `/` can never match a path relative to the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `work/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "5e8d0465565b",
+   "tests": [
+    "inDocuments: the scope > a folder scope under notExist() is judged by the selector check through the lift"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "/work/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that reside in folder /work/** should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that reside in folder /work/** should not exist",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "This absence rule examined nothing because its selector resideInFolder(\"/work/**\") is broken: a leading `/` can never match a path relative to the corpus's `cwd`. It has not been enforcing anything. Correct the selector; do not delete the rule.",
+     "because": null,
+     "suggestion": "Write the glob as `work/**`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(reside in folder /work/**) matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "9f97d995064c",
+   "tests": [
+    "inDocuments: the scope > a folder scope under notExist() is judged by the selector check through the lift"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "resideInFolder",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "nowhere/**"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "inDocuments(reside in folder nowhere/**) matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "b1ef95ee6963",
+   "tests": [
+    "inDocuments: the scope > a live scope that holds no element, under notExist(), is green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ca656999286f5dc9"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verification"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "ca656999286f5dc9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "the scope matched 1 of 2 documents, and they hold none of the 1 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "dca176c0b649",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > a dead scope under a positive rule reds with the reason naming it",
+    "inDocuments: a positive rule a scope emptied names it > each builder names a dead scope on a positive rule > links()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verificaton"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"Verificaton\" should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that have section \"Verificaton\" should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "8dd5560dbc6c",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > two scopes, the second dead: the reason names the second, not the first"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verification"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verificaton"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"Verification\" and are in documents that have section \"Verificaton\" should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that have section \"Verification\" and are in documents that have section \"Verificaton\" should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "e474220fe5e1",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > every dead scope is named, not only the first"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "A"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "B"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"A\" and are in documents that have section \"B\" should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that have section \"A\" and are in documents that have section \"B\" should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — inDocuments(have section \"A\"), inDocuments(have section \"B\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — inDocuments(have section \"A\"), inDocuments(have section \"B\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(have section \"A\"), inDocuments(have section \"B\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "e7a7e26b2e9d",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > a live scope whose documents hold no selected element names the counts"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "857e5684766f7496"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verification"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "857e5684766f7496"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open and are in documents that have section \"Verification\" should hold",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are open and are in documents that have section \"Verification\" should hold",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — the scope matched 1 of 2 documents, and they hold none of the 1 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — the scope matched 1 of 2 documents, and they hold none of the 1 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "the scope matched 1 of 2 documents, and they hold none of the 1 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "e053e97a6136",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > a live scope whose documents hold no selected element names the counts"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "857e5684766f7496"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verification"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "857e5684766f7496"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "the scope matched 1 of 2 documents, and they hold none of the 1 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "0e1e9c2b8c1a",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > two live scopes count the documents that match every scope"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "207e2d6d4b6ff0aa"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verification"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Notes"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "207e2d6d4b6ff0aa"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open and are in documents that have section \"Verification\" and are in documents that have section \"Notes\" should hold",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are open and are in documents that have section \"Verification\" and are in documents that have section \"Notes\" should hold",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — the scopes together matched 1 of 3 documents, and they hold none of the 2 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — the scopes together matched 1 of 3 documents, and they hold none of the 2 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "the scopes together matched 1 of 3 documents, and they hold none of the 2 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "be68d72eafa0",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > two live scopes no document matches together say so"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0f61017e2dd4824a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verification"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Notes"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "0f61017e2dd4824a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open and are in documents that have section \"Verification\" and are in documents that have section \"Notes\" should hold",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are open and are in documents that have section \"Verification\" and are in documents that have section \"Notes\" should hold",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — no document matches every scope (each matches some of the corpus's 2), so none of the 2 task items the rest of this rule selects is in scope — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — no document matches every scope (each matches some of the corpus's 2), so none of the 2 task items the rest of this rule selects is in scope — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "no document matches every scope (each matches some of the corpus's 2), so none of the 2 task items the rest of this rule selects is in scope — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "f23284e69382",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > a non-scope predicate that emptied the selection gets the generic finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "d4264077fb90248c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verification"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "d4264077fb90248c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are open and are in documents that have section \"Verification\" should hold",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are open and are in documents that have section \"Verification\" should hold",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "9748fa79bc74",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > the remedy lapses: a dead scope under .expectEmpty() is green until its documents hold an element"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5e04683d5dfab05b"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verificaton"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5e04683d5dfab05b"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "inDocuments(have section \"Verificaton\") matched none of the corpus's 1 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "1205a8087764",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > the remedy lapses: a dead scope under .expectEmpty() is green until its documents hold an element"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6cfbcebfbc587dd7"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verificaton"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6cfbcebfbc587dd7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"Verificaton\" should hold",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that have section \"Verificaton\" should hold",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule declared .expectEmpty() but examined 1 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+     "because": null,
+     "suggestion": "this rule declared .expectEmpty() but examined 1 unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1,
+   "declaredEmpty": true
+  },
+  {
+   "key": "693e4b478c4b",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > a document the scope cannot judge is not a match, and the reason says how many"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "4f9b66daf2846f45"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test",
+             "undecided"
+            ],
+            "data": {
+             "description": "are done"
+            },
+            "sources": {
+             "test": "(d) => d.text.includes(\"**Status:** done\")",
+             "undecided": "(d) => d.relPath === \"bugs/conflict.md\" ? [{\n\t\t\t\tfile: d.file,\n\t\t\t\tline: 3,\n\t\t\t\telement: \"bugs/conflict.md:3,4\",\n\t\t\t\tmessage: \"given twice\"\n\t\t\t}] : []"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "4f9b66daf2846f45"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that are done should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that are done should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — inDocuments(are done) matched none of the corpus's 2 documents (1 could not be judged) — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — inDocuments(are done) matched none of the corpus's 2 documents (1 could not be judged) — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(are done) matched none of the corpus's 2 documents (1 could not be judged) — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "7d497b689237",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > only a dead scope counts the documents it could not judge"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1041041e72ff9e99"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test",
+             "undecided"
+            ],
+            "data": {
+             "description": "are done"
+            },
+            "sources": {
+             "test": "(d) => d.text.includes(\"**Status:** done\")",
+             "undecided": "(d) => d.relPath === \"bugs/conflict.md\" ? [{\n\t\t\t\tfile: d.file,\n\t\t\t\tline: 3,\n\t\t\t\telement: \"bugs/conflict.md:3,4\",\n\t\t\t\tmessage: \"given twice\"\n\t\t\t}] : []"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verificaton"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1041041e72ff9e99"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that are done and are in documents that have section \"Verificaton\" should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that are done and are in documents that have section \"Verificaton\" should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "430983f1551a",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > a scope over a corpus that loaded nothing gives the empty-source finding, not a scope reason"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e7ad32067c473c8a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verificaton"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e7ad32067c473c8a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"Verificaton\" should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that have section \"Verificaton\" should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true
+  },
+  {
+   "key": "d7ea66d2cea4",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > each builder names a dead scope on a positive rule > taskItems()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verificaton"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"Verificaton\" should hold",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that have section \"Verificaton\" should hold",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "ce84404f0d70",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > each builder names a dead scope on a positive rule > pointers()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verificaton"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"Verificaton\" should resolve to a real file and line",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that have section \"Verificaton\" should resolve to a real file and line",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "63a7241e24d5",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > each builder names a dead scope on a positive rule > rows()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "RowsRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "rows",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       },
+       {
+        "columns": {
+         "pkg": {
+          "regex": "^Package$",
+          "flags": ""
+         }
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verificaton"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"Verificaton\" should hold",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that have section \"Verificaton\" should hold",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "21622a74c0f0",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > each builder names a dead scope on a positive rule > terms()"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TermRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "terms",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       },
+       {
+        "label": {
+         "regex": "Owner:",
+         "flags": ""
+        }
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verificaton"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolveAgainst",
+      "args": [
+       {
+        "regex": "Platform",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"Verificaton\" should match /Platform/",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that have section \"Verificaton\" should match /Platform/",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "c1395d339d00",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > each builder names a dead scope on a positive rule > codeBlocks(), counting every document, not only those holding a block"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "647d1c74cfc07d3e"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary",
+                "expect": "invalid"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => t === \"%%canary\" ? {\n\t\toutcome: \"invalid\",\n\t\tmessage: \"bad\",\n\t\tline: 1,\n\t\tremedy: \"fix it\"\n\t} : { outcome: \"valid\" })"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verificaton"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"Verificaton\" should parse with stub 1.0.0",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that have section \"Verificaton\" should parse with stub 1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(have section \"Verificaton\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "45bd89e9f9ad",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > codeBlocks() keeps its own predicates' rule text: no \"are in documents that\""
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "CodeBlockRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "codeBlocks",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "parseCodeBlocks",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "corpus": "647d1c74cfc07d3e"
+           },
+           {
+            "language": "mermaid",
+            "parser": {
+             "opaque": "object with functions",
+             "members": [
+              "parse"
+             ],
+             "data": {
+              "name": "stub",
+              "version": "1.0.0",
+              "canaries": [
+               {
+                "text": "%%canary",
+                "expect": "invalid"
+               }
+              ]
+             },
+             "sources": {
+              "parse": "(texts) => texts.map((t) => t === \"%%canary\" ? {\n\t\toutcome: \"invalid\",\n\t\tmessage: \"bad\",\n\t\tline: 1,\n\t\tremedy: \"fix it\"\n\t} : { outcome: \"valid\" })"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "none/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "parse",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that reside in folder none/** should parse with stub 1.0.0",
+     "ruleId": null,
+     "severity": null,
+     "element": "that reside in folder none/** should parse with stub 1.0.0",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "f33157f49316",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > a scope inside a combinator is not named; composed inside the scope, it is"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "or",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "inDocuments",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "predicateHaveSection",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "A"
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "chain": [
+             {
+              "name": "inDocuments",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "predicateHaveSection",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "B"
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"A\" or are in documents that have section \"B\" should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that have section \"A\" or are in documents that have section \"B\" should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "bde142bd61d7",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > a scope inside a combinator is not named; composed inside the scope, it is"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "or",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "predicateHaveSection",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "A"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "predicateHaveSection",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "B"
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"A\" or have section \"B\" should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are in documents that have section \"A\" or have section \"B\" should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units — inDocuments(have section \"A\" or have section \"B\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "because": null,
+     "suggestion": "this rule examined zero units — inDocuments(have section \"A\" or have section \"B\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "deadGlob": "inDocuments(have section \"A\" or have section \"B\") matched none of the corpus's 3 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "8d750535ad71",
+   "tests": [
+    "inDocuments: a positive rule a scope emptied names it > a scope inside a combinator is not named; composed inside the scope, it is"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "not",
+          "from": "@nielspeter/eess",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "inDocuments",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "areLive",
+                  "from": "@nielspeter/eess-md",
+                  "args": []
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that not (are in documents that are live) should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "that not (are in documents that are live) should resolve to an existing file",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "c11146245835",
+   "tests": [
+    "inDocuments: the guard pair > renamed heading: the ratchet is green and the guard reds; restored, both are green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3ae1fffe726ca8af"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "areLive",
+              "from": "@nielspeter/eess-md",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verification"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3ae1fffe726ca8af"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "no document matches every scope (each matches some of the corpus's 2), so none of the 1 task items the rest of this rule selects is in scope — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "2e1c4d3de64b",
+   "tests": [
+    "inDocuments: the guard pair > renamed heading: the ratchet is green and the guard reds; restored, both are green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "in-documents/verification-guard",
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3ae1fffe726ca8af"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "areLive",
+          "from": "@nielspeter/eess-md",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Verification"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Verification"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "in-documents/verification-guard"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3ae1fffe726ca8af"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live and have section \"Verification\" should have section \"Verification\"",
+     "ruleId": "in-documents/verification-guard",
+     "severity": null,
+     "element": "in-documents/verification-guard",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "5be566920366",
+   "tests": [
+    "inDocuments: the guard pair > renamed heading: the ratchet is green and the guard reds; restored, both are green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "146be87348893c78"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areOpen",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "areLive",
+              "from": "@nielspeter/eess-md",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verification"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "146be87348893c78"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "the scopes together matched 1 of 2 documents, and they hold none of the 1 task items the rest of this rule selects — declare .expectEmpty() if that is expected (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "da22fe1a617f",
+   "tests": [
+    "inDocuments: the guard pair > renamed heading: the ratchet is green and the guard reds; restored, both are green"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "in-documents/verification-guard",
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "146be87348893c78"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "areLive",
+          "from": "@nielspeter/eess-md",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Verification"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Verification"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "in-documents/verification-guard"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "146be87348893c78"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "efd0216d2d3c",
+   "tests": [
+    "inDocuments: the guard pair > a guard over a corpus that loads nothing gives the empty-source finding, not the zero-examined one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "in-documents/verification-guard",
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1406fd6e11fc1117"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "areLive",
+          "from": "@nielspeter/eess-md",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Verification"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "Verification"
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "in-documents/verification-guard"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1406fd6e11fc1117"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live and have section \"Verification\" should have section \"Verification\"",
+     "ruleId": "in-documents/verification-guard",
+     "severity": null,
+     "element": "in-documents/verification-guard",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "because": null,
+     "suggestion": "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0,
+   "sourceEmpty": true
+  },
+  {
+   "key": "46851f31f8f1",
+   "tests": [
+    "areFrozen() and areLive() > select by the corpus's frozen globs, lifted onto boxes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "708d6003586bd20f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "areLive",
+              "from": "@nielspeter/eess-md",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "708d6003586bd20f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that are live should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "live.md:3",
+     "file": "/tmp/eess-md-tree-vUoFtm/live.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "live.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1bbdf42844a6",
+   "tests": [
+    "areFrozen() and areLive() > select by the corpus's frozen globs, lifted onto boxes"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "708d6003586bd20f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "areFrozen",
+              "from": "@nielspeter/eess-md",
+              "args": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "708d6003586bd20f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that are frozen should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "archive/old.md:3",
+     "file": "/tmp/eess-md-tree-vUoFtm/archive/old.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "archive/old.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "195e8561a1af",
+   "tests": [
+    "areFrozen() and areLive() > a corpus built with frozen: [] has no frozen document, where the default would freeze one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e1a4121ca3b99415"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "areLive",
+          "from": "@nielspeter/eess-md",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e1a4121ca3b99415"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "completed/old.md",
+     "file": "/tmp/eess-md-tree-u0A7OR/completed/old.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "completed/old.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are live should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "live.md",
+     "file": "/tmp/eess-md-tree-u0A7OR/live.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "live.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "fc156a49bc80",
+   "tests": [
+    "areFrozen() and areLive() > a corpus built with frozen: [] has no frozen document, where the default would freeze one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e1a4121ca3b99415"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "areFrozen",
+          "from": "@nielspeter/eess-md",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveSection",
+      "args": [
+       "X"
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e1a4121ca3b99415"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are frozen should have section \"X\"",
+     "ruleId": null,
+     "severity": null,
+     "element": "that are frozen should have section \"X\"",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "6d0b8d85d3fa",
+   "tests": [
+    "areFrozen() and areLive() > a corpus built with frozen: [] has no frozen document, where the default would freeze one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "DocsRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1882e7524c6d8cc2"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "areFrozen",
+          "from": "@nielspeter/eess-md",
+          "args": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "1882e7524c6d8cc2"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are frozen should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "completed/old.md",
+     "file": "/tmp/eess-md-tree-u0A7OR/completed/old.md",
+     "line": 1,
+     "kind": "violation",
+     "message": "completed/old.md should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "afd56254ddba",
+   "tests": [
+    "inDocuments: the memo > runs the inner predicate once per document, however many elements and runs"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "37761a351ac89e5a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "data": {
+             "description": "are counted"
+            },
+            "sources": {
+             "test": "() => {\n\t\t\t\tcalls += 1;\n\t\t\t\treturn true;\n\t\t\t}"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "37761a351ac89e5a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that are counted should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/tmp/eess-md-tree-mAk3cI/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "a.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are in documents that are counted should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:4",
+     "file": "/tmp/eess-md-tree-mAk3cI/a.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "a.md:4 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are in documents that are counted should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:5",
+     "file": "/tmp/eess-md-tree-mAk3cI/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "a.md:5 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are in documents that are counted should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:6",
+     "file": "/tmp/eess-md-tree-mAk3cI/a.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "a.md:6 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are in documents that are counted should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:7",
+     "file": "/tmp/eess-md-tree-mAk3cI/a.md",
+     "line": 7,
+     "kind": "violation",
+     "message": "a.md:7 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 5
+  },
+  {
+   "key": "832b678c5ba0",
+   "tests": [
+    "inDocuments: the memo > two corpora holding the same relPath with opposite verdicts each get their own"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "17a8980b6cb899d8"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "data": {
+             "description": "are marked"
+            },
+            "sources": {
+             "test": "(d) => d.text.includes(\"MARK\")"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "17a8980b6cb899d8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that are marked should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "a.md:3",
+     "file": "/tmp/eess-md-tree-u8W4Cg/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "a.md:3 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "4f156a4276fb",
+   "tests": [
+    "inDocuments: the memo > two corpora holding the same relPath with opposite verdicts each get their own"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "87371d9045a238bc"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test"
+            ],
+            "data": {
+             "description": "are marked"
+            },
+            "sources": {
+             "test": "(d) => d.text.includes(\"MARK\")"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "87371d9045a238bc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 0,
+   "declaredEmpty": true,
+   "deadGlob": "inDocuments(are marked) matched none of the corpus's 1 documents — the document predicate is dead; fix it, or declare .expectEmpty() if no document is meant to match yet (the declaration lapses the first time this rule examines an element)"
+  },
+  {
+   "key": "2bf025a72c0d",
+   "tests": [
+    "inDocuments: what the selection and the receipt carry > a green scoped rule's receipt counts elements, not documents"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b8d3f22113420a6d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "predicateHaveSection",
+              "from": "@nielspeter/eess-md",
+              "args": [
+               "Verification"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "evaluate"
+        ],
+        "data": {
+         "description": "hold"
+        },
+        "sources": {
+         "evaluate": "() => []"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "b8d3f22113420a6d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 3
+  },
+  {
+   "key": "ab4f0e6f23d3",
+   "tests": [
+    "inDocuments: what the selection and the receipt carry > a scope composes with and() inside it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "647d1c74cfc07d3e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "and",
+              "from": "@nielspeter/eess",
+              "args": [
+               {
+                "chain": [
+                 {
+                  "name": "predicateHaveSection",
+                  "from": "@nielspeter/eess-md",
+                  "args": [
+                   "Verification"
+                  ]
+                 }
+                ]
+               },
+               {
+                "chain": [
+                 {
+                  "name": "areLive",
+                  "from": "@nielspeter/eess-md",
+                  "args": []
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "647d1c74cfc07d3e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that have section \"Verification\" and are live should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "with.md:9",
+     "file": "/tmp/eess-md-tree-207BZL/with.md",
+     "line": 9,
+     "kind": "violation",
+     "message": "with.md:9 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "26bde31590d5",
+   "tests": [
+    "inDocuments: a document the predicate cannot judge (ADR-021) > forwards undecided, memoized per document, and never asks test() of an undecided one"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "TaskItemRuleBuilder",
+   "notData": [
+    "object with functions"
+   ],
+   "plan": {
+    "chain": [
+     {
+      "name": "taskItems",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a158cf4619778053"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "inDocuments",
+          "from": "@nielspeter/eess-md",
+          "args": [
+           {
+            "opaque": "object with functions",
+            "members": [
+             "test",
+             "undecided"
+            ],
+            "data": {
+             "description": "are done"
+            },
+            "sources": {
+             "test": "(d) => {\n\t\t\t\tcalls.test += 1;\n\t\t\t\tif (d.relPath === \"bugs/conflict.md\") throw new Error(\"test() asked of an undecided document\");\n\t\t\t\treturn true;\n\t\t\t}",
+             "undecided": "(d) => {\n\t\t\t\tcalls.undecided += 1;\n\t\t\t\treturn d.relPath === \"bugs/conflict.md\" ? [{\n\t\t\t\t\tfile: d.file,\n\t\t\t\t\tline: 3,\n\t\t\t\t\telement: \"bugs/conflict.md:3,4\",\n\t\t\t\t\tmessage: \"given twice\"\n\t\t\t\t}] : [];\n\t\t\t}"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "a158cf4619778053"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are in documents that are done should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/done.md:5",
+     "file": "/tmp/eess-md-tree-PoQFSL/bugs/done.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "bugs/done.md:5 should not exist",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are in documents that are done should not exist",
+     "ruleId": null,
+     "severity": null,
+     "element": "bugs/conflict.md:3,4",
+     "file": "/tmp/eess-md-tree-PoQFSL/bugs/conflict.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "given twice",
+     "because": null,
+     "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  }
+ ]
+}

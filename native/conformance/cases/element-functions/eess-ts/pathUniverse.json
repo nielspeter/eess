@@ -1,0 +1,72 @@
+{
+ "schema": "eess-element-function-cases/1",
+ "package": "eess-ts",
+ "function": "pathUniverse",
+ "projects": {},
+ "cases": [
+  {
+   "key": "1cf5bc525f7d",
+   "function": "pathUniverse",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/path-universe.test.ts",
+     "test": "pathUniverse > is memoized per project identity"
+    }
+   ],
+   "calls": 2,
+   "from": "@nielspeter/eess-ts",
+   "module": "ts:core/path-universe",
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json"
+       ]
+      }
+     ]
+    }
+   ],
+   "output": {
+    "filePaths": [
+     "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+     "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+    ],
+    "parentDirs": [
+     "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/auth",
+     "<EESS>/packages/ts/tests/fixtures/nested-slices/src/features/billing"
+    ],
+    "tsconfigRelativeFilePaths": [
+     "src/features/auth/login.ts",
+     "src/features/billing/invoice.ts"
+    ],
+    "tsconfigRelativeParentDirs": [
+     "src/features/auth",
+     "src/features/billing"
+    ],
+    "repoRelativeFilePaths": [
+     "packages/ts/tests/fixtures/nested-slices/src/features/auth/login.ts",
+     "packages/ts/tests/fixtures/nested-slices/src/features/billing/invoice.ts"
+    ],
+    "repoRelativeParentDirs": [
+     "packages/ts/tests/fixtures/nested-slices/src/features/auth",
+     "packages/ts/tests/fixtures/nested-slices/src/features/billing"
+    ]
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/nested-slices/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ]
+  }
+ ]
+}

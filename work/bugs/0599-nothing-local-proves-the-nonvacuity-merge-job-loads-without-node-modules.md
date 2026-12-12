@@ -38,7 +38,7 @@ builtins + the workspace packages", which reads as permission to import a worksp
 top. The rule is written down elsewhere: at `scripts/lib/nonvacuity-shards.mjs:21` (for that file),
 in the comment above the merge job (`ci.yml:157`), and at the lazy loads that fixed
 [bug 0597](./fixed/0597-the-accepted-denominator-fixture-assumes-one-accepted-proposal.md)
-(`scripts/check-nonvacuity.mjs:3789`). It is missing from the header, above the top-level imports.
+(`scripts/check-nonvacuity.mjs:3822`). It is missing from the header, above the top-level imports.
 
 ## Reproduction
 

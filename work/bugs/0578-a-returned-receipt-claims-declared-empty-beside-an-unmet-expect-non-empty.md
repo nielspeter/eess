@@ -12,7 +12,12 @@
 
 ## Symptom
 
-`evidencedViolations` (`packages/core/src/terminal-builder.ts:291`) marks a receipt
+At the native cutover the receipt's declaredEmpty is computed in eess-kernel-native
+(`crates/eess-kernel-native/src/host_rule.rs`, the declared_empty expression about lines 927-929),
+shared by every dialect's terminal; `packages/core/src/terminal-builder.ts` only calls it. The fix
+goes there.
+
+`evidencedViolations` (`packages/core/src/terminal-builder.ts` line 291 at 8595143) marks a receipt
 `declaredEmpty: true` when zero units were examined and the condition carries the cardinality mark,
 whether or not `.expectNonEmpty()` was declared. With it declared, the receipt holds the finding
 "this rule examined nothing and was declared non-empty" and `declaredEmpty: true` together. The

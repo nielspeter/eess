@@ -1,0 +1,825 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-md",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFile": "packages/md/tests/links-read-the-section-index.test.ts",
+ "corpora": {
+  "0fa433ffbc074269": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-pYw0sl",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-pYw0sl",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Top\n\n## Real\n\n### Sub\n\n[before](b.md)\n\n- ## Listed\n\n  text\n\n[after](b.md)\n\n| t   |\n| --- |\n| 1   |\n",
+    "b.md": "# B\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "1cc4e89fa8f0059f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-VxxDg9",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-VxxDg9",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Top\n\n> ## Quoted\n>\n> [x](b.md)\n\n- ## Listed\n\n  [y](b.md)\n\n[z](b.md)\n",
+    "b.md": "# B\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "85e520565b7a944a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-O9IJU1",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-O9IJU1",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Top\n\n## Real\n\n### Sub\n\n[before](b.md)\n\n- ## Listed\n\n  text\n\n[after](b.md)\n\n| t   |\n| --- |\n| 1   |\n",
+    "b.md": "# B\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  },
+  "a7cc44c2aba275fb": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-5jtJDs",
+      "roots": [
+       "**/*.md"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-5jtJDs",
+   "documents": [
+    {
+     "relPath": "a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "a.md": "# Top\n\n## Real\n\n### Sub\n\n[before](b.md)\n\n- ## Listed\n\n  text\n\n[after](b.md)\n\n| t   |\n| --- |\n| 1   |\n",
+    "b.md": "# B\n"
+   },
+   "fileIndex": [
+    "a.md",
+    "b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "b92a929d54c2",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-read-the-section-index.test.ts",
+     "test": "bug 0502: links read the section index > the drop direction: a link under a real section after a listed heading keeps the section"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "85e520565b7a944a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "Sub"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.text })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "b.md",
+      "text": "before",
+      "line": 7,
+      "external": false,
+      "urlStart": 34,
+      "urlEnd": 38,
+      "block": {
+       "line": 7,
+       "text": "[before](b.md)"
+      },
+      "blockPath": [
+       {
+        "line": 7,
+        "text": "[before](b.md)"
+       }
+      ],
+      "sectionPath": [
+       "Top",
+       "Real",
+       "Sub"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-O9IJU1/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "b.md",
+      "text": "after",
+      "line": 13,
+      "external": false,
+      "urlStart": 70,
+      "urlEnd": 74,
+      "block": {
+       "line": 13,
+       "text": "[after](b.md)"
+      },
+      "blockPath": [
+       {
+        "line": 13,
+        "text": "[after](b.md)"
+       }
+      ],
+      "sectionPath": [
+       "Top",
+       "Real",
+       "Sub"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-O9IJU1/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "85e520565b7a944a"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "beb1a19cbc94",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-read-the-section-index.test.ts",
+     "test": "bug 0502: links read the section index > the drop direction: a link under a real section after a listed heading keeps the section"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "85e520565b7a944a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "Real"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.text })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "b.md",
+      "text": "before",
+      "line": 7,
+      "external": false,
+      "urlStart": 34,
+      "urlEnd": 38,
+      "block": {
+       "line": 7,
+       "text": "[before](b.md)"
+      },
+      "blockPath": [
+       {
+        "line": 7,
+        "text": "[before](b.md)"
+       }
+      ],
+      "sectionPath": [
+       "Top",
+       "Real",
+       "Sub"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-O9IJU1/a.md",
+       "frozen": false
+      }
+     },
+     {
+      "url": "b.md",
+      "text": "after",
+      "line": 13,
+      "external": false,
+      "urlStart": 70,
+      "urlEnd": 74,
+      "block": {
+       "line": 13,
+       "text": "[after](b.md)"
+      },
+      "blockPath": [
+       {
+        "line": 13,
+        "text": "[after](b.md)"
+       }
+      ],
+      "sectionPath": [
+       "Top",
+       "Real",
+       "Sub"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-O9IJU1/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "85e520565b7a944a"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "f591c881acf6",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-read-the-section-index.test.ts",
+     "test": "bug 0502: links read the section index > the over-selection direction: a heading in a container scopes no link after it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1cc4e89fa8f0059f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "Listed"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.text })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "1cc4e89fa8f0059f"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "5f030fed49fe",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-read-the-section-index.test.ts",
+     "test": "bug 0502: links read the section index > the over-selection direction: a heading in a container scopes no link after it"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1cc4e89fa8f0059f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "Quoted"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.text })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "1cc4e89fa8f0059f"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "2d4e349259ea",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-read-the-section-index.test.ts",
+     "test": "bug 0502: links read the section index > a link and the table under one heading report the same sectionPath"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0fa433ffbc074269"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "opaque": "object with functions",
+        "members": [
+         "test"
+        ],
+        "data": {
+         "description": "after"
+        },
+        "sources": {
+         "test": "(l) => l.text === \"after\""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.text })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "url": "b.md",
+      "text": "after",
+      "line": 13,
+      "external": false,
+      "urlStart": 70,
+      "urlEnd": 74,
+      "block": {
+       "line": 13,
+       "text": "[after](b.md)"
+      },
+      "blockPath": [
+       {
+        "line": 13,
+        "text": "[after](b.md)"
+       }
+      ],
+      "sectionPath": [
+       "Top",
+       "Real",
+       "Sub"
+      ],
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-pYw0sl/a.md",
+       "frozen": false
+      }
+     }
+    ],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "0fa433ffbc074269"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "c35d554a76a2",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-read-the-section-index.test.ts",
+     "test": "bug 0502: links read the section index > a link and the table under one heading report the same sectionPath"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "docs",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "0fa433ffbc074269"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "a.md"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "doc"
+     },
+     "sources": {
+      "identify": "(d) => ({ name: d.relPath })"
+     }
+    }
+   ],
+   "builder": "DocsRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "$document": "a.md",
+      "file": "/tmp/eess-md-tree-pYw0sl/a.md",
+      "frozen": false
+     }
+    ],
+    "label": "doc",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "0fa433ffbc074269"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "e0b422a9a6ce",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-read-the-section-index.test.ts",
+     "test": "bug 0502: links read the section index > links and sections agree on what areInSection selects"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "sections",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a7cc44c2aba275fb"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "Real"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "s"
+     },
+     "sources": {
+      "identify": "(s) => ({ name: s.name })"
+     }
+    }
+   ],
+   "builder": "SectionRuleBuilder",
+   "output": {
+    "elements": [
+     {
+      "name": "Sub",
+      "depth": 3,
+      "line": 5,
+      "doc": {
+       "$document": "a.md",
+       "file": "/tmp/eess-md-tree-5jtJDs/a.md",
+       "frozen": false
+      },
+      "sectionPath": [
+       "Top",
+       "Real"
+      ],
+      "endLine": 17
+     }
+    ],
+    "label": "s",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "a7cc44c2aba275fb"
+   ],
+   "cwd": "<EESS>/packages/md"
+  },
+  {
+   "key": "a81392e717e1",
+   "function": "select",
+   "tests": [
+    {
+     "file": "packages/md/tests/links-read-the-section-index.test.ts",
+     "test": "bug 0502: links read the section index > links and sections agree on what areInSection selects"
+    }
+   ],
+   "calls": 1,
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a7cc44c2aba275fb"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInSection",
+      "args": [
+       "Listed"
+      ]
+     }
+    ]
+   },
+   "args": [
+    {
+     "opaque": "object with functions",
+     "members": [
+      "identify"
+     ],
+     "data": {
+      "label": "link"
+     },
+     "sources": {
+      "identify": "(l) => ({ name: l.text })"
+     }
+    }
+   ],
+   "builder": "LinkRuleBuilder",
+   "output": {
+    "elements": [],
+    "label": "link",
+    "identify": {
+     "$echo": "function"
+    }
+   },
+   "notData": [
+    "object with functions"
+   ],
+   "corpora": [
+    "a7cc44c2aba275fb"
+   ],
+   "cwd": "<EESS>/packages/md"
+  }
+ ]
+}

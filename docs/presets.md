@@ -42,17 +42,17 @@ export default [...recommended(p, { report: 'builders' })]
 ```
 
 Writing your own preset wrapper? The seam and the types of its options come from
-the same subpath, so one import line covers it:
+the root, the presets from their subpath:
 
 ```typescript
-import { project } from '@nielspeter/eess-ts'
 import {
+  project,
   finishPreset,
-  recommended,
   type CollectResult,
   type PresetReportOptions,
   type ReportMode,
-} from '@nielspeter/eess-ts/presets'
+} from '@nielspeter/eess-ts'
+import { recommended } from '@nielspeter/eess-ts/presets'
 
 const p = project('tsconfig.json')
 

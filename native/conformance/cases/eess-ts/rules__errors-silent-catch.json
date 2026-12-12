@@ -1,0 +1,3159 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/rules/errors-silent-catch.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "e5b763150632",
+   "tests": [
+    "noSilentCatch() — class variant > catches catch block with no binding",
+    "noSilentCatch() — class variant > violation for no-binding catch says \"no error binding\""
+   ],
+   "terminals": [
+    "check",
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^SilentCatchNoBinding$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^SilentCatchNoBinding$/ should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchNoBinding.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 |   run(): string {\n     7 |     try {\n     8 |       return 'ok'\n  >  9 |     } catch {\n    10 |       return 'fallback'\n    11 |     }\n    12 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ],
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchNoBinding$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:9 — SilentCatchNoBinding.run\n\n     6 |   run(): string {\n     7 |     try {\n     8 |       return 'ok'\n  >  9 |     } catch {\n    10 |       return 'fallback'\n    11 |     }\n    12 |   }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchNoBinding$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:9 — SilentCatchNoBinding.run\n\n     6 |   run(): string {\n     7 |     try {\n     8 |       return 'ok'\n  >  9 |     } catch {\n    10 |       return 'fallback'\n    11 |     }\n    12 |   }\n"
+     ],
+     "tests": [
+      "noSilentCatch() — class variant > catches catch block with no binding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > catches catch block with no binding": 1
+     }
+    },
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "noSilentCatch() — class variant > violation for no-binding catch says \"no error binding\""
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > violation for no-binding catch says \"no error binding\"": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cae17704ca99",
+   "tests": [
+    "noSilentCatch() — class variant > catches catch block with unused binding",
+    "noSilentCatch() — class variant > violation for unused binding says \"never references it\""
+   ],
+   "terminals": [
+    "check",
+    "violations"
+   ],
+   "executions": 2,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^SilentCatchUnusedBinding$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^SilentCatchUnusedBinding$/ should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchUnusedBinding.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    16 |   run(): string {\n    17 |     try {\n    18 |       return 'ok'\n  > 19 |     } catch (err) {\n    20 |       throw new Error('failed')\n    21 |     }\n    22 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ],
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchUnusedBinding$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:19 — SilentCatchUnusedBinding.run\n\n    16 |   run(): string {\n    17 |     try {\n    18 |       return 'ok'\n  > 19 |     } catch (err) {\n    20 |       throw new Error('failed')\n    21 |     }\n    22 |   }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchUnusedBinding$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:19 — SilentCatchUnusedBinding.run\n\n    16 |   run(): string {\n    17 |     try {\n    18 |       return 'ok'\n  > 19 |     } catch (err) {\n    20 |       throw new Error('failed')\n    21 |     }\n    22 |   }\n"
+     ],
+     "tests": [
+      "noSilentCatch() — class variant > catches catch block with unused binding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > catches catch block with unused binding": 1
+     }
+    },
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "noSilentCatch() — class variant > violation for unused binding says \"never references it\""
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > violation for unused binding says \"never references it\"": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "72959944c3ea",
+   "tests": [
+    "noSilentCatch() — class variant > catches catch block that returns null without referencing error"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^SilentCatchReturnNull$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^SilentCatchReturnNull$/ should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchReturnNull.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    26 |   run(): string | null {\n    27 |     try {\n    28 |       return 'ok'\n  > 29 |     } catch (err) {\n    30 |       return null\n    31 |     }\n    32 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchReturnNull$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:29 — SilentCatchReturnNull.run\n\n    26 |   run(): string | null {\n    27 |     try {\n    28 |       return 'ok'\n  > 29 |     } catch (err) {\n    30 |       return null\n    31 |     }\n    32 |   }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchReturnNull$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:29 — SilentCatchReturnNull.run\n\n    26 |   run(): string | null {\n    27 |     try {\n    28 |       return 'ok'\n  > 29 |     } catch (err) {\n    30 |       return null\n    31 |     }\n    32 |   }\n"
+     ],
+     "tests": [
+      "noSilentCatch() — class variant > catches catch block that returns null without referencing error"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > catches catch block that returns null without referencing error": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "b3aafdbfaf9f",
+   "tests": [
+    "noSilentCatch() — class variant > catches underscore-prefixed but unreferenced binding"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^SilentCatchUnderscorePrefix$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^SilentCatchUnderscorePrefix$/ should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchUnderscorePrefix.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 39,
+     "kind": "violation",
+     "message": "catch block binds '_err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    36 |   run(): void {\n    37 |     try {\n    38 |       console.log('try')\n  > 39 |     } catch (_err) {\n    40 |       // empty\n    41 |     }\n    42 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchUnderscorePrefix$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block binds '_err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:39 — SilentCatchUnderscorePrefix.run\n\n    36 |   run(): void {\n    37 |     try {\n    38 |       console.log('try')\n  > 39 |     } catch (_err) {\n    40 |       // empty\n    41 |     }\n    42 |   }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchUnderscorePrefix$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block binds '_err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:39 — SilentCatchUnderscorePrefix.run\n\n    36 |   run(): void {\n    37 |     try {\n    38 |       console.log('try')\n  > 39 |     } catch (_err) {\n    40 |       // empty\n    41 |     }\n    42 |   }\n"
+     ],
+     "tests": [
+      "noSilentCatch() — class variant > catches underscore-prefixed but unreferenced binding"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > catches underscore-prefixed but unreferenced binding": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0febfe6992b3",
+   "tests": [
+    "noSilentCatch() — class variant > catches truly empty catch body"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^SilentCatchEmptyBody$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^SilentCatchEmptyBody$/ should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchEmptyBody.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 49,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    46 |   run(): void {\n    47 |     try {\n    48 |       console.log('try')\n  > 49 |     } catch (err) {}\n    50 |   }\n    51 | }\n    52 | ",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchEmptyBody$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:49 — SilentCatchEmptyBody.run\n\n    46 |   run(): void {\n    47 |     try {\n    48 |       console.log('try')\n  > 49 |     } catch (err) {}\n    50 |   }\n    51 | }\n    52 | \n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchEmptyBody$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:49 — SilentCatchEmptyBody.run\n\n    46 |   run(): void {\n    47 |     try {\n    48 |       console.log('try')\n  > 49 |     } catch (err) {}\n    50 |   }\n    51 | }\n    52 | \n"
+     ],
+     "tests": [
+      "noSilentCatch() — class variant > catches truly empty catch body"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > catches truly empty catch body": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "3b8a97e37e18",
+   "tests": [
+    "noSilentCatch() — class variant > catches console.log with hardcoded string but no error reference"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^SilentCatchHardcodedLog$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^SilentCatchHardcodedLog$/ should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchHardcodedLog.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 57,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    54 |   run(): void {\n    55 |     try {\n    56 |       console.log('try')\n  > 57 |     } catch (err) {\n    58 |       console.log('something went wrong')\n    59 |     }\n    60 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchHardcodedLog$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:57 — SilentCatchHardcodedLog.run\n\n    54 |   run(): void {\n    55 |     try {\n    56 |       console.log('try')\n  > 57 |     } catch (err) {\n    58 |       console.log('something went wrong')\n    59 |     }\n    60 |   }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchHardcodedLog$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:57 — SilentCatchHardcodedLog.run\n\n    54 |   run(): void {\n    55 |     try {\n    56 |       console.log('try')\n  > 57 |     } catch (err) {\n    58 |       console.log('something went wrong')\n    59 |     }\n    60 |   }\n"
+     ],
+     "tests": [
+      "noSilentCatch() — class variant > catches console.log with hardcoded string but no error reference"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > catches console.log with hardcoded string but no error reference": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "daf55f764035",
+   "tests": [
+    "noSilentCatch() — class variant > passes when error is rethrown"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^CleanCatchRethrow$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "noSilentCatch() — class variant > passes when error is rethrown"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > passes when error is rethrown": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "2d19339390af",
+   "tests": [
+    "noSilentCatch() — class variant > passes when error is logged"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^CleanCatchLog$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "noSilentCatch() — class variant > passes when error is logged"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > passes when error is logged": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1e7a92ccc5d7",
+   "tests": [
+    "noSilentCatch() — class variant > passes when error is passed to a function"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^CleanCatchPassToFunction$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "noSilentCatch() — class variant > passes when error is passed to a function"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > passes when error is passed to a function": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "5ad45b0036bb",
+   "tests": [
+    "noSilentCatch() — class variant > passes when error is inspected with instanceof"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^CleanCatchInstanceOf$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "noSilentCatch() — class variant > passes when error is inspected with instanceof"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > passes when error is inspected with instanceof": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "cfe93cbba89a",
+   "tests": [
+    "noSilentCatch() — class variant > passes when error property is accessed"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^CleanCatchPropertyAccess$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "noSilentCatch() — class variant > passes when error property is accessed"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > passes when error property is accessed": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "92822dd70de0",
+   "tests": [
+    "noSilentCatch() — class variant > passes for class with no try/catch"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^CleanNoCatch$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "noSilentCatch() — class variant > passes for class with no try/catch"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > passes for class with no try/catch": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8ed6e808f359",
+   "tests": [
+    "noSilentCatch() — class variant > scans constructors — catches silent catch in constructor"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^SilentCatchConstructor$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^SilentCatchConstructor$/ should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchConstructor.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 139,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    136 |   constructor() {\n    137 |     try {\n    138 |       console.log('init')\n  > 139 |     } catch {\n    140 |       // silent in constructor\n    141 |     }\n    142 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchConstructor$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:139 — SilentCatchConstructor.constructor\n\n    136 |   constructor() {\n    137 |     try {\n    138 |       console.log('init')\n  > 139 |     } catch {\n    140 |       // silent in constructor\n    141 |     }\n    142 |   }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchConstructor$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:139 — SilentCatchConstructor.constructor\n\n    136 |   constructor() {\n    137 |     try {\n    138 |       console.log('init')\n  > 139 |     } catch {\n    140 |       // silent in constructor\n    141 |     }\n    142 |   }\n"
+     ],
+     "tests": [
+      "noSilentCatch() — class variant > scans constructors — catches silent catch in constructor"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > scans constructors — catches silent catch in constructor": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "432c8b1c0c1a",
+   "tests": [
+    "noSilentCatch() — class variant > scans getters — catches silent catch in getter"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^SilentCatchGetter$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^SilentCatchGetter$/ should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchGetter.value",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 149,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    146 |   get value(): string {\n    147 |     try {\n    148 |       return 'ok'\n  > 149 |     } catch {\n    150 |       return 'fallback'\n    151 |     }\n    152 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchGetter$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:149 — SilentCatchGetter.value\n\n    146 |   get value(): string {\n    147 |     try {\n    148 |       return 'ok'\n  > 149 |     } catch {\n    150 |       return 'fallback'\n    151 |     }\n    152 |   }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchGetter$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:149 — SilentCatchGetter.value\n\n    146 |   get value(): string {\n    147 |     try {\n    148 |       return 'ok'\n  > 149 |     } catch {\n    150 |       return 'fallback'\n    151 |     }\n    152 |   }\n"
+     ],
+     "tests": [
+      "noSilentCatch() — class variant > scans getters — catches silent catch in getter"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > scans getters — catches silent catch in getter": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "83905cfc2aa4",
+   "tests": [
+    "noSilentCatch() — class variant > scans setters — catches silent catch in setter"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^SilentCatchSetter$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^SilentCatchSetter$/ should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchSetter.value",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 160,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    157 |   set value(v: string) {\n    158 |     try {\n    159 |       this._value = v\n  > 160 |     } catch {\n    161 |       // silent in setter\n    162 |     }\n    163 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchSetter$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:160 — SilentCatchSetter.value\n\n    157 |   set value(v: string) {\n    158 |     try {\n    159 |       this._value = v\n  > 160 |     } catch {\n    161 |       // silent in setter\n    162 |     }\n    163 |   }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^SilentCatchSetter$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:160 — SilentCatchSetter.value\n\n    157 |   set value(v: string) {\n    158 |     try {\n    159 |       this._value = v\n  > 160 |     } catch {\n    161 |       // silent in setter\n    162 |     }\n    163 |   }\n"
+     ],
+     "tests": [
+      "noSilentCatch() — class variant > scans setters — catches silent catch in setter"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > scans setters — catches silent catch in setter": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e1524cc4118a",
+   "tests": [
+    "noSilentCatch() — class variant > reports exactly one violation when method has two catches, one silent"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^MultipleCatches$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^MultipleCatches$/ should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "MultipleCatches.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 178,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    175 | \n    176 |     try {\n    177 |       console.log('b')\n  > 178 |     } catch (err) {\n    179 |       // does not reference err — violation\n    180 |     }\n    181 |   }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "noSilentCatch() — class variant > reports exactly one violation when method has two catches, one silent"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > reports exactly one violation when method has two catches, one silent": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "654a8e9b39c1",
+   "tests": [
+    "noSilentCatch() — class variant > finds silent catch inside arrow function within method"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^CatchInArrowInMethod$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^CatchInArrowInMethod$/ should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "CatchInArrowInMethod.run.handler",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 189,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    186 |     const handler = () => {\n    187 |       try {\n    188 |         console.log('try')\n  > 189 |       } catch {\n    190 |         return null\n    191 |       }\n    192 |     }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^CatchInArrowInMethod$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:189 — CatchInArrowInMethod.run.handler\n\n    186 |     const handler = () => {\n    187 |       try {\n    188 |         console.log('try')\n  > 189 |       } catch {\n    190 |         return null\n    191 |       }\n    192 |     }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^CatchInArrowInMethod$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:189 — CatchInArrowInMethod.run.handler\n\n    186 |     const handler = () => {\n    187 |       try {\n    188 |         console.log('try')\n  > 189 |       } catch {\n    190 |         return null\n    191 |       }\n    192 |     }\n"
+     ],
+     "tests": [
+      "noSilentCatch() — class variant > finds silent catch inside arrow function within method"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > finds silent catch inside arrow function within method": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1c029d5f543f",
+   "tests": [
+    "noSilentCatch() — class variant > catches silent catch even with finally block"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^CatchWithFinally$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "noSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that have name matching /^CatchWithFinally$/ should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "CatchWithFinally.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 201,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    198 |   run(): void {\n    199 |     try {\n    200 |       console.log('try')\n  > 201 |     } catch (err) {\n    202 |       // silent — finally does not excuse ignoring the error\n    203 |     } finally {\n    204 |       console.log('cleanup')",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^CatchWithFinally$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:201 — CatchWithFinally.run\n\n    198 |   run(): void {\n    199 |     try {\n    200 |       console.log('try')\n  > 201 |     } catch (err) {\n    202 |       // silent — finally does not excuse ignoring the error\n    203 |     } finally {\n    204 |       console.log('cleanup')\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^CatchWithFinally$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:201 — CatchWithFinally.run\n\n    198 |   run(): void {\n    199 |     try {\n    200 |       console.log('try')\n  > 201 |     } catch (err) {\n    202 |       // silent — finally does not excuse ignoring the error\n    203 |     } finally {\n    204 |       console.log('cleanup')\n"
+     ],
+     "tests": [
+      "noSilentCatch() — class variant > catches silent catch even with finally block"
+     ],
+     "executions": 1,
+     "byTest": {
+      "noSilentCatch() — class variant > catches silent catch even with finally block": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1fda82bc1aa7",
+   "tests": [
+    "functionNoSilentCatch() — function variant > catches silent catch in standalone function"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/silent-catch.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^silentCatchFunction$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" and have name matching /^silentCatchFunction$/ should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "silentCatchFunction",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 214,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    211 | export function silentCatchFunction(): string {\n    212 |   try {\n    213 |     return 'ok'\n  > 214 |   } catch {\n    215 |     return 'fallback'\n    216 |   }\n    217 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" and have name matching /^silentCatchFunction$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:214 — silentCatchFunction\n\n    211 | export function silentCatchFunction(): string {\n    212 |   try {\n    213 |     return 'ok'\n  > 214 |   } catch {\n    215 |     return 'fallback'\n    216 |   }\n    217 | }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" and have name matching /^silentCatchFunction$/ should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:214 — silentCatchFunction\n\n    211 | export function silentCatchFunction(): string {\n    212 |   try {\n    213 |     return 'ok'\n  > 214 |   } catch {\n    215 |     return 'fallback'\n    216 |   }\n    217 | }\n"
+     ],
+     "tests": [
+      "functionNoSilentCatch() — function variant > catches silent catch in standalone function"
+     ],
+     "executions": 1,
+     "byTest": {
+      "functionNoSilentCatch() — function variant > catches silent catch in standalone function": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "800dd20bfd41",
+   "tests": [
+    "functionNoSilentCatch() — function variant > passes for clean function"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/silent-catch.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^cleanCatchFunction$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "functionNoSilentCatch() — function variant > passes for clean function"
+     ],
+     "executions": 1,
+     "byTest": {
+      "functionNoSilentCatch() — function variant > passes for clean function": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bf3c86fa5e30",
+   "tests": [
+    "functionNoSilentCatch() — function variant > passes for expression-bodied arrow (no block body)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/silent-catch.ts"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^expressionBodiedArrow$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "functionNoSilentCatch() — function variant > passes for expression-bodied arrow (no block body)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "functionNoSilentCatch() — function variant > passes for expression-bodied arrow (no block body)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d35173996c42",
+   "tests": [
+    "moduleNoSilentCatch() — module variant > catches silent catch anywhere in module"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/silent-catch.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchNoBinding.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "     6 |   run(): string {\n     7 |     try {\n     8 |       return 'ok'\n  >  9 |     } catch {\n    10 |       return 'fallback'\n    11 |     }\n    12 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchUnusedBinding.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 19,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    16 |   run(): string {\n    17 |     try {\n    18 |       return 'ok'\n  > 19 |     } catch (err) {\n    20 |       throw new Error('failed')\n    21 |     }\n    22 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchReturnNull.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 29,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    26 |   run(): string | null {\n    27 |     try {\n    28 |       return 'ok'\n  > 29 |     } catch (err) {\n    30 |       return null\n    31 |     }\n    32 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchUnderscorePrefix.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 39,
+     "kind": "violation",
+     "message": "catch block binds '_err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    36 |   run(): void {\n    37 |     try {\n    38 |       console.log('try')\n  > 39 |     } catch (_err) {\n    40 |       // empty\n    41 |     }\n    42 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchEmptyBody.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 49,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    46 |   run(): void {\n    47 |     try {\n    48 |       console.log('try')\n  > 49 |     } catch (err) {}\n    50 |   }\n    51 | }\n    52 | ",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchHardcodedLog.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 57,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    54 |   run(): void {\n    55 |     try {\n    56 |       console.log('try')\n  > 57 |     } catch (err) {\n    58 |       console.log('something went wrong')\n    59 |     }\n    60 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchConstructor.constructor",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 139,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    136 |   constructor() {\n    137 |     try {\n    138 |       console.log('init')\n  > 139 |     } catch {\n    140 |       // silent in constructor\n    141 |     }\n    142 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchGetter.value",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 149,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    146 |   get value(): string {\n    147 |     try {\n    148 |       return 'ok'\n  > 149 |     } catch {\n    150 |       return 'fallback'\n    151 |     }\n    152 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "SilentCatchSetter.value",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 160,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    157 |   set value(v: string) {\n    158 |     try {\n    159 |       this._value = v\n  > 160 |     } catch {\n    161 |       // silent in setter\n    162 |     }\n    163 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "MultipleCatches.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 178,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    175 | \n    176 |     try {\n    177 |       console.log('b')\n  > 178 |     } catch (err) {\n    179 |       // does not reference err — violation\n    180 |     }\n    181 |   }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "CatchInArrowInMethod.run.handler",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 189,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    186 |     const handler = () => {\n    187 |       try {\n    188 |         console.log('try')\n  > 189 |       } catch {\n    190 |         return null\n    191 |       }\n    192 |     }",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "CatchWithFinally.run",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 201,
+     "kind": "violation",
+     "message": "catch block binds 'err' but never references it — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    198 |   run(): void {\n    199 |     try {\n    200 |       console.log('try')\n  > 201 |     } catch (err) {\n    202 |       // silent — finally does not excuse ignoring the error\n    203 |     } finally {\n    204 |       console.log('cleanup')",
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)",
+     "ruleId": null,
+     "severity": "error",
+     "element": "silentCatchFunction",
+     "file": "<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts",
+     "line": 214,
+     "kind": "violation",
+     "message": "catch block has no error binding — error is silently discarded",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    211 | export function silentCatchFunction(): string {\n    212 |   try {\n    213 |     return 'ok'\n  > 214 |   } catch {\n    215 |     return 'fallback'\n    216 |   }\n    217 | }",
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts::SilentCatchNoBinding.run::silent catch#1",
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts::SilentCatchUnusedBinding.run::silent catch#1",
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts::SilentCatchReturnNull.run::silent catch#1",
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts::SilentCatchUnderscorePrefix.run::silent catch#1",
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts::SilentCatchEmptyBody.run::silent catch#1",
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts::SilentCatchHardcodedLog.run::silent catch#1",
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts::SilentCatchConstructor.constructor::silent catch#1",
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts::SilentCatchGetter.value::silent catch#1",
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts::SilentCatchSetter.value::silent catch#1",
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts::MultipleCatches.run::silent catch#1",
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts::CatchInArrowInMethod.run.handler::silent catch#1",
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts::CatchWithFinally.run::silent catch#1",
+    "module-body::<EESS>/packages/ts/tests/fixtures/rules/src/silent-catch.ts::silentCatchFunction::silent catch#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ],
+     [
+      "rule",
+      "ruleId",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "suggestion",
+      "docs",
+      "codeFrame",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:9 — SilentCatchNoBinding.run\n\n     6 |   run(): string {\n     7 |     try {\n     8 |       return 'ok'\n  >  9 |     } catch {\n    10 |       return 'fallback'\n    11 |     }\n    12 |   }\n\nArchitecture Violation [2 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:19 — SilentCatchUnusedBinding.run\n\n    16 |   run(): string {\n    17 |     try {\n    18 |       return 'ok'\n  > 19 |     } catch (err) {\n    20 |       throw new Error('failed')\n    21 |     }\n    22 |   }\n\nArchitecture Violation [3 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:29 — SilentCatchReturnNull.run\n\n    26 |   run(): string | null {\n    27 |     try {\n    28 |       return 'ok'\n  > 29 |     } catch (err) {\n    30 |       return null\n    31 |     }\n    32 |   }\n\nArchitecture Violation [4 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds '_err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:39 — SilentCatchUnderscorePrefix.run\n\n    36 |   run(): void {\n    37 |     try {\n    38 |       console.log('try')\n  > 39 |     } catch (_err) {\n    40 |       // empty\n    41 |     }\n    42 |   }\n\nArchitecture Violation [5 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:49 — SilentCatchEmptyBody.run\n\n    46 |   run(): void {\n    47 |     try {\n    48 |       console.log('try')\n  > 49 |     } catch (err) {}\n    50 |   }\n    51 | }\n    52 | \n\nArchitecture Violation [6 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:57 — SilentCatchHardcodedLog.run\n\n    54 |   run(): void {\n    55 |     try {\n    56 |       console.log('try')\n  > 57 |     } catch (err) {\n    58 |       console.log('something went wrong')\n    59 |     }\n    60 |   }\n\nArchitecture Violation [7 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:139 — SilentCatchConstructor.constructor\n\n    136 |   constructor() {\n    137 |     try {\n    138 |       console.log('init')\n  > 139 |     } catch {\n    140 |       // silent in constructor\n    141 |     }\n    142 |   }\n\nArchitecture Violation [8 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:149 — SilentCatchGetter.value\n\n    146 |   get value(): string {\n    147 |     try {\n    148 |       return 'ok'\n  > 149 |     } catch {\n    150 |       return 'fallback'\n    151 |     }\n    152 |   }\n\nArchitecture Violation [9 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:160 — SilentCatchSetter.value\n\n    157 |   set value(v: string) {\n    158 |     try {\n    159 |       this._value = v\n  > 160 |     } catch {\n    161 |       // silent in setter\n    162 |     }\n    163 |   }\n\nArchitecture Violation [10 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:178 — MultipleCatches.run\n\n    175 | \n    176 |     try {\n    177 |       console.log('b')\n  > 178 |     } catch (err) {\n    179 |       // does not reference err — violation\n    180 |     }\n    181 |   }\n\nArchitecture Violation [11 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:189 — CatchInArrowInMethod.run.handler\n\n    186 |     const handler = () => {\n    187 |       try {\n    188 |         console.log('try')\n  > 189 |       } catch {\n    190 |         return null\n    191 |       }\n    192 |     }\n\nArchitecture Violation [12 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:201 — CatchWithFinally.run\n\n    198 |   run(): void {\n    199 |     try {\n    200 |       console.log('try')\n  > 201 |     } catch (err) {\n    202 |       // silent — finally does not excuse ignoring the error\n    203 |     } finally {\n    204 |       console.log('cleanup')\n\nArchitecture Violation [13 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:214 — silentCatchFunction\n\n    211 | export function silentCatchFunction(): string {\n    212 |   try {\n    213 |     return 'ok'\n  > 214 |   } catch {\n    215 |     return 'fallback'\n    216 |   }\n    217 | }\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:9 — SilentCatchNoBinding.run\n\n     6 |   run(): string {\n     7 |     try {\n     8 |       return 'ok'\n  >  9 |     } catch {\n    10 |       return 'fallback'\n    11 |     }\n    12 |   }\n\nArchitecture Violation [2 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:19 — SilentCatchUnusedBinding.run\n\n    16 |   run(): string {\n    17 |     try {\n    18 |       return 'ok'\n  > 19 |     } catch (err) {\n    20 |       throw new Error('failed')\n    21 |     }\n    22 |   }\n\nArchitecture Violation [3 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:29 — SilentCatchReturnNull.run\n\n    26 |   run(): string | null {\n    27 |     try {\n    28 |       return 'ok'\n  > 29 |     } catch (err) {\n    30 |       return null\n    31 |     }\n    32 |   }\n\nArchitecture Violation [4 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds '_err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:39 — SilentCatchUnderscorePrefix.run\n\n    36 |   run(): void {\n    37 |     try {\n    38 |       console.log('try')\n  > 39 |     } catch (_err) {\n    40 |       // empty\n    41 |     }\n    42 |   }\n\nArchitecture Violation [5 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:49 — SilentCatchEmptyBody.run\n\n    46 |   run(): void {\n    47 |     try {\n    48 |       console.log('try')\n  > 49 |     } catch (err) {}\n    50 |   }\n    51 | }\n    52 | \n\nArchitecture Violation [6 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:57 — SilentCatchHardcodedLog.run\n\n    54 |   run(): void {\n    55 |     try {\n    56 |       console.log('try')\n  > 57 |     } catch (err) {\n    58 |       console.log('something went wrong')\n    59 |     }\n    60 |   }\n\nArchitecture Violation [7 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:139 — SilentCatchConstructor.constructor\n\n    136 |   constructor() {\n    137 |     try {\n    138 |       console.log('init')\n  > 139 |     } catch {\n    140 |       // silent in constructor\n    141 |     }\n    142 |   }\n\nArchitecture Violation [8 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:149 — SilentCatchGetter.value\n\n    146 |   get value(): string {\n    147 |     try {\n    148 |       return 'ok'\n  > 149 |     } catch {\n    150 |       return 'fallback'\n    151 |     }\n    152 |   }\n\nArchitecture Violation [9 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:160 — SilentCatchSetter.value\n\n    157 |   set value(v: string) {\n    158 |     try {\n    159 |       this._value = v\n  > 160 |     } catch {\n    161 |       // silent in setter\n    162 |     }\n    163 |   }\n\nArchitecture Violation [10 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:178 — MultipleCatches.run\n\n    175 | \n    176 |     try {\n    177 |       console.log('b')\n  > 178 |     } catch (err) {\n    179 |       // does not reference err — violation\n    180 |     }\n    181 |   }\n\nArchitecture Violation [11 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:189 — CatchInArrowInMethod.run.handler\n\n    186 |     const handler = () => {\n    187 |       try {\n    188 |         console.log('try')\n  > 189 |       } catch {\n    190 |         return null\n    191 |       }\n    192 |     }\n\nArchitecture Violation [12 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block binds 'err' but never references it — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:201 — CatchWithFinally.run\n\n    198 |   run(): void {\n    199 |     try {\n    200 |       console.log('try')\n  > 201 |     } catch (err) {\n    202 |       // silent — finally does not excuse ignoring the error\n    203 |     } finally {\n    204 |       console.log('cleanup')\n\nArchitecture Violation [13 of 13]\n\n  Rule: that reside in file matching \"**/silent-catch.ts\" should not have silent catch blocks (catch must reference the error)\n\n  catch block has no error binding — error is silently discarded\n  tests/fixtures/rules/src/silent-catch.ts:214 — silentCatchFunction\n\n    211 | export function silentCatchFunction(): string {\n    212 |   try {\n    213 |     return 'ok'\n  > 214 |   } catch {\n    215 |     return 'fallback'\n    216 |   }\n    217 | }\n"
+     ],
+     "tests": [
+      "moduleNoSilentCatch() — module variant > catches silent catch anywhere in module"
+     ],
+     "executions": 1,
+     "byTest": {
+      "moduleNoSilentCatch() — module variant > catches silent catch anywhere in module": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e4e0b597f4d9",
+   "tests": [
+    "moduleNoSilentCatch() — module variant > passes for module with no silent catches"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/clean-class.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "moduleNoSilentCatch",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/rules/tsconfig.json"
+     ],
+     "sourceFiles": 12
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "moduleNoSilentCatch() — module variant > passes for module with no silent catches"
+     ],
+     "executions": 1,
+     "byTest": {
+      "moduleNoSilentCatch() — module variant > passes for module with no silent catches": 1
+     }
+    }
+   ]
+  }
+ ]
+}

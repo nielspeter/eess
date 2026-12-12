@@ -1,0 +1,2170 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/integration/exclusion-comments-e2e.test.ts",
+ "projects": {
+  "bb4545319fd57640": {
+   "tsconfigPath": "/tmp/eess-0242-waiver-aXxGUy/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0242-waiver-aXxGUy/a.ts": "// eess-exclude smells/duplicate-waiver: duplicate accepted for this test\nexport function alphaFn(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n",
+    "/tmp/eess-0242-waiver-aXxGUy/b.ts": "export function bravoFn(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0242-waiver-aXxGUy/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "495fb2faeff38453": {
+   "tsconfigPath": "/tmp/eess-0242-waiver-aXxGUy/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2022",
+     "module": "ESNext"
+    },
+    "files": [
+     "./b.ts",
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0242-waiver-aXxGUy/b.ts": "export function bravoFn(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n",
+    "/tmp/eess-0242-waiver-aXxGUy/a.ts": "// eess-exclude smells/duplicate-waiver: duplicate accepted for this test\nexport function alphaFn(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0242-waiver-aXxGUy/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 9,
+     "module": 99,
+     "configFilePath": "/tmp/eess-0242-waiver-aXxGUy/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "372069289b2853f2": {
+   "tsconfigPath": "/tmp/eess-0242-waiver-3SDX4P/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0242-waiver-3SDX4P/a.ts": "export function alphaFn(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n",
+    "/tmp/eess-0242-waiver-3SDX4P/b.ts": "export function bravoFn(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0242-waiver-3SDX4P/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "ee3bece541791005": {
+   "tsconfigPath": "/tmp/eess-0242-waiver-3SDX4P/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2022",
+     "module": "ESNext"
+    },
+    "files": [
+     "./b.ts",
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0242-waiver-3SDX4P/b.ts": "export function bravoFn(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n",
+    "/tmp/eess-0242-waiver-3SDX4P/a.ts": "export function alphaFn(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0242-waiver-3SDX4P/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 9,
+     "module": 99,
+     "configFilePath": "/tmp/eess-0242-waiver-3SDX4P/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  },
+  "d394fa6d2920485b": {
+   "tsconfigPath": "/tmp/eess-0242-waiver-fdKY1t/tsconfig.json",
+   "tsconfig": null,
+   "files": {
+    "/tmp/eess-0242-waiver-fdKY1t/a.ts": "export function alphaFn(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n",
+    "/tmp/eess-0242-waiver-fdKY1t/b.ts": "// eess-exclude smells/duplicate-waiver: duplicate accepted for this test\nexport function bravoFn(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n"
+   },
+   "extra": {
+    "/tmp/eess-0242-waiver-fdKY1t/tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}"
+   },
+   "memory": false
+  },
+  "5158b6493d5e6520": {
+   "tsconfigPath": "/tmp/eess-0242-waiver-fdKY1t/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "strict": true,
+     "target": "ES2022",
+     "module": "ESNext"
+    },
+    "files": [
+     "./b.ts",
+     "./a.ts"
+    ]
+   },
+   "files": {
+    "/tmp/eess-0242-waiver-fdKY1t/b.ts": "// eess-exclude smells/duplicate-waiver: duplicate accepted for this test\nexport function bravoFn(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n",
+    "/tmp/eess-0242-waiver-fdKY1t/a.ts": "export function alphaFn(items: string[]): number {\n  let sum = 0\n  for (const each of items) {\n    sum = sum + each.length\n  }\n  return sum\n}\n"
+   },
+   "extra": {},
+   "originalTsconfig": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\"},\"include\":[\"*.ts\"]}",
+   "memory": false,
+   "handBuilt": true,
+   "held": {
+    "tsConfigPath": "/tmp/eess-0242-waiver-fdKY1t/tsconfig.json",
+    "options": {
+     "strict": true,
+     "target": 9,
+     "module": 99,
+     "configFilePath": "/tmp/eess-0242-waiver-fdKY1t/tsconfig.json"
+    },
+    "disk": true,
+    "also": {}
+   }
+  }
+ },
+ "cases": [
+  {
+   "key": "c1c9d6fe7719",
+   "tests": [
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (a) throws when the forbidden call has no exclusion comment"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "test/no-forbidden-call",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/violating-plain.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "forbiddenFn"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-forbidden-call"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/violating-plain.ts\" should not contain call to 'forbiddenFn'",
+     "ruleId": "test/no-forbidden-call",
+     "severity": "error",
+     "element": "handler",
+     "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/violating-plain.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "handler contains call to 'forbiddenFn' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/violating-plain.ts::handler::call to 'forbiddenFn'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: test/no-forbidden-call — that reside in file matching \"**/violating-plain.ts\" should not contain call to 'forbiddenFn'\n\n  handler contains call to 'forbiddenFn' at line 5\n  tests/fixtures/exclusion-e2e/src/violating-plain.ts:4 — handler\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: test/no-forbidden-call — that reside in file matching \"**/violating-plain.ts\" should not contain call to 'forbiddenFn'\n\n  handler contains call to 'forbiddenFn' at line 5\n  tests/fixtures/exclusion-e2e/src/violating-plain.ts:4 — handler\n"
+     ],
+     "tests": [
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (a) throws when the forbidden call has no exclusion comment"
+     ],
+     "executions": 1,
+     "byTest": {
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (a) throws when the forbidden call has no exclusion comment": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "1668eb954c64",
+   "tests": [
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (b) passes when a matching single-line exclude comment sits above the violation",
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d4) …and a WORKING directive is not falsely reported (the spent-tracking guard)",
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > records a real suppression when applyFilters drops a comment-excluded violation"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 3,
+   "id": "test/no-forbidden-call",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/excluded-single.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "forbiddenFn"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-forbidden-call"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (b) passes when a matching single-line exclude comment sits above the violation",
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d4) …and a WORKING directive is not falsely reported (the spent-tracking guard)",
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > records a real suppression when applyFilters drops a comment-excluded violation"
+     ],
+     "executions": 3,
+     "byTest": {
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (b) passes when a matching single-line exclude comment sits above the violation": 1,
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d4) …and a WORKING directive is not falsely reported (the spent-tracking guard)": 1,
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > records a real suppression when applyFilters drops a comment-excluded violation": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "a7b3061d5a0b",
+   "tests": [
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (c) still throws when the exclude comment names a DIFFERENT rule id (id-scoped)",
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > does not record anything when the exclusion comment does not match (id-scoped miss)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 2,
+   "id": "test/some-other-rule",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/excluded-single.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "forbiddenFn"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/some-other-rule"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/excluded-single.ts\" should not contain call to 'forbiddenFn'",
+     "ruleId": "test/some-other-rule",
+     "severity": "error",
+     "element": "handler",
+     "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "handler contains call to 'forbiddenFn' at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts::handler::call to 'forbiddenFn'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: test/some-other-rule — that reside in file matching \"**/excluded-single.ts\" should not contain call to 'forbiddenFn'\n\n  handler contains call to 'forbiddenFn' at line 8\n  tests/fixtures/exclusion-e2e/src/excluded-single.ts:7 — handler\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: test/some-other-rule — that reside in file matching \"**/excluded-single.ts\" should not contain call to 'forbiddenFn'\n\n  handler contains call to 'forbiddenFn' at line 8\n  tests/fixtures/exclusion-e2e/src/excluded-single.ts:7 — handler\n"
+     ],
+     "tests": [
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (c) still throws when the exclude comment names a DIFFERENT rule id (id-scoped)",
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > does not record anything when the exclusion comment does not match (id-scoped miss)"
+     ],
+     "executions": 2,
+     "byTest": {
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (c) still throws when the exclude comment names a DIFFERENT rule id (id-scoped)": 1,
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > does not record anything when the exclusion comment does not match (id-scoped miss)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "46d3336f5187",
+   "tests": [
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d) a rule with NO id cannot be excluded by comment (the id is load-bearing)",
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d2) …and eess-ts says WHY the directive did nothing (bug 0255)",
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d6) an id-less rule is named by its own sentence, through the real DSL"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 3,
+   "id": null,
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/excluded-single.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "forbiddenFn"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/excluded-single.ts\" should not contain call to 'forbiddenFn'",
+     "ruleId": null,
+     "severity": "error",
+     "element": "handler",
+     "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts",
+     "line": 7,
+     "kind": "violation",
+     "message": "handler contains call to 'forbiddenFn' at line 8",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts::handler::call to 'forbiddenFn'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] This rule (\"that reside in file matching \\\"**/excluded-single.ts\\\" should not contain call to 'forbiddenFn'\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. <EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts has a directive at line 6. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\nArchitecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/excluded-single.ts\" should not contain call to 'forbiddenFn'\n\n  handler contains call to 'forbiddenFn' at line 8\n  tests/fixtures/exclusion-e2e/src/excluded-single.ts:7 — handler\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] This rule (\"that reside in file matching \\\"**/excluded-single.ts\\\" should not contain call to 'forbiddenFn'\") declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. <EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-single.ts has a directive at line 6. If one was meant for this rule, give the rule an id with .rule({ id: '<your-id>' }); directives naming other rules are not this rule's to honour.\n",
+      "Architecture Violation [1 of 1]\n\n  Rule: that reside in file matching \"**/excluded-single.ts\" should not contain call to 'forbiddenFn'\n\n  handler contains call to 'forbiddenFn' at line 8\n  tests/fixtures/exclusion-e2e/src/excluded-single.ts:7 — handler\n"
+     ],
+     "tests": [
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d) a rule with NO id cannot be excluded by comment (the id is load-bearing)",
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d2) …and eess-ts says WHY the directive did nothing (bug 0255)",
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d6) an id-less rule is named by its own sentence, through the real DSL"
+     ],
+     "executions": 3,
+     "byTest": {
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d) a rule with NO id cannot be excluded by comment (the id is load-bearing)": 1,
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d2) …and eess-ts says WHY the directive did nothing (bug 0255)": 1,
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d6) an id-less rule is named by its own sentence, through the real DSL": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "dfce1669ee9e",
+   "tests": [
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d3) …and eess-ts reports a directive that suppressed nothing (bug 0255)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "demo/no-forbidden",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/excluded-far.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "forbiddenFn"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/no-forbidden"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/excluded-far.ts\" should not contain call to 'forbiddenFn'",
+     "ruleId": "demo/no-forbidden",
+     "severity": "error",
+     "element": "usesForbidden",
+     "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-far.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "usesForbidden contains call to 'forbiddenFn' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-far.ts::usesForbidden::call to 'forbiddenFn'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "[eess] Exclusion comment for 'demo/no-forbidden' at <EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-far.ts:1 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\nArchitecture Violation [1 of 1]\n\n  Rule: demo/no-forbidden — that reside in file matching \"**/excluded-far.ts\" should not contain call to 'forbiddenFn'\n\n  usesForbidden contains call to 'forbiddenFn' at line 7\n  tests/fixtures/exclusion-e2e/src/excluded-far.ts:6 — usesForbidden\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "[eess] Exclusion comment for 'demo/no-forbidden' at <EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-far.ts:1 suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead.\n",
+      "Architecture Violation [1 of 1]\n\n  Rule: demo/no-forbidden — that reside in file matching \"**/excluded-far.ts\" should not contain call to 'forbiddenFn'\n\n  usesForbidden contains call to 'forbiddenFn' at line 7\n  tests/fixtures/exclusion-e2e/src/excluded-far.ts:6 — usesForbidden\n"
+     ],
+     "tests": [
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d3) …and eess-ts reports a directive that suppressed nothing (bug 0255)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d3) …and eess-ts reports a directive that suppressed nothing (bug 0255)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "28fdfb484270",
+   "tests": [
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d5) …and another rule's directive is not reported as this rule's problem"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "some/other-rule",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/excluded-far.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "forbiddenFn"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "some/other-rule"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/excluded-far.ts\" should not contain call to 'forbiddenFn'",
+     "ruleId": "some/other-rule",
+     "severity": "error",
+     "element": "usesForbidden",
+     "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-far.ts",
+     "line": 6,
+     "kind": "violation",
+     "message": "usesForbidden contains call to 'forbiddenFn' at line 7",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-far.ts::usesForbidden::call to 'forbiddenFn'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: some/other-rule — that reside in file matching \"**/excluded-far.ts\" should not contain call to 'forbiddenFn'\n\n  usesForbidden contains call to 'forbiddenFn' at line 7\n  tests/fixtures/exclusion-e2e/src/excluded-far.ts:6 — usesForbidden\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: some/other-rule — that reside in file matching \"**/excluded-far.ts\" should not contain call to 'forbiddenFn'\n\n  usesForbidden contains call to 'forbiddenFn' at line 7\n  tests/fixtures/exclusion-e2e/src/excluded-far.ts:6 — usesForbidden\n"
+     ],
+     "tests": [
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d5) …and another rule's directive is not reported as this rule's problem"
+     ],
+     "executions": 1,
+     "byTest": {
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > (d5) …and another rule's directive is not reported as this rule's problem": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0bca87b25b7a",
+   "tests": [
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > the same regression holds through .satisfy(<non-stamping condition>)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "test/no-forbidden-call",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/excluded-single.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "forbiddenFn"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-forbidden-call"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 1,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > the same regression holds through .satisfy(<non-stamping condition>)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > the same regression holds through .satisfy(<non-stamping condition>)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bc8b6610ab49",
+   "tests": [
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > the same regression holds through .satisfy(<non-stamping condition>)"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "test/no-forbidden-call",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/violating-plain.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "functionNotContain",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           {
+            "chain": [
+             {
+              "name": "call",
+              "from": "@nielspeter/eess-ts",
+              "args": [
+               "forbiddenFn"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-forbidden-call"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/violating-plain.ts\" should not contain call to 'forbiddenFn'",
+     "ruleId": "test/no-forbidden-call",
+     "severity": "error",
+     "element": "handler",
+     "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/violating-plain.ts",
+     "line": 4,
+     "kind": "violation",
+     "message": "handler contains call to 'forbiddenFn' at line 5",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/violating-plain.ts::handler::call to 'forbiddenFn'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: test/no-forbidden-call — that reside in file matching \"**/violating-plain.ts\" should not contain call to 'forbiddenFn'\n\n  handler contains call to 'forbiddenFn' at line 5\n  tests/fixtures/exclusion-e2e/src/violating-plain.ts:4 — handler\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: test/no-forbidden-call — that reside in file matching \"**/violating-plain.ts\" should not contain call to 'forbiddenFn'\n\n  handler contains call to 'forbiddenFn' at line 5\n  tests/fixtures/exclusion-e2e/src/violating-plain.ts:4 — handler\n"
+     ],
+     "tests": [
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > the same regression holds through .satisfy(<non-stamping condition>)"
+     ],
+     "executions": 1,
+     "byTest": {
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > the same regression holds through .satisfy(<non-stamping condition>)": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "0b230b019181",
+   "tests": [
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > block form (eess-exclude-start / -end) > passes when a matching block fences all the violations"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "test/no-forbidden-call",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/excluded-block.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "forbiddenFn"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/no-forbidden-call"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > block form (eess-exclude-start / -end) > passes when a matching block fences all the violations"
+     ],
+     "executions": 1,
+     "byTest": {
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > block form (eess-exclude-start / -end) > passes when a matching block fences all the violations": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "d6373e462460",
+   "tests": [
+    "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > block form (eess-exclude-start / -end) > is id-scoped too — throws for a different id, one violation per fenced call"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "test/some-other-rule",
+   "builder": "FunctionRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/excluded-block.ts"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notContain",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "call",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "forbiddenFn"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/some-other-rule"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/excluded-block.ts\" should not contain call to 'forbiddenFn'",
+     "ruleId": "test/some-other-rule",
+     "severity": "error",
+     "element": "handlerA",
+     "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-block.ts",
+     "line": 5,
+     "kind": "violation",
+     "message": "handlerA contains call to 'forbiddenFn' at line 6",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/excluded-block.ts\" should not contain call to 'forbiddenFn'",
+     "ruleId": "test/some-other-rule",
+     "severity": "error",
+     "element": "handlerB",
+     "file": "<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-block.ts",
+     "line": 9,
+     "kind": "violation",
+     "message": "handlerB contains call to 'forbiddenFn' at line 10",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-block.ts::handlerA::call to 'forbiddenFn'#1",
+    "function-body::<EESS>/packages/ts/tests/fixtures/exclusion-e2e/src/excluded-block.ts::handlerB::call to 'forbiddenFn'#1"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "identity",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 2]\n\n  Rule: test/some-other-rule — that reside in file matching \"**/excluded-block.ts\" should not contain call to 'forbiddenFn'\n\n  handlerA contains call to 'forbiddenFn' at line 6\n  tests/fixtures/exclusion-e2e/src/excluded-block.ts:5 — handlerA\n\nArchitecture Violation [2 of 2]\n\n  Rule: test/some-other-rule — that reside in file matching \"**/excluded-block.ts\" should not contain call to 'forbiddenFn'\n\n  handlerB contains call to 'forbiddenFn' at line 10\n  tests/fixtures/exclusion-e2e/src/excluded-block.ts:9 — handlerB\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 2]\n\n  Rule: test/some-other-rule — that reside in file matching \"**/excluded-block.ts\" should not contain call to 'forbiddenFn'\n\n  handlerA contains call to 'forbiddenFn' at line 6\n  tests/fixtures/exclusion-e2e/src/excluded-block.ts:5 — handlerA\n\nArchitecture Violation [2 of 2]\n\n  Rule: test/some-other-rule — that reside in file matching \"**/excluded-block.ts\" should not contain call to 'forbiddenFn'\n\n  handlerB contains call to 'forbiddenFn' at line 10\n  tests/fixtures/exclusion-e2e/src/excluded-block.ts:9 — handlerB\n"
+     ],
+     "tests": [
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > block form (eess-exclude-start / -end) > is id-scoped too — throws for a different id, one violation per fenced call"
+     ],
+     "executions": 1,
+     "byTest": {
+      "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > block form (eess-exclude-start / -end) > is id-scoped too — throws for a different id, one violation per fenced call": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "57c0abc5c7a4",
+   "tests": [
+    "a committed duplicate waiver survives a reversed file walk (bug 0242) > the waiver on the anchor file suppresses in BOTH walk directions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "smells/duplicate-waiver",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-waiver-aXxGUy/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/duplicate-waiver"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "bb4545319fd57640",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a committed duplicate waiver survives a reversed file walk (bug 0242) > the waiver on the anchor file suppresses in BOTH walk directions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a committed duplicate waiver survives a reversed file walk (bug 0242) > the waiver on the anchor file suppresses in BOTH walk directions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "72af09f75e97",
+   "tests": [
+    "a committed duplicate waiver survives a reversed file walk (bug 0242) > the waiver on the anchor file suppresses in BOTH walk directions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "smells/duplicate-waiver",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-waiver-aXxGUy/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/duplicate-waiver"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "495fb2faeff38453",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [],
+   "examined": 2,
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "a committed duplicate waiver survives a reversed file walk (bug 0242) > the waiver on the anchor file suppresses in BOTH walk directions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a committed duplicate waiver survives a reversed file walk (bug 0242) > the waiver on the anchor file suppresses in BOTH walk directions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "8d4c87a60323",
+   "tests": [
+    "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — with no waiver at all the rule reds in both directions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "smells/duplicate-waiver",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-waiver-3SDX4P/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/duplicate-waiver"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "372069289b2853f2",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/duplicate-waiver",
+     "severity": "error",
+     "element": "alphaFn",
+     "file": "/tmp/eess-0242-waiver-3SDX4P/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "alphaFn (/tmp/eess-0242-waiver-3SDX4P/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-3SDX4P/b.ts:1) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-waiver-3SDX4P/b.ts"
+     ]
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0242-waiver-3SDX4P/a.ts#alphaFn::/tmp/eess-0242-waiver-3SDX4P/b.ts#bravoFn"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: smells/duplicate-waiver — No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)\n\n  alphaFn (/tmp/eess-0242-waiver-3SDX4P/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-3SDX4P/b.ts:1) — identical text: a literal copy\n  ../../../../../../../../../tmp/eess-0242-waiver-3SDX4P/a.ts:1 — alphaFn\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: smells/duplicate-waiver — No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)\n\n  alphaFn (/tmp/eess-0242-waiver-3SDX4P/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-3SDX4P/b.ts:1) — identical text: a literal copy\n  ../../../../../../../../../tmp/eess-0242-waiver-3SDX4P/a.ts:1 — alphaFn\n"
+     ],
+     "tests": [
+      "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — with no waiver at all the rule reds in both directions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — with no waiver at all the rule reds in both directions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "bad6c034c514",
+   "tests": [
+    "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — with no waiver at all the rule reds in both directions"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "smells/duplicate-waiver",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-waiver-3SDX4P/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/duplicate-waiver"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "ee3bece541791005",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/duplicate-waiver",
+     "severity": "error",
+     "element": "alphaFn",
+     "file": "/tmp/eess-0242-waiver-3SDX4P/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "alphaFn (/tmp/eess-0242-waiver-3SDX4P/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-3SDX4P/b.ts:1) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-waiver-3SDX4P/b.ts"
+     ]
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0242-waiver-3SDX4P/a.ts#alphaFn::/tmp/eess-0242-waiver-3SDX4P/b.ts#bravoFn"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: smells/duplicate-waiver — No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)\n\n  alphaFn (/tmp/eess-0242-waiver-3SDX4P/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-3SDX4P/b.ts:1) — identical text: a literal copy\n  ../../../../../../../../../tmp/eess-0242-waiver-3SDX4P/a.ts:1 — alphaFn\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: smells/duplicate-waiver — No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)\n\n  alphaFn (/tmp/eess-0242-waiver-3SDX4P/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-3SDX4P/b.ts:1) — identical text: a literal copy\n  ../../../../../../../../../tmp/eess-0242-waiver-3SDX4P/a.ts:1 — alphaFn\n"
+     ],
+     "tests": [
+      "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — with no waiver at all the rule reds in both directions"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — with no waiver at all the rule reds in both directions": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "e9784b9d8ea9",
+   "tests": [
+    "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — a waiver on the NON-anchor file suppresses in neither direction"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "smells/duplicate-waiver",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-waiver-fdKY1t/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/duplicate-waiver"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "d394fa6d2920485b",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/duplicate-waiver",
+     "severity": "error",
+     "element": "alphaFn",
+     "file": "/tmp/eess-0242-waiver-fdKY1t/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "alphaFn (/tmp/eess-0242-waiver-fdKY1t/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-fdKY1t/b.ts:2) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-waiver-fdKY1t/b.ts"
+     ]
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0242-waiver-fdKY1t/a.ts#alphaFn::/tmp/eess-0242-waiver-fdKY1t/b.ts#bravoFn"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: smells/duplicate-waiver — No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)\n\n  alphaFn (/tmp/eess-0242-waiver-fdKY1t/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-fdKY1t/b.ts:2) — identical text: a literal copy\n  ../../../../../../../../../tmp/eess-0242-waiver-fdKY1t/a.ts:1 — alphaFn\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: smells/duplicate-waiver — No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)\n\n  alphaFn (/tmp/eess-0242-waiver-fdKY1t/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-fdKY1t/b.ts:2) — identical text: a literal copy\n  ../../../../../../../../../tmp/eess-0242-waiver-fdKY1t/a.ts:1 — alphaFn\n"
+     ],
+     "tests": [
+      "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — a waiver on the NON-anchor file suppresses in neither direction"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — a waiver on the NON-anchor file suppresses in neither direction": 1
+     }
+    }
+   ]
+  },
+  {
+   "key": "62833f3a8a3f",
+   "tests": [
+    "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — a waiver on the NON-anchor file suppresses in neither direction"
+   ],
+   "terminals": [
+    "check"
+   ],
+   "executions": 1,
+   "id": "smells/duplicate-waiver",
+   "builder": "DuplicateBodiesBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "smells",
+      "from": "@nielspeter/eess-ts"
+     },
+     {
+      "name": "duplicateBodies",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "/tmp/eess-0242-waiver-fdKY1t/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "minDistinctVocabulary",
+      "args": [
+       0
+      ]
+     },
+     {
+      "name": "minLines",
+      "args": [
+       2
+      ]
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "smells/duplicate-waiver"
+       }
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "files",
+     "id": "5158b6493d5e6520",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)",
+     "ruleId": "smells/duplicate-waiver",
+     "severity": "error",
+     "element": "alphaFn",
+     "file": "/tmp/eess-0242-waiver-fdKY1t/a.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "alphaFn (/tmp/eess-0242-waiver-fdKY1t/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-fdKY1t/b.ts:2) — identical text: a literal copy",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": [
+      "/tmp/eess-0242-waiver-fdKY1t/b.ts"
+     ]
+    }
+   ],
+   "examined": 2,
+   "identities": [
+    "duplicate-pair::/tmp/eess-0242-waiver-fdKY1t/a.ts#alphaFn::/tmp/eess-0242-waiver-fdKY1t/b.ts#bravoFn"
+   ],
+   "keys": {
+    "check": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "relatedFiles",
+      "message",
+      "identity",
+      "because",
+      "ruleId",
+      "suggestion",
+      "docs",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "check",
+     "args": [],
+     "stdout": "",
+     "stderr": "Architecture Violation [1 of 1]\n\n  Rule: smells/duplicate-waiver — No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)\n\n  alphaFn (/tmp/eess-0242-waiver-fdKY1t/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-fdKY1t/b.ts:2) — identical text: a literal copy\n  ../../../../../../../../../tmp/eess-0242-waiver-fdKY1t/a.ts:1 — alphaFn\n",
+     "stdoutWrites": [],
+     "stderrWrites": [
+      "Architecture Violation [1 of 1]\n\n  Rule: smells/duplicate-waiver — No duplicate function bodies in all files (similarity >= 0.85, minLines >= 2, minDistinctVocabulary >= 0)\n\n  alphaFn (/tmp/eess-0242-waiver-fdKY1t/a.ts:1) is 100% similar to bravoFn (/tmp/eess-0242-waiver-fdKY1t/b.ts:2) — identical text: a literal copy\n  ../../../../../../../../../tmp/eess-0242-waiver-fdKY1t/a.ts:1 — alphaFn\n"
+     ],
+     "tests": [
+      "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — a waiver on the NON-anchor file suppresses in neither direction"
+     ],
+     "executions": 1,
+     "byTest": {
+      "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — a waiver on the NON-anchor file suppresses in neither direction": 1
+     }
+    }
+   ]
+  }
+ ],
+ "outputNotAccounted": {
+  "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > records a real suppression when applyFilters drops a comment-excluded violation": [
+   "fn core:comment-suppression.js#commentSuppressionNotice",
+   "fn core:comment-suppression.js#commentSuppressions",
+   "fn core:comment-suppression.js#resetCommentSuppression"
+  ],
+  "inline exclusion comments — end-to-end (condition → applyFilters → exclusion) > comment-suppression disclosure (plan 0147 Phase 4) > does not record anything when the exclusion comment does not match (id-scoped miss)": [
+   "fn core:comment-suppression.js#commentSuppressions",
+   "fn core:comment-suppression.js#resetCommentSuppression"
+  ],
+  "a committed duplicate waiver survives a reversed file walk (bug 0242) > the waiver on the anchor file suppresses in BOTH walk directions": [
+   "fn core:comment-suppression.js#commentSuppressions",
+   "fn core:comment-suppression.js#resetCommentSuppression"
+  ],
+  "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — with no waiver at all the rule reds in both directions": [
+   "fn core:comment-suppression.js#resetCommentSuppression"
+  ],
+  "a committed duplicate waiver survives a reversed file walk (bug 0242) > CONTROL — a waiver on the NON-anchor file suppresses in neither direction": [
+   "fn core:comment-suppression.js#resetCommentSuppression"
+  ]
+ }
+}

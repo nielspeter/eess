@@ -1,0 +1,80 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/frontmatter.test.ts",
+ "corpora": {
+  "fed5d195b8614dae": {
+   "kind": "disk",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/pointer.md"
+      ],
+      "cwd": "<EESS>/packages/md/tests/fixtures/frontmatter"
+     }
+    ]
+   },
+   "root": "<EESS>/packages/md/tests/fixtures/frontmatter",
+   "documents": [
+    {
+     "relPath": "docs/pointer.md",
+     "frozen": false,
+     "sha1": "70d04167486b590f2389bb54b5fbeddb5e59989d"
+    }
+   ],
+   "fileIndexSize": 17
+  }
+ },
+ "cases": [
+  {
+   "key": "7f8b2afe6158",
+   "tests": [
+    "YAML front matter (bug 0087) > is still read by pointers(), which scans text lines outside code"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "test/pointer",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fed5d195b8614dae"
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "test/pointer"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fed5d195b8614dae"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  }
+ ]
+}

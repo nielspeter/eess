@@ -1,0 +1,99 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__slice-rules.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [
+    {
+      "key": "5547b54a9345",
+      "rulesFile": "// eess-ts rule case integration__slice-rules#5547b54a9345, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .matching(\"src/feature-\")\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [feature-a, feature-b, feature-c] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"feature-a -> feature-b\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"feature-a\\\" imports \\\"feature-b\\\" at index.ts:1, part of a cycle with: feature-a, feature-b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"slices [feature-a, feature-b, feature-c] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"feature-b -> feature-a\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"feature-b\\\" imports \\\"feature-a\\\" at helper.ts:1, part of a cycle with: feature-a, feature-b\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "709feffb13c8",
+      "rulesFile": "// eess-ts rule case integration__slice-rules#709feffb13c8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .matching(\"src/feature-c\")\n    .should()\n    .beFreeOfCycles(),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "780a52c697b7",
+      "rulesFile": "// eess-ts rule case integration__slice-rules#780a52c697b7, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"controllers\": \"**/controllers/**\", \"services\": \"**/services/**\", \"domain\": \"**/domain/**\" })\n    .should()\n    .respectLayerOrder(\"controllers\", \"services\", \"domain\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "7f067b0402bc",
+      "rulesFile": "// eess-ts rule case integration__slice-rules#7f067b0402bc, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"controllers\": \"**/controllers/**\", \"services\": \"**/services/**\", \"domain\": \"**/domain/**\" })\n    .should()\n    .respectLayerOrder(\"domain\", \"services\", \"controllers\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [controllers, services, domain] should respect layer order [domain -> services -> controllers]\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"order-controller.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/controllers/order-controller.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Layer \\\"controllers\\\" imports higher layer \\\"services\\\" (allowed: none)\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"slices [controllers, services, domain] should respect layer order [domain -> services -> controllers]\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"order-service.ts\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/services/order-service.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Layer \\\"services\\\" imports higher layer \\\"domain\\\" (allowed: controllers)\",\n      \"because\": null,\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "bb488c9361b5",
+      "rulesFile": "// eess-ts rule case integration__slice-rules#bb488c9361b5, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .assignedFrom({ \"controllers\": \"**/controllers/**\", \"services\": \"**/services/**\", \"domain\": \"**/domain/**\" })\n    .should()\n    .notDependOn(\"controllers\"),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "fe1058d2eb28",
+      "rulesFile": "// eess-ts rule case integration__slice-rules#fe1058d2eb28, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .matching(\"src/feature-\")\n    .should()\n    .beFreeOfCycles()\n    .because(\"circular dependencies prevent independent deployment\"),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [feature-a, feature-b, feature-c] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"feature-a -> feature-b\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"feature-a\\\" imports \\\"feature-b\\\" at index.ts:1, part of a cycle with: feature-a, feature-b\",\n      \"because\": \"circular dependencies prevent independent deployment\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"slices [feature-a, feature-b, feature-c] should be free of cycles\",\n      \"ruleId\": null,\n      \"severity\": \"error\",\n      \"element\": \"feature-b -> feature-a\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"feature-b\\\" imports \\\"feature-a\\\" at helper.ts:1, part of a cycle with: feature-a, feature-b\",\n      \"because\": \"circular dependencies prevent independent deployment\",\n      \"suggestion\": null,\n      \"docs\": null,\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "170fade1e0c8",
+      "rulesFile": "// eess-ts rule case integration__slice-rules#170fade1e0c8, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .matching(\"src/feature-\")\n    .should()\n    .beFreeOfCycles()\n    .rule({ \"id\": \"arch/no-feature-cycles\", \"because\": \"circular deps prevent independent deployment\", \"suggestion\": \"extract shared code into src/shared/\", \"docs\": \"https://example.com/adr/cycles\" }),\n]\n",
+      "answer": {
+        "exit": 1,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 2,\n    \"errors\": 2,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": [\n    {\n      \"rule\": \"slices [feature-a, feature-b, feature-c] should be free of cycles\",\n      \"ruleId\": \"arch/no-feature-cycles\",\n      \"severity\": \"error\",\n      \"element\": \"feature-a -> feature-b\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/feature-a/index.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"feature-a\\\" imports \\\"feature-b\\\" at index.ts:1, part of a cycle with: feature-a, feature-b\",\n      \"because\": \"circular deps prevent independent deployment\",\n      \"suggestion\": \"extract shared code into src/shared/\",\n      \"docs\": \"https://example.com/adr/cycles\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    },\n    {\n      \"rule\": \"slices [feature-a, feature-b, feature-c] should be free of cycles\",\n      \"ruleId\": \"arch/no-feature-cycles\",\n      \"severity\": \"error\",\n      \"element\": \"feature-b -> feature-a\",\n      \"file\": \"<EESS>/packages/ts/tests/fixtures/slices/src/feature-b/helper.ts\",\n      \"line\": 1,\n      \"kind\": \"violation\",\n      \"message\": \"Cycle detected: \\\"feature-b\\\" imports \\\"feature-a\\\" at helper.ts:1, part of a cycle with: feature-a, feature-b\",\n      \"because\": \"circular deps prevent independent deployment\",\n      \"suggestion\": \"extract shared code into src/shared/\",\n      \"docs\": \"https://example.com/adr/cycles\",\n      \"codeFrame\": null,\n      \"measured\": null,\n      \"relatedFiles\": null\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      "testFindings": "same"
+    },
+    {
+      "key": "eee64cd05def",
+      "rulesFile": "// eess-ts rule case integration__slice-rules#eee64cd05def, written as a rule file (proto/conformance/record/ts-rule-files-lib.mjs).\nimport { project, slices } from \"@nielspeter/eess-ts\"\n\nexport default [\n  slices(project(\"<EESS>/packages/ts/tests/fixtures/slices/tsconfig.json\"))\n    .matching(\"src/feature-\")\n    .should()\n    .beFreeOfCycles()\n    .excluding(new RegExp(\"feature-b.*feature-a\", \"\")),\n]\n",
+      "answer": {
+        "exit": 0,
+        "stdout": "{\n  \"summary\": {\n    \"total\": 0,\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"reason\": null,\n    \"examined\": null\n  },\n  \"untestedAllowlists\": [],\n  \"commentSuppressed\": [],\n  \"violations\": []\n}\n",
+        "stderr": "[eess] Exclusion '/feature-b.*feature-a/' in rule 'unnamed' matched 2 distinct cycle edges (feature-a -> feature-b, feature-b -> feature-a). A pattern matching more than one edge silently absorbs any future cycle among the edges it matches — name each edge separately: .excluding('feature-a -> feature-b', 'feature-b -> feature-a').\n"
+      },
+      "testFindings": "same"
+    }
+  ]
+}

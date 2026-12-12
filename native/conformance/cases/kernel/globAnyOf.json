@@ -1,0 +1,169 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "globAnyOf",
+ "module": "glob-site",
+ "cases": [
+  {
+   "key": "6e528f6b3ea4",
+   "function": "globAnyOf",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/combinators-carry-globs.test.ts",
+     "test": "a composed predicate keeps the globs its inputs declared > and() combines them as \"all\" — one dead input makes the conjunction dead"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "lib/**"
+    ],
+    "file-path",
+    "absolute"
+   ],
+   "output": {
+    "op": "any",
+    "children": [
+     {
+      "glob": "lib/**",
+      "kind": "file-path",
+      "base": "absolute"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6f2dfb4b0dfe",
+   "function": "globAnyOf",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "negateGlobs > inverts op AND flips polarity at every site"
+    },
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "negateGlobs > double negation restores the original op and polarity"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "a"
+    ],
+    "file-path"
+   ],
+   "output": {
+    "op": "any",
+    "children": [
+     {
+      "glob": "a",
+      "kind": "file-path",
+      "base": {
+       "$undefined": true
+      }
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b032d8bb3d09",
+   "function": "globAnyOf",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/combinators-carry-globs.test.ts",
+     "test": "a composed predicate keeps the globs its inputs declared > not() keeps them, inverting the operator"
+    },
+    {
+     "file": "packages/core/tests/combinators-carry-globs.test.ts",
+     "test": "a composed predicate keeps the globs its inputs declared > and() combines them as \"all\" — one dead input makes the conjunction dead"
+    },
+    {
+     "file": "packages/core/tests/combinators-carry-globs.test.ts",
+     "test": "a composed predicate keeps the globs its inputs declared > or() combines them as \"any\", retaining an input that declares none"
+    },
+    {
+     "file": "packages/core/tests/combinators-carry-globs.test.ts",
+     "test": "a composed predicate keeps the globs its inputs declared > CONTROL: an uncomposed predicate declares its globs, so the rows above are not vacuous"
+    }
+   ],
+   "calls": 4,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "src/**"
+    ],
+    "file-path",
+    "absolute"
+   ],
+   "output": {
+    "op": "any",
+    "children": [
+     {
+      "glob": "src/**",
+      "kind": "file-path",
+      "base": "absolute"
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c64bfa3551ba",
+   "function": "globAnyOf",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "globAnyOf > builds a variadic any-tree from a glob list"
+    },
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "stampGlobs > stamps position and a per-leaf origin onto every declared leaf"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    [
+     "a",
+     "b"
+    ],
+    "file-path"
+   ],
+   "output": {
+    "op": "any",
+    "children": [
+     {
+      "glob": "a",
+      "kind": "file-path",
+      "base": {
+       "$undefined": true
+      }
+     },
+     {
+      "glob": "b",
+      "kind": "file-path",
+      "base": {
+       "$undefined": true
+      }
+     }
+    ]
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

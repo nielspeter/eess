@@ -1,0 +1,218 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/workspace-has-no-single-root.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "81337db4f2d3",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace-has-no-single-root.test.ts",
+     "test": "a relative glob resolves per package in a workspace (bug 0035) > the path predicates do the same"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "workspace",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           [
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "src/api/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts",
+     "start": 0,
+     "end": 26,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/api/handler.ts",
+     "start": 0,
+     "end": 25,
+     "line": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "workspace",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+      "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "7f158c43b16f",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace-has-no-single-root.test.ts",
+     "test": "a relative glob resolves per package in a workspace (bug 0035) > agrees with the anchored spelling here, because every package matches"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "workspace",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           [
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/src/api/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/src/api/handler.ts",
+     "start": 0,
+     "end": 26,
+     "line": 1
+    },
+    {
+     "$node": "SourceFile",
+     "file": "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/src/api/handler.ts",
+     "start": 0,
+     "end": 25,
+     "line": 1
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "workspace",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+      "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ]
+  },
+  {
+   "key": "46483aa114a8",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/workspace-has-no-single-root.test.ts",
+     "test": "a relative glob resolves per package in a workspace (bug 0035) > CONTROL: still selects nothing for a folder no package has"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "workspace",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           [
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+            "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "src/no-such/**"
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "workspace",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/alpha/tsconfig.json",
+      "<EESS>/packages/ts/tests/fixtures/workspace-roots/packages/beta/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ]
+  }
+ ]
+}

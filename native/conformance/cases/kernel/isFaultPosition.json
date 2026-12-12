@@ -1,0 +1,167 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "isFaultPosition",
+ "module": "glob-site",
+ "cases": [
+  {
+   "key": "3cfea63645b8",
+   "function": "isFaultPosition",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "isFaultPosition > selector and discovery are faults"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "discovery"
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "40738d9914a2",
+   "function": "isFaultPosition",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-dead-discovery-glob-fails.test.ts",
+     "test": "isFaultPosition is the one owner of the decision > selector and discovery are faults; condition and exclusion are not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "discovery"
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6f9ce23dd992",
+   "function": "isFaultPosition",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "isFaultPosition > selector and discovery are faults"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "selector"
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "72d874fc4a81",
+   "function": "isFaultPosition",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-dead-discovery-glob-fails.test.ts",
+     "test": "isFaultPosition is the one owner of the decision > selector and discovery are faults; condition and exclusion are not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "exclusion"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "81e955b791a0",
+   "function": "isFaultPosition",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-dead-discovery-glob-fails.test.ts",
+     "test": "isFaultPosition is the one owner of the decision > selector and discovery are faults; condition and exclusion are not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "selector"
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e8308c401d1f",
+   "function": "isFaultPosition",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "isFaultPosition > condition and exclusion are not faults"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "exclusion"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fdf2667543bf",
+   "function": "isFaultPosition",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/core/tests/glob-site.test.ts",
+     "test": "isFaultPosition > condition and exclusion are not faults"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    "condition"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "fe51cc3fc92f",
+   "function": "isFaultPosition",
+   "module": "glob-site",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/a-dead-discovery-glob-fails.test.ts",
+     "test": "isFaultPosition is the one owner of the decision > selector and discovery are faults; condition and exclusion are not"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "condition"
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

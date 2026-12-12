@@ -1,0 +1,186 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-mermaid",
+ "function": "validateReferences",
+ "modules": [
+  "parser/validate-diagram"
+ ],
+ "cases": [
+  {
+   "key": "35d68934f780",
+   "function": "validateReferences",
+   "module": "parser/validate-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/validate-diagram.test.ts",
+     "test": "validateReferences > reports unresolved relationship references"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseClassDiagram",
+      "input": [
+       "classDiagram\nclass Foo\nFoo --> Missing"
+      ]
+     }
+    }
+   ],
+   "output": [
+    {
+     "level": "error",
+     "kind": "unresolved-reference",
+     "message": "relationship references undeclared class 'Missing'",
+     "refText": "Missing",
+     "declaredOn": "relationship",
+     "line": 2
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "70ea6ca21e28",
+   "function": "validateReferences",
+   "module": "parser/validate-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/validate-diagram.test.ts",
+     "test": "validateReferences > reports duplicate class declarations"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseClassDiagram",
+      "input": [
+       "classDiagram\nclass Foo\nclass Foo"
+      ]
+     }
+    }
+   ],
+   "output": [
+    {
+     "level": "error",
+     "kind": "duplicate-class",
+     "message": "class Foo is declared more than once",
+     "refText": "Foo",
+     "declaredOn": "relationship",
+     "line": 2
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a0fca539f160",
+   "function": "validateReferences",
+   "module": "parser/validate-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/validate-diagram.test.ts",
+     "test": "validateReferences > reports unresolved note targets"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseClassDiagram",
+      "input": [
+       "classDiagram\nnote for Missing \"x\""
+      ]
+     }
+    }
+   ],
+   "output": [
+    {
+     "level": "error",
+     "kind": "unresolved-reference",
+     "message": "note targets undeclared class 'Missing'",
+     "refText": "Missing",
+     "declaredOn": "note",
+     "line": 1
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "c4de78b0388b",
+   "function": "validateReferences",
+   "module": "parser/validate-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/validate-diagram.test.ts",
+     "test": "validateReferences > reports no diagnostics for a fully resolved diagram"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseClassDiagram",
+      "input": [
+       "classDiagram\nclass Foo\nclass Bar\nFoo --> Bar"
+      ]
+     }
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f48cd5e18560",
+   "function": "validateReferences",
+   "module": "parser/validate-diagram",
+   "package": "mermaid",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/parser/validate-diagram.test.ts",
+     "test": "validateReferences > reports unresolved stereotype assignment references"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/mermaid",
+   "input": [
+    {
+     "$made": {
+      "function": "parseClassDiagram",
+      "input": [
+       "classDiagram\n<<interface>> Missing"
+      ]
+     }
+    }
+   ],
+   "output": [
+    {
+     "level": "error",
+     "kind": "unresolved-reference",
+     "message": "stereotype <<interface>> references undeclared class 'Missing'",
+     "refText": "Missing",
+     "declaredOn": "stereotypeAssignment",
+     "line": 1
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

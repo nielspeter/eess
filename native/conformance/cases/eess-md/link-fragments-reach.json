@@ -1,0 +1,3048 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/link-fragments-reach.test.ts",
+ "corpora": {
+  "a86b25e1054193b3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](../outside/notes.md#gone) [y](../outside/notes.md#present)\n",
+      "outside/notes.md": "# N\n\n## Present\n"
+     },
+     {
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/caad5dcff3025191",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3b67b6f37f9b639a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[a](./a.ts#L3) [b](./a.ts#L4) [c](./a.ts#L2-L4) [d](./a.ts#L2C5) [e](./a.ts#L1C2)\n",
+      "docs/a.ts": "a\nhello\nc\n"
+     },
+     null
+    ]
+   },
+   "root": "/__eess_text_corpus__/c2d5ed7f1d94f16b",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "8cc67f139577b2dd": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./notes.md#L3) [y](./notes.md?plain=1#L3) [z](./notes.md?plain=1#L9)\n",
+      "docs/notes.md": "# N\n\ntext\n"
+     },
+     null
+    ]
+   },
+   "root": "/__eess_text_corpus__/a5fe4dd0f1623eb0",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/notes.md",
+     "frozen": false
+    }
+   ]
+  },
+  "dd1ea8a38a3f856e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./d/#gone) [y](./d/#here) [z](./e/#x)\n",
+      "docs/d/README.md": "# D\n\n## Here\n",
+      "docs/e/x.txt": "x\n"
+     },
+     null
+    ]
+   },
+   "root": "/__eess_text_corpus__/7cd809e003662908",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/d/README.md",
+     "frozen": false
+    }
+   ]
+  },
+  "85169c9806e8bf87": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](../out/#gone) [y](../out/#here)\n",
+      "out/README.md": "# O\n\n## Here\n"
+     },
+     {
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/a468c1c6f9545abe",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "68a3c40cf394f21c": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./f.pdf#page=2) [y](./f.pdf#x)\n\n[i](./ign.md#a)\n",
+      "docs/b.md": "# B\n\n[z](./f.pdf#y)\n",
+      "docs/f.pdf": "%PDF-1.4\u0000\u0000binary",
+      "docs/ign.md": "# I\n"
+     },
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "ignore": [
+       "docs/ign.md"
+      ]
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/4eec598539f1b172",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "e53bfa892f784e83": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "ignore": [
+       "docs/ign.md"
+      ],
+      "cwd": "/tmp/eess-fragment-waiver-t9cJC5"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-waiver-t9cJC5",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "<!-- eess-exclude md/fragment-not-judged: a probe -->\n# A\n\n[x](./f.pdf#page=2) [y](./f.pdf#x)\n\n[i](./ign.md#a)\n",
+    "docs/b.md": "# B\n\n[z](./f.pdf#y)\n",
+    "docs/ign.md": "# I\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/b.md",
+    "docs/f.pdf",
+    "docs/ign.md"
+   ],
+   "unread": [
+    "docs/f.pdf"
+   ]
+  },
+  "c65233950f0411c3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./i.png#L1)\n",
+      "docs/i.png": "PNG\u0000\u0000"
+     },
+     null
+    ]
+   },
+   "root": "/__eess_text_corpus__/c6b53b192f57f927",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "6f357e456eddd1e5": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./plain.pdf#L1)\n",
+      "docs/plain.pdf": "%PDF-1.4\n1 0 obj\n<< >>\nendobj\n"
+     },
+     null
+    ]
+   },
+   "root": "/__eess_text_corpus__/f5b7fb79f7b69b12",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "fc8ff06aedc758bd": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./notes.txt#intro)\n",
+      "docs/notes.txt": "intro\n"
+     },
+     null
+    ]
+   },
+   "root": "/__eess_text_corpus__/c67cbafdd04a3103",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "1a699d45ae748101": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./ign.json#a)\n",
+      "docs/ign.json": "{}\n"
+     },
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "ignore": [
+       "docs/ign.json"
+      ]
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/c37db360e132f966",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "a00814a91fb91d56": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n[x](./a.ts#L0) [y](./a.ts#L1C0) [z](./e.ts#L1)\n",
+      "docs/a.ts": "a\n",
+      "docs/e.ts": ""
+     },
+     null
+    ]
+   },
+   "root": "/__eess_text_corpus__/813c9c2c26d560a0",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "b5c37df1b6ae1a5a": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-TRgmG1"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-TRgmG1",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n**Related to:** [b](./old/b.md#sec)\n",
+    "docs/new/b.md": "# B\n\n## Sec\n\n**Related to:** [a](../a.md)\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new/b.md"
+   ]
+  },
+  "e8f074cf172899a9": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-TRgmG1"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-TRgmG1",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n**Related to:** [b](./new/b.md#sec)\n",
+    "docs/new/b.md": "# B\n\n## Sec\n\n**Related to:** [a](../a.md)\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new/b.md"
+   ]
+  },
+  "6a49451dfb58416d": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-0qlnzD"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-0qlnzD",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n**Related to:** [b](./old/b.md#gone)\n",
+    "docs/new/b.md": "# B\n\n## Sec\n\n**Related to:** [a](../a.md)\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new/b.md"
+   ]
+  },
+  "efec43d2561e4e39": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-RLTLK4"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-RLTLK4",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new dir/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\nSee [b](./old/b.md) now. Also [c](./c.md).\n",
+    "docs/c.md": "# C\n",
+    "docs/new dir/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/c.md",
+    "docs/new dir/b.md"
+   ]
+  },
+  "6d9d1834766ea5bd": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-RLTLK4"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-RLTLK4",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/c.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new dir/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\nSee [b](<./new dir/b.md>) now. Also [c](./c.md).\n",
+    "docs/c.md": "# C\n",
+    "docs/new dir/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/c.md",
+    "docs/new dir/b.md"
+   ]
+  },
+  "3fb5b45f1b0cb0ce": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-oDqfwb"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-oDqfwb",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new (2)/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n[b](./old/b.md)\n",
+    "docs/new (2)/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new (2)/b.md"
+   ]
+  },
+  "c200467dfca97e89": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-oDqfwb"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-oDqfwb",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new (2)/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n[b](<./new (2)/b.md>)\n",
+    "docs/new (2)/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new (2)/b.md"
+   ]
+  },
+  "5f3e7092be024cc0": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-HJTaBx"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-HJTaBx",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/a|b/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n| x |\n| - |\n| [b](./old/b.md) |\n",
+    "docs/a|b/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/a|b/b.md"
+   ]
+  },
+  "3308e9246de131b8": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-9X6aoL"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-9X6aoL",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new dir/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n[b](<./old/b.md>)\n",
+    "docs/new dir/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new dir/b.md"
+   ]
+  },
+  "fb2ff761fb4ab75e": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-9X6aoL"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-9X6aoL",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new dir/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n[b](<./new dir/b.md>)\n",
+    "docs/new dir/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new dir/b.md"
+   ]
+  },
+  "091825e7567dd7ee": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-TbFrOb"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-TbFrOb",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new?x/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n[b](./old/b.md)\n",
+    "docs/new?x/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new?x/b.md"
+   ]
+  },
+  "fe3728702dfbe9bc": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-QE4gyQ"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-QE4gyQ",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new%41/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n[b](./old/b.md)\n",
+    "docs/new%41/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new%41/b.md"
+   ]
+  },
+  "67a824b710fd9b3f": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-IveMZ7"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-IveMZ7",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new%20dir/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n[b](./old/b.md)\n",
+    "docs/new%20dir/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new%20dir/b.md"
+   ]
+  },
+  "34ab8d4deb189d20": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-nwEYf1"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-nwEYf1",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n[b](./old/b.md)\n",
+    "docs/new/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new/b.md"
+   ]
+  },
+  "480e4ca812137c69": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "roots": [
+       "docs/**"
+      ],
+      "cwd": "/tmp/eess-fragment-fix-nwEYf1"
+     }
+    ]
+   },
+   "root": "/tmp/eess-fragment-fix-nwEYf1",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/new/b.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n[b](./new/b.md)\n",
+    "docs/new/b.md": "# B\n"
+   },
+   "fileIndex": [
+    "docs/a.md",
+    "docs/new/b.md"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "f496bbc56f7e",
+   "tests": [
+    "a fragment on a file the corpus did not load is judged (bug 0575) > an unloaded Markdown file is read for its anchors"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a86b25e1054193b3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a86b25e1054193b3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ../outside/notes.md#gone",
+     "file": "/__eess_text_corpus__/caad5dcff3025191/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"../outside/notes.md#gone\" — \"#gone\" is no heading or anchor in outside/notes.md under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](../outside/notes.md#gone) [y](../outside/notes.md#present)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "c7ff98529767",
+   "tests": [
+    "a fragment on a file the corpus did not load is judged (bug 0575) > a line fragment on a file that is not Markdown is judged against its lines and columns"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3b67b6f37f9b639a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3b67b6f37f9b639a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./a.ts#L4",
+     "file": "/__eess_text_corpus__/c2d5ed7f1d94f16b/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./a.ts#L4\" — \"#L4\" is past the end of docs/a.ts, which has 3 lines",
+     "because": null,
+     "suggestion": "Point the fragment at a line the file has (1 to 3).",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [a](./a.ts#L3) [b](./a.ts#L4) [c](./a.ts#L2-L4) [d](./a.ts#L2C5) [e](./a.ts#L1C2)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./a.ts#L2-L4",
+     "file": "/__eess_text_corpus__/c2d5ed7f1d94f16b/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./a.ts#L2-L4\" — \"#L2-L4\" is past the end of docs/a.ts, which has 3 lines",
+     "because": null,
+     "suggestion": "Point the fragment at a line the file has (1 to 3).",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [a](./a.ts#L3) [b](./a.ts#L4) [c](./a.ts#L2-L4) [d](./a.ts#L2C5) [e](./a.ts#L1C2)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./a.ts#L1C2",
+     "file": "/__eess_text_corpus__/c2d5ed7f1d94f16b/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./a.ts#L1C2\" — \"#L1C2\" is past the end of line 1 of docs/a.ts, which has 1 character",
+     "because": null,
+     "suggestion": "Point the fragment at a column line 1 has, or drop the column.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [a](./a.ts#L3) [b](./a.ts#L4) [c](./a.ts#L2-L4) [d](./a.ts#L2C5) [e](./a.ts#L1C2)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 5
+  },
+  {
+   "key": "fbf3a20b0d2d",
+   "tests": [
+    "a fragment on a file the corpus did not load is judged (bug 0575) > on a loaded Markdown file #L3 is an anchor, and after ?plain=1 it is a line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "8cc67f139577b2dd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "8cc67f139577b2dd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./notes.md#L3",
+     "file": "/__eess_text_corpus__/a5fe4dd0f1623eb0/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./notes.md#L3\" — \"#L3\" is no heading or anchor in docs/notes.md under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./notes.md#L3) [y](./notes.md?plain=1#L3) [z](./notes.md?plain=1#L9)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./notes.md?plain=1#L9",
+     "file": "/__eess_text_corpus__/a5fe4dd0f1623eb0/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./notes.md?plain=1#L9\" — \"#L9\" is past the end of docs/notes.md, which has 3 lines",
+     "because": null,
+     "suggestion": "Point the fragment at a line the file has (1 to 3).",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./notes.md#L3) [y](./notes.md?plain=1#L3) [z](./notes.md?plain=1#L9)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "786057823565",
+   "tests": [
+    "a fragment on a file the corpus did not load is judged (bug 0575) > a fragment on a directory is judged against its README.md, loaded or not; with none it is not judged"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "dd1ea8a38a3f856e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "resolveDirectories": true
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "dd1ea8a38a3f856e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./d/#gone",
+     "file": "/__eess_text_corpus__/7cd809e003662908/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./d/#gone\" — \"#gone\" is no heading or anchor in the page of docs/d/ under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./d/#gone) [y](./d/#here) [z](./e/#x)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/fragment-not-judged",
+     "ruleId": "md/fragment-not-judged",
+     "severity": null,
+     "element": "docs/e (fragments)",
+     "file": "/__eess_text_corpus__/7cd809e003662908/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "the fragment of 1 link into docs/e is not judged: the directory has no README.md, the page the anchor rule shows for it, so this rule cannot judge whether it names a place there (docs/a.md:3)",
+     "because": null,
+     "suggestion": "Add a README.md to the directory, or link a file in it.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "0dab62089a88",
+   "tests": [
+    "a fragment on a file the corpus did not load is judged (bug 0575) > an unloaded README.md of a directory is read for its anchors"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "85169c9806e8bf87"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       {
+        "resolveDirectories": true
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "85169c9806e8bf87"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ../out/#gone",
+     "file": "/__eess_text_corpus__/a468c1c6f9545abe/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"../out/#gone\" — \"#gone\" is no heading or anchor in the page of out/ under the GitHub anchor rule",
+     "because": null,
+     "suggestion": "Point the fragment at a heading or anchor in the target. If the target is published by another renderer, pass its rule as `anchorRule`.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](../out/#gone) [y](../out/#here)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "0163b3e42b12",
+   "tests": [
+    "a fragment this rule cannot judge is one unsuppressable finding per target (bug 0575) > a .pdf and an ignored file: one finding each, naming the links it covers",
+    "a fragment this rule cannot judge is one unsuppressable finding per target (bug 0575) > survives .excluding(), .warn() and an exclusion comment"
+   ],
+   "terminals": [
+    "violations",
+    "warn"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "68a3c40cf394f21c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "68a3c40cf394f21c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/fragment-not-judged",
+     "ruleId": "md/fragment-not-judged",
+     "severity": null,
+     "element": "docs/f.pdf (fragments)",
+     "file": "/__eess_text_corpus__/4eec598539f1b172/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "the fragment of 3 links into docs/f.pdf is not judged: it is not a text file and has neither anchors nor lines, so this rule cannot judge whether it names a place there (docs/a.md:3, docs/b.md:3)",
+     "because": null,
+     "suggestion": "Link the file without a fragment.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/fragment-not-judged",
+     "ruleId": "md/fragment-not-judged",
+     "severity": null,
+     "element": "docs/ign.md (fragments)",
+     "file": "/__eess_text_corpus__/4eec598539f1b172/docs/a.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "the fragment of 1 link into docs/ign.md is not judged: the corpus ignores the file, so this rule cannot judge whether it names a place there (docs/a.md:5)",
+     "because": null,
+     "suggestion": "Remove the file from the corpus's `ignore`, or link it without a fragment.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "7a82bd151fb6",
+   "tests": [
+    "a fragment this rule cannot judge is one unsuppressable finding per target (bug 0575) > survives .excluding(), .warn() and an exclusion comment"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "68a3c40cf394f21c"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "excluding",
+      "args": [
+       {
+        "regex": ".*",
+        "flags": ""
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "68a3c40cf394f21c"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/fragment-not-judged",
+     "ruleId": "md/fragment-not-judged",
+     "severity": null,
+     "element": "docs/f.pdf (fragments)",
+     "file": "/__eess_text_corpus__/4eec598539f1b172/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "the fragment of 3 links into docs/f.pdf is not judged: it is not a text file and has neither anchors nor lines, so this rule cannot judge whether it names a place there (docs/a.md:3, docs/b.md:3)",
+     "because": null,
+     "suggestion": "Link the file without a fragment.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/fragment-not-judged",
+     "ruleId": "md/fragment-not-judged",
+     "severity": null,
+     "element": "docs/ign.md (fragments)",
+     "file": "/__eess_text_corpus__/4eec598539f1b172/docs/a.md",
+     "line": 5,
+     "kind": "configuration",
+     "message": "the fragment of 1 link into docs/ign.md is not judged: the corpus ignores the file, so this rule cannot judge whether it names a place there (docs/a.md:5)",
+     "because": null,
+     "suggestion": "Remove the file from the corpus's `ignore`, or link it without a fragment.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "3832f72619a9",
+   "tests": [
+    "a fragment this rule cannot judge is one unsuppressable finding per target (bug 0575) > survives .excluding(), .warn() and an exclusion comment"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "md/fragment-not-judged",
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e53bfa892f784e83"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "md/fragment-not-judged"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "e53bfa892f784e83"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/fragment-not-judged",
+     "ruleId": "md/fragment-not-judged",
+     "severity": null,
+     "element": "docs/f.pdf (fragments)",
+     "file": "/tmp/eess-fragment-waiver-t9cJC5/docs/a.md",
+     "line": 4,
+     "kind": "configuration",
+     "message": "the fragment of 3 links into docs/f.pdf is not judged: it is not a text file and has neither anchors nor lines, so this rule cannot judge whether it names a place there (docs/a.md:4, docs/b.md:3)",
+     "because": null,
+     "suggestion": "Link the file without a fragment.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "md/fragment-not-judged",
+     "ruleId": "md/fragment-not-judged",
+     "severity": null,
+     "element": "docs/ign.md (fragments)",
+     "file": "/tmp/eess-fragment-waiver-t9cJC5/docs/a.md",
+     "line": 6,
+     "kind": "configuration",
+     "message": "the fragment of 1 link into docs/ign.md is not judged: the corpus ignores the file, so this rule cannot judge whether it names a place there (docs/a.md:6)",
+     "because": null,
+     "suggestion": "Remove the file from the corpus's `ignore`, or link it without a fragment.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 4
+  },
+  {
+   "key": "370708449b71",
+   "tests": [
+    "what the review of bug 0575 found > a line fragment on a file that is not text is not judged, and its remedy offers no line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c65233950f0411c3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c65233950f0411c3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/fragment-not-judged",
+     "ruleId": "md/fragment-not-judged",
+     "severity": null,
+     "element": "docs/i.png (fragments)",
+     "file": "/__eess_text_corpus__/c6b53b192f57f927/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "the fragment of 1 link into docs/i.png is not judged: it is not a text file and has neither anchors nor lines, so this rule cannot judge whether it names a place there (docs/a.md:3)",
+     "because": null,
+     "suggestion": "Link the file without a fragment.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c895207a3e59",
+   "tests": [
+    "what the review of bug 0575 found > a PDF with no NUL byte is not text either: its header says so"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6f357e456eddd1e5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "6f357e456eddd1e5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/fragment-not-judged",
+     "ruleId": "md/fragment-not-judged",
+     "severity": null,
+     "element": "docs/plain.pdf (fragments)",
+     "file": "/__eess_text_corpus__/f5b7fb79f7b69b12/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "the fragment of 1 link into docs/plain.pdf is not judged: it is not a text file and has neither anchors nor lines, so this rule cannot judge whether it names a place there (docs/a.md:3)",
+     "because": null,
+     "suggestion": "Link the file without a fragment.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "44b453cce78d",
+   "tests": [
+    "what the review of bug 0575 found > an anchor on a text file that is not Markdown is not judged, and its remedy offers a line"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fc8ff06aedc758bd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fc8ff06aedc758bd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/fragment-not-judged",
+     "ruleId": "md/fragment-not-judged",
+     "severity": null,
+     "element": "docs/notes.txt (fragments)",
+     "file": "/__eess_text_corpus__/c67cbafdd04a3103/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "the fragment of 1 link into docs/notes.txt is not judged: it is not Markdown, and the fragment is not a line (`#L5`), so this rule cannot judge whether it names a place there (docs/a.md:3)",
+     "because": null,
+     "suggestion": "Link the file without a fragment, or link a line of it as `#L5`.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "7e85d0072313",
+   "tests": [
+    "what the review of bug 0575 found > an ignored target names the step that clears it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "1a699d45ae748101"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "1a699d45ae748101"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "md/fragment-not-judged",
+     "ruleId": "md/fragment-not-judged",
+     "severity": null,
+     "element": "docs/ign.json (fragments)",
+     "file": "/__eess_text_corpus__/c37db360e132f966/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "the fragment of 1 link into docs/ign.json is not judged: the corpus ignores the file, so this rule cannot judge whether it names a place there (docs/a.md:3)",
+     "because": null,
+     "suggestion": "Remove the file from the corpus's `ignore`, or link it without a fragment.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "772809c84158",
+   "tests": [
+    "what the review of bug 0575 found > line 0, column 0 and a line on an empty file each say what is wrong"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "a00814a91fb91d56"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": [
+       null
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "a00814a91fb91d56"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./a.ts#L0",
+     "file": "/__eess_text_corpus__/813c9c2c26d560a0/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./a.ts#L0\" — \"#L0\" names line 0; lines are numbered from 1",
+     "because": null,
+     "suggestion": "Point the fragment at a line the file has (1 to 1).",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./a.ts#L0) [y](./a.ts#L1C0) [z](./e.ts#L1)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./a.ts#L1C0",
+     "file": "/__eess_text_corpus__/813c9c2c26d560a0/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./a.ts#L1C0\" — \"#L1C0\" names column 0; columns are numbered from 1",
+     "because": null,
+     "suggestion": "Point the fragment at a column line 1 has, or drop the column.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./a.ts#L0) [y](./a.ts#L1C0) [z](./e.ts#L1)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./e.ts#L1",
+     "file": "/__eess_text_corpus__/813c9c2c26d560a0/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken fragment: \"./e.ts#L1\" — \"#L1\" is past the end of docs/e.ts, which has 0 lines",
+     "because": null,
+     "suggestion": "The file is empty: link it without a line.",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [x](./a.ts#L0) [y](./a.ts#L1C0) [z](./e.ts#L1)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 3
+  },
+  {
+   "key": "8f6437cb9e0f",
+   "tests": [
+    "the moved-link fix carries a fragment only when the new target holds it (bug 0575) > resolve() and beLinkedBack() fix a moved link whose fragment the new document holds"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b5c37df1b6ae1a5a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b5c37df1b6ae1a5a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md#sec",
+     "file": "/tmp/eess-fragment-fix-TRgmG1/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/b.md#sec\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [b](./old/b.md#sec)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/tmp/eess-fragment-fix-TRgmG1/docs/a.md",
+      "start": 25,
+      "end": 39,
+      "replacement": "./new/b.md#sec",
+      "describe": "rewrite link \"./old/b.md#sec\" → \"./new/b.md#sec\""
+     }
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "11719ef8f07a",
+   "tests": [
+    "the moved-link fix carries a fragment only when the new target holds it (bug 0575) > resolve() and beLinkedBack() fix a moved link whose fragment the new document holds"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "b5c37df1b6ae1a5a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "b5c37df1b6ae1a5a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md#sec",
+     "file": "/tmp/eess-fragment-fix-TRgmG1/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "./old/b.md#sec does not exist",
+     "because": null,
+     "suggestion": "correct the link to the record it means — the same fix clears resolve()",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [b](./old/b.md#sec)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/tmp/eess-fragment-fix-TRgmG1/docs/a.md",
+      "start": 25,
+      "end": 39,
+      "replacement": "./new/b.md#sec",
+      "describe": "rewrite link \"./old/b.md#sec\" → \"./new/b.md#sec\""
+     }
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/new/b.md → docs/a.md",
+     "file": "/tmp/eess-fragment-fix-TRgmG1/docs/new/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "docs/new/b.md declares docs/a.md, and docs/a.md does not link back",
+     "because": null,
+     "suggestion": "add a link to docs/new/b.md in docs/a.md, or remove docs/a.md from the declaration",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Sec\n    4 | \n  > 5 | **Related to:** [a](../a.md)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "6ebd5699bdf6",
+   "tests": [
+    "the moved-link fix carries a fragment only when the new target holds it (bug 0575) > resolve() and beLinkedBack() fix a moved link whose fragment the new document holds"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "e8f074cf172899a9"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "e8f074cf172899a9"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "2677216c4a59",
+   "tests": [
+    "the moved-link fix carries a fragment only when the new target holds it (bug 0575) > a moved link whose fragment the new document does not hold is reported with no fix, at both callers"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6a49451dfb58416d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6a49451dfb58416d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md#gone",
+     "file": "/tmp/eess-fragment-fix-0qlnzD/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/b.md#gone\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [b](./old/b.md#gone)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "00aae4923485",
+   "tests": [
+    "the moved-link fix carries a fragment only when the new target holds it (bug 0575) > a moved link whose fragment the new document does not hold is reported with no fix, at both callers"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6a49451dfb58416d"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLabelled",
+      "args": [
+       "Related to"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beLinkedBack",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6a49451dfb58416d"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md#gone",
+     "file": "/tmp/eess-fragment-fix-0qlnzD/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "./old/b.md#gone does not exist",
+     "because": null,
+     "suggestion": "correct the link to the record it means — the same fix clears resolve()",
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | **Related to:** [b](./old/b.md#gone)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    },
+    {
+     "rule": "that are declared under the label \"Related to\" should be linked back by their targets",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/new/b.md → docs/a.md",
+     "file": "/tmp/eess-fragment-fix-0qlnzD/docs/new/b.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "docs/new/b.md declares docs/a.md, and docs/a.md does not link back",
+     "because": null,
+     "suggestion": "add a link to docs/new/b.md in docs/a.md, or remove docs/a.md from the declaration",
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | ## Sec\n    4 | \n  > 5 | **Related to:** [a](../a.md)\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "fee1cbd8aa35",
+   "tests": [
+    "the moved-link fix keeps the link a link (bug 0567) > a target with a space is written in <…>, and after the fix the link resolves"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "efec43d2561e4e39"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "efec43d2561e4e39"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md",
+     "file": "/tmp/eess-fragment-fix-RLTLK4/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/b.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | See [b](./old/b.md) now. Also [c](./c.md).\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/tmp/eess-fragment-fix-RLTLK4/docs/a.md",
+      "start": 13,
+      "end": 23,
+      "replacement": "<./new dir/b.md>",
+      "describe": "rewrite link \"./old/b.md\" → \"<./new dir/b.md>\""
+     }
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "6dc03697b310",
+   "tests": [
+    "the moved-link fix keeps the link a link (bug 0567) > a target with a space is written in <…>, and after the fix the link resolves"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "6d9d1834766ea5bd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "6d9d1834766ea5bd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 2
+  },
+  {
+   "key": "9325d7ff5ee7",
+   "tests": [
+    "the moved-link fix keeps the link a link (bug 0567) > a target with a parenthesis is written in <…> too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3fb5b45f1b0cb0ce"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3fb5b45f1b0cb0ce"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md",
+     "file": "/tmp/eess-fragment-fix-oDqfwb/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/b.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [b](./old/b.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/tmp/eess-fragment-fix-oDqfwb/docs/a.md",
+      "start": 9,
+      "end": 19,
+      "replacement": "<./new (2)/b.md>",
+      "describe": "rewrite link \"./old/b.md\" → \"<./new (2)/b.md>\""
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "b7454383632c",
+   "tests": [
+    "the moved-link fix keeps the link a link (bug 0567) > a target with a parenthesis is written in <…> too"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c200467dfca97e89"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "c200467dfca97e89"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "b3e91735859a",
+   "tests": [
+    "the moved-link fix keeps the link a link (bug 0567) > a target with a | in a table row gets no fix: it would split the cell"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "5f3e7092be024cc0"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "5f3e7092be024cc0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md",
+     "file": "/tmp/eess-fragment-fix-HJTaBx/docs/a.md",
+     "line": 5,
+     "kind": "violation",
+     "message": "broken link: \"./old/b.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    2 | \n    3 | | x |\n    4 | | - |\n  > 5 | | [b](./old/b.md) |\n    6 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "c60296e91690",
+   "tests": [
+    "the moved-link fix keeps the link a link (bug 0567) > a destination already in <…> is rewritten inside it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3308e9246de131b8"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "3308e9246de131b8"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md",
+     "file": "/tmp/eess-fragment-fix-9X6aoL/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/b.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [b](<./old/b.md>)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/tmp/eess-fragment-fix-9X6aoL/docs/a.md",
+      "start": 10,
+      "end": 20,
+      "replacement": "./new dir/b.md",
+      "describe": "rewrite link \"./old/b.md\" → \"./new dir/b.md\""
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "e38bae696389",
+   "tests": [
+    "the moved-link fix keeps the link a link (bug 0567) > a destination already in <…> is rewritten inside it"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fb2ff761fb4ab75e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "fb2ff761fb4ab75e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "767c6df1493f",
+   "tests": [
+    "the moved-link fix keeps the link a link (bug 0567) > a folder name holding ? or % gets no fix: the new URL would not reach the file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "091825e7567dd7ee"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "091825e7567dd7ee"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md",
+     "file": "/tmp/eess-fragment-fix-TbFrOb/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/b.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [b](./old/b.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "a37515672d70",
+   "tests": [
+    "the moved-link fix keeps the link a link (bug 0567) > a folder name holding ? or % gets no fix: the new URL would not reach the file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fe3728702dfbe9bc"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "fe3728702dfbe9bc"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md",
+     "file": "/tmp/eess-fragment-fix-QE4gyQ/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/b.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [b](./old/b.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "beb76134448b",
+   "tests": [
+    "the moved-link fix keeps the link a link (bug 0567) > a folder name holding ? or % gets no fix: the new URL would not reach the file"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "67a824b710fd9b3f"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "67a824b710fd9b3f"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md",
+     "file": "/tmp/eess-fragment-fix-IveMZ7/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/b.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [b](./old/b.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "1ba9fff866de",
+   "tests": [
+    "the moved-link fix keeps the link a link (bug 0567) > a plain target still gets its plain fix"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "34ab8d4deb189d20"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "34ab8d4deb189d20"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are internal should resolve to an existing file",
+     "ruleId": null,
+     "severity": null,
+     "element": "docs/a.md → ./old/b.md",
+     "file": "/tmp/eess-fragment-fix-nwEYf1/docs/a.md",
+     "line": 3,
+     "kind": "violation",
+     "message": "broken link: \"./old/b.md\" does not resolve to a file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n  > 3 | [b](./old/b.md)\n    4 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": {
+      "file": "/tmp/eess-fragment-fix-nwEYf1/docs/a.md",
+      "start": 9,
+      "end": 19,
+      "replacement": "./new/b.md",
+      "describe": "rewrite link \"./old/b.md\" → \"./new/b.md\""
+     }
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "b232effc59f9",
+   "tests": [
+    "the moved-link fix keeps the link a link (bug 0567) > a plain target still gets its plain fix"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": null,
+   "builder": "LinkRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "links",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "480e4ca812137c69"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areInternal",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     }
+    ]
+   },
+   "corpora": [
+    "480e4ca812137c69"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  }
+ ]
+}

@@ -39,6 +39,35 @@ for CI, Claude Code hooks, and the AGENTS.md workflow, and the
 [`eess-ts` guide](./packages/ts/README.md) for the full DSL (imports, layers,
 function bodies, types, metrics, smells).
 
+## Native in 1.0
+
+From 1.0, eess's native engine judges every rule. You still write the rules in TypeScript, whether
+they check TypeScript, Markdown, Mermaid diagrams or Gherkin features. The same rules give the same
+findings (bar the few fixes below), in a fraction of the time and memory:
+
+| run, against 0.22                                       | 0.22             | 1.0             |
+| ------------------------------------------------------- | ---------------- | --------------- |
+| `check:arch`, eess's own architecture rules             | 17.9 s, 1054 MB  | 2.3 s, 644 MB   |
+| eess's 19 gates, one after another                      | 79.0 s           | 34.2 s          |
+| 245 rules over [zod](https://github.com/colinhacks/zod) | 220.7 s, 3709 MB | 10.3 s, 2580 MB |
+| 245 rules over [hono](https://github.com/honojs/hono)   | 40.0 s, 1723 MB  | 2.3 s, 605 MB   |
+| 245 rules over [ky](https://github.com/sindresorhus/ky) | 4.9 s, 600 MB    | 1.0 s, 334 MB   |
+
+Medians of 5 runs after a warm-up, 0.22 (commit `8595143`) and 1.0 taken in turn, on a 12-thread
+Linux machine at low load; memory is the peak of the largest process. eess-ts's
+[Performance](./packages/ts/README.md#performance) note says what ran over zod, hono and ky, and
+[`scripts/bench`](./scripts/bench/README.md) reruns it.
+
+The engine is a compiled library, installed for you as an optional dependency, for Linux on x64 and
+arm64 (glibc) and macOS on arm64. Anywhere else, Alpine and other musl Linux included, every rule
+fails with `no-binary-for-this-platform` rather than pass unjudged
+([`@nielspeter/eess-binding`](./packages/binding/README.md)).
+
+**Upgrading from 0.22?** All six packages move to 1.0.0 together. Deprecated aliases and legacy
+names are removed, and a few findings change on purpose, where 0.22 answered wrongly or decided
+something only you can decide. [Migrating to 1.0](./docs/migrating-to-1.0.md) covers all of it;
+[Migrating to 0.22](./docs/migrating-to-0.22.md) and the pages before it cover older releases.
+
 ## It grows into a family
 
 The guardrails are the front door. Behind it, eess is a **compiler for
@@ -54,13 +83,6 @@ Markdown specs all sit on equal footing, validated by one shared kernel. This
 monorepo is built the same way — a dialect-independent kernel with dialects as
 sibling packages around it.
 
-**Upgrading to 0.22?** It adds no feature and closes seven false greens, so runs that passed can
-fail: a check over an input that loaded nothing (an empty project, corpus, feature set or `files()`
-tree) now reports it even under `expectEmpty`, a preset under `report: 'warn'` fails on a
-configuration finding, and the kernel's `collectViolations` and `generateBaseline` throw on one. All
-six packages move together. [Migrating to 0.22](./docs/migrating-to-0.22.md) covers all of it;
-[Migrating to 0.17](./docs/migrating-to-0.17.md) and the pages before it cover older releases.
-
 ## Packages
 
 | Package                                                      | What it validates                                                        | Status |
@@ -71,8 +93,9 @@ six packages move together. [Migrating to 0.22](./docs/migrating-to-0.22.md) cov
 | [`@nielspeter/eess-md`](./packages/md)                       | Markdown corpus — links, code pointers, ADR tables                       | 0.19.x |
 | [`@nielspeter/eess-gherkin`](./packages/gherkin)             | Gherkin features — scenarios as citable elements                         | 0.9.x  |
 | [`@nielspeter/eess-crossvalidate`](./packages/crossvalidate) | Cross-validation — diagram↔code, ADR↔test, story↔scenario, scenario↔test | 0.14.x |
+| [`@nielspeter/eess-binding`](./packages/binding)             | The native engine's Node library, which every package judges through     | 0.1.x  |
 
-Each dialect depends only on the kernel and its own parser (ts-morph for TS, Langium for Mermaid, mdast for Markdown, a line grammar for Gherkin). The Markdown dialect ([plan 0058](./work/plans/completed/0058-markdown-dialect-eess-md.md)) and cross-validation between dialects ([plan 0059](./work/plans/completed/0059-cross-validation-eess-crossvalidate.md)) are sibling packages on the same kernel — new dialects land without restructuring.
+Each dialect builds its rules on the kernel and is judged by its own engine in eess's native library, which parses its files (eess-ts asks TypeScript's own checker for types); the kernel loads the library through `@nielspeter/eess-binding`. The Markdown dialect ([plan 0058](./work/plans/completed/0058-markdown-dialect-eess-md.md)) and cross-validation between dialects ([plan 0059](./work/plans/completed/0059-cross-validation-eess-crossvalidate.md)) are sibling packages on the same kernel — new dialects land without restructuring.
 
 ## eess validates eess
 
@@ -100,7 +123,7 @@ This repo wires those two halves into an **enforced** loop: [`.claude/workflows/
 
 ## Development
 
-npm workspaces. Build order is kernel → dialects (a dialect typechecks against the kernel's built declarations).
+npm workspaces. Build order is native library → kernel → dialects (`npm run build` builds the library with Cargo first, so it needs the Rust toolchain pinned in `native/rust-toolchain.toml`; a dialect typechecks against the kernel's built declarations).
 
 ```bash
 npm install

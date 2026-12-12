@@ -1,0 +1,136 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/core/dead-selector-fails.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "2795ad95a35b",
+   "function": "expectNonEmpty",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/dead-selector-fails.test.ts",
+     "test": "an empty selection is a fault by default (plan 0074, emptyIsPass) > refuses both emptiness assertions on one rule, at build time"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/domain/**"
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "threw": {
+    "$error": "TypeError",
+    "message": ".expectEmpty() and .expectNonEmpty() on the same rule contradict each other — a selection cannot be required to be both empty and non-empty. Keep the one you mean."
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  },
+  {
+   "key": "9301d2bafa20",
+   "function": "expectEmpty",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/dead-selector-fails.test.ts",
+     "test": "an empty selection is a fault by default (plan 0074, emptyIsPass) > refuses both emptiness assertions on one rule, at build time"
+    }
+   ],
+   "calls": 1,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFolder",
+      "args": [
+       "**/domain/**"
+      ]
+     },
+     {
+      "name": "expectNonEmpty",
+      "args": []
+     }
+    ]
+   },
+   "args": [],
+   "threw": {
+    "$error": "TypeError",
+    "message": ".expectEmpty() and .expectNonEmpty() on the same rule contradict each other — a selection cannot be required to be both empty and non-empty. Keep the one you mean."
+   },
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/modules/tsconfig.json"
+     ],
+     "sourceFiles": 16
+    }
+   ]
+  }
+ ]
+}

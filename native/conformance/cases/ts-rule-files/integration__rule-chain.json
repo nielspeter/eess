@@ -1,0 +1,36 @@
+{
+  "schema": "eess-rule-file-cases/1",
+  "dialect": "eess-ts",
+  "source": "cases/eess-ts/integration__rule-chain.json",
+  "eess": {
+    "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+    "clean": true
+  },
+  "node": "v24.22.0",
+  "command": [
+    "eess-ts",
+    "check",
+    "<RULES>/case.rules.mjs",
+    "--format",
+    "json"
+  ],
+  "cases": [],
+  "notCarried": [
+    {
+      "key": "8edd38dcd74f",
+      "why": "a builder class the test wrote (SourceFileRuleBuilder)"
+    },
+    {
+      "key": "884c7b627ac3",
+      "why": "a builder class the test wrote (SourceFileRuleBuilder)"
+    },
+    {
+      "key": "48c5a2d5dfb4",
+      "why": "a builder class the test wrote (SourceFileRuleBuilder)"
+    },
+    {
+      "key": "fe308e45fdac",
+      "why": "a builder class the test wrote (SourceFileRuleBuilder)"
+    }
+  ]
+}

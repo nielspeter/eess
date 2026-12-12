@@ -1,0 +1,36 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "notHaveAliasedImports",
+ "modules": [
+  "conditions/dependency"
+ ],
+ "cases": [
+  {
+   "key": "60baf33796c0",
+   "function": "notHaveAliasedImports",
+   "module": "conditions/dependency",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/dependency.test.ts",
+     "test": "dependency conditions > notHaveAliasedImports > has correct description"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [],
+   "output": {
+    "$members": {
+     "description": "not have aliased imports",
+     "evaluate": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

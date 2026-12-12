@@ -1,0 +1,160 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "globSitesOf",
+ "modules": [
+  "core/glob-evaluator"
+ ],
+ "cases": [
+  {
+   "key": "239831ce0154",
+   "function": "globSitesOf",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "globSitesOf > an empty tree yields no sites"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "op": "any",
+     "children": []
+    }
+   ],
+   "output": [],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "693ce65bec14",
+   "function": "globSitesOf",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-evaluator.test.ts",
+     "test": "globSitesOf > collects every leaf in declaration order, across nested trees, skipping opaque"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "op": "all",
+     "children": [
+      {
+       "glob": "a",
+       "kind": "file-path",
+       "position": "selector",
+       "origin": "test"
+      },
+      {
+       "opaque": true
+      },
+      {
+       "op": "any",
+       "children": [
+        {
+         "glob": "b",
+         "kind": "file-path",
+         "position": "selector",
+         "origin": "test"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "glob": "a",
+     "kind": "file-path",
+     "position": "selector",
+     "origin": "test"
+    },
+    {
+     "glob": "b",
+     "kind": "file-path",
+     "position": "selector",
+     "origin": "test"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "b76f4c0b00d4",
+   "function": "globSitesOf",
+   "module": "core/glob-evaluator",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/glob-declaration.test.ts",
+     "test": "combinator propagation > not() inverts op as well as polarity"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "op": "any",
+     "children": [
+      {
+       "op": "all",
+       "children": [
+        {
+         "glob": "**/a/**",
+         "kind": "parent-dir",
+         "base": "absolute",
+         "polarity": "negative",
+         "position": "selector",
+         "origin": "**/a/**"
+        }
+       ]
+      },
+      {
+       "op": "all",
+       "children": [
+        {
+         "glob": "**/b/**",
+         "kind": "parent-dir",
+         "base": "absolute",
+         "polarity": "negative",
+         "position": "selector",
+         "origin": "**/b/**"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output": [
+    {
+     "glob": "**/a/**",
+     "kind": "parent-dir",
+     "base": "absolute",
+     "polarity": "negative",
+     "position": "selector",
+     "origin": "**/a/**"
+    },
+    {
+     "glob": "**/b/**",
+     "kind": "parent-dir",
+     "base": "absolute",
+     "polarity": "negative",
+     "position": "selector",
+     "origin": "**/b/**"
+    }
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

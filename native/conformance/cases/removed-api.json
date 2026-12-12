@@ -1,0 +1,1244 @@
+{
+ "schema": "eess-removed-api/1",
+ "note": "Recorded cases whose rule uses eess-ts API the native release removed: counted as retired by `reason`, not judged; their recorded answers stay as recorded. Written by record/removed-api.mjs; a retired eess-ts case whose tests test something else is recorded again in its current form (`replacedBy`).",
+ "reason": "API removed in the native release (finding 6072)",
+ "finding": "work/findings/closed/6072-eess-ts-s-deprecated-builder-aliases-could-go-in-eess-s-next-major-after-the-cutover.md",
+ "aliases": {
+  "shouldResideInFile": "resideInFile",
+  "shouldResideInFolder": "resideInFolder",
+  "conditionHaveNameMatching": "haveNameMatching",
+  "shouldExtend": "extend",
+  "shouldImplement": "implement",
+  "shouldHaveMethodNamed": "haveMethodNamed",
+  "notImportFromCondition": "notImportFrom",
+  "notImportFromConditionWithOptions": "notImportFromWithOptions"
+ },
+ "functions": {
+  "fromArrowVariableDeclaration": "fromFunctionInitializerDeclaration"
+ },
+ "eess-ts": {
+  "archunit__arch-rules#760f282f8dfb": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "ADR-002: ts-morph as AST engine > source must not import typescript compiler API directly"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#760f282f8dfb"
+  },
+  "archunit__arch-rules#9c6f84ea884b": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Architecture > helpers must not import from builders"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#9c6f84ea884b"
+  },
+  "archunit__arch-rules#01c2d6f01c5f": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Architecture > core must not import from builders"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#01c2d6f01c5f"
+  },
+  "archunit__arch-rules#a3b0c05abb84": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Architecture > core must not import from predicates"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a3b0c05abb84"
+  },
+  "archunit__arch-rules#1d86aaeda73b": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Architecture > core must not import from conditions"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#1d86aaeda73b"
+  },
+  "archunit__arch-rules#a9d36d8a7102": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Architecture > core must not import from smells"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a9d36d8a7102"
+  },
+  "archunit__arch-rules#e38ebefde82e": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Architecture > core must not import from rules"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#e38ebefde82e"
+  },
+  "archunit__arch-rules#d846c0989998": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Architecture > core must not import from graphql"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#d846c0989998"
+  },
+  "archunit__arch-rules#3738149f27ca": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Architecture > core must not import from cli"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#3738149f27ca"
+  },
+  "archunit__arch-rules#35e505052594": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Architecture > core must not import from helpers"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#35e505052594"
+  },
+  "archunit__arch-rules#1d42c776c436": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Architecture > standard rules must not import from builders"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#1d42c776c436"
+  },
+  "archunit__arch-rules#61af8500f8d9": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Architecture > predicates must not import from conditions"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#61af8500f8d9"
+  },
+  "archunit__arch-rules#d4b06b310841": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Architecture > models must not import from builders"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#d4b06b310841"
+  },
+  "archunit__arch-rules#e4d595d7688d": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Architecture > conditions must not import from builders"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#e4d595d7688d"
+  },
+  "builders__class-rule-builder#0eadb8609a3a": {
+   "uses": [
+    "shouldExtend"
+   ],
+   "tests": [
+    "ClassRuleBuilder > identity predicate wiring > areExported() filters to exported classes"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#0eadb8609a3a"
+  },
+  "builders__class-rule-builder#e4334b4d96b8": {
+   "uses": [
+    "shouldExtend"
+   ],
+   "tests": [
+    "ClassRuleBuilder > class-specific predicate wiring > areAbstract() filters to abstract classes"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#e4334b4d96b8"
+  },
+  "builders__class-rule-builder#6e013b0dd6fb": {
+   "uses": [
+    "shouldExtend"
+   ],
+   "tests": [
+    "ClassRuleBuilder > class-specific predicate wiring > haveMethodNamed() filters by method presence"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#6e013b0dd6fb"
+  },
+  "builders__class-rule-builder#c554790dc771": {
+   "uses": [
+    "shouldResideInFile"
+   ],
+   "tests": [
+    "ClassRuleBuilder > class body analysis condition wiring > shouldResideInFile() validates file location"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#c554790dc771"
+  },
+  "builders__class-rule-builder#f92b5e9ecd8d": {
+   "uses": [
+    "shouldResideInFolder"
+   ],
+   "tests": [
+    "ClassRuleBuilder > class body analysis condition wiring > shouldResideInFolder() validates folder location"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#f92b5e9ecd8d"
+  },
+  "builders__class-rule-builder#626d68d351b4": {
+   "uses": [
+    "shouldImplement"
+   ],
+   "tests": [
+    "ClassRuleBuilder > class body analysis condition wiring > shouldImplement() validates interface implementation"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#626d68d351b4"
+  },
+  "builders__class-rule-builder#6ebb24057f6a": {
+   "uses": [
+    "shouldExtend"
+   ],
+   "tests": [
+    "ClassRuleBuilder > class-specific condition wiring > shouldExtend() asserts class hierarchy"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#6ebb24057f6a"
+  },
+  "builders__class-rule-builder#099c0f37a620": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ],
+   "tests": [
+    "ClassRuleBuilder > class-specific condition wiring > shouldHaveMethodNamed() asserts method presence"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#099c0f37a620"
+  },
+  "builders__class-rule-builder#a377db545d2b": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ],
+   "tests": [
+    "ClassRuleBuilder > named selections > supports named selection pattern"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a377db545d2b"
+  },
+  "builders__class-rule-builder#7ae1cc541f0a": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ],
+   "tests": [
+    "ClassRuleBuilder > because() reason propagation > includes reason in violation message"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#7ae1cc541f0a"
+  },
+  "builders__function-rule-builder#b57e0c0edb8b": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ],
+   "tests": [
+    "FunctionRuleBuilder > additional predicate and condition wiring > conditionHaveNameMatching asserts name pattern"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#b57e0c0edb8b"
+  },
+  "builders__module-rule-builder#0452d3ebe108": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "ModuleRuleBuilder fluent chain > condition methods > .notImportFromCondition() passes when no forbidden imports exist",
+    "ModuleRuleBuilder fluent chain > named selections > supports reusing a predicate chain across multiple rules"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#0452d3ebe108"
+  },
+  "builders__module-rule-builder#3541245f6996": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "ModuleRuleBuilder fluent chain > condition methods > .notImportFromCondition() fails when forbidden imports exist"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#3541245f6996"
+  },
+  "conditions__dependency-identity-collision#e19ec5ed7cbd": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "the identity-setting path (bug 0063) > notImportFrom: two same-basename files crossing the SAME edge are distinct"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#e19ec5ed7cbd"
+  },
+  "conditions__dependency-identity-collision#9778f8292bc1": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "the identity-setting path (bug 0063) > the identity names the file, and does not name a line",
+    "MIGRATION, measured (bug 0063) > the identity-setting path’s hashes move, and only because of the source path"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#9778f8292bc1"
+  },
+  "conditions__identity-does-not-move#402752eab70d": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'named import — the only form the old …'"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#402752eab70d"
+  },
+  "conditions__identity-does-not-move#24975ce458a2": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'default import — names-less, moved un…'"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#24975ce458a2"
+  },
+  "conditions__identity-does-not-move#0257eb710833": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'namespace import — names-less, moved …'"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#0257eb710833"
+  },
+  "conditions__identity-does-not-move#e27a812a81df": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'side-effect import — names-less, move…'"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#e27a812a81df"
+  },
+  "conditions__identity-does-not-move#d7988b07f0b7": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'star reexport (the barrel) — names-le…'"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#d7988b07f0b7"
+  },
+  "conditions__identity-does-not-move#f1f8c30d4569": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'named reexport'"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#f1f8c30d4569"
+  },
+  "conditions__identity-does-not-move#64cda143f1b5": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'multi-name import — pins the sort and…'"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#64cda143f1b5"
+  },
+  "conditions__identity-does-not-move#5d6177a0385e": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'export-star-as-NS — a star form that …'"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#5d6177a0385e"
+  },
+  "conditions__identity-does-not-move#ac79420f1da6": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'dynamic import — no prior slice entry…'"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#ac79420f1da6"
+  },
+  "conditions__identity-does-not-move#ae944acf0d28": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "every spelling keeps the identity a v0.55.3 baseline holds > 'type-expression — no prior slice entr…'"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#ae944acf0d28"
+  },
+  "conditions__identity-does-not-move#42c695936c59": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "a second edge of one kind to one module is its own entry — the fail-open > two dynamic imports: two findings, two hashes",
+    "a second edge of one kind to one module is its own entry — the fail-open > and the ordinal survives an edit above it"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#42c695936c59"
+  },
+  "conditions__identity-does-not-move#149ec361c7b4": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "a second edge of one kind to one module is its own entry — the fail-open > two default imports: two findings, two hashes"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#149ec361c7b4"
+  },
+  "conditions__identity-does-not-move#9b5f309396a2": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "a second edge of one kind to one module is its own entry — the fail-open > two side-effect imports: two findings, two hashes"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#9b5f309396a2"
+  },
+  "conditions__identity-does-not-move#a26725b2b259": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "a second edge of one kind to one module is its own entry — the fail-open > and the ordinal survives an edit above it"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a26725b2b259"
+  },
+  "conditions__identity-does-not-move#a0860361b206": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "the discriminator is machine-independent > sorts names by codepoint, not by the host locale"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a0860361b206"
+  },
+  "conditions__phase-tracking#23d60552a947": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "Phase tracking > modules — notImportFrom > deprecated notImportFromCondition() still works"
+   ],
+   "replacedBy": null
+  },
+  "conditions__phase-tracking#5c55feb0e866": {
+   "uses": [
+    "shouldResideInFolder"
+   ],
+   "tests": [
+    "Phase tracking > classes — phase-aware methods > deprecated shouldResideInFolder() still works"
+   ],
+   "replacedBy": null
+  },
+  "conditions__phase-tracking#91d8d7776642": {
+   "uses": [
+    "shouldExtend"
+   ],
+   "tests": [
+    "Phase tracking > classes — phase-aware methods > deprecated shouldExtend() still works"
+   ],
+   "replacedBy": null
+  },
+  "conditions__phase-tracking#32091e8814b8": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ],
+   "tests": [
+    "Phase tracking > functions — haveNameMatching > deprecated conditionHaveNameMatching() still works"
+   ],
+   "replacedBy": null
+  },
+  "conditions__slice-and-module-agree#a7d99b9744dd": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "the two families agree by construction, not by two lists > import: notDependOn and notImportFrom give the same answer"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a7d99b9744dd"
+  },
+  "conditions__slice-and-module-agree#9b6ae57c524e": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "the two families agree by construction, not by two lists > reexport: notDependOn and notImportFrom give the same answer"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#9b6ae57c524e"
+  },
+  "conditions__slice-and-module-agree#5d203ec9be71": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "the two families agree by construction, not by two lists > dynamic: notDependOn and notImportFrom give the same answer"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#5d203ec9be71"
+  },
+  "conditions__slice-and-module-agree#4d9fd2629e96": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "the two families agree by construction, not by two lists > type-expression: notDependOn and notImportFrom give the same answer"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#4d9fd2629e96"
+  },
+  "conditions__slice-and-module-agree#a5fe8a0c14c5": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "two edges of one kind to one slice are two baseline entries (bug 0059) > dynamic: two edges, two identities — in the module family too"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a5fe8a0c14c5"
+  },
+  "conditions__slice-and-module-agree#f06f2a5a41e7": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "two edges of one kind to one slice are two baseline entries (bug 0059) > type-expression: two edges, two identities — in the module family too"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#f06f2a5a41e7"
+  },
+  "core__identity-uniqueness#ebadadc764a5": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "bug 0064: two spellings that resolve to one module > dynamic: the two spellings get distinct identities",
+    "bug 0064: two spellings that resolve to one module > and the first spelling keeps the identity a pre-fix baseline recorded"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#ebadadc764a5"
+  },
+  "core__identity-uniqueness#a1e75ea68be0": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "bug 0064: two spellings that resolve to one module > named import (same symbol, two spellings): the two spellings get distinct identities"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a1e75ea68be0"
+  },
+  "core__identity-uniqueness#85c4d595e581": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "bug 0064: two spellings that resolve to one module > default import: the two spellings get distinct identities"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#85c4d595e581"
+  },
+  "integration__advanced-features#f326fbd69696": {
+   "uses": [
+    "shouldResideInFile"
+   ],
+   "tests": [
+    "structural conditions > resideInFile — classes reside in .ts files"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#f326fbd69696"
+  },
+  "integration__advanced-features#aa59e3a3bb63": {
+   "uses": [
+    "shouldResideInFolder"
+   ],
+   "tests": [
+    "structural conditions > resideInFolder — BaseService subclasses reside in src folder"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#aa59e3a3bb63"
+  },
+  "integration__advanced-features#34b9061cd2cf": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ],
+   "tests": [
+    "structural conditions > haveNameMatching via conditionHaveNameMatching"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#34b9061cd2cf"
+  },
+  "integration__class-entry-point#a8be2ed899ba": {
+   "uses": [
+    "shouldExtend"
+   ],
+   "tests": [
+    "classes() entry point integration > classes with getTotal should extend BaseService"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a8be2ed899ba"
+  },
+  "integration__class-entry-point#33dd18d7d4af": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ],
+   "tests": [
+    "classes() entry point integration > fluent chain reads naturally"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#33dd18d7d4af"
+  },
+  "integration__class-type-predicates#f88478f20af4": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ],
+   "tests": [
+    "class predicates through fluent chain > extend() > extend predicate excludes classes that do not extend"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#f88478f20af4"
+  },
+  "integration__class-type-predicates#30ac0a162676": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ],
+   "tests": [
+    "class predicates through fluent chain > implement() > filters to classes implementing Serializable",
+    "class conditions through fluent chain > shouldHaveMethodNamed() > passes when all matching classes have the method"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#30ac0a162676"
+  },
+  "integration__class-type-predicates#b760846222c9": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ],
+   "tests": [
+    "class predicates through fluent chain > implement() > combines implement with another condition"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#b760846222c9"
+  },
+  "integration__class-type-predicates#a1429dc46cd7": {
+   "uses": [
+    "shouldImplement"
+   ],
+   "tests": [
+    "class predicates through fluent chain > haveDecorator() > filters to classes with @Controller"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a1429dc46cd7"
+  },
+  "integration__class-type-predicates#5f30e67094e0": {
+   "uses": [
+    "shouldImplement"
+   ],
+   "tests": [
+    "class predicates through fluent chain > haveDecorator() > filters to classes with @Injectable"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#5f30e67094e0"
+  },
+  "integration__class-type-predicates#be766b594757": {
+   "uses": [
+    "shouldImplement"
+   ],
+   "tests": [
+    "class predicates through fluent chain > haveDecoratorMatching() > matches decorators by regex"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#be766b594757"
+  },
+  "integration__class-type-predicates#89c84fb7fce3": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ],
+   "tests": [
+    "class predicates through fluent chain > areAbstract() > abstract classes should have specific method"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#89c84fb7fce3"
+  },
+  "integration__class-type-predicates#a8be2ed899ba": {
+   "uses": [
+    "shouldExtend"
+   ],
+   "tests": [
+    "class predicates through fluent chain > haveMethodNamed() > filters classes with getTotal method",
+    "class conditions through fluent chain > shouldExtend() > verifies classes extend BaseService"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a8be2ed899ba"
+  },
+  "integration__class-type-predicates#71fff9187b77": {
+   "uses": [
+    "shouldImplement"
+   ],
+   "tests": [
+    "class predicates through fluent chain > haveMethodNamed() > filters classes with serialize method"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#71fff9187b77"
+  },
+  "integration__class-type-predicates#fd09a5447bb8": {
+   "uses": [
+    "shouldExtend"
+   ],
+   "tests": [
+    "class predicates through fluent chain > haveMethodMatching() > matches methods by regex pattern"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#fd09a5447bb8"
+  },
+  "integration__class-type-predicates#931959f2d540": {
+   "uses": [
+    "shouldExtend"
+   ],
+   "tests": [
+    "class predicates through fluent chain > haveMethodMatching() > regex matching with broad pattern"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#931959f2d540"
+  },
+  "integration__class-type-predicates#3f11a27931ba": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ],
+   "tests": [
+    "class predicates through fluent chain > havePropertyNamed() > BaseService has db property and is exported"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#3f11a27931ba"
+  },
+  "integration__class-type-predicates#0fec7be29f92": {
+   "uses": [
+    "shouldExtend"
+   ],
+   "tests": [
+    "class conditions through fluent chain > shouldExtend() > fails when not all matching classes extend the target"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#0fec7be29f92"
+  },
+  "integration__class-type-predicates#8a80b83c4c14": {
+   "uses": [
+    "shouldImplement"
+   ],
+   "tests": [
+    "class conditions through fluent chain > shouldImplement() > verifies decorated classes implement Serializable"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#8a80b83c4c14"
+  },
+  "integration__class-type-predicates#b80c9ce4fd88": {
+   "uses": [
+    "shouldImplement"
+   ],
+   "tests": [
+    "class conditions through fluent chain > shouldImplement() > fails when classes do not implement interface"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#b80c9ce4fd88"
+  },
+  "integration__class-type-predicates#c81272465f82": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ],
+   "tests": [
+    "class conditions through fluent chain > shouldHaveMethodNamed() > verifies classes have getTotal"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#c81272465f82"
+  },
+  "integration__coverage-gaps#a153b0dba246": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "module predicates — importFrom, notImportFrom, exportSymbolNamed, havePathMatching > notImportFrom() > notImportFrom excludes modules that DO import from infra"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a153b0dba246"
+  },
+  "integration__coverage-gaps#73bffed4c7e7": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "module predicates — importFrom, notImportFrom, exportSymbolNamed, havePathMatching > havePathMatching() > matches modules in the bad folder"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#73bffed4c7e7"
+  },
+  "integration__coverage-gaps#75ddbde6683d": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ],
+   "tests": [
+    "terminal builder — .andShould() chaining and severity > .andShould() chains multiple conditions"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#75ddbde6683d"
+  },
+  "integration__coverage-gaps#a072a6771c77": {
+   "uses": [
+    "shouldExtend"
+   ],
+   "tests": [
+    "terminal builder — .andShould() chaining and severity > .andShould() fails when second condition is violated"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a072a6771c77"
+  },
+  "integration__coverage-gaps#1a3d40dcfc58": {
+   "uses": [
+    "shouldResideInFile"
+   ],
+   "tests": [
+    "structural conditions — shouldResideInFile, shouldResideInFolder > shouldResideInFile — classes should reside in .ts files"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#1a3d40dcfc58"
+  },
+  "integration__coverage-gaps#a075d209a7fb": {
+   "uses": [
+    "shouldResideInFile"
+   ],
+   "tests": [
+    "structural conditions — shouldResideInFile, shouldResideInFolder > shouldResideInFile — fails for incorrect pattern"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#a075d209a7fb"
+  },
+  "integration__coverage-gaps#34574f5d1730": {
+   "uses": [
+    "shouldResideInFolder"
+   ],
+   "tests": [
+    "structural conditions — shouldResideInFile, shouldResideInFolder > shouldResideInFolder — classes should reside in src folder"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#34574f5d1730"
+  },
+  "integration__coverage-gaps#d3b3d2696937": {
+   "uses": [
+    "shouldResideInFolder"
+   ],
+   "tests": [
+    "structural conditions — shouldResideInFile, shouldResideInFolder > shouldResideInFolder — fails for wrong folder"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#d3b3d2696937"
+  },
+  "integration__function-rules#cb1abf51c8a3": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ],
+   "tests": [
+    "functions() entry point integration > areExported predicate + conditionHaveNameMatching condition > exported top-level parse functions match expected naming"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#cb1abf51c8a3"
+  },
+  "integration__function-rules#bbeeeadbed8f": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ],
+   "tests": [
+    "functions() entry point integration > areExported predicate + conditionHaveNameMatching condition > exported functions should not all match a narrow pattern (negative test)"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#bbeeeadbed8f"
+  },
+  "integration__function-rules#8ade1a8bfd88": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ],
+   "tests": [
+    "functions() entry point integration > haveParameterNamed predicate > functions with parameter named \"order\" should match parse naming"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#8ade1a8bfd88"
+  },
+  "integration__module-rules#0452d3ebe108": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "modules() — full fluent chain > notImportFromCondition > domain modules do not import from infra"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#0452d3ebe108"
+  },
+  "integration__module-rules#3541245f6996": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "modules() — full fluent chain > notImportFromCondition > bad modules import from infra (violation)",
+    "modules() — full fluent chain > .because() and .warn() > .warn() does not throw on violations"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#3541245f6996"
+  },
+  "integration__module-rules#795eea0b4dc0": {
+   "uses": [
+    "notImportFromCondition"
+   ],
+   "tests": [
+    "modules() — full fluent chain > .because() and .warn() > .because() attaches reason to violations"
+   ],
+   "replacedBy": "ts-rule-files/written__current-forms#795eea0b4dc0"
+  }
+ },
+ "ts-rule-files": {
+  "archunit__arch-rules#760f282f8dfb": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "archunit__arch-rules#9c6f84ea884b": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "archunit__arch-rules#01c2d6f01c5f": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "archunit__arch-rules#a3b0c05abb84": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "archunit__arch-rules#1d86aaeda73b": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "archunit__arch-rules#a9d36d8a7102": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "archunit__arch-rules#e38ebefde82e": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "archunit__arch-rules#d846c0989998": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "archunit__arch-rules#3738149f27ca": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "archunit__arch-rules#35e505052594": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "archunit__arch-rules#1d42c776c436": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "archunit__arch-rules#61af8500f8d9": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "archunit__arch-rules#d4b06b310841": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "archunit__arch-rules#e4d595d7688d": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "builders__class-rule-builder#0eadb8609a3a": {
+   "uses": [
+    "shouldExtend"
+   ]
+  },
+  "builders__class-rule-builder#e4334b4d96b8": {
+   "uses": [
+    "shouldExtend"
+   ]
+  },
+  "builders__class-rule-builder#6e013b0dd6fb": {
+   "uses": [
+    "shouldExtend"
+   ]
+  },
+  "builders__class-rule-builder#c554790dc771": {
+   "uses": [
+    "shouldResideInFile"
+   ]
+  },
+  "builders__class-rule-builder#f92b5e9ecd8d": {
+   "uses": [
+    "shouldResideInFolder"
+   ]
+  },
+  "builders__class-rule-builder#626d68d351b4": {
+   "uses": [
+    "shouldImplement"
+   ]
+  },
+  "builders__class-rule-builder#6ebb24057f6a": {
+   "uses": [
+    "shouldExtend"
+   ]
+  },
+  "builders__class-rule-builder#099c0f37a620": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ]
+  },
+  "builders__class-rule-builder#a377db545d2b": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ]
+  },
+  "builders__class-rule-builder#7ae1cc541f0a": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ]
+  },
+  "builders__function-rule-builder#b57e0c0edb8b": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ]
+  },
+  "builders__module-rule-builder#0452d3ebe108": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "builders__module-rule-builder#3541245f6996": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "conditions__phase-tracking#23d60552a947": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "conditions__phase-tracking#5c55feb0e866": {
+   "uses": [
+    "shouldResideInFolder"
+   ]
+  },
+  "conditions__phase-tracking#91d8d7776642": {
+   "uses": [
+    "shouldExtend"
+   ]
+  },
+  "conditions__phase-tracking#32091e8814b8": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ]
+  },
+  "integration__advanced-features#f326fbd69696": {
+   "uses": [
+    "shouldResideInFile"
+   ]
+  },
+  "integration__advanced-features#aa59e3a3bb63": {
+   "uses": [
+    "shouldResideInFolder"
+   ]
+  },
+  "integration__advanced-features#34b9061cd2cf": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ]
+  },
+  "integration__class-entry-point#a8be2ed899ba": {
+   "uses": [
+    "shouldExtend"
+   ]
+  },
+  "integration__class-entry-point#33dd18d7d4af": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ]
+  },
+  "integration__class-type-predicates#f88478f20af4": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ]
+  },
+  "integration__class-type-predicates#30ac0a162676": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ]
+  },
+  "integration__class-type-predicates#b760846222c9": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ]
+  },
+  "integration__class-type-predicates#a1429dc46cd7": {
+   "uses": [
+    "shouldImplement"
+   ]
+  },
+  "integration__class-type-predicates#5f30e67094e0": {
+   "uses": [
+    "shouldImplement"
+   ]
+  },
+  "integration__class-type-predicates#be766b594757": {
+   "uses": [
+    "shouldImplement"
+   ]
+  },
+  "integration__class-type-predicates#89c84fb7fce3": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ]
+  },
+  "integration__class-type-predicates#a8be2ed899ba": {
+   "uses": [
+    "shouldExtend"
+   ]
+  },
+  "integration__class-type-predicates#71fff9187b77": {
+   "uses": [
+    "shouldImplement"
+   ]
+  },
+  "integration__class-type-predicates#fd09a5447bb8": {
+   "uses": [
+    "shouldExtend"
+   ]
+  },
+  "integration__class-type-predicates#931959f2d540": {
+   "uses": [
+    "shouldExtend"
+   ]
+  },
+  "integration__class-type-predicates#3f11a27931ba": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ]
+  },
+  "integration__class-type-predicates#0fec7be29f92": {
+   "uses": [
+    "shouldExtend"
+   ]
+  },
+  "integration__class-type-predicates#8a80b83c4c14": {
+   "uses": [
+    "shouldImplement"
+   ]
+  },
+  "integration__class-type-predicates#b80c9ce4fd88": {
+   "uses": [
+    "shouldImplement"
+   ]
+  },
+  "integration__class-type-predicates#c81272465f82": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ]
+  },
+  "integration__coverage-gaps#a153b0dba246": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "integration__coverage-gaps#73bffed4c7e7": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "integration__coverage-gaps#75ddbde6683d": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ]
+  },
+  "integration__coverage-gaps#a072a6771c77": {
+   "uses": [
+    "shouldExtend"
+   ]
+  },
+  "integration__coverage-gaps#1a3d40dcfc58": {
+   "uses": [
+    "shouldResideInFile"
+   ]
+  },
+  "integration__coverage-gaps#a075d209a7fb": {
+   "uses": [
+    "shouldResideInFile"
+   ]
+  },
+  "integration__coverage-gaps#34574f5d1730": {
+   "uses": [
+    "shouldResideInFolder"
+   ]
+  },
+  "integration__coverage-gaps#d3b3d2696937": {
+   "uses": [
+    "shouldResideInFolder"
+   ]
+  },
+  "integration__function-rules#cb1abf51c8a3": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ]
+  },
+  "integration__function-rules#bbeeeadbed8f": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ]
+  },
+  "integration__function-rules#8ade1a8bfd88": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ]
+  },
+  "integration__module-rules#0452d3ebe108": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "integration__module-rules#3541245f6996": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "integration__module-rules#795eea0b4dc0": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  }
+ },
+ "ts-projects": {
+  "fnx/standalone-deprecated-name": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ]
+  },
+  "m/not-import-cond": {
+   "uses": [
+    "notImportFromCondition"
+   ]
+  },
+  "m/not-import-cond-options": {
+   "uses": [
+    "notImportFromConditionWithOptions"
+   ]
+  },
+  "c/should-extend": {
+   "uses": [
+    "shouldExtend"
+   ]
+  },
+  "c/should-implement": {
+   "uses": [
+    "shouldImplement"
+   ]
+  },
+  "c/name-condition": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ]
+  },
+  "c/should-file": {
+   "uses": [
+    "shouldResideInFile"
+   ]
+  },
+  "c/should-folder": {
+   "uses": [
+    "shouldResideInFolder"
+   ]
+  },
+  "c/should-method": {
+   "uses": [
+    "shouldHaveMethodNamed"
+   ]
+  },
+  "t/name-condition": {
+   "uses": [
+    "conditionHaveNameMatching"
+   ]
+  }
+ },
+ "files": {
+  "mermaid/bridge.json": "eess-mermaid's `fromDiagram()`, removed in the native release (finding 6075, D-R3): `mermaid_runs`' `bridge` replay and the harness's compare-bridge.mjs are gone with it; `diagramMatchesCode` is the form to write",
+  "element-functions/eess-mermaid/fromDiagram.json": "eess-mermaid's `fromDiagram()`, removed in the native release (finding 6075, D-R3): `element_function_cases` of eess-mermaid-native replayed only it, and is gone with it"
+ }
+}

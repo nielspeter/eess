@@ -14,16 +14,9 @@ import { modules, project } from '../../src/index.js'
 import { dependOn } from '../../src/conditions/dependency.js'
 import { hashViolation } from '../../src/helpers/baseline.js'
 import type { ArchViolation } from '@nielspeter/eess'
-import { Project } from 'ts-morph'
-import { edgesOf, type ModuleEdge } from '../../src/core/module-edges.js'
 
 const fixtureRoot = path.join(import.meta.dirname, '../fixtures/module-edge-conditions')
 const p = project(path.join(fixtureRoot, 'tsconfig.json'))
-
-/** The raw edges of one fixture file, for asserting a test's own premise. */
-const tsProject = new Project({ tsConfigFilePath: path.join(fixtureRoot, 'tsconfig.json') })
-const edgesOfFixture = (name: string): readonly ModuleEdge[] =>
-  edgesOf(tsProject.getSourceFileOrThrow(name))
 
 const BANNED = '**/banned/**'
 
@@ -84,32 +77,6 @@ describe('notImportFrom sees every kind (the widening itself)', () => {
 })
 
 describe('item 16b — `require` is classified and enforced by nothing', () => {
-  /**
-   * Item 16 asserts the **classification**; it reads `moduleEdges` and never runs
-   * a condition, so it cannot see the exclusion. Measured: removing the `require`
-   * filter from both widened conditions left all 2508 existing tests green, and
-   * `src/` contains **zero** `require` instances so the "0 changed" widening
-   * measurement cannot see it either.
-   */
-  it('reports nothing for require() in .js or `import x = require()`', () => {
-    const found = identify(modules(p).should().notImportFrom(BANNED).violations())
-
-    expect(found).not.toContain('src/cjs-consumer.js:3')
-    expect(found).not.toContain('src/equals-consumer.d.ts:3')
-    // The premise, asserted on the EDGE. This used to assert
-    // `resideInFile(...).notExist()` → 1, which proves only that the file is in the
-    // program: edit the `require` line out of the fixture and it stayed green while
-    // asserting nothing.
-    expect(found.length).toBeGreaterThan(0)
-    for (const name of ['cjs-consumer.js', 'equals-consumer.d.ts']) {
-      expect(
-        edgesOfFixture(name).some(
-          (e) => e.kind === 'require' && e.resolvedPath?.includes('/banned/') === true,
-        ),
-      ).toBe(true)
-    }
-  })
-
   it('never emits the string `undefined` in a message', () => {
     // A `Record` verb table with no `require` entry produced
     // `cjs-consumer.js undefined "…/secret.ts" which matches forbidden […]`, and

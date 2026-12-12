@@ -1,0 +1,1621 @@
+{
+ "schema": "eess-md-conformance/0",
+ "dialect": "eess-md",
+ "testFile": "packages/md/tests/text-corpus-waivers.test.ts",
+ "corpora": {
+  "3415d2e3baf24ed5": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nPlain text.\nSee `src/missing.ts:1`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/64024a578ff42ef1",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "c08875234ef37705": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-8mpVSG",
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-8mpVSG",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\nPlain text.\nSee `src/missing.ts:1`.\n"
+   },
+   "fileIndex": [
+    "docs/a.md"
+   ]
+  },
+  "ce0c1444125c791a": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<!-- eess-exclude demo/pointers: the target moves in a later step -->\nSee `src/missing.ts:1`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/251f7d3e0a877af5",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ab7816c15054d094": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-C7WEen",
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-C7WEen",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n<!-- eess-exclude demo/pointers: the target moves in a later step -->\nSee `src/missing.ts:1`.\n"
+   },
+   "fileIndex": [
+    "docs/a.md"
+   ]
+  },
+  "7b3dc557ade6d5cd": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<!-- eess-exclude demo/pointers -->\nSee `src/missing.ts:1`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3a3d6756f2b16c61",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "3a9ee72dab53f445": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-sPHyuQ",
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-sPHyuQ",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n<!-- eess-exclude demo/pointers -->\nSee `src/missing.ts:1`.\n"
+   },
+   "fileIndex": [
+    "docs/a.md"
+   ]
+  },
+  "56df4f7415698ad0": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<!-- eess-exclude demo/pointers: covers a line with nothing on it -->\nPlain text.\n\nSee `src/missing.ts:1`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/eff9c0f8afec166d",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "57f4b008b56cb4a4": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-BQNTEA",
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-BQNTEA",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n<!-- eess-exclude demo/pointers: covers a line with nothing on it -->\nPlain text.\n\nSee `src/missing.ts:1`.\n"
+   },
+   "fileIndex": [
+    "docs/a.md"
+   ]
+  },
+  "dbac949f00f645c6": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<!-- eess-exclude-start demo/pointers: never ended -->\nSee `src/missing.ts:1`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/62a0feb5d77d8625",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "18d789a99b067881": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-aM8s7h",
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-aM8s7h",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n<!-- eess-exclude-start demo/pointers: never ended -->\nSee `src/missing.ts:1`.\n"
+   },
+   "fileIndex": [
+    "docs/a.md"
+   ]
+  },
+  "fc5f21a76870f2cf": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<!-- eess-exclude-start demo/pointers: never ended -->\nPlain text.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3f6bd0b888c59e7a",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "73fa61bab8994174": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-XqPD5a",
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-XqPD5a",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n<!-- eess-exclude-start demo/pointers: never ended -->\nPlain text.\n"
+   },
+   "fileIndex": [
+    "docs/a.md"
+   ]
+  },
+  "3ee0c7a726f7199e": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n```md\n<!-- eess-exclude-start demo/pointers: shown, not applied -->\n```\nSee `src/missing.ts:1`.\n<!-- eess-exclude-end -->\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/f22e8a3585774a31",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "97f57317a32a83f4": {
+   "kind": "files",
+   "made": {
+    "name": "corpus",
+    "args": [
+     {
+      "cwd": "/tmp/eess-md-tree-q6LbbZ",
+      "roots": [
+       "docs/**"
+      ]
+     }
+    ]
+   },
+   "root": "/tmp/eess-md-tree-q6LbbZ",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ],
+   "files": {
+    "docs/a.md": "# A\n\n```md\n<!-- eess-exclude-start demo/pointers: shown, not applied -->\n```\nSee `src/missing.ts:1`.\n<!-- eess-exclude-end -->\n"
+   },
+   "fileIndex": [
+    "docs/a.md"
+   ]
+  },
+  "09e9531051bdbefa": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<!-- eess-exclude demo/pointers: a reason -->\nSee `src/missing.ts:1`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/31dc92e9652c1666",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    }
+   ]
+  },
+  "53aee515602144e7": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\n<!-- eess-exclude demo/pointers: a reason -->\nSee `src/missing.ts:1`.\n",
+      "docs/b.md": "# A\n\nPlain text.\nSee `src/missing.ts:1`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/39b1121b0d9c8a42",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  },
+  "ecfacee3a1a5e3a3": {
+   "kind": "text",
+   "made": {
+    "name": "corpusFromText",
+    "args": [
+     {
+      "docs/a.md": "# A\n\nPlain text.\nSee `src/missing.ts:1`.\n",
+      "docs/b.md": "# A\n\n<!-- eess-exclude demo/pointers: a reason -->\nSee `src/missing.ts:1`.\n"
+     }
+    ]
+   },
+   "root": "/__eess_text_corpus__/3f79dd3502ae5084",
+   "documents": [
+    {
+     "relPath": "docs/a.md",
+     "frozen": false
+    },
+    {
+     "relPath": "docs/b.md",
+     "frozen": false
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "key": "cfcaf5f03fa2",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > CONTROL: without a directive, the pointer is reported, the same on both",
+    "a text corpus's root (ADR-024, plan 0632 D2) > maps that differ in one text get different roots, and each waiver applies to its own finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 2,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3415d2e3baf24ed5"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3415d2e3baf24ed5"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "demo/pointers",
+     "severity": null,
+     "element": "docs/a.md → src/missing.ts:1",
+     "file": "/__eess_text_corpus__/64024a578ff42ef1/docs/a.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n    3 | Plain text.\n  > 4 | See `src/missing.ts:1`.\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "63ceb4b906a6",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > CONTROL: without a directive, the pointer is reported, the same on both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "c08875234ef37705"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "c08875234ef37705"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "demo/pointers",
+     "severity": null,
+     "element": "docs/a.md → src/missing.ts:1",
+     "file": "/tmp/eess-md-tree-8mpVSG/docs/a.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n    3 | Plain text.\n  > 4 | See `src/missing.ts:1`.\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "38500827fce5",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > a waiver directive above the line waives it, the same on both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ce0c1444125c791a"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ce0c1444125c791a"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "d18bd6cce725",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > a waiver directive above the line waives it, the same on both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ab7816c15054d094"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ab7816c15054d094"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "21680f8000e7",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > an undocumented waiver is the promoted finding, the same on both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "7b3dc557ade6d5cd"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "7b3dc557ade6d5cd"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "demo/pointers",
+     "ruleId": "demo/pointers",
+     "severity": "error",
+     "element": "demo/pointers@/__eess_text_corpus__/3a3d6756f2b16c61/docs/a.md:3",
+     "file": "/__eess_text_corpus__/3a3d6756f2b16c61/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.",
+     "because": null,
+     "suggestion": "Add a reason: // eess-exclude demo/pointers: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "28aa976de4e8",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > an undocumented waiver is the promoted finding, the same on both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3a9ee72dab53f445"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3a9ee72dab53f445"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "demo/pointers",
+     "ruleId": "demo/pointers",
+     "severity": "error",
+     "element": "demo/pointers@/tmp/eess-md-tree-sPHyuQ/docs/a.md:3",
+     "file": "/tmp/eess-md-tree-sPHyuQ/docs/a.md",
+     "line": 3,
+     "kind": "configuration",
+     "message": "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.",
+     "because": null,
+     "suggestion": "Add a reason: // eess-exclude demo/pointers: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "fbc9397811c4",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > an unused waiver warns on stderr, the same on both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "56df4f7415698ad0"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "56df4f7415698ad0"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "demo/pointers",
+     "severity": null,
+     "element": "docs/a.md → src/missing.ts:1",
+     "file": "/__eess_text_corpus__/eff9c0f8afec166d/docs/a.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | <!-- eess-exclude demo/pointers: covers a line with nothing on it -->\n    4 | Plain text.\n    5 | \n  > 6 | See `src/missing.ts:1`.\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "29ce9133c923",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > an unused waiver warns on stderr, the same on both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "57f4b008b56cb4a4"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "57f4b008b56cb4a4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "demo/pointers",
+     "severity": null,
+     "element": "docs/a.md → src/missing.ts:1",
+     "file": "/tmp/eess-md-tree-BQNTEA/docs/a.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | <!-- eess-exclude demo/pointers: covers a line with nothing on it -->\n    4 | Plain text.\n    5 | \n  > 6 | See `src/missing.ts:1`.\n    7 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "d180e0155092",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > a malformed directive reaches stderr only on a document with a violation, the same on both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "dbac949f00f645c6"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "dbac949f00f645c6"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "demo/pointers",
+     "severity": null,
+     "element": "docs/a.md → src/missing.ts:1",
+     "file": "/__eess_text_corpus__/62a0feb5d77d8625/docs/a.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n    3 | <!-- eess-exclude-start demo/pointers: never ended -->\n  > 4 | See `src/missing.ts:1`.\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "890de02aa1d1",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > a malformed directive reaches stderr only on a document with a violation, the same on both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "18d789a99b067881"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "18d789a99b067881"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "demo/pointers",
+     "severity": null,
+     "element": "docs/a.md → src/missing.ts:1",
+     "file": "/tmp/eess-md-tree-aM8s7h/docs/a.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n    3 | <!-- eess-exclude-start demo/pointers: never ended -->\n  > 4 | See `src/missing.ts:1`.\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "0767fa6ae1ae",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > a malformed directive reaches stderr only on a document with a violation, the same on both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "fc5f21a76870f2cf"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "fc5f21a76870f2cf"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "demo/pointers",
+     "severity": null,
+     "element": "demo/pointers",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "65dc33fbf437",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > a malformed directive reaches stderr only on a document with a violation, the same on both"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "73fa61bab8994174"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "73fa61bab8994174"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "demo/pointers",
+     "severity": null,
+     "element": "demo/pointers",
+     "file": null,
+     "line": null,
+     "kind": "configuration",
+     "message": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "because": null,
+     "suggestion": "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.",
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 0
+  },
+  {
+   "key": "45a34c26caa7",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > a directive in a fenced block applies on neither side"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "3ee0c7a726f7199e"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "3ee0c7a726f7199e"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "demo/pointers",
+     "severity": null,
+     "element": "docs/a.md → src/missing.ts:1",
+     "file": "/__eess_text_corpus__/f22e8a3585774a31/docs/a.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | ```md\n    4 | <!-- eess-exclude-start demo/pointers: shown, not applied -->\n    5 | ```\n  > 6 | See `src/missing.ts:1`.\n    7 | <!-- eess-exclude-end -->\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "39f1b21574a7",
+   "tests": [
+    "a waiver in a text corpus applies as on disk (ADR-024) > a directive in a fenced block applies on neither side"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "97f57317a32a83f4"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "97f57317a32a83f4"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "demo/pointers",
+     "severity": null,
+     "element": "docs/a.md → src/missing.ts:1",
+     "file": "/tmp/eess-md-tree-q6LbbZ/docs/a.md",
+     "line": 6,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    3 | ```md\n    4 | <!-- eess-exclude-start demo/pointers: shown, not applied -->\n    5 | ```\n  > 6 | See `src/missing.ts:1`.\n    7 | <!-- eess-exclude-end -->\n    8 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 1
+  },
+  {
+   "key": "4a89e03ee9c4",
+   "tests": [
+    "a text corpus's root (ADR-024, plan 0632 D2) > maps that differ in one text get different roots, and each waiver applies to its own finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "09e9531051bdbefa"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "09e9531051bdbefa"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [],
+   "examined": 1
+  },
+  {
+   "key": "bbdca68852d3",
+   "tests": [
+    "a text corpus's root (ADR-024, plan 0632 D2) > maps with the same texts under other keys get different roots, each waiver its own finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "53aee515602144e7"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "53aee515602144e7"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "demo/pointers",
+     "severity": null,
+     "element": "docs/b.md → src/missing.ts:1",
+     "file": "/__eess_text_corpus__/39b1121b0d9c8a42/docs/b.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n    3 | Plain text.\n  > 4 | See `src/missing.ts:1`.\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  },
+  {
+   "key": "fdd2e19e11e8",
+   "tests": [
+    "a text corpus's root (ADR-024, plan 0632 D2) > maps with the same texts under other keys get different roots, each waiver its own finding"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 1,
+   "kind": "rule",
+   "id": "demo/pointers",
+   "builder": "PointerRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "pointers",
+      "from": "@nielspeter/eess-md",
+      "args": [
+       {
+        "corpus": "ecfacee3a1a5e3a3"
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areLive",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "resolve",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "demo/pointers"
+       }
+      ]
+     }
+    ]
+   },
+   "corpora": [
+    "ecfacee3a1a5e3a3"
+   ],
+   "cwd": "<EESS>/packages/md",
+   "findings": [
+    {
+     "rule": "that are live (not in a frozen folder) should resolve to a real file and line",
+     "ruleId": "demo/pointers",
+     "severity": null,
+     "element": "docs/a.md → src/missing.ts:1",
+     "file": "/__eess_text_corpus__/3f79dd3502ae5084/docs/a.md",
+     "line": 4,
+     "kind": "violation",
+     "message": "broken code pointer: \"src/missing.ts:1\" — no such file in the repo",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": "    1 | # A\n    2 | \n    3 | Plain text.\n  > 4 | See `src/missing.ts:1`.\n    5 | ",
+     "measured": null,
+     "measuredUnit": null,
+     "relatedFiles": null,
+     "identity": null,
+     "fix": null
+    }
+   ],
+   "examined": 2
+  }
+ ]
+}

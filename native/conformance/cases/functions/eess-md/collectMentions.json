@@ -1,0 +1,562 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "collectMentions",
+ "modules": [
+  "model/mentions"
+ ],
+ "cases": [
+  {
+   "key": "95edbfc3a21e",
+   "function": "collectMentions",
+   "module": "model/mentions",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > collectMentions takes the same opt-in"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "root",
+     "children": [
+      {
+       "type": "heading",
+       "depth": 1,
+       "children": [
+        {
+         "type": "text",
+         "value": "A",
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 3,
+           "offset": 2
+          },
+          "end": {
+           "line": 1,
+           "column": 4,
+           "offset": 3
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 1,
+         "column": 4,
+         "offset": 3
+        }
+       }
+      },
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "See ",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 5
+          },
+          "end": {
+           "line": 3,
+           "column": 5,
+           "offset": 9
+          }
+         }
+        },
+        {
+         "type": "inlineCode",
+         "value": "pathSuffixIndex",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 5,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 22,
+           "offset": 26
+          }
+         }
+        },
+        {
+         "type": "text",
+         "value": " (",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 22,
+           "offset": 26
+          },
+          "end": {
+           "line": 3,
+           "column": 24,
+           "offset": 28
+          }
+         }
+        },
+        {
+         "type": "inlineCode",
+         "value": "packages/core/src/path-suffix.ts:48",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 24,
+           "offset": 28
+          },
+          "end": {
+           "line": 3,
+           "column": 61,
+           "offset": 65
+          }
+         }
+        },
+        {
+         "type": "text",
+         "value": ") here.",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 61,
+           "offset": 65
+          },
+          "end": {
+           "line": 3,
+           "column": 68,
+           "offset": 72
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 3,
+         "column": 1,
+         "offset": 5
+        },
+        "end": {
+         "line": 3,
+         "column": 68,
+         "offset": 72
+        }
+       }
+      }
+     ],
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 4,
+       "column": 1,
+       "offset": 73
+      }
+     }
+    },
+    {
+     "$regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+     "flags": "g"
+    }
+   ],
+   "output": {
+    "mentions": [],
+    "unread": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "a6befb5273ee",
+   "function": "collectMentions",
+   "module": "model/mentions",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > collectMentions takes the same opt-in"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "root",
+     "children": [
+      {
+       "type": "heading",
+       "depth": 1,
+       "children": [
+        {
+         "type": "text",
+         "value": "A",
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 3,
+           "offset": 2
+          },
+          "end": {
+           "line": 1,
+           "column": 4,
+           "offset": 3
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 1,
+         "column": 4,
+         "offset": 3
+        }
+       }
+      },
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "See ",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 5
+          },
+          "end": {
+           "line": 3,
+           "column": 5,
+           "offset": 9
+          }
+         }
+        },
+        {
+         "type": "inlineCode",
+         "value": "pathSuffixIndex",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 5,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 22,
+           "offset": 26
+          }
+         }
+        },
+        {
+         "type": "text",
+         "value": " (",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 22,
+           "offset": 26
+          },
+          "end": {
+           "line": 3,
+           "column": 24,
+           "offset": 28
+          }
+         }
+        },
+        {
+         "type": "inlineCode",
+         "value": "packages/core/src/path-suffix.ts:48",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 24,
+           "offset": 28
+          },
+          "end": {
+           "line": 3,
+           "column": 61,
+           "offset": 65
+          }
+         }
+        },
+        {
+         "type": "text",
+         "value": ") here.",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 61,
+           "offset": 65
+          },
+          "end": {
+           "line": 3,
+           "column": 68,
+           "offset": 72
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 3,
+         "column": 1,
+         "offset": 5
+        },
+        "end": {
+         "line": 3,
+         "column": 68,
+         "offset": 72
+        }
+       }
+      }
+     ],
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 4,
+       "column": 1,
+       "offset": 73
+      }
+     }
+    },
+    {
+     "$regex": "pathSuffixIndex",
+     "flags": "g"
+    }
+   ],
+   "output": {
+    "mentions": [
+     {
+      "line": 3,
+      "text": "pathSuffixIndex",
+      "groups": {},
+      "inCode": true
+     }
+    ],
+    "unread": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "ffcb027700fc",
+   "function": "collectMentions",
+   "module": "model/mentions",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/builders/mentions-keep-backticks.test.ts",
+     "test": "plan 0647: a mention reading that keeps backticks > collectMentions takes the same opt-in"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "type": "root",
+     "children": [
+      {
+       "type": "heading",
+       "depth": 1,
+       "children": [
+        {
+         "type": "text",
+         "value": "A",
+         "position": {
+          "start": {
+           "line": 1,
+           "column": 3,
+           "offset": 2
+          },
+          "end": {
+           "line": 1,
+           "column": 4,
+           "offset": 3
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 1,
+         "column": 1,
+         "offset": 0
+        },
+        "end": {
+         "line": 1,
+         "column": 4,
+         "offset": 3
+        }
+       }
+      },
+      {
+       "type": "paragraph",
+       "children": [
+        {
+         "type": "text",
+         "value": "See ",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 1,
+           "offset": 5
+          },
+          "end": {
+           "line": 3,
+           "column": 5,
+           "offset": 9
+          }
+         }
+        },
+        {
+         "type": "inlineCode",
+         "value": "pathSuffixIndex",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 5,
+           "offset": 9
+          },
+          "end": {
+           "line": 3,
+           "column": 22,
+           "offset": 26
+          }
+         }
+        },
+        {
+         "type": "text",
+         "value": " (",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 22,
+           "offset": 26
+          },
+          "end": {
+           "line": 3,
+           "column": 24,
+           "offset": 28
+          }
+         }
+        },
+        {
+         "type": "inlineCode",
+         "value": "packages/core/src/path-suffix.ts:48",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 24,
+           "offset": 28
+          },
+          "end": {
+           "line": 3,
+           "column": 61,
+           "offset": 65
+          }
+         }
+        },
+        {
+         "type": "text",
+         "value": ") here.",
+         "position": {
+          "start": {
+           "line": 3,
+           "column": 61,
+           "offset": 65
+          },
+          "end": {
+           "line": 3,
+           "column": 68,
+           "offset": 72
+          }
+         }
+        }
+       ],
+       "position": {
+        "start": {
+         "line": 3,
+         "column": 1,
+         "offset": 5
+        },
+        "end": {
+         "line": 3,
+         "column": 68,
+         "offset": 72
+        }
+       }
+      }
+     ],
+     "position": {
+      "start": {
+       "line": 1,
+       "column": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 4,
+       "column": 1,
+       "offset": 73
+      }
+     }
+    },
+    {
+     "$regex": "`(?<name>[A-Za-z_$][\\w$.]*)(?:\\([^`)]*\\))?`(?<gap>[^`\\n]{0,12})`(?<path>[\\w./@-]+\\.[A-Za-z]+):(?<line>\\d+)(?:-(?<end>\\d+))?`",
+     "flags": "g"
+    },
+    {
+     "keepBackticks": true
+    }
+   ],
+   "output": {
+    "mentions": [
+     {
+      "line": 3,
+      "text": "`pathSuffixIndex` (`packages/core/src/path-suffix.ts:48`",
+      "groups": {
+       "name": "pathSuffixIndex",
+       "gap": " (",
+       "path": "packages/core/src/path-suffix.ts",
+       "line": "48"
+      },
+      "inCode": true,
+      "codeGroups": [
+       "name",
+       "path",
+       "line"
+      ]
+     }
+    ],
+    "unread": []
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

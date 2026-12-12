@@ -1,0 +1,19 @@
+name: Stock eess 8595143
+description: >
+  The eess the conformance cases were recorded from (native/conformance/SCHEMA.md), as the runners
+  read it: a worktree of this repository at that commit in native/eess-stock (ignored by git),
+  installed and built as eess's own CI did then. The checkout must hold the commit (fetch-depth: 0).
+  The runners compare the answers, not where the clone stands: a clone at any depth, under a
+  folder whose name starts with a dot or not, gives the same comparisons (native/README.md).
+runs:
+  using: composite
+  steps:
+    - name: native/eess-stock at 8595143, built
+      shell: bash
+      run: |
+        git worktree add --detach native/eess-stock 8595143cef1a05c5a40f40e024dbd6d3eed7dbab
+        cd native/eess-stock
+        npm ci --no-audit --no-fund
+        npm run build
+        npm rebuild
+        echo "EESS_ROOT=$PWD" >> "$GITHUB_ENV"

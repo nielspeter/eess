@@ -1,0 +1,112 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "toPortablePath",
+ "module": "identity-root",
+ "cases": [
+  {
+   "key": "00ba91b713e4",
+   "function": "toPortablePath",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "toPortablePath > strips the root prefix"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/repo/src/a.ts",
+    "/repo"
+   ],
+   "output": "src/a.ts",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "07ae8b1930b9",
+   "function": "toPortablePath",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "toPortablePath > normalizes Windows separators so a baseline crosses operating systems"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "C:\\repo\\src\\a.ts",
+    "C:\\repo"
+   ],
+   "output": "src/a.ts",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "0e991452ad2f",
+   "function": "toPortablePath",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "toPortablePath > does not treat a sibling directory with a shared prefix as inside the root"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/repo-backup/src/a.ts",
+    "/repo"
+   ],
+   "output": "/repo-backup/src/a.ts",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "9feac3c2296c",
+   "function": "toPortablePath",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "toPortablePath > strips the root prefix"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/repo/src/a.ts",
+    "/repo/"
+   ],
+   "output": "src/a.ts",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "dd0be3c5f9a4",
+   "function": "toPortablePath",
+   "module": "identity-root",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/identity-root.test.ts",
+     "test": "toPortablePath > leaves a path outside the root alone rather than emitting ../.."
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "/elsewhere/src/a.ts",
+    "/repo"
+   ],
+   "output": "/elsewhere/src/a.ts",
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

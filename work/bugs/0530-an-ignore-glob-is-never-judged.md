@@ -11,7 +11,12 @@
 
 ## Symptom
 
-`corpus({ ignore })` compiles its globs with picomatch (`packages/md/src/corpus.ts:121`) and uses them
+At the native cutover `ignore` is compiled and applied in eess-md-native
+(`crates/eess-md-native/src/corpus_load.rs`, `ignored` about line 67, used by `select` about line
+163), which judges `frozen` and dead roots but not `ignore`; corpus.ts line 121's picomatch is gone.
+The judge goes beside `frozen_glob_faults` there.
+
+`corpus({ ignore })` compiles its globs with picomatch (`packages/md/src/corpus.ts` line 121 at 8595143) and uses them
 only to filter what is loaded. Nothing reports an `ignore` glob that matches no file (stale) or one
 that matches every file under a root (universal), unlike a dead root ([bug 0465](./fixed/0465-a-corpus-root-that-matches-no-file-is-dropped-silently.md)) or a dead frozen glob
 ([bug 0499](./fixed/0499-corpus-does-not-check-its-frozen-globs.md)). A record filed later under an ignored folder is skipped silently by every rule.

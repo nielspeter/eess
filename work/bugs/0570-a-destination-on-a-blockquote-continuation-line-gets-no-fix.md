@@ -26,7 +26,11 @@ build:
 
 ## Root cause
 
-`destinationAt` (`packages/md/src/model/destination.ts:13`) skips spaces and one line ending after
+At the native cutover the destination's fix position is found in eess-md-native
+(`crates/eess-md-native/src/links.rs` `destination_at`, about line 415), which does not step over a
+blockquote's '>' markers; `model/destination.ts` was removed. The fix goes there.
+
+`destinationAt` (`packages/md/src/model/destination.ts` line 13 at 8595143) skips spaces and one line ending after
 the `](`, then stops at the continuation line's `>`, which is the blockquote's marker, not the
 destination, so `writtenAt` finds no URL there.
 

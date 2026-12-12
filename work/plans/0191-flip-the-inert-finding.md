@@ -13,7 +13,7 @@
 
 ## Problem
 
-`packages/ts/src/smells/inconsistent-siblings.ts:29` carries:
+`packages/ts/src/smells/inconsistent-siblings.ts` line 29 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native/src/smells.rs`) carries:
 
 ```ts
 const INERT_FINDING_EMIT = false

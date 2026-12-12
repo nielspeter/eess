@@ -1,0 +1,53 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-md",
+ "function": "inDocuments",
+ "modules": [
+  "predicates/in-documents"
+ ],
+ "cases": [
+  {
+   "key": "2962a78ca832",
+   "function": "inDocuments",
+   "module": "predicates/in-documents",
+   "package": "md",
+   "tests": [
+    {
+     "file": "packages/md/tests/in-documents.test.ts",
+     "test": "inDocuments: the scope > the description reads \"are in documents that …\", and undecided is declared only when p declares it"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/md",
+   "input": [
+    {
+     "description": "have section \"Verification\"",
+     "test": {
+      "$notData": "function",
+      "source": "function () { [native code] }"
+     }
+    }
+   ],
+   "output": {
+    "description": "are in documents that have section \"Verification\"",
+    "test": {
+     "$notData": "function",
+     "source": "(element) => {\n\t\tconst m = docMembership(element.doc);\n\t\tif (m === true || m === false) return m;\n\t\t(0,__vite_ssr_import_0__.refuseUndecided)(m, \"test()\");\n\t\treturn false;\n\t}"
+    },
+    "docMembership": {
+     "$notData": "function",
+     "source": "(doc) => {\n\t\tconst known = memo.get(doc);\n\t\tif (known !== undefined) return known;\n\t\tconst m = (0,__vite_ssr_import_0__.membership)([p], \"all\", doc);\n\t\tmemo.set(doc, m);\n\t\treturn m;\n\t}"
+    }
+   },
+   "inputNotData": [
+    "function"
+   ],
+   "outputNotData": [
+    "function"
+   ],
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

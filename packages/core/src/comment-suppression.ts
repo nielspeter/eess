@@ -42,62 +42,12 @@
  */
 
 /** One suppression, by identity. */
-interface Suppression {
-  readonly ruleId: string
-  readonly file: string
-}
+import { nativeRunState } from './native-seam.js'
 
-let suppressions: Suppression[] = []
+// The run's suppressions are the native kernel's (ADR-025 clause 1, finding 4285): its filters
+// record them, its JSON report and its notice read them. These functions are the realm's way in.
 
-/** How many identities the notice lists before summarising the remainder. */
-const LISTED = 5
-
-/** Start a run. Both aggregating surfaces call this before evaluating. */
+/** Forget this run's suppressions (a test, or a command that starts a run). */
 export function resetCommentSuppression(): void {
-  suppressions = []
-}
-
-/** Record that a comment suppressed a finding. Called from `applyFilters`. */
-export function recordCommentSuppression(ruleId: string, file: string): void {
-  suppressions.push({ ruleId, file })
-}
-
-/** Every suppression recorded this run, for `--format json`. */
-export function commentSuppressions(): readonly { ruleId: string; file: string }[] {
-  return suppressions
-}
-
-/**
- * One or more lines naming what inline comments suppressed, or `undefined` when
- * nothing was.
- *
- * `undefined` rather than `''` so a caller cannot print a blank line by
- * forgetting to check — both call sites feed this straight to `writeStderr`.
- */
-export function commentSuppressionNotice(): string | undefined {
-  if (suppressions.length === 0) return undefined
-
-  const total = suppressions.length
-  const findings = total === 1 ? 'finding' : 'findings'
-  const head =
-    `[eess] ${String(total)} ${findings} suppressed by inline ` +
-    `// eess-exclude comments. They are exemptions, not passes:`
-
-  // Deduplicate by identity so one rule silenced ten times in one file reads as
-  // one line with a count, rather than ten lines that look like ten problems.
-  const byIdentity = new Map<string, number>()
-  for (const s of suppressions) {
-    const key = `${s.ruleId} in ${s.file === '' ? '(no file)' : s.file}`
-    byIdentity.set(key, (byIdentity.get(key) ?? 0) + 1)
-  }
-
-  const entries = [...byIdentity.entries()]
-  const shown = entries.slice(0, LISTED)
-  const lines = shown.map(([key, n]) => `  - ${key}${n > 1 ? ` (${String(n)}×)` : ''}`)
-  // The cap is stated. A silent truncation reads as "that is all of them", which
-  // is the same lie as no disclosure at all.
-  if (entries.length > LISTED) {
-    lines.push(`  - …and ${String(entries.length - LISTED)} more`)
-  }
-  return [head, ...lines].join('\n')
+  nativeRunState({ reset: 'comment-suppression' })
 }

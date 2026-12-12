@@ -1,4 +1,5 @@
 import type { ArchProject } from '../core/project.js'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
 import { TsconfigBuilder } from './tsconfig-builder.js'
 
 /**
@@ -17,5 +18,7 @@ import { TsconfigBuilder } from './tsconfig-builder.js'
  *   .check()
  */
 export function tsconfig(project: ArchProject): TsconfigBuilder {
-  return new TsconfigBuilder(project)
+  return nativeCalled('tsconfig', '@nielspeter/eess-ts', nativePassed([project]), () => {
+    return new TsconfigBuilder(project)
+  })
 }

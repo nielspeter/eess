@@ -1,0 +1,131 @@
+{
+ "schema": "eess-pool-answers/1",
+ "recordedBy": "crates/eess-kernel-native/tests/eess_pool/record.mjs",
+ "eess": "8595143",
+ "merged": [
+  {"parts":[[0,{"examined":0}],[0,{"examined":2}]],"answer":{"violations":1,"evidence":{"examined":2}}},
+  {"parts":[[0,{"examined":0}]],"answer":{"violations":0,"evidence":{"examined":0}}},
+  {"parts":[[1,{"examined":0}],[0,{"examined":0}]],"answer":{"violations":2,"evidence":{"examined":0}}},
+  {"parts":[[0,{"examined":0,"sourceEmpty":true}],[0,{"examined":1}]],"answer":{"violations":1,"evidence":{"examined":1}}},
+  {"parts":[[0,{"examined":0,"notRun":true}],[0,{"examined":0,"declaredEmpty":true}]],"answer":{"violations":0,"evidence":{"examined":0,"declaredEmpty":true}}},
+  {"parts":[[0,{"examined":0,"notRun":true}],[0,{"examined":0,"notRun":true}]],"answer":{"violations":0,"evidence":{"examined":0}}},
+  {"parts":[[0,{"examined":0,"declaredEmpty":true}],[0,{"examined":0,"sourceEmpty":true}]],"answer":{"violations":1,"evidence":{"examined":0,"sourceEmpty":true}}},
+  {"parts":[[2,null],[0,{"examined":3}]],"answer":{"violations":3,"evidence":{"examined":0}}},
+  {"parts":[[0,{"examined":2,"sourceEmpty":true}]],"answer":{"violations":0,"evidence":{"examined":2,"sourceEmpty":true}}},
+  {"parts":[[1,{"examined":2,"sourceEmpty":true}],[0,{"examined":1,"declaredEmpty":true}]],"answer":{"violations":1,"evidence":{"examined":3,"sourceEmpty":true}}}
+ ],
+ "sourceEmpty": [
+  {"loadedNothing":false,"receipt":[1,{"examined":1}],"answer":{"violations":1,"evidence":{"examined":1}}},
+  {"loadedNothing":true,"receipt":[0,{"examined":0,"declaredEmpty":true,"undecided":2}],"answer":{"violations":0,"evidence":{"examined":0,"sourceEmpty":true,"declaredEmpty":true,"undecided":2}}},
+  {"loadedNothing":true,"receipt":[0,{"examined":0,"notRun":true}],"answer":{"violations":0,"evidence":{"examined":0,"sourceEmpty":true,"notRun":true}}},
+  {"loadedNothing":true,"receipt":[1,{"examined":3}],"answer":{"violations":2,"evidence":{"examined":3}}},
+  {"loadedNothing":true,"receipt":[0,null],"answer":{"violations":1,"evidence":{"examined":0}}},
+  {"loadedNothing":true,"receipt":[1,{"examined":0,"deadGlob":"x/**"}],"answer":{"violations":1,"evidence":{"examined":0,"sourceEmpty":true}}}
+ ],
+ "source": "one\ntwo\nthree\nfour\nfive",
+ "frames": [
+  [0,""],
+  [1,"  > 1 | one\n    2 | two\n    3 | three\n    4 | four"],
+  [3,"    1 | one\n    2 | two\n  > 3 | three\n    4 | four\n    5 | five"],
+  [5,"    2 | two\n    3 | three\n    4 | four\n  > 5 | five"],
+  [6,""],
+  [99,""]
+ ],
+ "configErrors": [
+  ["ArchConfigError",true],
+  ["ArchRuleError",false],
+  ["Error",false]
+ ],
+ "dedupe": [
+  {"set":[{"rule":"","element":"a","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true},{"rule":"","element":"a","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true}],"answer":[[["rule",""],["ruleId",null],["element","a"],["file","f.ts"],["line",1],["message","m"],["because",null],["suggestion",null],["docs",null],["codeFrame",null],["severity","error"],["bypassFilters",true]],[["rule",""],["ruleId",null],["element","a"],["file","f.ts"],["line",1],["message","m"],["because",null],["suggestion",null],["docs",null],["codeFrame",null],["severity","error"],["bypassFilters",true]]]},
+  {"set":[{"rule":"unnamed","element":"a","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true},{"rule":"unnamed","element":"a","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true}],"answer":[[["rule","unnamed"],["ruleId",null],["element","a"],["file","f.ts"],["line",1],["message","m"],["because",null],["suggestion",null],["docs",null],["codeFrame",null],["severity","error"],["bypassFilters",true]],[["rule","unnamed"],["ruleId",null],["element","a"],["file","f.ts"],["line",1],["message","m"],["because",null],["suggestion",null],["docs",null],["codeFrame",null],["severity","error"],["bypassFilters",true]]]},
+  {"set":[{"rule":"r","element":"","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true},{"rule":"r","element":"","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true}],"answer":[[["rule","r"],["ruleId",null],["element",""],["file","f.ts"],["line",1],["message","m"],["because",null],["suggestion",null],["docs",null],["codeFrame",null],["severity","error"],["bypassFilters",true]],[["rule","r"],["ruleId",null],["element",""],["file","f.ts"],["line",1],["message","m"],["because",null],["suggestion",null],["docs",null],["codeFrame",null],["severity","error"],["bypassFilters",true]]]},
+  {"set":[{"rule":"r","element":"unnamed","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true},{"rule":"r","element":"unnamed","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true}],"answer":[[["rule","r"],["ruleId",null],["element","unnamed"],["file","f.ts"],["line",1],["message","m"],["because",null],["suggestion",null],["docs",null],["codeFrame",null],["severity","error"],["bypassFilters",true]],[["rule","r"],["ruleId",null],["element","unnamed"],["file","f.ts"],["line",1],["message","m"],["because",null],["suggestion",null],["docs",null],["codeFrame",null],["severity","error"],["bypassFilters",true]]]},
+  {"set":[{"rule":"r","element":"a","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true},{"rule":"r","element":"a","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true},{"rule":"s","element":"a","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true}],"answer":[[["rule","r"],["ruleId",null],["element","a"],["file","f.ts"],["line",1],["message","m Reported 2 times in this run under this rule id and subject; listed once."],["because",null],["suggestion",null],["docs",null],["codeFrame",null],["severity","error"],["bypassFilters",true]],[["rule","s"],["ruleId",null],["element","a"],["file","f.ts"],["line",1],["message","m"],["because",null],["suggestion",null],["docs",null],["codeFrame",null],["severity","error"],["bypassFilters",true]]]},
+  {"set":[{"rule":"x","ruleId":"","element":"a","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true},{"rule":"y","ruleId":"","element":"a","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true}],"answer":[[["rule","x"],["ruleId",""],["element","a"],["file","f.ts"],["line",1],["message","m"],["because",null],["suggestion",null],["docs",null],["codeFrame",null],["severity","error"],["bypassFilters",true]],[["rule","y"],["ruleId",""],["element","a"],["file","f.ts"],["line",1],["message","m"],["because",null],["suggestion",null],["docs",null],["codeFrame",null],["severity","error"],["bypassFilters",true]]]},
+  {"set":[{"rule":"x","ruleId":"id","element":"a","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true},{"rule":"y","ruleId":"id","element":"a","file":"f.ts","line":1,"message":"m","severity":"error","bypassFilters":true}],"answer":[[["rule","x"],["ruleId","id"],["element","a"],["file","f.ts"],["line",1],["message","m Reported 2 times in this run under this rule id and subject; listed once."],["because",null],["suggestion",null],["docs",null],["codeFrame",null],["severity","error"],["bypassFilters",true]]]}
+ ],
+ "diffs": [
+  {"cwd":"/eess-pool-no-such-folder","base":"main","size":-1,"stderr":["[eess] Could not run git diff against 'main' (spawnSync git ENOENT). All violations will be reported.\n"]},
+  {"cwd":"(a new temporary folder)","base":"dev","size":-1,"stderr":["[eess] Could not run git diff against 'dev' (Command failed: git diff --name-only dev...HEAD). All violations will be reported.\n"]},
+  {"cwd":"(the crate's Cargo.toml)","base":"main","size":-1,"stderr":["[eess] Could not run git diff against 'main' (spawnSync git ENOTDIR). All violations will be reported.\n"]},
+  {"cwd":"(a new repository)","base":"base","size":2,"stderr":[]},
+  {"cwd":"(a new repository)","base":"main","size":0,"stderr":[]}
+ ],
+ "comments": [
+  ["// eess-exclude -start r: why\nx\n",{"exclusions":[],"warnings":[]}],
+  ["// eess-exclude -end r: why\nx\n",{"exclusions":[],"warnings":[]}],
+  ["// eess-exclude r -start: why\nx\n",{"exclusions":[{"ruleId":"r -start","reason":"why","file":"a.ts","line":1,"isBlock":false}],"warnings":[]}]
+ ],
+ "known": [
+  "src/a.ts",
+  "lib/a.ts",
+  "a.ts",
+  "docs/x/b.md",
+  "b.md/c",
+  "src/a.ts"
+ ],
+ "suffixes": [
+  ["a.ts",{"kind":"exact","file":"a.ts"}],
+  ["src/a.ts",{"kind":"exact","file":"src/a.ts"}],
+  ["x/b.md",{"kind":"unique","file":"docs/x/b.md"}],
+  ["b.md",{"kind":"unique","file":"docs/x/b.md"}],
+  ["c",{"kind":"unique","file":"b.md/c"}],
+  ["",{"kind":"none"}],
+  ["/a.ts",{"kind":"none"}],
+  ["z.ts",{"kind":"none"}],
+  ["ts",{"kind":"none"}],
+  ["b.md/c",{"kind":"exact","file":"b.md/c"}]
+ ],
+ "tree": {"op":"any","children":[{"glob":"src/**","kind":"file-path"},{"opaque":true},{"op":"all","children":[{"glob":"lib/*","kind":"parent-dir","polarity":"negative","base":"absolute"}]}]},
+ "stamped": {"op":"any","children":[{"glob":"src/**","kind":"file-path","position":"condition","origin":"from src/**"},{"opaque":true},{"op":"all","children":[{"glob":"lib/*","kind":"parent-dir","polarity":"negative","base":"absolute","position":"condition","origin":"from lib/*"}]}]},
+ "memberships": [
+  ["all",[],true],
+  ["all",["yes","yes"],true],
+  ["all",["yes","no"],false],
+  ["all",["yes","cannot tell"],[{"file":"f.ts","line":2,"element":"e","message":"cannot tell"}]],
+  ["all",["yes","cannot see"],[{"file":"f.ts","line":2,"element":"e","message":"cannot see"}]],
+  ["all",["no","yes"],false],
+  ["all",["no","no"],false],
+  ["all",["no","cannot tell"],false],
+  ["all",["no","cannot see"],false],
+  ["all",["cannot tell","yes"],[{"file":"f.ts","line":2,"element":"e","message":"cannot tell"}]],
+  ["all",["cannot tell","no"],false],
+  ["all",["cannot tell","cannot tell"],[{"file":"f.ts","line":2,"element":"e","message":"cannot tell"},{"file":"f.ts","line":2,"element":"e","message":"cannot tell"}]],
+  ["all",["cannot tell","cannot see"],[{"file":"f.ts","line":2,"element":"e","message":"cannot tell"},{"file":"f.ts","line":2,"element":"e","message":"cannot see"}]],
+  ["all",["cannot see","yes"],[{"file":"f.ts","line":2,"element":"e","message":"cannot see"}]],
+  ["all",["cannot see","no"],false],
+  ["all",["cannot see","cannot tell"],[{"file":"f.ts","line":2,"element":"e","message":"cannot see"},{"file":"f.ts","line":2,"element":"e","message":"cannot tell"}]],
+  ["all",["cannot see","cannot see"],[{"file":"f.ts","line":2,"element":"e","message":"cannot see"},{"file":"f.ts","line":2,"element":"e","message":"cannot see"}]],
+  ["any",[],false],
+  ["any",["yes","yes"],true],
+  ["any",["yes","no"],true],
+  ["any",["yes","cannot tell"],true],
+  ["any",["yes","cannot see"],true],
+  ["any",["no","yes"],true],
+  ["any",["no","no"],false],
+  ["any",["no","cannot tell"],[{"file":"f.ts","line":2,"element":"e","message":"cannot tell"}]],
+  ["any",["no","cannot see"],[{"file":"f.ts","line":2,"element":"e","message":"cannot see"}]],
+  ["any",["cannot tell","yes"],true],
+  ["any",["cannot tell","no"],[{"file":"f.ts","line":2,"element":"e","message":"cannot tell"}]],
+  ["any",["cannot tell","cannot tell"],[{"file":"f.ts","line":2,"element":"e","message":"cannot tell"},{"file":"f.ts","line":2,"element":"e","message":"cannot tell"}]],
+  ["any",["cannot tell","cannot see"],[{"file":"f.ts","line":2,"element":"e","message":"cannot tell"},{"file":"f.ts","line":2,"element":"e","message":"cannot see"}]],
+  ["any",["cannot see","yes"],true],
+  ["any",["cannot see","no"],[{"file":"f.ts","line":2,"element":"e","message":"cannot see"}]],
+  ["any",["cannot see","cannot tell"],[{"file":"f.ts","line":2,"element":"e","message":"cannot see"},{"file":"f.ts","line":2,"element":"e","message":"cannot tell"}]],
+  ["any",["cannot see","cannot see"],[{"file":"f.ts","line":2,"element":"e","message":"cannot see"},{"file":"f.ts","line":2,"element":"e","message":"cannot see"}]]
+ ],
+ "refusals": [
+  {"undecided":[],"door":"pick()","thrown":null},
+  {"undecided":[{"file":"f.ts","line":1,"element":"e","message":"one"}],"door":"pick()","thrown":"pick() cannot answer: a predicate cannot judge a subject, and pick() hands back no findings to report it. e: one. Fix the cause, or use the rule's check(), warn() or violations(), which report it."},
+  {"undecided":[{"file":"f.ts","line":1,"element":"e","message":"one"},{"file":"f.ts","line":1,"element":"e","message":"two"},{"file":"f.ts","line":1,"element":"e","message":"three"}],"door":{"name":"count()","remedy":"or count by hand"},"thrown":"count() cannot answer: a predicate cannot judge a subject, and count() hands back no findings to report it. e: one (and 2 more). Fix the cause, or count by hand."}
+ ],
+ "vacuities": [
+  {"facts":{"rule":null,"id":null,"reason":null},"call":"zeroExamined","answer":[["rule","RuleBuilder"],["ruleId",null],["element","RuleBuilder"],["file",""],["line",0],["message","this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding."],["suggestion","this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding."],["because",null],["bypassFilters",true]]},
+  {"facts":{"rule":null,"id":null,"reason":null},"call":"cardinalitySelectorFault","answer":[["rule","RuleBuilder"],["ruleId",null],["element","RuleBuilder"],["file",""],["line",0],["message","This absence rule examined nothing because its selector 'src/**' is broken: it matches nothing. It has not been enforcing anything. Correct the selector; do not delete the rule."],["suggestion","fix the glob"],["because",null],["bypassFilters",true]]},
+  {"facts":{"rule":"files are fine","id":null,"reason":"why"},"call":"zeroExamined","answer":[["rule","files are fine"],["ruleId",null],["element","files are fine"],["file",""],["line",0],["message","this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding."],["suggestion","this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding."],["because","why"],["bypassFilters",true]]},
+  {"facts":{"rule":"files are fine","id":null,"reason":"why"},"call":"cardinalitySelectorFault","answer":[["rule","files are fine"],["ruleId",null],["element","files are fine"],["file",""],["line",0],["message","This absence rule examined nothing because its selector 'src/**' is broken: it matches nothing. It has not been enforcing anything. Correct the selector; do not delete the rule."],["suggestion","fix the glob"],["because","why"],["bypassFilters",true]]},
+  {"facts":{"rule":"files are fine","id":"my/id","reason":null},"call":"zeroExamined","answer":[["rule","files are fine"],["ruleId","my/id"],["element","my/id"],["file",""],["line",0],["message","this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding."],["suggestion","this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding."],["because",null],["bypassFilters",true]]},
+  {"facts":{"rule":"files are fine","id":"my/id","reason":null},"call":"cardinalitySelectorFault","answer":[["rule","files are fine"],["ruleId","my/id"],["element","my/id"],["file",""],["line",0],["message","This absence rule examined nothing because its selector 'src/**' is broken: it matches nothing. It has not been enforcing anything. Correct the selector; do not delete the rule."],["suggestion","fix the glob"],["because",null],["bypassFilters",true]]}
+ ]
+}

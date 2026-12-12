@@ -1,0 +1,160 @@
+{
+ "schema": "eess-query-cases/1",
+ "package": "eess-ts",
+ "testFile": "packages/ts/tests/integration/jsx-on-disk.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "2655a22707eb",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/jsx-on-disk.test.ts",
+     "test": "jsxElements() reaches .tsx files on disk (bug 0051) > discovers JSX elements across .tsx files, by identity"
+    }
+   ],
+   "calls": 1,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$jsx": "JsxElement",
+     "file": "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/src/components/Button.tsx",
+     "start": 79,
+     "end": 157,
+     "line": 3,
+     "name": "button"
+    },
+    {
+     "$jsx": "JsxElement",
+     "file": "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/src/pages/Home.tsx",
+     "start": 103,
+     "end": 194,
+     "line": 5,
+     "name": "div"
+    },
+    {
+     "$jsx": "JsxSelfClosingElement",
+     "file": "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/src/pages/Home.tsx",
+     "start": 132,
+     "end": 155,
+     "line": 6,
+     "name": "img"
+    },
+    {
+     "$jsx": "JsxSelfClosingElement",
+     "file": "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/src/pages/Home.tsx",
+     "start": 162,
+     "end": 183,
+     "line": 7,
+     "name": "Button"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  },
+  {
+   "key": "37f3a5733d30",
+   "function": "subjects",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/jsx-on-disk.test.ts",
+     "test": "jsxElements() reaches .tsx files on disk (bug 0051) > a predicate narrows the on-disk selection"
+    }
+   ],
+   "calls": 1,
+   "builder": "JsxRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "jsxElements",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "satisfy",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "areComponents",
+          "from": "@nielspeter/eess-ts",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "args": [],
+   "output": [
+    {
+     "$jsx": "JsxSelfClosingElement",
+     "file": "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/src/pages/Home.tsx",
+     "start": 162,
+     "end": 183,
+     "line": 7,
+     "name": "Button"
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/jsx-on-disk/tsconfig.json"
+     ],
+     "sourceFiles": 3
+    }
+   ]
+  }
+ ]
+}

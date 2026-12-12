@@ -1,0 +1,81 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "jsxElement",
+ "modules": [
+  "helpers/matchers"
+ ],
+ "cases": [
+  {
+   "key": "2340badb3092",
+   "function": "jsxElement",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-jsx.test.ts",
+     "test": "jsxElement() matcher > has descriptive description for regex"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    {
+     "$regex": "^Button",
+     "flags": ""
+    }
+   ],
+   "output": {
+    "$members": {
+     "description": "JSX element matching /^Button/",
+     "syntaxKinds": [
+      285,
+      286
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "db5a0c47e727",
+   "function": "jsxElement",
+   "module": "helpers/matchers",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/helpers/matchers-jsx.test.ts",
+     "test": "jsxElement() matcher > has correct syntaxKinds for efficient traversal"
+    },
+    {
+     "file": "packages/ts/tests/helpers/matchers-jsx.test.ts",
+     "test": "jsxElement() matcher > has descriptive description for string"
+    }
+   ],
+   "calls": 2,
+   "cwd": "<EESS>/packages/ts",
+   "input": [
+    "div"
+   ],
+   "output": {
+    "$members": {
+     "description": "JSX element <div>",
+     "syntaxKinds": [
+      285,
+      286
+     ],
+     "matches": {
+      "$fn": true
+     }
+    }
+   },
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

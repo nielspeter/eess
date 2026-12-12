@@ -1,8 +1,8 @@
 import { ArchConfigError } from '@nielspeter/eess'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
 import { createRequire } from 'node:module'
-import fs from 'node:fs'
-import path from 'node:path'
-import picomatch from 'picomatch'
+import { nativeTsCall } from '../native-call.js'
+import { list, rec, str } from '../native-read.js'
 
 /**
  * A parsed GraphQL schema with per-file document tracking.
@@ -88,11 +88,11 @@ function defaultLoadGraphQL(): GraphQLPackage {
   // allows. The `catch` below is the real guard: a missing or malformed
   // `graphql` throws with an install instruction rather than failing later on a
   // property access (bug 0049).
-  // Both ids on ONE directive: the two rule files declare this check under
-  // different names, and the grammar takes a comma-separated list. Stacking two
-  // single-line directives does not work — each covers exactly the next line, so
-  // the first would waive the second's comment rather than the cast.
-  // eess-exclude eess/adr005-no-type-assertions, adr005/no-as-cast-module: optional peer dep, no typed path
+  // One id: `adr005/no-as-cast-module`, which this directive also named, was
+  // declared only by a test of eess-ts's own suite that the native cutover
+  // retired, and no gate runs it (bug 0177's check names a waiver that
+  // suppresses nothing).
+  // eess-exclude eess/adr005-no-type-assertions: optional peer dep, no typed path
   return esmRequire('graphql') as GraphQLPackage
 }
 
@@ -156,30 +156,36 @@ function requireGraphQL(): GraphQLPackage {
  * @throws If no .graphql files are found or if SDL is invalid
  */
 export function loadSchemaFromGlob(rootDir: string, glob: string): LoadedSchema {
-  const resolvedRoot = path.resolve(rootDir)
-  const matcher = picomatch(glob)
+  return nativeCalled(
+    'loadSchemaFromGlob',
+    '@nielspeter/eess-ts/graphql',
+    nativePassed([rootDir, glob]),
+    () => {
+      const { sdl, documents } = graphqlFiles(rootDir, glob)
+      return buildLoadedSchema(sdl, documents)
+    },
+  )
+}
 
-  // Find all .graphql files matching the glob
-  const graphqlFiles = findGraphqlFiles(resolvedRoot, matcher)
-
-  if (graphqlFiles.length === 0) {
-    throw new ArchConfigError(
-      'loadSchemaFromGlob',
-      `[eess-ts/graphql] No .graphql files found matching "${glob}" in ${resolvedRoot}`,
-    )
-  }
-
-  // Read all files and collect SDL
-  const documents: Array<{ filePath: string; sdl: string }> = []
-  const sdlParts: string[] = []
-
-  for (const filePath of graphqlFiles) {
-    const sdl = fs.readFileSync(filePath, 'utf-8')
-    documents.push({ filePath, sdl })
-    sdlParts.push(sdl)
-  }
-
-  return buildLoadedSchema(sdlParts.join('\n'), documents)
+/**
+ * The `.graphql` files under `rootDir` whose path from it `glob` matches, read, in order, and their
+ * texts joined by a line break: the engine's walk and match (finding 5320). None is eess-ts's
+ * `ArchConfigError`, as the engine answers it.
+ */
+export function graphqlFiles(
+  rootDir: string,
+  glob: string,
+): { sdl: string; documents: Array<{ filePath: string; sdl: string }> } {
+  const found = rec(nativeTsCall('loadSchemaFromGlob', [rootDir, glob]))
+  const refused = rec(found['configError'])
+  const subject = str(refused['subject'])
+  const message = str(refused['message'])
+  if (subject !== undefined && message !== undefined) throw new ArchConfigError(subject, message)
+  const documents = list(found['documents']).map((d) => ({
+    filePath: str(rec(d)['filePath']) ?? '',
+    sdl: str(rec(d)['sdl']) ?? '',
+  }))
+  return { sdl: documents.map((d) => d.sdl).join('\n'), documents }
 }
 
 /**
@@ -190,8 +196,15 @@ export function loadSchemaFromGlob(rootDir: string, glob: string): LoadedSchema 
  * @returns A LoadedSchema
  */
 export function loadSchemaFromSDL(sdl: string, sourcePath?: string): LoadedSchema {
-  const documents = [{ filePath: sourcePath ?? '<inline>', sdl }]
-  return buildLoadedSchema(sdl, documents)
+  return nativeCalled(
+    'loadSchemaFromSDL',
+    '@nielspeter/eess-ts/graphql',
+    nativePassed([sdl, sourcePath]),
+    () => {
+      const documents = [{ filePath: sourcePath ?? '<inline>', sdl }]
+      return buildLoadedSchema(sdl, documents)
+    },
+  )
 }
 
 /**
@@ -207,37 +220,27 @@ function buildLoadedSchema(
 }
 
 /**
- * Recursively find .graphql files in a directory that match the given predicate.
+ * The schema a schema rule is judged from (`schema()`, `schemaFromSDL()`): the engine reads its SDL
+ * (finding 5320). `graphql` is required first, as eess-ts requires it for every schema: with it
+ * not installed, the rule refuses with eess-ts's own error (finding 5631). Its `buildSchema` is
+ * called only to build the schema object where something asks for it, and where the engine does
+ * not read the SDL, to throw what it throws of it, as eess-ts did.
  */
-function findGraphqlFiles(
-  dir: string,
-  matcher: (relativePath: string) => boolean,
-  rootDir?: string,
-): string[] {
-  const root = rootDir ?? dir
-  const results: string[] = []
-
-  let entries: fs.Dirent[]
-  try {
-    entries = fs.readdirSync(dir, { withFileTypes: true })
-  } catch (err) {
-    void err // unreadable dir — deliberately skipped
-    return results
+export function ruleSchema(
+  sdl: string,
+  documents: Array<{ filePath: string; sdl: string }>,
+): LoadedSchema {
+  const gql = requireGraphQL()
+  if (nativeTsCall('readsSchema', [sdl]) !== true)
+    return { schema: gql.buildSchema(sdl), documents }
+  let built: GraphQLSchemaLike | undefined
+  return {
+    get schema(): GraphQLSchemaLike {
+      built ??= gql.buildSchema(sdl)
+      return built
+    },
+    documents,
   }
-
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name)
-    if (entry.isDirectory()) {
-      results.push(...findGraphqlFiles(fullPath, matcher, root))
-    } else if (entry.name.endsWith('.graphql')) {
-      const relativePath = path.relative(root, fullPath)
-      if (matcher(relativePath)) {
-        results.push(fullPath)
-      }
-    }
-  }
-
-  return results.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
 }
 
 /**
@@ -245,18 +248,20 @@ function findGraphqlFiles(
  * Used by the runtime guard in the barrel export.
  */
 export function isGraphQLAvailable(): boolean {
-  try {
-    requireGraphQL()
-    return true
-  } catch (err) {
-    // `false` is the honest answer for BOTH "not installed" and "installed but
-    // broken". This is an availability PROBE — making it rethrow turned the
-    // barrel export's runtime guard into a crash. The distinction between the
-    // two causes is preserved and reported by `loadSchemaFromSDL`'s throw,
-    // which `schema-loader-require-errors.test.ts` pins.
-    void err
-    return false
-  }
+  return nativeCalled('isGraphQLAvailable', '@nielspeter/eess-ts/graphql', [], () => {
+    try {
+      requireGraphQL()
+      return true
+    } catch (err) {
+      // `false` is the honest answer for BOTH "not installed" and "installed but
+      // broken". This is an availability PROBE — making it rethrow turned the
+      // barrel export's runtime guard into a crash. The distinction between the
+      // two causes is preserved and reported by `loadSchemaFromSDL`'s throw,
+      // which `schema-loader-require-errors.test.ts` pins.
+      void err
+      return false
+    }
+  })
 }
 
 /**
@@ -270,14 +275,4 @@ export function isGraphQLAvailable(): boolean {
 // eess-exclude eess/no-unused-exports: consumed by the test suite; the build tsconfig this gate reads excludes tests, so `src` is the only usage it can see
 export function setGraphQLLoaderForTests(loader: () => GraphQLPackage): void {
   loadGraphQL = loader
-}
-
-/**
- * Restore the real loader and clear the cached package. **Tests only** — see
- * {@link setGraphQLLoaderForTests}.
- */
-// eess-exclude eess/no-unused-exports: consumed by the test suite; the build tsconfig this gate reads excludes tests, so `src` is the only usage it can see
-export function resetGraphQLLoaderForTests(): void {
-  loadGraphQL = defaultLoadGraphQL
-  cachedGraphQL = undefined
 }

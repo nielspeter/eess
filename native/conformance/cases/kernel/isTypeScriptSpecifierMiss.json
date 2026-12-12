@@ -1,0 +1,355 @@
+{
+ "schema": "eess-kernel-cases/1",
+ "function": "isTypeScriptSpecifierMiss",
+ "module": "cli-config",
+ "cases": [
+  {
+   "key": "072c70c7b52b",
+   "function": "isTypeScriptSpecifierMiss",
+   "module": "cli-config",
+   "tests": [
+    {
+     "file": "packages/core/tests/typescript-specifier-resolution.test.ts",
+     "test": "isTypeScriptSpecifierMiss > does not cross the streams — .mjs never resolves to a plain .ts"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "file:///tmp/eess-spec-oi0gHY/only.mts",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "code": "ERR_MODULE_NOT_FOUND",
+     "url": "file:///tmp/eess-spec-oi0gHY/only.mjs",
+     "message": "Cannot find module file:///tmp/eess-spec-oi0gHY/only.mjs"
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "15a6f409bfd1",
+   "function": "isTypeScriptSpecifierMiss",
+   "module": "cli-config",
+   "tests": [
+    {
+     "file": "packages/core/tests/typescript-specifier-resolution.test.ts",
+     "test": "isTypeScriptSpecifierMiss > says no when the TypeScript source is not on disk"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "file:///tmp/eess-spec-81RIeQ/nothing.ts",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "file:///tmp/eess-spec-81RIeQ/nothing.tsx",
+     "exists": false
+    }
+   ],
+   "input": [
+    {
+     "code": "ERR_MODULE_NOT_FOUND",
+     "url": "file:///tmp/eess-spec-81RIeQ/nothing.js",
+     "message": "Cannot find module file:///tmp/eess-spec-81RIeQ/nothing.js"
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "22b9540a6816",
+   "function": "isTypeScriptSpecifierMiss",
+   "module": "cli-config",
+   "tests": [
+    {
+     "file": "packages/core/tests/typescript-specifier-resolution.test.ts",
+     "test": "isTypeScriptSpecifierMiss > says yes when it is"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "file:///tmp/eess-spec-Ug0DL6/sibling.ts",
+     "exists": true
+    }
+   ],
+   "input": [
+    {
+     "code": "ERR_MODULE_NOT_FOUND",
+     "url": "file:///tmp/eess-spec-Ug0DL6/sibling.js",
+     "message": "Cannot find module file:///tmp/eess-spec-Ug0DL6/sibling.js"
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "366dd663c86e",
+   "function": "isTypeScriptSpecifierMiss",
+   "module": "cli-config",
+   "tests": [
+    {
+     "file": "packages/core/tests/typescript-specifier-resolution.test.ts",
+     "test": "isTypeScriptSpecifierMiss > maps each emitted extension to the source TypeScript actually emits it from"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "file:///tmp/eess-spec-KDyyuk/d.cts",
+     "exists": true
+    }
+   ],
+   "input": [
+    {
+     "code": "ERR_MODULE_NOT_FOUND",
+     "url": "file:///tmp/eess-spec-KDyyuk/d.cjs",
+     "message": "Cannot find module file:///tmp/eess-spec-KDyyuk/d.cjs"
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "5cf1b21758e6",
+   "function": "isTypeScriptSpecifierMiss",
+   "module": "cli-config",
+   "tests": [
+    {
+     "file": "packages/core/tests/typescript-specifier-resolution.test.ts",
+     "test": "isTypeScriptSpecifierMiss > says no to anything that is not a module-resolution failure"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "code": "ERR_MODULE_NOT_FOUND"
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "6ada19fdf718",
+   "function": "isTypeScriptSpecifierMiss",
+   "module": "cli-config",
+   "tests": [
+    {
+     "file": "packages/core/tests/typescript-specifier-resolution.test.ts",
+     "test": "isTypeScriptSpecifierMiss > maps each emitted extension to the source TypeScript actually emits it from"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "file:///tmp/eess-spec-KDyyuk/c.mts",
+     "exists": true
+    }
+   ],
+   "input": [
+    {
+     "code": "ERR_MODULE_NOT_FOUND",
+     "url": "file:///tmp/eess-spec-KDyyuk/c.mjs",
+     "message": "Cannot find module file:///tmp/eess-spec-KDyyuk/c.mjs"
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "816f10a7727a",
+   "function": "isTypeScriptSpecifierMiss",
+   "module": "cli-config",
+   "tests": [
+    {
+     "file": "packages/core/tests/typescript-specifier-resolution.test.ts",
+     "test": "isTypeScriptSpecifierMiss > says no to anything that is not a module-resolution failure"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$undefined": true
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "908a0bd5d1a8",
+   "function": "isTypeScriptSpecifierMiss",
+   "module": "cli-config",
+   "tests": [
+    {
+     "file": "packages/core/tests/typescript-specifier-resolution.test.ts",
+     "test": "isTypeScriptSpecifierMiss > maps each emitted extension to the source TypeScript actually emits it from"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "file:///tmp/eess-spec-KDyyuk/a.ts",
+     "exists": true
+    }
+   ],
+   "input": [
+    {
+     "code": "ERR_MODULE_NOT_FOUND",
+     "url": "file:///tmp/eess-spec-KDyyuk/a.js",
+     "message": "Cannot find module file:///tmp/eess-spec-KDyyuk/a.js"
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "cfa95bcc7a26",
+   "function": "isTypeScriptSpecifierMiss",
+   "module": "cli-config",
+   "tests": [
+    {
+     "file": "packages/core/tests/typescript-specifier-resolution.test.ts",
+     "test": "isTypeScriptSpecifierMiss > maps each emitted extension to the source TypeScript actually emits it from"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "file:///tmp/eess-spec-KDyyuk/b.tsx",
+     "exists": true
+    }
+   ],
+   "input": [
+    {
+     "code": "ERR_MODULE_NOT_FOUND",
+     "url": "file:///tmp/eess-spec-KDyyuk/b.jsx",
+     "message": "Cannot find module file:///tmp/eess-spec-KDyyuk/b.jsx"
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e43326993d3a",
+   "function": "isTypeScriptSpecifierMiss",
+   "module": "cli-config",
+   "tests": [
+    {
+     "file": "packages/core/tests/typescript-specifier-resolution.test.ts",
+     "test": "isTypeScriptSpecifierMiss > says no to anything that is not a module-resolution failure"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "code": "ERR_UNKNOWN",
+     "url": "file:///tmp/eess-spec-fZZIqI/sibling.js"
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "e9802dd35a7c",
+   "function": "isTypeScriptSpecifierMiss",
+   "module": "cli-config",
+   "tests": [
+    {
+     "file": "packages/core/tests/typescript-specifier-resolution.test.ts",
+     "test": "isTypeScriptSpecifierMiss > says no to anything that is not a module-resolution failure"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "input": [
+    {
+     "$error": "SyntaxError",
+     "message": "Unexpected token"
+    }
+   ],
+   "output": false,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  },
+  {
+   "key": "f6853a677ed7",
+   "function": "isTypeScriptSpecifierMiss",
+   "module": "cli-config",
+   "tests": [
+    {
+     "file": "packages/core/tests/typescript-specifier-resolution.test.ts",
+     "test": "isTypeScriptSpecifierMiss > accepts .tsx for a .js specifier"
+    }
+   ],
+   "calls": 1,
+   "cwd": "<EESS>/packages/core",
+   "reads": [
+    {
+     "op": "existsSync",
+     "path": "file:///tmp/eess-spec-lvogQO/component-rules.ts",
+     "exists": false
+    },
+    {
+     "op": "existsSync",
+     "path": "file:///tmp/eess-spec-lvogQO/component-rules.tsx",
+     "exists": true
+    }
+   ],
+   "input": [
+    {
+     "code": "ERR_MODULE_NOT_FOUND",
+     "url": "file:///tmp/eess-spec-lvogQO/component-rules.js",
+     "message": "Cannot find module file:///tmp/eess-spec-lvogQO/component-rules.js"
+    }
+   ],
+   "output": true,
+   "env": {
+    "TERM": "xterm-256color"
+   }
+  }
+ ]
+}

@@ -1,6 +1,9 @@
+import { existsSync, readdirSync, statSync } from 'node:fs'
 import { watch, type FileChangeInfo } from 'node:fs/promises'
 import path from 'node:path'
 import { isArchRuleError } from './errors.js'
+import { isLibraryRefusal, isRefusal } from './native-seam.js'
+import { writeStderr } from './stderr.js'
 import { isNullaryCallable } from './type-guards.js'
 
 /**
@@ -102,6 +105,8 @@ export class RunScheduler {
     process.stdout.write(`Change detected: ${trigger}\n\n`)
     this.onRun(trigger)
       .catch((err: unknown) => {
+        // A refusal is printed, or ends the watch where no edit cures it (finding 6112).
+        if (watchRefused(err)) return
         // A rule failure is the expected outcome of a watch run — swallow it and
         // let the reporter's own output stand. Anything else is a real fault.
         if (!isArchRuleError(err) && err instanceof Error) {
@@ -117,6 +122,25 @@ export class RunScheduler {
         }
       })
   }
+}
+
+/**
+ * A watch's run that the native engine refused (finding 6112); `false` for anything else, which the
+ * caller handles as before. Where no library eess can use loaded, no edit to a watched file cures
+ * it and every later run would be refused the same: the watch ends as `exitOnRefusal` ends a
+ * command line's run, `Error: ` and its text on stderr, exit 1. Any other refusal is printed as a
+ * watch prints a run's error, its message on stderr, and the watch goes on: an edit to the rule
+ * file can cure it. A dialect's first run, which its own `catch` ends, answers through this too:
+ * before, that `catch` dropped the refusal unprinted and the watch looked green.
+ */
+export function watchRefused(error: unknown): boolean {
+  if (!isRefusal(error)) return false
+  if (isLibraryRefusal(error)) {
+    writeStderr(`Error: ${error.message}`)
+    process.exit(1)
+  }
+  console.error(error.message)
+  return true
 }
 
 /** Consume one watcher, scheduling on each qualifying event. */
@@ -136,11 +160,45 @@ function consume(
   })()
 }
 
+/** The folders under `root`, each by its path relative to it. */
+function foldersUnder(root: string, under = ''): string[] {
+  const found: string[] = []
+  for (const entry of readdirSync(path.join(root, under), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue
+    const rel = path.join(under, entry.name)
+    found.push(rel, ...foldersUnder(root, rel))
+  }
+  return found
+}
+
+/**
+ * Whether an event of `name` under `root` is a folder that came or went (bug 0676): Node's
+ * recursive watcher reports a folder moved or renamed into, out of or within the tree by the
+ * folder's own name, which no file pattern matches, and on Linux it drops the events of the files
+ * a moved-in folder brings. `folders` is what the watch knows to be folders, kept up to date here.
+ */
+function folderCameOrWent(root: string, name: string, folders: Set<string>): boolean {
+  const at = path.join(root, name)
+  if (existsSync(at) && statSync(at).isDirectory()) {
+    folders.add(name)
+    for (const rel of foldersUnder(at)) folders.add(path.join(name, rel))
+    return true
+  }
+  if (!folders.has(name)) return false
+  for (const known of [...folders]) {
+    if (known === name || known.startsWith(name + path.sep)) folders.delete(known)
+  }
+  return true
+}
+
 /**
  * Watch for file changes and re-run the callback.
  *
  * Uses `fs.watch` with `recursive: true` (Node 24+). Debounces rapid events; a
- * change during a run is queued and executed after it completes.
+ * change during a run is queued and executed after it completes. A folder moved
+ * into, out of or within a watched directory is a change (bug 0676), and a
+ * watched file is watched through its folder, so a save that renames a new file
+ * over it (as many editors save) is seen, and every save after it.
  */
 export function watchAndRerun(options: WatchOptions): void {
   const {
@@ -154,20 +212,25 @@ export function watchAndRerun(options: WatchOptions): void {
   const watchers: Array<AsyncIterable<FileChangeInfo<string>>> = []
 
   for (const dir of watchDirs) {
-    const watcher = watch(path.resolve(dir), { recursive: true })
+    const root = path.resolve(dir)
+    const folders = new Set(existsSync(root) ? foldersUnder(root) : [])
+    const watcher = watch(root, { recursive: true })
     watchers.push(watcher)
     consume(watcher, dir, (event) => {
-      if (event.filename && watchedFileRe.test(event.filename)) {
-        scheduler.schedule(event.filename)
+      const name = event.filename
+      if (!name) return
+      if (watchedFileRe.test(name) || folderCameOrWent(root, name, folders)) {
+        scheduler.schedule(name)
       }
     })
   }
 
   for (const file of watchFiles) {
-    const watcher = watch(path.resolve(file))
+    const target = path.resolve(file)
+    const watcher = watch(path.dirname(target))
     watchers.push(watcher)
-    consume(watcher, file, () => {
-      scheduler.schedule(path.basename(file))
+    consume(watcher, file, (event) => {
+      if (event.filename === path.basename(target)) scheduler.schedule(path.basename(file))
     })
   }
 

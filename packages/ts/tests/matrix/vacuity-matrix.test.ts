@@ -226,7 +226,7 @@ export function expiryFailure(
   // A defaulted parameter removes the seam instead of adding a row to watch it.
   version: string = readPackageVersion(),
   // The deadline is injectable for one reason: without it the default `version`
-  // is unfalsifiable. Both the real version (0.58.0) and the broken '0.0.0'
+  // is unfalsifiable. Both the real version (then 0.58.0) and the broken '0.0.0'
   // fallback sit BEFORE 0.62.0, so every assertion returns undefined either way —
   // measured, reverting the default to `process.env.npm_package_version ?? '0.0.0'`
   // left the matrix 43/43 green. Driving a deadline below the real version is what
@@ -333,10 +333,18 @@ describe('the vacuity matrix (plan 0095)', () => {
       // call below would return undefined.
       // The DEFAULT version, against a deadline below the real one. With the
       // env var gone, a '0.0.0' fallback is not past 0.1.0 and this returns
-      // undefined; the real 0.58.0 is, and it returns a message. That is the
+      // undefined; the real version is, and it returns a message. That is the
       // assertion that separates the two defaults.
       expect(expiryFailure({ x: 'no-checks' }, undefined, '0.1.0')).toBeDefined()
-      expect(expiryFailure({ x: 'no-checks' })).toBeUndefined()
+      // ...and against a deadline above the real one (its next major), where a
+      // vacuous list is not yet due: a gate that stopped comparing versions, or
+      // a default past the real version, returns a message here. Not against
+      // `EXPIRES_AT_VERSION`: that is a fixed release (the real version was
+      // 0.58.0 when it was set), and from 0.62.0 on the default version is past
+      // it, so this row would red the matrix at the first release beyond it
+      // rather than test the default.
+      const nextMajor = `${String(Number(readPackageVersion().split('.')[0]) + 1)}.0.0`
+      expect(expiryFailure({ x: 'no-checks' }, undefined, nextMajor)).toBeUndefined()
     } finally {
       if (saved !== undefined) process.env.npm_package_version = saved
     }

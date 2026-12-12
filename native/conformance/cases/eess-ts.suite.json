@@ -1,0 +1,31 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "eess": {
+  "commit": "8595143cef1a05c5a40f40e024dbd6d3eed7dbab",
+  "clean": true
+ },
+ "testFiles": 327,
+ "tests": 3984,
+ "testsByStatus": {
+  "passed": 3984
+ },
+ "reported": {
+  "files": 327,
+  "tests": 3984,
+  "passed": 3984,
+  "failed": 0,
+  "pending": 0,
+  "todo": 0
+ },
+ "testFilesExecutingARule": 177,
+ "testsExecutingARule": 1778,
+ "ruleExecutions": 3270,
+ "ruleExecutionsOutsideATest": 1,
+ "casesAfterDeduplication": 2444,
+ "caseFiles": 177,
+ "bytes": 13814725,
+ "recorderErrors": 0,
+ "identitiesVary": 0,
+ "keysVary": 0
+}

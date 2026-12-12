@@ -30,7 +30,11 @@ function findings(mechanism: string, testFile = "it('a real test', () => {})\n")
       '',
     ].join('\n'),
   )
-  const c = corpus({ roots: ['docs/**/*.md', 'src/**/*.ts'], cwd: dir })
+  const c = corpus({
+    roots: ['docs/**/*.md', 'src/**/*.ts'],
+    cwd: dir,
+    expectEmptyRoots: ['src/**/*.ts'], // the cited code, read through the index (bug 0478)
+  })
   return adrEnforcement(c, { report: 'return' })
     .filter((v) => v.ruleId === 'adr/citations-resolve')
     .map((v) => v.message)

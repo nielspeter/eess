@@ -14,20 +14,20 @@ repository, but eess-md reads it as external, and the documented link rule,
 `links().that().areInternal().should().resolve()`, never looks at it. Callers who want it checked
 write the mapping by hand: eess's own example
 (`examples/md/a-link-names-the-record-it-mentions.test.ts`), an adopter's corpus check, and this
-repository's `scripts/check-corpus.mjs` (`OWN_URL`, `scripts/check-corpus.mjs:1599`).
+repository's `scripts/check-corpus.mjs` (`OWN_URL`, `scripts/check-corpus.mjs:1618`).
 
 ## Evidence
 
 Measured 2026-12-02 on `main` with `corpusFromText`:
 
 - The hosted URL resolves as `{ kind: 'external' }`, decided before anything else
-  (`packages/md/src/model/resolve-link.ts:419`). Rewritten by the caller to `/adr/0001-x.md`, it
+  (`packages/md/src/model/resolve-link.ts` line 419 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/resolve.rs`)). Rewritten by the caller to `/adr/0001-x.md`, it
   resolves to the file.
-- Whether a link is external is decided once, on the link model (`packages/md/src/model/links.ts:43`),
-  and `areInternal()` filters on it before anything is resolved (`packages/md/src/builders/links.ts:84`). So a mapping
+- Whether a link is external is decided once, on the link model (`packages/md/src/model/links.ts:23`),
+  and `areInternal()` filters on it before anything is resolved (`packages/md/src/builders/links.ts` line 84 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/link_rule.rs`)). So a mapping
   added to the resolver alone leaves the documented rule blind ([proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)'s review, architect).
 
-> **Corrected in review, 2026-12-02:** not decided once: line 43 only declares the field, and `EXTERNAL_RE` is applied at six or seven sites (see the Review).
+> **Corrected in review, 2026-12-02:** not decided once: line 23 only declares the field, and `EXTERNAL_RE` is applied at six or seven sites (see the Review).
 
 - A resolver option whose prefix is mistyped would leave every hosted URL external, and `resolve()`
   passes them: measured, 2 links examined, 0 findings ([proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)'s review, enforcement).
@@ -57,7 +57,7 @@ then judges it like any internal link. The prefix is plain text, with no knowled
 
 - **A dead prefix is a finding.** A listed prefix that matches no link in the corpus is a failing,
   unsuppressable finding naming the prefix, not a warning: an unused exclusion is only a stderr line
-  (`packages/core/src/execute-rule.ts:86-93`), and that is the failure this must not copy.
+  (`packages/core/src/execute-rule.ts` lines 86-93 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/terminal.rs`)), and that is the failure this must not copy.
 - A hosted link to a file that does not exist reds at the link's line; one to a file that exists
   passes.
 - A URL under another owner, or one that matches the prefix only without a path boundary
@@ -102,7 +102,7 @@ new proposal.
 
 **Corrections to this record.**
 
-- "Whether a link is external is decided once, on the link model (`packages/md/src/model/links.ts:43`)" is false: line 43
+- "Whether a link is external is decided once, on the link model (`packages/md/src/model/links.ts:23`)" is false: line 23
   only declares the field, and `EXTERNAL_RE` is applied at six or seven sites (the link walk, mentions,
   prose, `beLinked`), some cached per parsed tree shared across corpora.
 - "2 links examined, 0 findings" was measured with `links(c).should().resolve()`; with `.areInternal()`
@@ -132,7 +132,7 @@ new proposal.
   ([bugs 0465](../bugs/fixed/0465-a-corpus-root-that-matches-no-file-is-dropped-silently.md) and 0499), not a per-rule finding lost through `.select()`; and a stated answer for a corpus
   with no hosted links yet.
 - **The autofix must not rewrite a hosted link into a relative one** (`movedLinkFix`,
-  `resolve-link.ts:505`, measured): keep prefix and ref, change only the path, or offer no fix.
+  `packages/md/src/model/resolve-link.ts` line 505 at 8595143, measured): keep prefix and ref, change only the path, or offer no fix.
 - **Published meanings move:** `MdLink.external`, `areInternal()` and `areExternal()` change for hosted
   links; say so. A new `LinkTarget` kind would be **Breaking** (it widens a published union).
 - **Open question 1 needs no ADR amendment:** a link condition already reports a target it cannot judge

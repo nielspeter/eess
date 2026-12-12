@@ -30,6 +30,12 @@ The third sends an author to delete something that does not exist.
 
 ## Root cause
 
+At the native cutover the side's `suggest` is folded into the message in eess-kernel-native
+(`crates/eess-kernel-native/src/host_rule.rs` `Join::complete`, about lines 755 and 781), the
+rule-level suggestion is stamped on every finding by `src/filters.rs` `stamp_first` (about line
+328), and the GitHub `Fix:` append is `src/format_github.rs` (about line 79); stock's `applyFilters`
+and `format-github.ts` are calls into the kernel. Decide with 0113.
+
 Two mechanisms for one concept, with different reach:
 
 - `suggest.left` / `suggest.right` — per-side, so the remedy can differ by cause.

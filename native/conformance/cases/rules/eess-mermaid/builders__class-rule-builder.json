@@ -1,0 +1,2474 @@
+{
+ "schema": "eess-dialect-rule-cases/1",
+ "package": "mermaid",
+ "testFile": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+ "trees": {},
+ "cases": [
+  {
+   "key": "9d58a13231b6",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > getElements() > returns all classes from the diagram"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass BaseService\n<<abstract>> BaseService\nclass OrderService\n<<service>> OrderService\nclass OrderRepository\n<<repository>> OrderRepository\nclass PaymentService\n<<service>> PaymentService\nBaseService <|-- OrderService\nBaseService <|-- PaymentService\nOrderService --> OrderRepository"
+          ]
+         }
+        ]
+       }
+      ],
+      "constructed": "ClassRuleBuilder"
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 4,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "BaseService",
+      "file": "<inline>",
+      "line": 2,
+      "message": "class BaseService should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n  > 2 | class BaseService\n    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService"
+     },
+     {
+      "rule": "should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "OrderService",
+      "file": "<inline>",
+      "line": 4,
+      "message": "class OrderService should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class BaseService\n    3 | <<abstract>> BaseService\n  > 4 | class OrderService\n    5 | <<service>> OrderService\n    6 | class OrderRepository\n    7 | <<repository>> OrderRepository"
+     },
+     {
+      "rule": "should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "OrderRepository",
+      "file": "<inline>",
+      "line": 6,
+      "message": "class OrderRepository should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n  > 6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n    8 | class PaymentService\n    9 | <<service>> PaymentService"
+     },
+     {
+      "rule": "should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "PaymentService",
+      "file": "<inline>",
+      "line": 8,
+      "message": "class PaymentService should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "     5 | <<service>> OrderService\n     6 | class OrderRepository\n     7 | <<repository>> OrderRepository\n  >  8 | class PaymentService\n     9 | <<service>> PaymentService\n    10 | BaseService <|-- OrderService\n    11 | BaseService <|-- PaymentService"
+     }
+    ],
+    "props": {
+     "examined": 4
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (4 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "BaseService",
+        "file": "<inline>",
+        "line": 2,
+        "message": "class BaseService should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n  > 2 | class BaseService\n    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService"
+       },
+       {
+        "rule": "should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "OrderService",
+        "file": "<inline>",
+        "line": 4,
+        "message": "class OrderService should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n    2 | class BaseService\n    3 | <<abstract>> BaseService\n  > 4 | class OrderService\n    5 | <<service>> OrderService\n    6 | class OrderRepository\n    7 | <<repository>> OrderRepository"
+       },
+       {
+        "rule": "should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "OrderRepository",
+        "file": "<inline>",
+        "line": 6,
+        "message": "class OrderRepository should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n  > 6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n    8 | class PaymentService\n    9 | <<service>> PaymentService"
+       },
+       {
+        "rule": "should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "PaymentService",
+        "file": "<inline>",
+        "line": 8,
+        "message": "class PaymentService should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "     5 | <<service>> OrderService\n     6 | class OrderRepository\n     7 | <<repository>> OrderRepository\n  >  8 | class PaymentService\n     9 | <<service>> PaymentService\n    10 | BaseService <|-- OrderService\n    11 | BaseService <|-- PaymentService"
+       }
+      ],
+      "props": {
+       "examined": 4
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 4]\n\n  Rule: should not exist\n\n  class BaseService should not exist\n  <inline>:2 — BaseService\n\n    1 | classDiagram\n  > 2 | class BaseService\n    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n\nArchitecture Violation [2 of 4]\n\n  Rule: should not exist\n\n  class OrderService should not exist\n  <inline>:4 — OrderService\n\n    1 | classDiagram\n    2 | class BaseService\n    3 | <<abstract>> BaseService\n  > 4 | class OrderService\n    5 | <<service>> OrderService\n    6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n\nArchitecture Violation [3 of 4]\n\n  Rule: should not exist\n\n  class OrderRepository should not exist\n  <inline>:6 — OrderRepository\n\n    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n  > 6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n    8 | class PaymentService\n    9 | <<service>> PaymentService\n\nArchitecture Violation [4 of 4]\n\n  Rule: should not exist\n\n  class PaymentService should not exist\n  <inline>:8 — PaymentService\n\n     5 | <<service>> OrderService\n     6 | class OrderRepository\n     7 | <<repository>> OrderRepository\n  >  8 | class PaymentService\n     9 | <<service>> PaymentService\n    10 | BaseService <|-- OrderService\n    11 | BaseService <|-- PaymentService\n"
+  },
+  {
+   "key": "bafa97cd240b",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > predicate wiring > haveStereotype filters by stereotype"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass BaseService\n<<abstract>> BaseService\nclass OrderService\n<<service>> OrderService\nclass OrderRepository\n<<repository>> OrderRepository\nclass PaymentService\n<<service>> PaymentService\nBaseService <|-- OrderService\nBaseService <|-- PaymentService\nOrderService --> OrderRepository"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveStereotype",
+      "args": [
+       "repository"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have stereotype <<repository>> should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "OrderRepository",
+      "file": "<inline>",
+      "line": 6,
+      "message": "class OrderRepository should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n  > 6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n    8 | class PaymentService\n    9 | <<service>> PaymentService"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "that have stereotype <<repository>> should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "OrderRepository",
+        "file": "<inline>",
+        "line": 6,
+        "message": "class OrderRepository should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n  > 6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n    8 | class PaymentService\n    9 | <<service>> PaymentService"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have stereotype <<repository>> should not exist\n\n  class OrderRepository should not exist\n  <inline>:6 — OrderRepository\n\n    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n  > 6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n    8 | class PaymentService\n    9 | <<service>> PaymentService\n"
+  },
+  {
+   "key": "dfdfe3fa0b10",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > predicate wiring > haveNameMatching filters by regex"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass BaseService\n<<abstract>> BaseService\nclass OrderService\n<<service>> OrderService\nclass OrderRepository\n<<repository>> OrderRepository\nclass PaymentService\n<<service>> PaymentService\nBaseService <|-- OrderService\nBaseService <|-- PaymentService\nOrderService --> OrderRepository"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "Service$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 3,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have name matching /Service$/ should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "BaseService",
+      "file": "<inline>",
+      "line": 2,
+      "message": "class BaseService should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n  > 2 | class BaseService\n    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService"
+     },
+     {
+      "rule": "that have name matching /Service$/ should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "OrderService",
+      "file": "<inline>",
+      "line": 4,
+      "message": "class OrderService should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class BaseService\n    3 | <<abstract>> BaseService\n  > 4 | class OrderService\n    5 | <<service>> OrderService\n    6 | class OrderRepository\n    7 | <<repository>> OrderRepository"
+     },
+     {
+      "rule": "that have name matching /Service$/ should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "PaymentService",
+      "file": "<inline>",
+      "line": 8,
+      "message": "class PaymentService should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "     5 | <<service>> OrderService\n     6 | class OrderRepository\n     7 | <<repository>> OrderRepository\n  >  8 | class PaymentService\n     9 | <<service>> PaymentService\n    10 | BaseService <|-- OrderService\n    11 | BaseService <|-- PaymentService"
+     }
+    ],
+    "props": {
+     "examined": 3
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (3 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "that have name matching /Service$/ should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "BaseService",
+        "file": "<inline>",
+        "line": 2,
+        "message": "class BaseService should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n  > 2 | class BaseService\n    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService"
+       },
+       {
+        "rule": "that have name matching /Service$/ should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "OrderService",
+        "file": "<inline>",
+        "line": 4,
+        "message": "class OrderService should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n    2 | class BaseService\n    3 | <<abstract>> BaseService\n  > 4 | class OrderService\n    5 | <<service>> OrderService\n    6 | class OrderRepository\n    7 | <<repository>> OrderRepository"
+       },
+       {
+        "rule": "that have name matching /Service$/ should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "PaymentService",
+        "file": "<inline>",
+        "line": 8,
+        "message": "class PaymentService should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "     5 | <<service>> OrderService\n     6 | class OrderRepository\n     7 | <<repository>> OrderRepository\n  >  8 | class PaymentService\n     9 | <<service>> PaymentService\n    10 | BaseService <|-- OrderService\n    11 | BaseService <|-- PaymentService"
+       }
+      ],
+      "props": {
+       "examined": 3
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 3]\n\n  Rule: that have name matching /Service$/ should not exist\n\n  class BaseService should not exist\n  <inline>:2 — BaseService\n\n    1 | classDiagram\n  > 2 | class BaseService\n    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n\nArchitecture Violation [2 of 3]\n\n  Rule: that have name matching /Service$/ should not exist\n\n  class OrderService should not exist\n  <inline>:4 — OrderService\n\n    1 | classDiagram\n    2 | class BaseService\n    3 | <<abstract>> BaseService\n  > 4 | class OrderService\n    5 | <<service>> OrderService\n    6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n\nArchitecture Violation [3 of 3]\n\n  Rule: that have name matching /Service$/ should not exist\n\n  class PaymentService should not exist\n  <inline>:8 — PaymentService\n\n     5 | <<service>> OrderService\n     6 | class OrderRepository\n     7 | <<repository>> OrderRepository\n  >  8 | class PaymentService\n     9 | <<service>> PaymentService\n    10 | BaseService <|-- OrderService\n    11 | BaseService <|-- PaymentService\n"
+  },
+  {
+   "key": "42644cdca95e",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > predicate wiring > haveNameStartingWith filters by prefix"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass BaseService\n<<abstract>> BaseService\nclass OrderService\n<<service>> OrderService\nclass OrderRepository\n<<repository>> OrderRepository\nclass PaymentService\n<<service>> PaymentService\nBaseService <|-- OrderService\nBaseService <|-- PaymentService\nOrderService --> OrderRepository"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameStartingWith",
+      "args": [
+       "Order"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have name starting with 'Order' should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "OrderService",
+      "file": "<inline>",
+      "line": 4,
+      "message": "class OrderService should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class BaseService\n    3 | <<abstract>> BaseService\n  > 4 | class OrderService\n    5 | <<service>> OrderService\n    6 | class OrderRepository\n    7 | <<repository>> OrderRepository"
+     },
+     {
+      "rule": "that have name starting with 'Order' should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "OrderRepository",
+      "file": "<inline>",
+      "line": 6,
+      "message": "class OrderRepository should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n  > 6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n    8 | class PaymentService\n    9 | <<service>> PaymentService"
+     }
+    ],
+    "props": {
+     "examined": 2
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violations (2 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "that have name starting with 'Order' should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "OrderService",
+        "file": "<inline>",
+        "line": 4,
+        "message": "class OrderService should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n    2 | class BaseService\n    3 | <<abstract>> BaseService\n  > 4 | class OrderService\n    5 | <<service>> OrderService\n    6 | class OrderRepository\n    7 | <<repository>> OrderRepository"
+       },
+       {
+        "rule": "that have name starting with 'Order' should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "OrderRepository",
+        "file": "<inline>",
+        "line": 6,
+        "message": "class OrderRepository should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n  > 6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n    8 | class PaymentService\n    9 | <<service>> PaymentService"
+       }
+      ],
+      "props": {
+       "examined": 2
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 2]\n\n  Rule: that have name starting with 'Order' should not exist\n\n  class OrderService should not exist\n  <inline>:4 — OrderService\n\n    1 | classDiagram\n    2 | class BaseService\n    3 | <<abstract>> BaseService\n  > 4 | class OrderService\n    5 | <<service>> OrderService\n    6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n\nArchitecture Violation [2 of 2]\n\n  Rule: that have name starting with 'Order' should not exist\n\n  class OrderRepository should not exist\n  <inline>:6 — OrderRepository\n\n    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n  > 6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n    8 | class PaymentService\n    9 | <<service>> PaymentService\n"
+  },
+  {
+   "key": "17177d0a6c2d",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > predicate wiring > haveNameEndingWith filters by suffix"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass BaseService\n<<abstract>> BaseService\nclass OrderService\n<<service>> OrderService\nclass OrderRepository\n<<repository>> OrderRepository\nclass PaymentService\n<<service>> PaymentService\nBaseService <|-- OrderService\nBaseService <|-- PaymentService\nOrderService --> OrderRepository"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameEndingWith",
+      "args": [
+       "Repository"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have name ending with 'Repository' should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "OrderRepository",
+      "file": "<inline>",
+      "line": 6,
+      "message": "class OrderRepository should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n  > 6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n    8 | class PaymentService\n    9 | <<service>> PaymentService"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "that have name ending with 'Repository' should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "OrderRepository",
+        "file": "<inline>",
+        "line": 6,
+        "message": "class OrderRepository should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n  > 6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n    8 | class PaymentService\n    9 | <<service>> PaymentService"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name ending with 'Repository' should not exist\n\n  class OrderRepository should not exist\n  <inline>:6 — OrderRepository\n\n    3 | <<abstract>> BaseService\n    4 | class OrderService\n    5 | <<service>> OrderService\n  > 6 | class OrderRepository\n    7 | <<repository>> OrderRepository\n    8 | class PaymentService\n    9 | <<service>> PaymentService\n"
+  },
+  {
+   "key": "82aec790d58d",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > predicate wiring > notExist() passes when the predicate legitimately matches nothing"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass BaseService\n<<abstract>> BaseService\nclass OrderService\n<<service>> OrderService\nclass OrderRepository\n<<repository>> OrderRepository\nclass PaymentService\n<<service>> PaymentService\nBaseService <|-- OrderService\nBaseService <|-- PaymentService\nOrderService --> OrderRepository"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "DoesNotExistAnywhere",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 0,
+    "sourceEmpty": null,
+    "declaredEmpty": true,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 0,
+     "declaredEmpty": true
+    }
+   },
+   "returned": {
+    "$undefined": true
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "d2cdc24e4c1a",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > condition wiring — extend > passes when classes extend the expected superclass"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass BaseService\n<<abstract>> BaseService\nclass OrderService\n<<service>> OrderService\nclass OrderRepository\n<<repository>> OrderRepository\nclass PaymentService\n<<service>> PaymentService\nBaseService <|-- OrderService\nBaseService <|-- PaymentService\nOrderService --> OrderRepository"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveStereotype",
+      "args": [
+       "service"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$undefined": true
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "c09a7c966180",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > condition wiring — extend > throws when a service does not extend BaseService"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass StandaloneService\n<<service>> StandaloneService"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveStereotype",
+      "args": [
+       "service"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "extend",
+      "args": [
+       "BaseService"
+      ]
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have stereotype <<service>> should extend BaseService",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "StandaloneService",
+      "file": "<inline>",
+      "line": 2,
+      "message": "StandaloneService does not extend BaseService",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n  > 2 | class StandaloneService\n    3 | <<service>> StandaloneService"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "that have stereotype <<service>> should extend BaseService",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "StandaloneService",
+        "file": "<inline>",
+        "line": 2,
+        "message": "StandaloneService does not extend BaseService",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n  > 2 | class StandaloneService\n    3 | <<service>> StandaloneService"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have stereotype <<service>> should extend BaseService\n\n  StandaloneService does not extend BaseService\n  <inline>:2 — StandaloneService\n\n    1 | classDiagram\n  > 2 | class StandaloneService\n    3 | <<service>> StandaloneService\n"
+  },
+  {
+   "key": "07c419ab8d8b",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > predicate wiring — extra > areAbstract filters by <<abstract>> stereotype"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Foo\n<<abstract>> Foo"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areAbstract",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that are abstract should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "Foo",
+      "file": "<inline>",
+      "line": 2,
+      "message": "class Foo should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n  > 2 | class Foo\n    3 | <<abstract>> Foo"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "that are abstract should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "Foo",
+        "file": "<inline>",
+        "line": 2,
+        "message": "class Foo should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n  > 2 | class Foo\n    3 | <<abstract>> Foo"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that are abstract should not exist\n\n  class Foo should not exist\n  <inline>:2 — Foo\n\n    1 | classDiagram\n  > 2 | class Foo\n    3 | <<abstract>> Foo\n"
+  },
+  {
+   "key": "4233ffe8280f",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > predicate wiring — extra > haveAtLeastOneMethod filters by methods presence"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Foo {\n  +run()\n}\nclass Bar"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveAtLeastOneMethod",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have at least one method should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "Foo",
+      "file": "<inline>",
+      "line": 2,
+      "message": "class Foo should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n  > 2 | class Foo {\n    3 |   +run()\n    4 | }\n    5 | class Bar"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "that have at least one method should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "Foo",
+        "file": "<inline>",
+        "line": 2,
+        "message": "class Foo should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n  > 2 | class Foo {\n    3 |   +run()\n    4 | }\n    5 | class Bar"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have at least one method should not exist\n\n  class Foo should not exist\n  <inline>:2 — Foo\n\n    1 | classDiagram\n  > 2 | class Foo {\n    3 |   +run()\n    4 | }\n    5 | class Bar\n"
+  },
+  {
+   "key": "9839fb03bfc2",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > predicate wiring — extra > haveNoMembers filters by empty body"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Foo\nclass Bar { +run() }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNoMembers",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have no members should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "Foo",
+      "file": "<inline>",
+      "line": 2,
+      "message": "class Foo should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n  > 2 | class Foo\n    3 | class Bar { +run() }"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "that have no members should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "Foo",
+        "file": "<inline>",
+        "line": 2,
+        "message": "class Foo should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n  > 2 | class Foo\n    3 | class Bar { +run() }"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have no members should not exist\n\n  class Foo should not exist\n  <inline>:2 — Foo\n\n    1 | classDiagram\n  > 2 | class Foo\n    3 | class Bar { +run() }\n"
+  },
+  {
+   "key": "eecf7033e907",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > predicate wiring — extra > extendName filters classes that inherit from a given parent"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Base\nclass Sub\nBase <|-- Sub"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "extendName",
+      "args": [
+       "Base"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExist",
+      "args": []
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that extend Base should not exist",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "Sub",
+      "file": "<inline>",
+      "line": 3,
+      "message": "class Sub should not exist",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class Base\n  > 3 | class Sub\n    4 | Base <|-- Sub"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "that extend Base should not exist",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "Sub",
+        "file": "<inline>",
+        "line": 3,
+        "message": "class Sub should not exist",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n    2 | class Base\n  > 3 | class Sub\n    4 | Base <|-- Sub"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that extend Base should not exist\n\n  class Sub should not exist\n  <inline>:3 — Sub\n\n    1 | classDiagram\n    2 | class Base\n  > 3 | class Sub\n    4 | Base <|-- Sub\n"
+  },
+  {
+   "key": "7bbbcf3114e8",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > condition wiring — extra > notHaveStereotype throws when present"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Foo\n<<service>> Foo"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveStereotype",
+      "args": [
+       "service"
+      ]
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "should not have stereotype <<service>>",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "Foo",
+      "file": "<inline>",
+      "line": 2,
+      "message": "Foo has forbidden stereotype <<service>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n  > 2 | class Foo\n    3 | <<service>> Foo"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "should not have stereotype <<service>>",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "Foo",
+        "file": "<inline>",
+        "line": 2,
+        "message": "Foo has forbidden stereotype <<service>>",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n  > 2 | class Foo\n    3 | <<service>> Foo"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: should not have stereotype <<service>>\n\n  Foo has forbidden stereotype <<service>>\n  <inline>:2 — Foo\n\n    1 | classDiagram\n  > 2 | class Foo\n    3 | <<service>> Foo\n"
+  },
+  {
+   "key": "2125deae0b43",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > condition wiring — extra > dependOn passes when the dependency exists"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Foo\nclass Bar\nFoo --> Bar"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^Foo$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "dependOn",
+      "args": [
+       "Bar"
+      ]
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 1
+    }
+   },
+   "returned": {
+    "$undefined": true
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "53573a8d31a5",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > condition wiring — extra > notDependOn throws when an edge exists"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Foo\nclass Bar\nFoo --> Bar"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveNameMatching",
+      "args": [
+       {
+        "regex": "^Foo$",
+        "flags": ""
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOn",
+      "args": [
+       "Bar"
+      ]
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have name matching /^Foo$/ should not depend on Bar",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "Foo",
+      "file": "<inline>",
+      "line": 2,
+      "message": "Foo depends on Bar",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n  > 2 | class Foo\n    3 | class Bar\n    4 | Foo --> Bar"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "that have name matching /^Foo$/ should not depend on Bar",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "Foo",
+        "file": "<inline>",
+        "line": 2,
+        "message": "Foo depends on Bar",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n  > 2 | class Foo\n    3 | class Bar\n    4 | Foo --> Bar"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have name matching /^Foo$/ should not depend on Bar\n\n  Foo depends on Bar\n  <inline>:2 — Foo\n\n    1 | classDiagram\n  > 2 | class Foo\n    3 | class Bar\n    4 | Foo --> Bar\n"
+  },
+  {
+   "key": "642b7f5b0212",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > condition wiring — extra > notDependOnStereotype throws across stereotype boundaries"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass S\n<<service>> S\nclass R\n<<repository>> R\nR --> S"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveStereotype",
+      "args": [
+       "repository"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notDependOnStereotype",
+      "args": [
+       "service"
+      ]
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have stereotype <<repository>> should not depend on a class with stereotype <<service>>",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "R",
+      "file": "<inline>",
+      "line": 4,
+      "message": "R depends on S which has stereotype <<service>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n    2 | class S\n    3 | <<service>> S\n  > 4 | class R\n    5 | <<repository>> R\n    6 | R --> S"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "that have stereotype <<repository>> should not depend on a class with stereotype <<service>>",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "R",
+        "file": "<inline>",
+        "line": 4,
+        "message": "R depends on S which has stereotype <<service>>",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n    2 | class S\n    3 | <<service>> S\n  > 4 | class R\n    5 | <<repository>> R\n    6 | R --> S"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have stereotype <<repository>> should not depend on a class with stereotype <<service>>\n\n  R depends on S which has stereotype <<service>>\n  <inline>:4 — R\n\n    1 | classDiagram\n    2 | class S\n    3 | <<service>> S\n  > 4 | class R\n    5 | <<repository>> R\n    6 | R --> S\n"
+  },
+  {
+   "key": "a1bad53ccb7a",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > condition wiring — notExtendStereotype > passes when no inheritance violates the stereotype rule"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass BaseService\n<<abstract>> BaseService\nclass OrderService\n<<service>> OrderService\nclass OrderRepository\n<<repository>> OrderRepository\nclass PaymentService\n<<service>> PaymentService\nBaseService <|-- OrderService\nBaseService <|-- PaymentService\nOrderService --> OrderRepository"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveStereotype",
+      "args": [
+       "service"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExtendStereotype",
+      "args": [
+       "repository"
+      ]
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 2,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [],
+    "props": {
+     "examined": 2
+    }
+   },
+   "returned": {
+    "$undefined": true
+   },
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "key": "45466f0206c1",
+   "tests": [
+    {
+     "file": "packages/mermaid/tests/builders/class-rule-builder.test.ts",
+     "test": "ClassRuleBuilder > condition wiring — notExtendStereotype > throws when a service extends a repository"
+    }
+   ],
+   "executions": 1,
+   "kind": "terminal",
+   "function": "check",
+   "terminal": "check",
+   "builder": "ClassRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "classes",
+      "from": "mermaid:builders/class-rule-builder",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "diagram",
+          "from": "mermaid:core/diagram",
+          "args": [
+           "classDiagram\nclass Foo\n<<service>> Foo\nclass Bar\n<<repository>> Bar\nBar <|-- Foo"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "haveStereotype",
+      "args": [
+       "service"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notExtendStereotype",
+      "args": [
+       "repository"
+      ]
+     },
+     {
+      "name": "check",
+      "args": []
+     }
+    ]
+   },
+   "trees": [],
+   "cwd": "<EESS>/packages/mermaid",
+   "env": {
+    "stdoutTTY": false,
+    "FORCE_COLOR": null,
+    "NO_COLOR": null,
+    "GITHUB_ACTIONS": null
+   },
+   "evidence": {
+    "examined": 1,
+    "sourceEmpty": null,
+    "declaredEmpty": null,
+    "deadGlob": null,
+    "undecided": null
+   },
+   "filtered": {
+    "$array": [
+     {
+      "rule": "that have stereotype <<service>> should not extend a class with stereotype <<repository>>",
+      "ruleId": {
+       "$undefined": true
+      },
+      "element": "Foo",
+      "file": "<inline>",
+      "line": 2,
+      "message": "Foo extends Bar which has stereotype <<repository>>",
+      "because": {
+       "$undefined": true
+      },
+      "suggestion": {
+       "$undefined": true
+      },
+      "docs": {
+       "$undefined": true
+      },
+      "codeFrame": "    1 | classDiagram\n  > 2 | class Foo\n    3 | <<service>> Foo\n    4 | class Bar\n    5 | <<repository>> Bar"
+     }
+    ],
+    "props": {
+     "examined": 1
+    }
+   },
+   "threw": {
+    "$error": "ArchRuleError",
+    "message": "Architecture violation (1 found)",
+    "props": {
+     "name": "ArchRuleError",
+     "violations": {
+      "$array": [
+       {
+        "rule": "that have stereotype <<service>> should not extend a class with stereotype <<repository>>",
+        "ruleId": {
+         "$undefined": true
+        },
+        "element": "Foo",
+        "file": "<inline>",
+        "line": 2,
+        "message": "Foo extends Bar which has stereotype <<repository>>",
+        "because": {
+         "$undefined": true
+        },
+        "suggestion": {
+         "$undefined": true
+        },
+        "docs": {
+         "$undefined": true
+        },
+        "codeFrame": "    1 | classDiagram\n  > 2 | class Foo\n    3 | <<service>> Foo\n    4 | class Bar\n    5 | <<repository>> Bar"
+       }
+      ],
+      "props": {
+       "examined": 1
+      }
+     }
+    }
+   },
+   "stdout": "",
+   "stderr": "Architecture Violation [1 of 1]\n\n  Rule: that have stereotype <<service>> should not extend a class with stereotype <<repository>>\n\n  Foo extends Bar which has stereotype <<repository>>\n  <inline>:2 — Foo\n\n    1 | classDiagram\n  > 2 | class Foo\n    3 | <<service>> Foo\n    4 | class Bar\n    5 | <<repository>> Bar\n"
+  }
+ ]
+}

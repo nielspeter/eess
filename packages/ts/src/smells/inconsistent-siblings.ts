@@ -1,32 +1,11 @@
-import {
-  groupFilesByFolder,
-  inertElement,
-  inertMessage,
-  partitionByPattern,
-} from './sibling-files.js'
-import type { SiblingScope } from './sibling-files.js'
+import { notJudgedByTheEngine, notPlanned } from '../core/native-hooks.js'
+import { nativeSteps } from '@nielspeter/eess/internal'
 import type { RuleDescription } from '@nielspeter/eess'
 import type { SourceFile } from 'ts-morph'
-import { selectionMemo } from '@nielspeter/eess/internal'
 import { SmellBuilder } from './smell-builder.js'
 import type { ExpressionMatcher } from '../helpers/matchers.js'
 import type { ArchViolation } from '@nielspeter/eess'
 import type { ArchProject } from '../core/project.js'
-
-/** Majority threshold — flag when >= 60% of siblings match but a file doesn't. */
-const MAJORITY_THRESHOLD = 0.6
-
-/** Test file patterns for ignoreTests(). */
-
-const selectionOf = selectionMemo<[string, SourceFile[]]>()
-
-/**
- * 0102: diagnostic-first. N ships false (diagnose previews, check passes); the
- * flip release sets true (check fails). Not a warn-first migration — a
- * warning is invisible in a test run (bug 0024) and trains suppression.
- * The N+1 flip is tracked in plan 0105.
- */
-const INERT_FINDING_EMIT = false
 
 /** The corpus split for one pattern — the single type both surfaces share. */
 type Assessment = {
@@ -61,9 +40,7 @@ export class InconsistentSiblingsBuilder extends SmellBuilder {
    * removing entries cannot reorder the survivors.
    */
   private selected(): [string, SourceFile[]][] {
-    return selectionOf(this, () =>
-      [...groupFilesByFolder(this.scope()).entries()].filter(([, files]) => files.length >= 2),
-    )
+    return notJudgedByTheEngine('InconsistentSiblingsBuilder.selected()')
   }
 
   /**
@@ -75,7 +52,7 @@ export class InconsistentSiblingsBuilder extends SmellBuilder {
    * 0.34.0 carve-out this must not break.
    */
   examinedUnits(): number {
-    return this.selected().reduce((total, [, files]) => total + files.length, 0)
+    return notPlanned('InconsistentSiblingsBuilder.examinedUnits()')
   }
 
   /**
@@ -94,79 +71,8 @@ export class InconsistentSiblingsBuilder extends SmellBuilder {
    * hook below returns the empty string for it. The check-time emit and the
    * diagnostic preview share this one predicate by construction.
    */
-  private inertAssessment(pattern: ExpressionMatcher): Assessment {
-    let matching = 0
-    let total = 0
-    let canFireSoon = false
-    const folders: Assessment['folders'] = []
-    for (const [folder, files] of this.selected()) {
-      const { matching: m, nonMatching } = partitionByPattern(files, pattern, this._minLines)
-      const t = m.length + nonMatching.length
-      // Unreachable today: selected() already filters to files.length >= 2
-      // and partitionByPattern drops nothing, so t always equals a folder's
-      // file count and is never 0 here. Kept as future-proofing against a
-      // change to selected(), not a live branch.
-      if (t === 0) continue
-      matching += m.length
-      total += t
-      folders.push({ folder, matching: m, nonMatching })
-      // A folder at or within one edit of a majority is a live tripwire. Latched
-      // regardless of nonMatching===0: a fully-conforming majority folder is one
-      // divergent file away from firing, so it must suppress the inert finding.
-      //
-      // KNOWN LIMIT, conservative direction only (review: architect): for t=2,
-      // m=1 this reads editsToMajority = ceil(1.2) - 1 = 1 <= 1 and latches —
-      // but the only available edit (adopting the second file) yields m=2,
-      // nonMatching=0, which still cannot fire; a THIRD file would be needed.
-      // A two-file folder with one match (e.g. an index.ts plus one impl) is
-      // an ordinary shape, so this latch is reachable in practice, not a
-      // corner case. Never a false POSITIVE (a rule that can genuinely fire
-      // soon is never reported inert) — only a false latch that keeps a
-      // genuinely-inert corpus silent, and it is OR'd across every folder in
-      // scope, so one such folder anywhere suppresses the whole rule's inert
-      // finding. Not fixed here: the arithmetic is a documented approximation
-      // of "close to firing", not a precise one, and narrowing it is a
-      // separate, non-urgent piece of work.
-      const editsToMajority = Math.ceil(MAJORITY_THRESHOLD * t) - m.length
-      if (editsToMajority <= 1) canFireSoon = true
-    }
-    return { matching, total, canFireSoon, folders }
-  }
-
-  /** Build violations for non-matching files in a folder where the majority matches. */
-  /**
-   * The two description strings travel together as one `describe` — adjacent
-   * positional strings are the transposition the parameter cap guards against,
-   * and these two read alike.
-   */
-  private buildFolderViolations(
-    folder: string,
-    matching: SourceFile[],
-    nonMatching: SourceFile[],
-    describe: { rule: string; pattern: string },
-  ): ArchViolation[] {
-    const { rule: ruleDescription, pattern: patternDesc } = describe
-    const total = matching.length + nonMatching.length
-    const violations: ArchViolation[] = []
-    for (const sf of nonMatching) {
-      violations.push({
-        rule: ruleDescription,
-        element: sf.getBaseName(),
-        file: sf.getFilePath(),
-        line: 1,
-        message:
-          `${String(matching.length)} of ${String(total)} files in ${folder} use ${patternDesc}, ` +
-          `but ${sf.getBaseName()} does not`,
-        // The message states the population ("3 of 5"), which is a fact about
-        // the folder rather than about this file: adding one unrelated sibling
-        // rewrites it, and every already-accepted finding in the folder loses
-        // its identity. The finding itself is "this file, in this folder, does
-        // not follow this pattern" — that, and only that, is the identity.
-        identity: `inconsistent-sibling::${sf.getFilePath()}::${patternDesc}`,
-        because: this._reason,
-      })
-    }
-    return violations
+  private inertAssessment(_pattern: ExpressionMatcher): Assessment {
+    return notJudgedByTheEngine('InconsistentSiblingsBuilder.inertAssessment()')
   }
 
   /**
@@ -178,7 +84,7 @@ export class InconsistentSiblingsBuilder extends SmellBuilder {
    * contract and the reason this is public rather than protected.
    */
   override assertsSomething(): boolean {
-    return this._pattern !== undefined
+    return notPlanned('InconsistentSiblingsBuilder.assertsSomething()')
   }
 
   /**
@@ -195,7 +101,7 @@ export class InconsistentSiblingsBuilder extends SmellBuilder {
    * family sitting directly under the override.
    */
   protected override examinedUnitNoun(): string {
-    return 'sibling files'
+    return notJudgedByTheEngine('InconsistentSiblingsBuilder.examinedUnitNoun()')
   }
 
   /**
@@ -203,10 +109,7 @@ export class InconsistentSiblingsBuilder extends SmellBuilder {
    * prints and what the ADR/citation gates read.
    */
   override describeRule(): RuleDescription {
-    return {
-      ...super.describeRule(),
-      rule: this._metadata?.id ?? this.describe(),
-    }
+    return notPlanned('InconsistentSiblingsBuilder.describeRule()')
   }
 
   /**
@@ -217,84 +120,11 @@ export class InconsistentSiblingsBuilder extends SmellBuilder {
    * what this builder is missing.
    */
   override assertionAdvice(): string {
-    return (
-      'this detector has no pattern, so it detects nothing and can never fail. Add ' +
-      '.forPattern(...), or use smells.duplicateBodies() for patternless duplicate detection.'
-    )
-  }
-
-  /** The file-selection facts `sibling-files.ts` needs, stated as a value. */
-  private scope(): SiblingScope {
-    return {
-      project: this.project,
-      folders: this._folders,
-      ignorePaths: this._ignorePaths,
-      ignoreTests: this._ignoreTests,
-      minLines: this._minLines,
-      pattern: this._pattern,
-    }
+    return notPlanned('InconsistentSiblingsBuilder.assertionAdvice()')
   }
 
   protected detect(): ArchViolation[] {
-    // Unreachable at runtime as of 0.23.0: the assertion gate reports a
-    // patternless detector as a configuration finding before `detect()` is
-    // called (bug 0019), so `_pattern` is always set by the time we get here.
-    // The branch stays only because strict null checks need the narrowing —
-    // hence the local, which the rest of the method reads instead of the field.
-    // Do not treat it as the answer to "what happens with no pattern": the loud
-    // answer is the gate, and if this ever returns `[]` again the gate is gone.
-    const pattern = this._pattern
-    if (!pattern) return []
-
-    const ruleDescription = this.describe()
-    const patternDesc = pattern.description
-    const violations: ArchViolation[] = []
-
-    // ONE assessment — the single partition walk. It returns the aggregate
-    // (matching/total/canFireSoon) AND the per-folder partitions; detect() uses
-    // both. Do NOT call partitionByPattern again below: the searchFunctionBody
-    // walk is the dominant cost and must run once per check().
-    const a = this.inertAssessment(pattern)
-
-    // Preserves groupByFolder()'s existing violation-ordering contract for
-    // THIS family (review: testing — an earlier version of this comment cited
-    // tests/integration/coverage-gaps.test.ts's "groupByFolder produces
-    // violations sorted by directory" row, which covers duplicateBodies and
-    // asserts only `.toThrow()`, not order, for either family; the real guard
-    // for inconsistentSiblings is
-    // "groupByFolder() sorts violations across folders" below). Sorting the
-    // returned folder array is O(k log k) on folder COUNT, not a second AST
-    // walk: inertAssessment()'s searchFunctionBody pass already ran once,
-    // above, and this sort touches only its already-computed output.
-    const folders = this._groupByFolder
-      ? [...a.folders].sort((x, y) => x.folder.localeCompare(y.folder))
-      : a.folders
-
-    for (const { folder, matching, nonMatching } of folders) {
-      const total = matching.length + nonMatching.length
-      if (matching.length / total < MAJORITY_THRESHOLD) continue
-      if (nonMatching.length === 0) continue
-
-      violations.push(
-        ...this.buildFolderViolations(folder, matching, nonMatching, {
-          rule: ruleDescription,
-          pattern: patternDesc,
-        }),
-      )
-    }
-
-    // The adequacy floor, VERSION-GATED and SHARED-SOURCE. NOT a floor extension —
-    // the real floor fires at violations===0 && examined===0; this fires at
-    // violations===0 && examined>0 && no folder is within one edit of a majority.
-    // The guard lives in the shared advice function, not here: the emit and the
-    // diagnostic preview are the same derivation, so the preview can never report
-    // on a rule that can fire. detect() passes the assessment it ALREADY computed
-    // (no second partition walk); the empty-string return means "not inert".
-    const advice = this.inertAdviceFor(a)
-    if (violations.length === 0 && this.inertEmitEnabled() && advice !== '') {
-      return [this.inertViolation(advice), ...violations]
-    }
-    return violations
+    return notJudgedByTheEngine('InconsistentSiblingsBuilder.detect()')
   }
 
   /**
@@ -303,9 +133,7 @@ export class InconsistentSiblingsBuilder extends SmellBuilder {
    * on a builder that never ran `check()` still gets truthful numbers.
    */
   inertAdvice(): string {
-    const pattern = this._pattern
-    if (!pattern) return ''
-    return this.inertAdviceFor(this.inertAssessment(pattern))
+    return notPlanned('InconsistentSiblingsBuilder.inertAdvice()')
   }
 
   /**
@@ -326,36 +154,8 @@ export class InconsistentSiblingsBuilder extends SmellBuilder {
    * and fail with a different one via `check()` — the exact drift this shared-
    * derivation design exists to make impossible "by construction".
    */
-  private inertAdviceFor(a: Assessment): string {
-    if (a.matching === 0 || a.canFireSoon || this.declaresEmpty()) return '' // the GUARD lives here
-    return inertMessage(a, this._pattern?.description ?? 'unknown pattern')
-  }
-
-  private inertViolation(advice: string): ArchViolation {
-    return {
-      rule: this.describe(),
-      ruleId: this._metadata?.id,
-      element: inertElement(this.scope()),
-      file: '',
-      line: 0,
-      message: advice,
-      // Its own remedy, never the author's (bug 0021): the message IS the remedy.
-      suggestion: advice,
-      because: this._reason,
-      // Adequacy finding: the rule enforces nothing, which is not a severity the
-      // author grades (ADR-009 rule 1). Config-level: no file to attribute, so it
-      // must survive diff/baseline or the guard re-greens under standard CI.
-      bypassFilters: true,
-      // No `identity` set, deliberately, NOT an oversight (review: architect
-      // flagged the gap; this is why it stays a gap): `bypassFilters: true`
-      // means baseline/diff never read one today, so setting one buys nothing
-      // yet — and `message` embeds the population count ("examined N... only
-      // M of them"), which ADR-009 rule 4 forbids putting in an identity (a
-      // count rots). If `bypassFilters` is ever relaxed for this family, an
-      // `identity` has to be added HERE, population-free, before that ships —
-      // this comment is the tripwire for that future change, not a promise
-      // the coupling is already handled.
-    }
+  private inertAdviceFor(_a: Assessment): string {
+    return notJudgedByTheEngine('InconsistentSiblingsBuilder.inertAdviceFor()')
   }
 
   /**
@@ -378,7 +178,7 @@ export class InconsistentSiblingsBuilder extends SmellBuilder {
    * `EmittingSiblings` subclass.
    */
   protected inertEmitEnabled(): boolean {
-    return INERT_FINDING_EMIT
+    return notJudgedByTheEngine('InconsistentSiblingsBuilder.inertEmitEnabled()')
   }
 
   protected describe(): string {
@@ -386,3 +186,4 @@ export class InconsistentSiblingsBuilder extends SmellBuilder {
     return `Sibling files should consistently use ${pattern}`
   }
 }
+nativeSteps(InconsistentSiblingsBuilder)

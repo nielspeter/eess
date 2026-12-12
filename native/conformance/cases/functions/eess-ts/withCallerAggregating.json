@@ -1,0 +1,24 @@
+{
+ "schema": "eess-function-cases/1",
+ "package": "eess-ts",
+ "function": "withCallerAggregating",
+ "modules": [
+  "core/execute-rule"
+ ],
+ "cases": [
+  {
+   "key": "49ec42af8a5e",
+   "function": "withCallerAggregating",
+   "module": "core/execute-rule",
+   "package": "ts",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/all-off-and-aggregation.test.ts",
+     "test": "deliver()'s aggregating path agrees with the emitter (bug 0206) > the receipt rides the throw, so an aggregating caller sees the evidence"
+    }
+   ],
+   "calls": 1,
+   "tooLarge": 4456976
+  }
+ ]
+}

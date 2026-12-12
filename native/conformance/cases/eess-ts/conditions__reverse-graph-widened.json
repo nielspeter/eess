@@ -1,0 +1,386 @@
+{
+ "schema": "eess-conformance/1",
+ "dialect": "eess-ts",
+ "testFile": "packages/ts/tests/conditions/reverse-graph-widened.test.ts",
+ "projects": {},
+ "cases": [
+  {
+   "key": "ba33b9d20b13",
+   "tests": [
+    "item 20 — one importer, one reverse edge > reports a file that imports one target twice exactly once",
+    "item 20 — one importer, one reverse edge > lists every referencing file exactly once",
+    "the reverse graph sees every kind > counts a CJS require as a reference, so the target is not dead",
+    "the reverse graph sees every kind > counts a type expression as a reference",
+    "the reverse graph sees every kind > counts a dynamic import and a star re-export as references",
+    "the reverse graph sees every kind > reports the full set, so a widening cannot quietly drop a kind"
+   ],
+   "terminals": [
+    "violations"
+   ],
+   "executions": 8,
+   "id": null,
+   "builder": "ModuleRuleBuilder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "from": "@nielspeter/eess-ts",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "from": "@nielspeter/eess-ts",
+          "args": [
+           "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideInFile",
+      "args": [
+       "**/module-edge-conditions/src/banned/*"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyBeImportedVia",
+      "args": [
+       "**/nothing-matches-this.ts"
+      ]
+     }
+    ]
+   },
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/tsconfig.json"
+     ],
+     "sourceFiles": 15
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "findings": [
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/banned/*\" should only be imported via \"**/nothing-matches-this.ts\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "secret.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "secret.ts is imported by src/cjs-consumer.js which does not match [**/nothing-matches-this.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/banned/*\" should only be imported via \"**/nothing-matches-this.ts\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "secret.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "secret.ts is imported by src/consumer-dynamic.ts which does not match [**/nothing-matches-this.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/banned/*\" should only be imported via \"**/nothing-matches-this.ts\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "secret.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "secret.ts is imported by src/consumer-import.ts which does not match [**/nothing-matches-this.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/banned/*\" should only be imported via \"**/nothing-matches-this.ts\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "secret.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "secret.ts is imported by src/consumer-reexport-type.ts which does not match [**/nothing-matches-this.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/banned/*\" should only be imported via \"**/nothing-matches-this.ts\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "secret.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "secret.ts is imported by src/consumer-reexport.ts which does not match [**/nothing-matches-this.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/banned/*\" should only be imported via \"**/nothing-matches-this.ts\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "secret.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "secret.ts is imported by src/consumer-star.ts which does not match [**/nothing-matches-this.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/banned/*\" should only be imported via \"**/nothing-matches-this.ts\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "secret.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "secret.ts is imported by src/consumer-type-expr.ts which does not match [**/nothing-matches-this.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/banned/*\" should only be imported via \"**/nothing-matches-this.ts\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "secret.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "secret.ts is imported by src/equals-consumer.d.ts which does not match [**/nothing-matches-this.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/banned/*\" should only be imported via \"**/nothing-matches-this.ts\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "secret.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "secret.ts is imported by src/imports-twice.ts which does not match [**/nothing-matches-this.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/banned/*\" should only be imported via \"**/nothing-matches-this.ts\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "secret.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "secret.ts is imported by src/mixed.ts which does not match [**/nothing-matches-this.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    },
+    {
+     "rule": "that reside in file matching \"**/module-edge-conditions/src/banned/*\" should only be imported via \"**/nothing-matches-this.ts\"",
+     "ruleId": null,
+     "severity": "error",
+     "element": "secret.ts",
+     "file": "<EESS>/packages/ts/tests/fixtures/module-edge-conditions/src/banned/secret.ts",
+     "line": 1,
+     "kind": "violation",
+     "message": "secret.ts is imported by src/twice.ts which does not match [**/nothing-matches-this.ts]",
+     "because": null,
+     "suggestion": null,
+     "docs": null,
+     "codeFrame": null,
+     "measured": null,
+     "relatedFiles": null
+    }
+   ],
+   "examined": 1,
+   "keys": {
+    "violations": [
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ],
+     [
+      "rule",
+      "element",
+      "file",
+      "line",
+      "message",
+      "because",
+      "severity"
+     ]
+    ]
+   },
+   "runs": [
+    {
+     "terminal": "violations",
+     "args": [],
+     "stdout": "",
+     "stderr": "",
+     "stdoutWrites": [],
+     "stderrWrites": [],
+     "tests": [
+      "item 20 — one importer, one reverse edge > reports a file that imports one target twice exactly once",
+      "item 20 — one importer, one reverse edge > lists every referencing file exactly once",
+      "the reverse graph sees every kind > counts a CJS require as a reference, so the target is not dead",
+      "the reverse graph sees every kind > counts a type expression as a reference",
+      "the reverse graph sees every kind > counts a dynamic import and a star re-export as references",
+      "the reverse graph sees every kind > reports the full set, so a widening cannot quietly drop a kind"
+     ],
+     "executions": 8,
+     "byTest": {
+      "item 20 — one importer, one reverse edge > reports a file that imports one target twice exactly once": 1,
+      "item 20 — one importer, one reverse edge > lists every referencing file exactly once": 1,
+      "the reverse graph sees every kind > counts a CJS require as a reference, so the target is not dead": 2,
+      "the reverse graph sees every kind > counts a type expression as a reference": 1,
+      "the reverse graph sees every kind > counts a dynamic import and a star re-export as references": 2,
+      "the reverse graph sees every kind > reports the full set, so a widening cannot quietly drop a kind": 1
+     }
+    }
+   ]
+  }
+ ]
+}

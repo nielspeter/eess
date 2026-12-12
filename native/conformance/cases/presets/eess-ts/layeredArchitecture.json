@@ -1,0 +1,7336 @@
+{
+ "schema": "eess-preset-expansions/1",
+ "dialect": "eess-ts",
+ "preset": "layeredArchitecture",
+ "projects": {
+  "2229c3717ceffdc4": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/a/index.ts",
+     "./src/b/index.ts"
+    ]
+   },
+   "files": {
+    "/src/a/index.ts": "import type { Beta } from '../b/index.js'\nexport type Alpha = { n: number }\nexport const alpha = 1\n",
+    "/src/b/index.ts": "import type { Alpha } from '../a/index.js'\nexport type Beta = { n: number }\nexport const beta = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "03ab54f4fc0f50b3": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/routes/h.ts",
+     "./src/core/c.ts"
+    ]
+   },
+   "files": {
+    "/src/routes/h.ts": "export type Ctx = { n: number }\nexport const h = 1\n",
+    "/src/core/c.ts": "import type { Ctx } from '../routes/h.js'\nexport type Z = Ctx\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "b6bdb4de58c2062c": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/routes/h.ts",
+     "./src/repositories/r.ts"
+    ]
+   },
+   "files": {
+    "/src/routes/h.ts": "import type { Knex } from 'knex'\nexport type Z = Knex\n",
+    "/src/repositories/r.ts": "export const r = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "1d5707d45b21dcda": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {
+     "module": "ESNext",
+     "target": "ESNext"
+    },
+    "files": [
+     "./src/features/barrel/index.ts",
+     "./src/features/billing/index.ts",
+     "./src/features/users/index.ts"
+    ]
+   },
+   "files": {
+    "/src/features/barrel/index.ts": "export { billing } from '../billing/index.js'\nexport { users } from '../users/index.js'\n",
+    "/src/features/billing/index.ts": "import { users } from '../barrel/index.js'\nexport const billing = users\n",
+    "/src/features/users/index.ts": "export const users = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "04dfa860c5580ade": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/routes/d.ts",
+     "./src/domain/e.ts"
+    ]
+   },
+   "files": {
+    "/src/routes/d.ts": "import { x } from 'lodash'\nvoid x\n",
+    "/src/domain/e.ts": "export const e = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  },
+  "59db6e6fd879bcef": {
+   "tsconfigPath": "/tsconfig.json",
+   "tsconfig": {
+    "compilerOptions": {},
+    "files": [
+     "./src/routes/d.ts",
+     "./src/routes/e.ts",
+     "./src/domain/f.ts"
+    ]
+   },
+   "files": {
+    "/src/routes/d.ts": "import { x } from 'lodash'\nvoid x\n",
+    "/src/routes/e.ts": "import { y } from 'knex'\nvoid y\n",
+    "/src/domain/f.ts": "export const f = 1\n"
+   },
+   "extra": {},
+   "memory": true,
+   "handBuilt": true
+  }
+ },
+ "cases": [
+  {
+   "key": "ad7846e78f62",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/all-off-and-aggregation.test.ts",
+     "test": "a preset that constructed nothing (bugs 0190, 0261) > layeredArchitecture() with every rule off reports too"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "outer": "src/outer/**",
+      "inner": "src/inner/**"
+     },
+     "report": "return",
+     "overrides": {
+      "preset/layered/layer-order": "off",
+      "preset/layered/no-cycles": "off",
+      "preset/layered/innermost-isolation": "off",
+      "preset/layered/type-imports-only": "off",
+      "preset/layered/restricted-packages": "off"
+     }
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "returned": {
+     "violations": [
+      {
+       "rule": "emitter/pass-without-evidence",
+       "ruleId": "emitter/pass-without-evidence",
+       "element": "emitter/pass-without-evidence",
+       "file": "",
+       "line": 0,
+       "message": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this.",
+       "suggestion": "this verdict reports success over zero examined units: the loop reached its assertion no times, so nothing was checked and the pass certifies nothing. Widen the selection, or — if the set is legitimately empty — declare it on the receipt: collectResult(violations, { examined, declaredEmpty: true }), or .expectEmpty() on a builder. The declaration expires the day the subject appears, which is why it is not a mute button. Do not suppress this. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "bypassFilters": true
+      }
+     ],
+     "examined": 0
+    }
+   }
+  },
+  {
+   "key": "3359f4c280e1",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/import-options-forwarding.test.ts",
+     "test": "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**"
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "c7e22624b79b",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/import-options-forwarding.test.ts",
+     "test": "importOptions reaches the layer conditions (plan 0089) > flips whether a type-only outward edge is a layer violation"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**"
+     },
+     "importOptions": {
+      "ignoreTypeImports": true
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services"
+        ],
+        {
+         "ignoreTypeImports": true
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        {
+         "ignoreTypeImports": true
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "0f64b220e261",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/import-options-forwarding.test.ts",
+     "test": "importOptions reaches the layer conditions (plan 0089) > an explicit false is today’s behaviour — the additive claim, asserted"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**"
+     },
+     "importOptions": {
+      "ignoreTypeImports": false
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+     ],
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services"
+        ],
+        {
+         "ignoreTypeImports": false
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered-type-edge/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        {
+         "ignoreTypeImports": false
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "cb0d120578e2",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/import-options-forwarding.test.ts",
+     "test": "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "a": "**/src/a/**",
+      "b": "**/src/b/**"
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2229c3717ceffdc4",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "a": "**/src/a/**",
+         "b": "**/src/b/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "a",
+         "b"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "a": "**/src/a/**",
+         "b": "**/src/b/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "cd5493aea16c",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/import-options-forwarding.test.ts",
+     "test": "importOptions reaches beFreeOfCycles (plan 0089) > flips it through layeredArchitecture too — the split-row twin"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "a": "**/src/a/**",
+      "b": "**/src/b/**"
+     },
+     "importOptions": {
+      "ignoreTypeImports": false
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "2229c3717ceffdc4",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "a": "**/src/a/**",
+         "b": "**/src/b/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "a",
+         "b"
+        ],
+        {
+         "ignoreTypeImports": false
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "a": "**/src/a/**",
+         "b": "**/src/b/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        {
+         "ignoreTypeImports": false
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "c3739e2f7d3f",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/import-options-forwarding.test.ts",
+     "test": "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "core": "**/core/**"
+     },
+     "strict": true,
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "03ab54f4fc0f50b3",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "core": "**/core/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "core"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "core": "**/core/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "**/core/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyImportFromWithOptions",
+       "args": [
+        [
+         "**/core/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/innermost-isolation",
+         "because": "the innermost layer is the one everything else depends on, so any dependency it takes is inherited by the entire system",
+         "suggestion": "Keep it self-contained: move the dependency outwards, or express what it needs as an interface the innermost layer declares and an outer layer implements.",
+         "imperative": "Do NOT add dependencies to the innermost layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/innermost-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "7abbd76da6a3",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/import-options-forwarding.test.ts",
+     "test": "importOptions reaches the isolation conditions too (plan 0089) > layered: innermost-isolation — the rule that disagreed with layer-order"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "core": "**/core/**"
+     },
+     "strict": true,
+     "importOptions": {
+      "ignoreTypeImports": true
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "03ab54f4fc0f50b3",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "core": "**/core/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "core"
+        ],
+        {
+         "ignoreTypeImports": true
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "core": "**/core/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        {
+         "ignoreTypeImports": true
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "**/core/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyImportFromWithOptions",
+       "args": [
+        [
+         "**/core/**"
+        ],
+        {
+         "ignoreTypeImports": true
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/innermost-isolation",
+         "because": "the innermost layer is the one everything else depends on, so any dependency it takes is inherited by the entire system",
+         "suggestion": "Keep it self-contained: move the dependency outwards, or express what it needs as an interface the innermost layer declares and an outer layer implements.",
+         "imperative": "Do NOT add dependencies to the innermost layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/innermost-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "9b79e49c2ede",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/import-options-forwarding.test.ts",
+     "test": "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "repositories": "**/repositories/**"
+     },
+     "restrictedPackages": {
+      "**/repositories/**": [
+       "knex"
+      ]
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b6bdb4de58c2062c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/repositories/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "knex"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "fc0757a76749",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/import-options-forwarding.test.ts",
+     "test": "importOptions reaches the isolation conditions too (plan 0089) > layered: restricted-packages"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "repositories": "**/repositories/**"
+     },
+     "restrictedPackages": {
+      "**/repositories/**": [
+       "knex"
+      ]
+     },
+     "importOptions": {
+      "ignoreTypeImports": true
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "b6bdb4de58c2062c",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "repositories"
+        ],
+        {
+         "ignoreTypeImports": true
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        {
+         "ignoreTypeImports": true
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/repositories/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "knex"
+        ],
+        {
+         "ignoreTypeImports": true
+        }
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "36761983c884",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/cycle-claims-match-behaviour.test.ts",
+     "test": "the presets actually detect a barrel cycle (v0.48.0) > layeredArchitecture reports it"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "barrel": "**/src/features/barrel/**",
+      "billing": "**/src/features/billing/**",
+      "users": "**/src/features/users/**"
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "1d5707d45b21dcda",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "barrel": "**/src/features/barrel/**",
+         "billing": "**/src/features/billing/**",
+         "users": "**/src/features/users/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "barrel",
+         "billing",
+         "users"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "barrel": "**/src/features/barrel/**",
+         "billing": "**/src/features/billing/**",
+         "users": "**/src/features/users/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "669ab5a917b9",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/integration/shape-presets-check.test.ts",
+     "test": "shape presets through the check pipeline (returning form) > spreading a shape preset does not throw (spread-of-void regression)"
+    },
+    {
+     "file": "packages/ts/tests/integration/shape-presets-check.test.ts",
+     "test": "shape presets through the check pipeline (returning form) > emits ONE document; error rules from BOTH presets coexist; the layered warn is non-failing"
+    },
+    {
+     "file": "packages/ts/tests/integration/shape-presets-check.test.ts",
+     "test": "shape presets through the check pipeline (returning form) > checkAll runs the spread family and throws one aggregated error"
+    },
+    {
+     "file": "packages/ts/tests/integration/shape-presets-check.test.ts",
+     "test": "arch:baseline with a shape preset (no longer crashes) > generates a baseline and the rules then pass against it"
+    }
+   ],
+   "executions": 4,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "repositories": "**/repositories/**",
+      "services": "**/services/**",
+      "routes": "**/routes/**"
+     },
+     "typeImportsAllowed": [
+      "**/routes/**"
+     ],
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "repositories": "**/repositories/**",
+         "services": "**/services/**",
+         "routes": "**/routes/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "repositories",
+         "services",
+         "routes"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "repositories": "**/repositories/**",
+         "services": "**/services/**",
+         "routes": "**/routes/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "**/routes/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyHaveTypeImportsFrom",
+       "args": [
+        "**/repositories/**",
+        "**/services/**"
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/type-imports-only",
+         "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+         "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+         "imperative": "Use `import type` for cross-layer imports from this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/type-imports-only'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "warn"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "d8667348cb92",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/shared.test.ts",
+     "test": "(outside a test)"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "domain": "**/domain/**",
+      "app": "**/app/**",
+      "infra": "**/infra/**"
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "domain": "**/domain/**",
+         "app": "**/app/**",
+         "infra": "**/infra/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "domain",
+         "app",
+         "infra"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "domain": "**/domain/**",
+         "app": "**/app/**",
+         "infra": "**/infra/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "587d83c625fa",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/cli/init.test.ts",
+     "test": "template option shapes stay valid against the presets > the shape presets accept the generated option objects"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/src/routes/**",
+      "services": "**/src/services/**",
+      "repositories": "**/src/repositories/**"
+     },
+     "shared": [
+      "**/src/shared/**"
+     ],
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/src/routes/**",
+         "services": "**/src/services/**",
+         "repositories": "**/src/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/recommended/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/src/routes/**",
+         "services": "**/src/services/**",
+         "repositories": "**/src/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "e489ad1bd0b2",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/rules-are-idempotent.test.ts",
+     "test": "a preset built once reports the same findings when run twice (bug 0034) > a third run still agrees, and so does the union across all presets"
+    },
+    {
+     "file": "packages/ts/tests/presets/rules-are-idempotent.test.ts",
+     "test": "a preset built once reports the same findings when run twice (bug 0034) > layeredArchitecture"
+    },
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > detects a layer-order violation"
+    },
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > aggregates rules — the returned array holds every rule"
+    },
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > stamps error severity on error-rule violations"
+    }
+   ],
+   "executions": 5,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "repositories": "**/repositories/**",
+      "services": "**/services/**",
+      "routes": "**/routes/**"
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "repositories": "**/repositories/**",
+         "services": "**/services/**",
+         "routes": "**/routes/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "repositories",
+         "services",
+         "routes"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "repositories": "**/repositories/**",
+         "services": "**/services/**",
+         "routes": "**/routes/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "5d28a8588aae",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/archunit/dogfood.test.ts",
+     "test": "presets: the surface an adopter actually installs > layeredArchitecture constructs rules that all enforce something"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "builders": "<EESS>/packages/ts/src/builders/**",
+      "core": "<EESS>/packages/ts/src/core/**"
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "tsconfig": [
+      "<EESS>/packages/ts/tsconfig.json"
+     ],
+     "sourceFiles": 806
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "builders": "<EESS>/packages/ts/src/builders/**",
+         "core": "<EESS>/packages/ts/src/core/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "builders",
+         "core"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "builders": "<EESS>/packages/ts/src/builders/**",
+         "core": "<EESS>/packages/ts/src/core/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "c41d3e22b65a",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/false-declaration-reports-both.test.ts",
+     "test": "a false declaration does not swallow the findings under it > the fan-out case that found it: one id, two rules, one of them non-empty"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "domain": "**/domain/**"
+     },
+     "restrictedPackages": {
+      "**/nowhere/**": [
+       "knex"
+      ],
+      "**/domain/**": [
+       "lodash"
+      ]
+     },
+     "expectEmpty": [
+      "preset/layered/restricted-packages"
+     ],
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "04dfa860c5580ade",
+     "sourceFiles": 2
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "domain": "**/domain/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "domain"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "domain": "**/domain/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/nowhere/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "knex"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      },
+      {
+       "name": "expectEmpty",
+       "args": []
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/domain/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "lodash"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      },
+      {
+       "name": "expectEmpty",
+       "args": []
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 4
+   }
+  },
+  {
+   "key": "984607368aca",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/core/false-declaration-reports-both.test.ts",
+     "test": "a false declaration does not swallow the findings under it > survives dedupeConfigFindings — the pipeline a user actually runs"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "domain": "**/domain/**"
+     },
+     "restrictedPackages": {
+      "**/domain/**": [
+       "lodash"
+      ],
+      "**/nowhere/**": [
+       "knex"
+      ]
+     },
+     "expectEmpty": [
+      "preset/layered/restricted-packages"
+     ],
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "files",
+     "id": "59db6e6fd879bcef",
+     "sourceFiles": 3
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "domain": "**/domain/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "domain"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "domain": "**/domain/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/domain/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "lodash"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      },
+      {
+       "name": "expectEmpty",
+       "args": []
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/nowhere/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "knex"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      },
+      {
+       "name": "expectEmpty",
+       "args": []
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 4
+   }
+  },
+  {
+   "key": "cfd6585d3b3b",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > passes for correct layer ordering"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "515985187371",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > strict mode passes when repos only import shared"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "shared": [
+      "**/shared/**"
+     ],
+     "strict": true,
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "**/repositories/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyImportFromWithOptions",
+       "args": [
+        [
+         "**/repositories/**",
+         "**/shared/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/innermost-isolation",
+         "because": "the innermost layer is the one everything else depends on, so any dependency it takes is inherited by the entire system",
+         "suggestion": "Keep it self-contained: move the dependency outwards, or express what it needs as an interface the innermost layer declares and an outer layer implements.",
+         "imperative": "Do NOT add dependencies to the innermost layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/innermost-isolation'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "a720fa1aa1a3",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > non-strict mode does not apply innermost isolation"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "strict": false,
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "757b16489dd8",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > override to off makes a reversed layout pass"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "repositories": "**/repositories/**",
+      "services": "**/services/**",
+      "routes": "**/routes/**"
+     },
+     "overrides": {
+      "preset/layered/layer-order": "off",
+      "preset/layered/no-cycles": "off"
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 0
+   }
+  },
+  {
+   "key": "28d830fd55e5",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > typeImportsAllowed > surfaces a WARN (not console.warn) when a layer has value imports from others"
+    },
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > typeImportsAllowed > exempts the erased edges and reports only the value import, by identity"
+    }
+   ],
+   "executions": 2,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "typeImportsAllowed": [
+      "**/routes/**"
+     ],
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "**/routes/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyHaveTypeImportsFrom",
+       "args": [
+        "**/services/**",
+        "**/repositories/**"
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/type-imports-only",
+         "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+         "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+         "imperative": "Use `import type` for cross-layer imports from this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/type-imports-only'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "warn"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "a2c2481a6dac",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > typeImportsAllowed > no warn when the type-imports layer has no value imports from others"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**",
+      "shared": "**/shared/**"
+     },
+     "typeImportsAllowed": [
+      "**/shared/**"
+     ],
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**",
+         "shared": "**/shared/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories",
+         "shared"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**",
+         "shared": "**/shared/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "**/shared/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyHaveTypeImportsFrom",
+       "args": [
+        "**/routes/**",
+        "**/services/**",
+        "**/repositories/**"
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/type-imports-only",
+         "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+         "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+         "imperative": "Use `import type` for cross-layer imports from this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/type-imports-only'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "warn"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "83d219ccd331",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > typeImportsAllowed > type-imports-only can be overridden to error"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "typeImportsAllowed": [
+      "**/routes/**"
+     ],
+     "overrides": {
+      "preset/layered/type-imports-only": "error"
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "resideInFolder",
+       "args": [
+        "**/routes/**"
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "onlyHaveTypeImportsFrom",
+       "args": [
+        "**/services/**",
+        "**/repositories/**"
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/type-imports-only",
+         "because": "a runtime import from this layer creates a real dependency, where a type-only import creates none and disappears at compile time",
+         "suggestion": "Use `import type { X }` so the dependency is erased, or move the value you need into a layer this one is allowed to depend on.",
+         "imperative": "Use `import type` for cross-layer imports from this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/type-imports-only'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "73c01ad22263",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only when typeImportsAllowed is empty"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "typeImportsAllowed": [],
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "f566a4833f66",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > typeImportsAllowed > skips type-imports-only with a single layer (no others to compare)"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**"
+     },
+     "typeImportsAllowed": [
+      "**/routes/**"
+     ],
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "6409b002fd89",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > restrictedPackages > passes when a restricted package is imported only from the allowed layer"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "restrictedPackages": {
+      "**/repositories/**": [
+       "**/shared/**"
+      ]
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/repositories/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "**/shared/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "f03e04fecf08",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > restrictedPackages > detects a violation when a non-allowed layer imports the restricted package"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "restrictedPackages": {
+      "**/routes/**": [
+       "**/shared/**"
+      ]
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/routes/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "**/shared/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "e836b91752ba",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > restrictedPackages > allows multiple layers to use a restricted package"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "restrictedPackages": {
+      "**/routes/**": [
+       "**/shared/**"
+      ],
+      "**/repositories/**": [
+       "**/shared/**"
+      ]
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/routes/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/repositories/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "**/shared/**"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "0b638aa41776",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/presets/layered.test.ts",
+     "test": "layeredArchitecture preset > restrictedPackages > restricted-packages can be overridden to off"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "routes": "**/routes/**",
+      "services": "**/services/**",
+      "repositories": "**/repositories/**"
+     },
+     "restrictedPackages": {
+      "**/routes/**": [
+       "**/shared/**"
+      ]
+     },
+     "overrides": {
+      "preset/layered/restricted-packages": "off"
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+     ],
+     "sourceFiles": 5
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "routes",
+         "services",
+         "repositories"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/presets/layered/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "routes": "**/routes/**",
+         "services": "**/services/**",
+         "repositories": "**/repositories/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 2
+   }
+  },
+  {
+   "key": "4c511d47d1b8",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/bare-package-imports.test.ts",
+     "test": "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > restricts a real npm package by its bare name"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "app": "**/app/**",
+      "services": "**/services/**"
+     },
+     "restrictedPackages": {
+      "**/services/**": [
+       "picomatch"
+      ]
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "app": "**/app/**",
+         "services": "**/services/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "app",
+         "services"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "app": "**/app/**",
+         "services": "**/services/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/services/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "picomatch"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "e7a799db7510",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/bare-package-imports.test.ts",
+     "test": "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "app": "**/app/**",
+      "services": "**/services/**"
+     },
+     "restrictedPackages": {
+      "**/app/**": [
+       "picomatch"
+      ]
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "app": "**/app/**",
+         "services": "**/services/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "app",
+         "services"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "app": "**/app/**",
+         "services": "**/services/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/app/**"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "picomatch"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  },
+  {
+   "key": "1303094f62f3",
+   "preset": "layeredArchitecture",
+   "tests": [
+    {
+     "file": "packages/ts/tests/conditions/bare-package-imports.test.ts",
+     "test": "bug 0014 — bare package specifiers > the layered preset, whose documented use this unblocks > permits the package inside the layer that owns it"
+    }
+   ],
+   "executions": 1,
+   "args": [
+    {
+     "chain": [
+      {
+       "name": "project",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+       ]
+      }
+     ]
+    },
+    {
+     "layers": {
+      "app": "**/app/**",
+      "services": "**/services/**"
+     },
+     "restrictedPackages": {
+      "**/bare-imports/src": [
+       "picomatch"
+      ]
+     },
+     "report": "builders"
+    }
+   ],
+   "projects": [
+    {
+     "kind": "disk",
+     "how": "project",
+     "handBuilt": true,
+     "tsconfig": [
+      "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+     ],
+     "sourceFiles": 4
+    }
+   ],
+   "cwd": "<EESS>/packages/ts",
+   "built": [
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "app": "**/app/**",
+         "services": "**/services/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "respectLayerOrder",
+       "args": [
+        [
+         "app",
+         "services"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/layer-order",
+         "because": "an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one",
+         "suggestion": "Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.",
+         "imperative": "Do NOT import outwards across layers — depend inwards only",
+         "declarationSpelling": "expectEmpty: ['preset/layered/layer-order'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "slices",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "assignedFrom",
+       "args": [
+        {
+         "app": "**/app/**",
+         "services": "**/services/**"
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "beFreeOfCycles",
+       "args": [
+        null
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/no-cycles",
+         "because": "layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.",
+         "suggestion": "Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.",
+         "imperative": "Do NOT create an import cycle between layers",
+         "declarationSpelling": "expectEmpty: ['preset/layered/no-cycles'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    },
+    {
+     "chain": [
+      {
+       "name": "modules",
+       "from": "@nielspeter/eess-ts",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "project",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            "<EESS>/packages/ts/tests/fixtures/bare-imports/tsconfig.json"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "that",
+       "args": []
+      },
+      {
+       "name": "satisfy",
+       "args": [
+        {
+         "chain": [
+          {
+           "name": "not",
+           "from": "@nielspeter/eess-ts",
+           "args": [
+            {
+             "chain": [
+              {
+               "name": "resideInFolder",
+               "from": "@nielspeter/eess-ts",
+               "args": [
+                "**/bare-imports/src"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "should",
+       "args": []
+      },
+      {
+       "name": "notImportFromWithOptions",
+       "args": [
+        [
+         "picomatch"
+        ],
+        {}
+       ]
+      },
+      {
+       "name": "rule",
+       "args": [
+        {
+         "id": "preset/layered/restricted-packages",
+         "because": "this layer is meant to be independent of that package, so importing it here spreads the dependency past the layer that owns it",
+         "suggestion": "Move the call into the layer permitted to use the package and expose the result through a function or interface this layer may depend on.",
+         "imperative": "Do NOT import a restricted package in this layer",
+         "declarationSpelling": "expectEmpty: ['preset/layered/restricted-packages'] in this preset's options"
+        }
+       ]
+      },
+      {
+       "name": "asSeverity",
+       "args": [
+        "error"
+       ]
+      }
+     ]
+    }
+   ],
+   "stderr": "",
+   "aggregating": false,
+   "delivered": {
+    "builders": 3
+   }
+  }
+ ]
+}
